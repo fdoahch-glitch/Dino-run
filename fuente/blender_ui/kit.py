@@ -90,6 +90,34 @@ def wood(name="wood", light="#c47a3a", mid="#8f4f20", dark="#56290d", scale=1.0,
     b.inputs["Coat Weight"].default_value = 0.35; b.inputs["Coat Roughness"].default_value = 0.3
     return m
 
+def bark(name="bark"):
+    """Corteza de tronco: surcos verticales (ruido estirado) + placas (voronoi), relieve fuerte."""
+    m, nt, b = mat(name)
+    tc = nt.nodes.new("ShaderNodeTexCoord"); mp = nt.nodes.new("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (3.0, 3.0, 0.25); link(nt, tc.outputs["Object"], mp.inputs[0])
+    nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 2.5; nz.inputs["Detail"].default_value = 10; nz.inputs["Roughness"].default_value = 0.65
+    link(nt, mp.outputs[0], nz.inputs[0])
+    vo = nt.nodes.new("ShaderNodeTexVoronoi"); vo.feature = "DISTANCE_TO_EDGE"; vo.inputs["Scale"].default_value = 1.6
+    link(nt, mp.outputs[0], vo.inputs[0])
+    cr = ramp(nt, [(0.0, (0, 0, 0)), (0.08, (1, 1, 1))]); link(nt, vo.outputs["Distance"], cr.inputs[0])
+    mx = nt.nodes.new("ShaderNodeMath"); mx.operation = "MULTIPLY"; link(nt, nz.outputs["Fac"], mx.inputs[0]); link(nt, cr.outputs[0], mx.inputs[1])
+    r = ramp(nt, [(0.0, hexc("#2e1606")), (0.35, hexc("#6a3a16")), (0.6, hexc("#9a6230")), (0.8, hexc("#c08a4e"))])
+    link(nt, mx.outputs[0], r.inputs[0]); link(nt, r.outputs[0], b.inputs["Base Color"])
+    bm = nt.nodes.new("ShaderNodeBump"); bm.inputs["Strength"].default_value = 0.9; bm.inputs["Distance"].default_value = 0.06
+    link(nt, mx.outputs[0], bm.inputs["Height"]); link(nt, bm.outputs[0], b.inputs["Normal"])
+    b.inputs["Roughness"].default_value = 0.8
+    return m
+
+def log(name, L, r, loc, rotz, m, moss=None):
+    """Tronco: cilindro con leve irregularidad, acostado sobre el plano."""
+    bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=r, depth=L, location=loc)
+    o = bpy.context.object; o.name = name; o.rotation_euler = (0, math.radians(90), math.radians(rotz))
+    sd = o.modifiers.new("s", "SUBSURF"); sd.levels = 1; sd.render_levels = 2
+    tx = bpy.data.textures.new(name + "_t", "CLOUDS"); tx.noise_scale = 0.5
+    d = o.modifiers.new("d", "DISPLACE"); d.texture = tx; d.strength = 0.05
+    bv = o.modifiers.new("b", "BEVEL"); bv.width = 0.08; bv.segments = 3
+    bpy.ops.object.shade_smooth(); o.data.materials.append(m); return o
+
 def stone(name="stone", a="#d9c7a3", c="#9c8664", d="#6f5d45", scale=3.0, bump=0.6, crack=0.6):
     m, nt, b = mat(name)
     tc = nt.nodes.new("ShaderNodeTexCoord")
@@ -309,10 +337,9 @@ def render(sc, name):
 def p_frame():
     """Marco de madera tallada con piedras en las esquinas (9-slice, centro transparente)."""
     sc = reset(); W, H = 10.24, 10.24; camera(sc, W, H); lights(sc); catcher(sc, W, H)
-    fw = wood("fw", "#c98444", "#94501f", "#5a2c0e", scale=0.9)
-    for i, (x, y, rotz, L) in enumerate([(0, 4.05, 0, 9.0), (0, -4.05, 0, 9.0), (-4.05, 0, 90, 9.0), (4.05, 0, 90, 9.0)]):
-        b_ = rrect_obj(f"beam{i}", L, 1.05, 0.42, 0.5, bevel=0.16, m=fw, jitter=0.05)
-        b_.location = (x, y, 0); b_.rotation_euler = (0, 0, math.radians(rotz))
+    bk = bark()
+    for i, (x, y, rotz) in enumerate([(0, 4.05, 0), (0, -4.05, 0), (-4.05, 0, 90), (4.05, 0, 90)]):
+        log(f"log{i}", 9.0, 0.5, (x, y, 0.5), rotz, bk)
     # moldura interior oscura
     rrect_obj("lip", 7.7, 7.7, 0.45, 0.32, hole=(7.25, 7.25, 0.3), bevel=0.05, m=wood("fl", "#7a3f16", "#5a2c0e", "#3a1a06", scale=1.5))
     st = stone("fs", "#e3d3b0", "#ab9572", "#76634a", scale=2.4)
@@ -331,7 +358,7 @@ def p_inner():
     sc = reset(); W, H = 6, 12; camera(sc, W, H, 128); lights(sc, 0.9)
     for n in ("Fill", "Rim"): bpy.data.objects.remove(bpy.data.objects[n])
     bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, 0)); o = bpy.context.object; o.scale = (7, 13, 1)
-    o.data.materials.append(stone("sand", "#f9e4b0", "#ecc888", "#cf9d5c", scale=1.3, bump=0.3, crack=0.25))
+    o.data.materials.append(stone("sand", "#ffe9a6", "#ffcf6a", "#eaa443", scale=1.3, bump=0.3, crack=0.25))
     sc.render.film_transparent = False
     render(sc, "inner")
 
@@ -345,21 +372,19 @@ def p_plaque():
     leaf_cluster("r", 5.0, 0.4, 0.7, math.radians(15), math.radians(120), 5, 1.4, lm, seed=9)
     st = stone("ps", "#e3d3b0", "#ab9572", "#76634a", scale=3)
     for i, x in enumerate((-4.85, 4.85)): rock(f"k{i}", (x, -0.7, 0.75), 0.42, st)
-    bm_ = simple("bone", "#f3e6c8", 0.45, coat=0.3)
-    bone((-5.5, -1.1, 0.75), (-4.1, -0.15, 0.75), 0.11, bm_)
-    bone((5.5, -1.1, 0.75), (4.1, -0.15, 0.75), 0.11, bm_)
     vm = wood("vine", "#7c8a2c", "#55601c", "#3a3f10", 3)
     vine([(-4.6, 1.25, 0.6), (-3.2, 0.55, 0.72), (-1.6, 1.05, 0.65), (0.2, 1.3, 0.6)], 0.07, vm, lm, 1)
     vine([(4.7, 1.2, 0.6), (3.6, 0.5, 0.72), (2.4, 1.1, 0.66), (1.2, 1.3, 0.6)], 0.06, vm, lm, 2)
     render(sc, "plaque")
 
 BTN = {
-    "wood":   ("#c98444", "#7a4119"),
-    "green":  ("#8fe04a", "#2f9a2a"),
-    "blue":   ("#6fd0ff", "#1f7fd6"),
-    "orange": ("#ffc148", "#e3731c"),
-    "purple": ("#d18bff", "#7d3fc4"),
-    "stone":  ("#e9e1cf", "#a8977a"),
+    "wood":   ("#e09a52", "#9a4c16"),
+    "green":  ("#a6f53c", "#1fae2a"),
+    "blue":   ("#5fe0ff", "#0f78e8"),
+    "orange": ("#ffd23a", "#ff7a0a"),
+    "purple": ("#e48cff", "#8a2fe0"),
+    "red":    ("#ff8a5c", "#e0281e"),
+    "stone":  ("#f4ead2", "#b9a47e"),
 }
 def tinted_stone(name, top, bot):
     """Piedra pintada con color (como los botones de la referencia): degradado + textura de piedra."""
@@ -373,7 +398,7 @@ def tinted_stone(name, top, bot):
     cr = ramp(nt, [(0.0, (0.55, 0.55, 0.55)), (0.03, (1, 1, 1))]); link(nt, vo.outputs["Distance"], cr.inputs[0])
     mu = nt.nodes.new("ShaderNodeMix"); mu.data_type = "RGBA"; mu.blend_type = "OVERLAY"; mu.inputs[0].default_value = 0.35
     link(nt, r.outputs[0], mu.inputs[6]); link(nt, nz.outputs["Fac"], mu.inputs[7])
-    mu2 = nt.nodes.new("ShaderNodeMix"); mu2.data_type = "RGBA"; mu2.blend_type = "MULTIPLY"; mu2.inputs[0].default_value = 0.5
+    mu2 = nt.nodes.new("ShaderNodeMix"); mu2.data_type = "RGBA"; mu2.blend_type = "MULTIPLY"; mu2.inputs[0].default_value = 0.28
     link(nt, mu.outputs[2], mu2.inputs[6]); link(nt, cr.outputs[0], mu2.inputs[7]); link(nt, mu2.outputs[2], b.inputs["Base Color"])
     ad = nt.nodes.new("ShaderNodeMath"); ad.operation = "ADD"; link(nt, nz.outputs["Fac"], ad.inputs[0]); link(nt, cr.outputs[0], ad.inputs[1])
     bm = nt.nodes.new("ShaderNodeBump"); bm.inputs["Strength"].default_value = 0.3; bm.inputs["Distance"].default_value = 0.02
@@ -381,18 +406,38 @@ def tinted_stone(name, top, bot):
     b.inputs["Roughness"].default_value = 0.42; b.inputs["Coat Weight"].default_value = 0.5; b.inputs["Coat Roughness"].default_value = 0.2
     return m
 
+def footprint_cutter(cx, cy, z, s):
+    """Huella de dino de 3 dedos para tallar con booleana."""
+    objs = []
+    for ang, L in ((-34, 1.0), (0, 1.2), (34, 1.0)):
+        a = math.radians(90 + ang)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=1, location=(cx + math.cos(a) * 0.36 * s * L, cy + 0.05 * s + math.sin(a) * 0.36 * s * L, z))
+        o = bpy.context.object; o.scale = (0.09 * s, 0.3 * s * L, 0.04); o.rotation_euler = (0, 0, a - math.pi / 2); objs.append(o)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=1, location=(cx, cy - 0.08 * s, z))
+    o = bpy.context.object; o.scale = (0.22 * s, 0.2 * s, 0.04); objs.append(o)
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]; bpy.ops.object.join()
+    c = bpy.context.object; c.hide_render = True; return c
+
 def p_button(kind):
-    sc = reset(); W, H = 6.4, 2.2; camera(sc, W, H); lights(sc); catcher(sc, W, H)
+    sc = reset(); W, H = 6.4, 2.2; camera(sc, W, H); lights(sc, 1.05); catcher(sc, W, H)
     top, bot = BTN[kind]
-    # marco de madera (canto grueso)
-    rrect_obj("base", 6.1, 1.9, 0.5, 0.36, z=0.0, bevel=0.14, m=wood("bw0", "#a8642c", "#7a4119", "#4a230b", scale=1.2), jitter=0.03)
+    # canto oscuro de piedra (base gruesa, bordes irregulares)
+    rrect_obj("base", 6.1, 1.92, 0.62, 0.36, z=0.0, bevel=0.18, m=stone("bb", "#8a6a48", "#5e4128", "#3a2614", scale=3, bump=0.4, crack=0.3), jitter=0.06)
     if kind == "wood":
-        m = wood("bw", "#d9975a", "#ad6a33", "#74401a", scale=0.9)
+        m = wood("bw", "#e7a55e", "#b8692c", "#7a3d14", scale=0.9)
     elif kind == "stone":
-        m = stone("bs", "#f1e9d6", "#c9b996", "#8f7c5c", scale=2.5, bump=0.25, crack=0.35)
+        m = stone("bs", "#fbf3dc", "#d8c39b", "#a08a62", scale=2.5, bump=0.25, crack=0.35)
     else:
         m = tinted_stone("bc", top, bot)
-    rrect_obj("face", 5.6, 1.42, 0.36, 0.22, z=0.24, bevel=0.12, bseg=6, m=m)
+    f = rrect_obj("face", 5.7, 1.5, 0.52, 0.26, z=0.22, bevel=0.16, bseg=6, m=m, jitter=0.04)
+    fp = footprint_cutter(2.36, -0.22, 0.47, 0.9); fp.hide_render = False
+    dark = {"wood": "#6b3512", "stone": "#9c8560"}.get(kind, bot)
+    fm = simple("fp", dark, 0.5, coat=0.3); fm.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 0.55
+    fp.data.materials.append(fm)
+    for pp in fp.data.polygons: pp.use_smooth = True
+    # sombra del tallado: material interior más oscuro (usa el mismo, la sombra la da la luz)
     render(sc, "btn_" + kind)
 
 def p_round():
