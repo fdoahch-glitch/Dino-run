@@ -1,158 +1,131 @@
-/* Diorama 3D vivo del inicio (modo "3D en vivo").
-   El paisaje (terreno, acantilados, volcán, montañas, palmeras, araucarias, selva, rocas, helechos, nubes) se arma en
-   Blender con luz y sombras horneadas (fuente/blender/build.py → diorama.glb, en <script id="drDioGLB">).
-   Encima, en vivo: cielo, agua del lago, cascadas con espuma y neblina, humo y chispas del volcán, lava que brilla,
-   pasto y helechos al viento, palmeras que se mecen, nubes que avanzan, luciérnagas, y Alan (el GLB del juego,
-   #drChi_alan) con su animación "cheer" alternada con una pose de descanso.
-   window.DR_DIO(THREE) → {scene,camera,update(t,dt,W,H),dispose()} */
+/* Inicio 3D en vivo, versión "capas pintadas + vida 3D".
+   La imagen de referencia del usuario se usa como arte, separada en capas con profundidad (cielo/volcán, selva y
+   acantilados, lago, pasto y rocas, palmeras altas). Encima, en vivo: lago con ondas y reflejos, cascadas con
+   flujo y neblina, nubes que avanzan, humo y brillo del volcán, luciérnagas y Alan (el GLB del juego, en 3D real).
+   window.DR_DIO(THREE) → {render(R,W,H),update(t,dt,W,H),dispose(),ready()} */
 window.DR_DIO=function(T){
 "use strict";
-const scene=new T.Scene(),disp=[];const keep=o=>(disp.push(o),o);
-const FOG=new T.Color(0xf3d6b0);scene.fog=new T.Fog(FOG,45,170);
-const camera=new T.PerspectiveCamera(42,.5625,.1,400);
-const U={uT:{value:0}};
-const rnd=(()=>{let s=1234567;return()=>(s=(s*16807)%2147483647)/2147483647})();
-const R=(a,b)=>a+(b-a)*rnd();
-const hsh=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)};
-const vn=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,u=f*f*(3-2*f),v=g*g*(3-2*g);return(hsh(i,j)*(1-u)+hsh(i+1,j)*u)*(1-v)+(hsh(i,j+1)*(1-u)+hsh(i+1,j+1)*u)*v};
-const fbm=(x,y)=>vn(x,y)*.5+vn(x*2.1,y*2.1)*.27+vn(x*4.3,y*4.3)*.15+vn(x*8.7,y*8.7)*.08;
-const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
-const mix=(a,b,t)=>a+(b-a)*t;
-const M=(c,o)=>keep(new T.MeshStandardMaterial(Object.assign({color:c,roughness:.85,metalness:0},o||{})));
-const GLSLN="float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){return vn(p)*.5+vn(p*2.03)*.27+vn(p*4.1)*.15+vn(p*8.3)*.08;}";
-/* viento: desplaza vértices de follaje según su altura sobre la base (atributo implícito por posición local) */
-function windy(mat,amp,freq,base){mat.onBeforeCompile=s=>{s.uniforms.uT=U.uT;s.vertexShader="uniform float uT;\n"+s.vertexShader.replace("#include <begin_vertex>",
- "#include <begin_vertex>\n#ifdef USE_INSTANCING\nvec3 wp0=(instanceMatrix*vec4(0.,0.,0.,1.)).xyz;\n#else\nvec3 wp0=vec3(0.);\n#endif\nfloat hh=max(0.,position.y-("+base.toFixed(3)+"));float ph=wp0.x*.37+wp0.z*.21;transformed.x+=sin(uT*"+freq.toFixed(3)+"+ph+position.z*.6)*hh*hh*"+amp.toFixed(4)+";transformed.z+=cos(uT*"+(freq*.8).toFixed(3)+"+ph*1.3)*hh*hh*"+(amp*.6).toFixed(4)+";")};mat.customProgramCacheKey=()=>"w"+amp+freq+base;return mat}
+const UR=window.DR_UIREF||{},RW=756,RH=1344;
+const disp=[],keep=o=>(disp.push(o),o);
+const ld=new T.TextureLoader();
+const tex=(k,srgb)=>{const t=ld.load(UR[k]);if(srgb){t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=8}else{t.colorSpace=T.NoColorSpace;t.generateMipmaps=false;t.minFilter=T.LinearFilter}t.magFilter=T.LinearFilter;return keep(t)};
+const tBg=tex("bg3",true),tLay=tex("lay",false),tMsk=tex("masks2",false);
+const U={uT:{value:0},uMap:{value:tBg},uLay:{value:tLay},uMsk:{value:tMsk},uSc:{value:new T.Vector2(1,1)},uOf:{value:new T.Vector2(0,0)},uSway:{value:new T.Vector2(0,0)},uAsp:{value:.5625}};
+const GL="float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){return vn(p)*.5+vn(p*2.03)*.27+vn(p*4.1)*.15+vn(p*8.3)*.08;}";
+const VS="varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}";
+/* uv de la referencia para el píxel (cubre la pantalla, como las piezas del menú); más allá de los bordes se refleja */
+const COMMON="uniform float uT,uAsp;uniform sampler2D uMap,uLay,uMsk;uniform vec2 uSc,uOf,uSway;varying vec2 vUv;"+GL+
+ "vec2 ruv(float k){vec2 u=vUv*uSc+uOf+uSway*k;return u;}"+
+ "vec3 bgc(vec2 u){vec2 m=vec2(1.-abs(1.-mod(u.x,2.)),clamp(u.y,0.,1.));vec3 c=texture2D(uMap,m).rgb;if(u.x<0.||u.x>1.)c*=.8;return c;}"+
+ "vec4 lay(vec2 u){return texture2D(uLay,vec2(clamp(u.x,0.,1.),clamp(u.y,0.,1.)));}"+
+ "vec2 msk(vec2 u){return texture2D(uMsk,vec2(clamp(u.x,0.,1.),clamp(u.y,0.,1.))).rg;}"+
+ "vec3 outc(vec3 c){gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\nreturn c;}";
+const mk=(fs,opt)=>keep(new T.ShaderMaterial(Object.assign({uniforms:U,vertexShader:VS,fragmentShader:COMMON+fs,depthTest:false,depthWrite:false,transparent:true},opt||{})));
+const quad=(m,ro)=>{const q=new T.Mesh(keep(new T.PlaneGeometry(2,2)),m);q.frustumCulled=false;q.renderOrder=ro;return q};
+const sceneA=new T.Scene(),sceneB=new T.Scene(),camN=new T.OrthographicCamera(-1,1,1,-1,0,10);camN.position.z=1;
 
-/* ---------------- cielo ---------------- */
-{const g=keep(new T.SphereGeometry(300,32,16)),m=keep(new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{uT:U.uT},
- vertexShader:"varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.9999;}",
- fragmentShader:"varying vec3 vP;void main(){float y=vP.y;vec3 hz=vec3(1.,.80,.55),mid=vec3(.99,.76,.55),top=vec3(.62,.72,.84);vec3 c=mix(hz,mid,smoothstep(0.,.12,y));c=mix(c,top,smoothstep(.12,.6,y));vec3 sd=normalize(vec3(-.55,.32,-1.));float s=max(0.,dot(vP,sd));c+=vec3(1.,.82,.55)*(pow(s,8.)*.35+pow(s,200.)*1.2);c=mix(c,vec3(.98,.86,.70),smoothstep(.05,-.05,y));gl_FragColor=vec4(c,1.);\n#if defined( TONE_MAPPING )\ngl_FragColor.rgb=toneMapping(gl_FragColor.rgb);\n#endif\n#include <colorspace_fragment>\n}"}));
- const sky=new T.Mesh(g,m);sky.frustumCulled=false;sky.renderOrder=-10;scene.add(sky)}
+/* capa 0: cielo, volcán y montañas lejanas (la imagen completa, casi fija) */
+sceneA.add(quad(mk("void main(){vec2 u=ruv(.15);vec3 c=bgc(u);outc(c);}",{transparent:false}),0));
 
-/* ---------------- luces ---------------- */
-const hemi=new T.HemisphereLight(0xfff1dc,0x5a6a32,.95);scene.add(hemi);
-const sun=new T.DirectionalLight(0xffe0b0,2.4);sun.position.set(-10,16,16);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
-{const c=sun.shadow.camera;c.left=-5;c.right=5;c.top=5;c.bottom=-3;c.near=1;c.far=60;}sun.shadow.bias=-.0008;sun.shadow.normalBias=.02;sun.target.position.set(0,0,3);scene.add(sun,sun.target);
-const rim=new T.DirectionalLight(0xffd6a0,1.1);rim.position.set(7,6,-10);scene.add(rim);
+/* nubes que avanzan y humo del volcán, sobre el cielo (detrás de la selva) */
+sceneA.add(quad(mk(
+ "void main(){vec2 u=ruv(.15);vec3 c=bgc(u);vec4 L=lay(ruv(.5));float sky=(1.-L.r)*(1.-L.g)*smoothstep(.70,.84,u.y);"+
+ "vec2 q=vec2(u.x*3.2*uAsp*1.8,u.y*2.4);float cl=fb(q*1.6+vec2(-uT*.035,0.))*.9+fb(q*3.1+vec2(-uT*.06,3.))*.35;float cm=smoothstep(.55,.95,cl)*smoothstep(.72,.9,u.y)*.55;"+
+ "c=mix(c,vec3(1.,.93,.82),cm*sky);"+
+ /* humo: columna que sube desde el cráter (ref. 88,135) y se va hacia la izquierda */
+ "vec2 q2=vec2((u.x-.116)*756.,(u.y-.9)*1344.);float h=q2.y;float pl=0.;if(h>-6.&&h<300.){float cx=-.30*h+sin(h*.035-uT*.8)*5.;float w=9.+h*.26;float d=abs(q2.x-cx)/w;float n=fb(vec2(q2.x*.045,h*.035-uT*.55));pl=smoothstep(1.05,.25,d+(1.-n)*.55)*pow(clamp(1.-h/300.,0.,1.),.75)*smoothstep(-6.,12.,h);}"+
+ "vec3 sm=mix(vec3(.62,.54,.48),vec3(.93,.86,.78),clamp(h/220.,0.,1.));c=mix(c,sm,pl*.7*sky);"+
+ /* brillo de lava en el cráter */
+ "float g=exp(-length(vec2(q2.x,(q2.y+4.)*1.3))*.07)*(.75+.25*sin(uT*2.3+fb(vec2(uT*.4,1.))*6.));c+=vec3(1.,.5,.15)*g*.55;"+
+ "outc(c);}",{transparent:false}),1));
 
-/* ---------------- terreno: orilla, lago tallado y acantilados ---------------- */
-const WL=-.55;/* nivel del agua */
-function H(x,z){
- const n=fbm(x*.12+3,z*.12+7);
- let top=2.6+n*1.4+Math.max(0,-z-26)*.08;/* meseta de la selva */
- const ex=(x-.6)/(6.4+fbm(z*.15,1)*1.6+Math.max(0,-z-8)*.3),ez=(z+11.5)/(9.4+fbm(x*.15,2)*1.4),e=Math.sqrt(ex*ex+ez*ez);
- const lake=1-sm(.82,1.0,e);/* borde abrupto = acantilado */
- let h=mix(top,-1.7+n*.4,lake);
- /* isla de la derecha */
- const di=Math.hypot((x-3.6)/1.9,(z+11.2)/1.5);h=Math.max(h,mix(-1.6,.05+n*.3,1-sm(.55,1.,di)));
- /* orilla delantera suave donde está Alan */
- const near=sm(-4.2,-2.2,z),shore=Math.min(0,(z+2.6)*.42)+fbm(x*.5,z*.5)*.12-.06;
- h=mix(h,Math.max(shore,-1.6),near*(1-sm(9,14,Math.abs(x))));
- if(z>3.6)h=mix(h,0,sm(3.6,4.4,z));
- return h}
-/* ---------------- agua del lago ---------------- */
-const FALLS=[[-5.0,-11.0],[1.8,-20.0],[4.4,-19.6]];/* bases de las cascadas (x,z) */
-{const g=keep(new T.PlaneGeometry(60,30,1,1));g.rotateX(-Math.PI/2);g.translate(0,0,-4);
- const m=keep(new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:U.uT,uSun:{value:new T.Vector3(-.5,.35,-1).normalize()},uF:{value:FALLS.map(f=>new T.Vector2(f[0],f[1]))},fogColor:{value:FOG},fogNear:{value:45},fogFar:{value:170}},
-  vertexShader:"varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}",
-  fragmentShader:"uniform float uT;uniform vec3 uSun;uniform vec2 uF[3];uniform vec3 fogColor;uniform float fogNear,fogFar;varying vec3 vW;"+GLSLN+
-  "void main(){vec2 p=vW.xz;float e=.15;vec2 q1=p*.9+vec2(uT*.18,uT*.11),q2=p*1.7-vec2(uT*.13,-uT*.2);float hA=fb(q1)+fb(q2)*.6;float hx=fb(q1+vec2(e,0.))+fb(q2+vec2(e,0.))*.6,hz=fb(q1+vec2(0.,e))+fb(q2+vec2(0.,e))*.6;"+
-  "float foam=0.;for(int i=0;i<3;i++){float d=length(p-uF[i]);float r=sin(d*5.-uT*3.)*.5+.5;hA+=r*.3*exp(-d*.7);foam+=exp(-d*1.4)*(.55+.45*fb(p*3.+uT*vec2(.6,-.4)))+exp(-d*.6)*smoothstep(.6,.95,r)*.25;}"+
-  "vec3 n=normalize(vec3((hA-hx)*2.2,1.,(hA-hz)*2.2));vec3 v=normalize(cameraPosition-vW);float fr=pow(1.-max(dot(n,v),0.),5.)*.55+.04;"+
-  "vec3 deep=vec3(.05,.38,.45),shal=vec3(.25,.70,.70),sky=vec3(.98,.86,.70);float sh=smoothstep(-2.,2.5,vW.z)*.5+fb(p*.25)*.4;vec3 c=mix(deep,shal,sh);c=mix(c,sky,fr);c=mix(c,vec3(.36,.26,.17),smoothstep(-13.,-18.,vW.z)*.45);c=mix(c,vec3(.26,.34,.16),smoothstep(-2.8,-6.,abs(vW.x-.6)*-1.)*.0);"+
-  "vec3 hv=normalize(uSun+v);c+=vec3(1.,.9,.7)*pow(max(dot(n,hv),0.),220.)*2.5;float sp=smoothstep(.72,.9,fb(p*6.+n.xz*4.+uT*.3));c+=sp*.10;c=mix(c,vec3(.96,.98,1.),clamp(foam,0.,.9));"+
-  "float d=length(vW-cameraPosition);c=mix(c,fogColor,smoothstep(fogNear,fogFar,d));gl_FragColor=vec4(c,.9);\n#if defined( TONE_MAPPING )\ngl_FragColor.rgb=toneMapping(gl_FragColor.rgb);\n#endif\n#include <colorspace_fragment>\n}"}));
- const w=new T.Mesh(g,m);w.position.set(0,WL,-10);w.renderOrder=2;scene.add(w)}
+/* capa 1: selva y acantilados (profundidad media) + flujo de las cascadas */
+sceneA.add(quad(mk(
+ "void main(){vec2 u=ruv(.5);vec4 L=lay(u);float a=L.r;if(a<.003)discard;vec3 c=bgc(u);vec2 M=msk(u);float fall=M.g;"+
+ "float st=fb(vec2(u.x*230.,u.y*26.-uT*3.4))*.8+fb(vec2(u.x*520.,u.y*70.-uT*5.))*.4;"+
+ "c+=fall*smoothstep(.45,.95,st)*.42;c*=1.-fall*.05*smoothstep(.2,.6,fb(vec2(u.x*90.,u.y*14.-uT*2.)));"+
+ "float ray=smoothstep(.55,1.,u.y)*(.5+.5*sin((u.x*1.3-u.y*.9)*28.+uT*.35));c+=vec3(1.,.86,.6)*ray*.045;"+
+ "gl_FragColor=vec4(c,a);\n#include <colorspace_fragment>\n}"),2));
 
-/* ---------------- cascadas ---------------- */
-const fallMat=keep(new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{uT:U.uT},
- vertexShader:"varying vec2 vUv;varying float vS;attribute float sp;void main(){vUv=uv;vS=sp;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
- fragmentShader:"uniform float uT;varying vec2 vUv;varying float vS;"+GLSLN+"void main(){float y=vUv.y;float sx=vUv.x;float st=fb(vec2(sx*14.+vS*7.,y*2.2+uT*2.6*(1.+vS*.2)))*.7+fb(vec2(sx*36.,y*5.+uT*4.))*.4;float edge=smoothstep(0.,.18,sx)*smoothstep(1.,.82,sx);vec3 c=mix(vec3(.55,.82,.88),vec3(1.),smoothstep(.35,.8,st));c=mix(c,vec3(1.),smoothstep(.25,0.,y)*.8);float a=edge*(.62+.38*smoothstep(.3,.7,st));a*=smoothstep(1.,.93,y);gl_FragColor=vec4(c,a);\n#if defined( TONE_MAPPING )\ngl_FragColor.rgb=toneMapping(gl_FragColor.rgb);\n#endif\n#include <colorspace_fragment>\n}"}));
-function waterfall(x0,z0,wid,bulge,seed){/* lámina que cae pegada a la pared del acantilado, desde el borde hasta el agua */
- let zt=z0,top=WL;for(let k=0;k<80;k++){const hh=H(x0,zt-.1);if(hh<top-.02&&top>1)break;top=Math.max(top,hh);zt-=.1}
- const sy=24,sx=8,pos=[],uv=[],sp=[],idx=[];const hgt=top-WL;
- for(let j=0;j<=sy;j++){const v=j/sy,y=top-hgt*v;let zf=z0;while(H(x0,zf)<y&&zf>z0-12)zf-=.05;const out=bulge*Math.sqrt(v)+.18;
-  for(let i=0;i<=sx;i++){const u=i/sx;pos.push(x0+(u-.5)*wid*(1+v*.3),y,zf+out);uv.push(u,1-v);sp.push(seed)}}
- for(let j=0;j<sy;j++)for(let i=0;i<sx;i++){const a=j*(sx+1)+i,b=a+1,c=a+sx+1,d=c+1;idx.push(a,c,b,b,c,d)}
- const g=keep(new T.BufferGeometry());g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.setAttribute("sp",new T.Float32BufferAttribute(sp,1));g.setIndex(idx);
- const m=new T.Mesh(g,fallMat);m.renderOrder=3;scene.add(m);
- /* lengua de agua sobre el borde */const lip=new T.Mesh(keep(new T.PlaneGeometry(wid*.95,.8)),fallMat);lip.rotation.x=-Math.PI/2+.25;let zf=z0;while(H(x0,zf)<top-.05&&zf>z0-12)zf-=.05;lip.position.set(x0,top+.03,zf-.35);scene.add(lip)}
-for(const[f,w,b,sd]of[[0,1.2,.35,0],[1,1.1,.3,1],[2,.9,.3,2]]){const[x,z]=FALLS[f];waterfall(x,z,w,b,sd)}
+/* lago: ondas, reflejo de la orilla y destellos del sol */
+sceneA.add(quad(mk(
+ "void main(){vec2 u=ruv(.5);float a=msk(u).r;if(a<.003)discard;"+
+ "float e=.002;vec2 p=u*vec2(40.*uAsp*1.8,40.);float hA=fb(p*vec2(1.,3.)+vec2(uT*.4,uT*.25))+fb(p*vec2(2.1,6.)-vec2(uT*.3,-uT*.4))*.6;"+
+ "float hx=fb((p+vec2(.4,0.))*vec2(1.,3.)+vec2(uT*.4,uT*.25))+fb((p+vec2(.4,0.))*vec2(2.1,6.)-vec2(uT*.3,-uT*.4))*.6,hz=fb((p+vec2(0.,.4))*vec2(1.,3.)+vec2(uT*.4,uT*.25))+fb((p+vec2(0.,.4))*vec2(2.1,6.)-vec2(uT*.3,-uT*.4))*.6;"+
+ "vec2 n=vec2(hA-hx,hA-hz);float yy=u.y;float depth=smoothstep(.40,.28,yy);"+
+ "vec3 c=bgc(u+n*.012*(.4+depth));"+
+ /* reflejo de la orilla (espejo en la línea y≈.487) */
+ "float v0=.487;vec2 ur=vec2(u.x+n.x*.03,2.*v0-u.y+n.y*.02);vec3 rf=bgc(ur);float rm=smoothstep(.30,.48,u.y)*.35;c=mix(c,rf,rm*smoothstep(.0,.05,.49-u.y+.02)*.8);"+
+ "vec3 tn=vec3(.18,.62,.62);c=mix(c,c*vec3(.92,1.02,1.02)+tn*.04,.5);"+
+ "float sp=smoothstep(.80,.97,fb(p*vec2(3.,9.)+n*6.+uT*vec2(.3,.1)));c+=sp*.28*vec3(1.,.95,.8);"+
+ "float fo=smoothstep(.0,.03,.5-abs(u.x-.12))*smoothstep(.505,.49,u.y);c=mix(c,vec3(.95,.98,1.),fo*.18*fb(vec2(u.x*60.,uT*.8+u.y*30.)));"+
+ "gl_FragColor=vec4(c,a);\n#include <colorspace_fragment>\n}"),3));
 
-/* ---------------- partículas: neblina de cascadas, humo del volcán (quads mirando a cámara) ---------------- */
-function softQuads(n,init,vs,fs,blend){const g=keep(new T.InstancedBufferGeometry());const b=keep(new T.PlaneGeometry(1,1));g.index=b.index;g.attributes.position=b.attributes.position;g.attributes.uv=b.attributes.uv;
- const a=new Float32Array(n*4),c=new Float32Array(n*4);for(let i=0;i<n;i++)init(i,a,c);g.setAttribute("aP",new T.InstancedBufferAttribute(a,4));g.setAttribute("aQ",new T.InstancedBufferAttribute(c,4));g.instanceCount=n;
- const m=keep(new T.ShaderMaterial({transparent:true,depthWrite:false,blending:blend||T.NormalBlending,uniforms:{uT:U.uT,fogColor:{value:FOG}},
-  vertexShader:"uniform float uT;attribute vec4 aP,aQ;varying vec2 vUv;varying float vA;varying vec3 vC;"+vs,fragmentShader:"uniform vec3 fogColor;varying vec2 vUv;varying float vA;varying vec3 vC;"+GLSLN+fs}));
- const o=new T.Mesh(g,m);o.frustumCulled=false;o.renderOrder=4;scene.add(o);return o}
-const BILL="vec4 mv=viewMatrix*vec4(ctr,1.);mv.xy+=position.xy*sz;gl_Position=projectionMatrix*mv;vUv=uv;";
-/* neblina y espuma al pie de cada cascada */
-softQuads(54,(i,a,c)=>{const f=FALLS[i%3];a[i*4]=f[0]+R(-.6,.6);a[i*4+1]=WL+.05;a[i*4+2]=f[1]+R(-.2,.5);a[i*4+3]=R(0,10);c[i*4]=R(.5,1.1);c[i*4+1]=R(.8,1.3)},
- "void main(){float l=fract(uT*.35*aQ.y+aP.w);vec3 ctr=aP.xyz+vec3(sin(aP.w*3.)*l*.8,l*1.4,l*.6);float sz=aQ.x*(.6+l*1.6);"+BILL+"vA=sin(l*3.1416)*.55;vC=vec3(1.);}",
- "void main(){float d=length(vUv-.5)*2.;float n=fb(vUv*3.+vA*7.);float a=smoothstep(1.,.2,d)*(.55+.45*n)*vA;gl_FragColor=vec4(vC,a);}");
-/* humo del volcán */
-const VOL=new T.Vector3(-17,-2,-88),VH=24;/* igual que en build.py */
-softQuads(40,(i,a,c)=>{a[i*4]=VOL.x;a[i*4+1]=VOL.y+VH-.8;a[i*4+2]=VOL.z;a[i*4+3]=i/40;c[i*4]=R(0,6.3);c[i*4+1]=R(.8,1.2)},
- "void main(){float l=fract(uT*.025+aP.w);vec3 ctr=aP.xyz+vec3(l*l*26.+sin(aQ.x+l*4.)*2.,l*30.,sin(aQ.x)*2.*l);float sz=(3.+l*20.)*aQ.y;"+BILL+"vA=smoothstep(0.,.08,l)*smoothstep(1.,.55,l);vC=mix(vec3(.55,.50,.48),vec3(.93,.86,.80),smoothstep(0.,.5,l));}",
- "void main(){float d=length(vUv-.5)*2.;float n=fb(vUv*2.5+vC.r*3.);float a=smoothstep(1.,.25,d+n*.35-.1)*vA*.8;vec3 c=vC*(.8+.3*n);c=mix(c,fogColor,.35);gl_FragColor=vec4(c,a);\n#include <colorspace_fragment>\n}");
-/* chispas y brillo de lava */
-softQuads(18,(i,a,c)=>{a[i*4]=VOL.x+R(-.6,.6);a[i*4+1]=VOL.y+VH-.4;a[i*4+2]=VOL.z;a[i*4+3]=R(0,1);c[i*4]=R(-1,1);c[i*4+1]=R(.7,1.3)},
- "void main(){float l=fract(uT*.4*aQ.y+aP.w);vec3 ctr=aP.xyz+vec3(aQ.x*l*3.,l*5.-l*l*6.,0.);float sz=.6+.5*(1.-l);"+BILL+"vA=1.-l;vC=vec3(1.,.55,.15);}",
- "void main(){float d=length(vUv-.5)*2.;gl_FragColor=vec4(vC*vA*smoothstep(1.,0.,d)*1.6,1.);}",T.AdditiveBlending);
-/* luciérnagas y polen cerca de la cámara */
-softQuads(60,(i,a,c)=>{a[i*4]=R(-6,6);a[i*4+1]=R(.2,3.2);a[i*4+2]=R(-8,4.5);a[i*4+3]=R(0,6.3);c[i*4]=R(.5,1.5)},
- "void main(){vec3 ctr=aP.xyz+vec3(sin(uT*.4*aQ.x+aP.w)*.6,sin(uT*.3+aP.w*1.7)*.4,cos(uT*.35+aP.w)*.5);float sz=.07*aQ.x;"+BILL+"vA=.5+.5*sin(uT*1.8*aQ.x+aP.w*3.);vC=vec3(1.,.93,.5);}",
- "void main(){float d=length(vUv-.5)*2.;float a=smoothstep(1.,0.,d);gl_FragColor=vec4(vC*a*a*vA*1.4,1.);}",T.AdditiveBlending);
+/* capa 2: pasto, rocas y helechos (primer plano; Alan se para sobre ellos) */
+sceneA.add(quad(mk(
+ "void main(){vec2 u=ruv(1.);float a=lay(u).g;if(a<.003)discard;vec3 c=bgc(u);"+
+ /* el pasto se mece con el viento: pequeñas ondas de luz */
+ "float w=fb(vec2(u.x*20.+uT*.6,u.y*60.))*.5+.5;c*=.97+.07*w*smoothstep(.52,.2,u.y);"+
+ "gl_FragColor=vec4(c,a);\n#include <colorspace_fragment>\n}"),4));
 
-{/* césped: hojitas instanciadas en la orilla */const b=keep(new T.BufferGeometry());b.setAttribute("position",new T.Float32BufferAttribute([-.018,0,0,.018,0,0,0,.09,.01],3));b.setAttribute("color",new T.Float32BufferAttribute([.22,.36,.10,.22,.36,.10,.40,.55,.20],3));b.computeVertexNormals();
- const n=5000,im=new T.InstancedMesh(b,windy(keep(new T.MeshBasicMaterial({color:0x6f9a34,side:T.DoubleSide})),1.6,2.4,0),n);const m4=new T.Matrix4(),q=new T.Quaternion();let k=0;
- for(let i=0;i<15000&&k<n;i++){const x=R(-7,7),z=R(-3,5);const y=H(x,z);if(y<WL+.15)continue;const s=R(.6,1.4);m4.compose(new T.Vector3(x,y-.02,z),q.setFromEuler(new T.Euler(R(-.3,.3),R(0,6),R(-.3,.3))),new T.Vector3(s,s*R(.7,1.3),s));im.setMatrixAt(k++,m4)}
- im.count=k;scene.add(im);
- /* flores */const fgm=keep(new T.SphereGeometry(.035,6,4));const fn=90,fl=new T.InstancedMesh(fgm,M(0xffffff,{roughness:.6}),fn);const pal=[0xffffff,0xffd23a,0xff8a3a,0xff6aa0];const c=new T.Color();k=0;
- for(let i=0;i<500&&k<fn;i++){const x=R(-6,6),z=R(-1.5,4.8);const y=H(x,z);if(Math.abs(x)<.6&&Math.abs(z-3.1)<.6)continue;m4.compose(new T.Vector3(x,y+R(.06,.16),z),q,new T.Vector3(1,.6,1));fl.setMatrixAt(k,m4);fl.setColorAt(k,c.set(pal[k%4]));k++}fl.count=k;scene.add(fl)}
-/* rocas */
+/* capa 3: palmeras altas, en la parte de arriba y más cerca de la cámara; se mecen */
+sceneA.add(quad(mk(
+ "void main(){vec2 u0=ruv(1.35);float sw=sin(uT*.8+u0.x*5.)*.0016*smoothstep(.55,1.,u0.y)+sin(uT*1.7+u0.y*9.)*.0006*smoothstep(.7,1.,u0.y);vec2 u=u0+vec2(sw,0.);float a=lay(u).b;if(a<.003)discard;vec3 c=bgc(u);gl_FragColor=vec4(c,a);\n#include <colorspace_fragment>\n}"),5));
 
-/* ---------------- paisaje horneado en Blender ---------------- */
-const b64=id=>{const e=document.getElementById(id);if(!e)return null;const s=atob(e.textContent.trim()),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer};
-const LD=window.GLTFLoaderLocal||window.DR_GLTFLoader;const crowns=[],clouds=[],lavaM=[];let ready=0;
-const fernMat=windy(keep(new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})),.10,2.2,0);
-function setup(g){g.scene.traverse(o=>{if(!o.isMesh)return;const om=o.material,n=o.name||"",pn=(o.parent&&o.parent.name)||"";const nm=n+" "+pn;
-  if(/lava/.test(nm)){const m=keep(new T.MeshBasicMaterial({color:0xff7a20,fog:false}));lavaM.push(m);o.material=m;return}
-  if(/helecho/.test(nm)){o.material=fernMat;return}
-  const m=keep(new T.MeshBasicMaterial({map:om.map||null,vertexColors:!!o.geometry.attributes.color,side:T.DoubleSide}));if(m.map){m.map.anisotropy=8;m.map.colorSpace=T.SRGBColorSpace}o.material=m;om.dispose&&om.dispose()});
- g.scene.traverse(o=>{const n=o.name||"";if(/^copa_/.test(n))crowns.push({o,p:R(0,6),r0:o.rotation.clone()});if(/^nube_/.test(n))clouds.push({o,v:R(.5,1.2)})});
- scene.add(g.scene);ready|=1}
-{const buf=b64("drDioGLB");if(buf&&LD){try{new LD().parse(buf,"",setup,e=>console.warn("DIO glb",e))}catch(e){console.warn("DIO glb",e)}}}
-/* brillo del cráter */
-softQuads(1,(i,a,c)=>{a[0]=VOL.x;a[1]=VOL.y+VH+.5;a[2]=VOL.z;},"void main(){vec3 ctr=aP.xyz;float sz=16.;"+BILL+"vA=.55+.15*sin(uT*2.3);vC=vec3(1.,.5,.15);}","void main(){float d=length(vUv-.5)*2.;gl_FragColor=vec4(vC*vA*pow(max(0.,1.-d),2.),1.);}",T.AdditiveBlending);
+/* ---------------- partículas: luciérnagas, polen y neblina de las cascadas ---------------- */
+const NP=70,pg=keep(new T.BufferGeometry()),pp=new Float32Array(NP*3),ph=new Float32Array(NP);
+for(let i=0;i<NP;i++){pp[i*3]=Math.random()*2-1;pp[i*3+1]=Math.random()*1.5-.85;ph[i]=Math.random()*6.3}
+pg.setAttribute("position",new T.BufferAttribute(pp,3));pg.setAttribute("ph",new T.BufferAttribute(ph,1));
+const PU={uT:U.uT,uPx:{value:3}};
+const pm=keep(new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,blending:T.AdditiveBlending,uniforms:PU,
+ vertexShader:"attribute float ph;uniform float uT,uPx;varying float vA;void main(){vec3 q=position;q.x+=sin(uT*.35+ph)*.06;q.y+=sin(uT*.27+ph*1.7)*.05;vA=.4+.6*sin(uT*1.6+ph*3.);gl_Position=vec4(q.xy,0.,1.);gl_PointSize=uPx*(1.+.7*sin(ph));}",
+ fragmentShader:"varying float vA;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,0.,d);gl_FragColor=vec4(vec3(1.,.95,.55)*a*a*vA,a*vA);}"}));
+const pts=new T.Points(pg,pm);pts.frustumCulled=false;pts.renderOrder=20;sceneB.add(pts);
+/* neblina: bolitas blandas subiendo al pie de las dos cascadas (posiciones en la referencia) */
+const FALLS=[[92,672],[502,662]],NM=36,mg=keep(new T.BufferGeometry()),mp=new Float32Array(NM*3),mh=new Float32Array(NM);
+for(let i=0;i<NM;i++){const f=FALLS[i%2];mp[i*3]=f[0];mp[i*3+1]=f[1];mp[i*3+2]=i%2?-1:1;mh[i]=Math.random()}
+mg.setAttribute("position",new T.BufferAttribute(mp,3));mg.setAttribute("ph",new T.BufferAttribute(mh,1));
+const MU={uT:U.uT,uSc:U.uSc,uOf:U.uOf,uSway:U.uSway,uS:{value:1}};
+const mm=keep(new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:MU,
+ vertexShader:"attribute float ph;uniform float uT,uS;uniform vec2 uSc,uOf,uSway;varying float vA;"+GL+
+ "void main(){float l=fract(uT*.22+ph);vec2 r=vec2(position.x/756.,1.-position.y/1344.);r+=vec2(sin(ph*40.)*.03*l+(ph-.5)*.06,l*.045);r+=uSway*.5;vec2 s=(r-uOf)/uSc;gl_Position=vec4(s*2.-1.,0.,1.);gl_PointSize=uS*(26.+l*70.)*(.7+ph*.6);vA=sin(l*3.1416)*.5;}",
+ fragmentShader:"varying float vA;"+GL+"void main(){vec2 p=gl_PointCoord-.5;float d=length(p)*2.;float n=fb(p*4.+vA*9.);float a=smoothstep(1.,.15,d)*(.5+.5*n)*vA;gl_FragColor=vec4(vec3(.95,.98,1.),a);}"}));
+const mist=new T.Points(mg,mm);mist.frustumCulled=false;mist.renderOrder=19;sceneB.add(mist);
 
-/* ---------------- Alan: el GLB del juego ---------------- */
-const AZ=2.9,alan=new T.Group();alan.position.set(0,H(0,AZ),AZ);scene.add(alan);let mixer=null,acts=null;
-{const buf=b64("drChi_alan");if(buf&&LD){try{new LD().parse(buf,"",g=>{const o=g.scene;o.traverse(c=>{if(c.isMesh){c.castShadow=true;c.frustumCulled=false;if(c.material){c.material.side=T.FrontSide}}});
-  const b=new T.Box3().setFromObject(o),sz=b.getSize(new T.Vector3());const s=2.55/Math.max(sz.y,.01);o.scale.setScalar(s);o.position.y=-b.min.y*s;alan.add(o);
+/* ---------------- Alan: el GLB del juego en 3D real, sobre el pasto ---------------- */
+const sceneC=new T.Scene(),camPx=new T.OrthographicCamera(0,1,1,0,-50,50);
+const hemi=new T.HemisphereLight(0xfff0d8,0x5f7a34,1.15),sun=new T.DirectionalLight(0xffe2b0,2.4),rim=new T.DirectionalLight(0xffd0a0,.9),fill=new T.DirectionalLight(0x9fc4ff,.35);
+sun.position.set(-2,2.6,3);rim.position.set(3,1.5,-2);fill.position.set(2,.5,3);sceneC.add(hemi,sun,rim,fill);
+const alan=new T.Group();sceneC.add(alan);let mixer=null,acts=null,ah=1,ready=0,cyc=0;
+const LD=window.GLTFLoaderLocal||window.DR_GLTFLoader;
+{const e=document.getElementById("drChi_alan");if(e&&LD){try{const s=atob(e.textContent.trim()),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);
+ new LD().parse(a.buffer,"",g=>{const o=g.scene;o.traverse(c=>{if(c.isMesh){c.frustumCulled=false}});const b=new T.Box3().setFromObject(o);ah=Math.max(b.getSize(new T.Vector3()).y,.01);o.position.y=-b.min.y;
+  const holder=new T.Group();holder.add(o);alan.add(holder);
   mixer=new T.AnimationMixer(o);const A=n=>{const c=g.animations.find(a=>a.name===n);return c?mixer.clipAction(c):null};
-  const ch=A("cheer"),rs=A("jump_down");acts={ch,rs};if(rs){rs.play();rs.time=3.6;rs.timeScale=0;rs.setEffectiveWeight(0)}if(ch){ch.setLoop(T.LoopRepeat);ch.play();ch.timeScale=.85}ready|=2},e=>console.warn("DIO alan",e))}catch(e){console.warn("DIO alan",e)}}}
-/* sombra real de Alan sobre el pasto (el paisaje no recibe luz en vivo) */
-{const s=new T.Mesh(keep(new T.PlaneGeometry(4,4)),keep(new T.ShadowMaterial({opacity:.32})));s.rotation.x=-Math.PI/2;s.position.set(0,H(0,AZ)+.02,AZ);s.receiveShadow=true;scene.add(s)}
-let cyc=0;
+  const ch=A("cheer"),rs=A("jump_down");acts={ch,rs};if(rs){rs.play();rs.time=3.6;rs.timeScale=0;rs.setEffectiveWeight(0)}if(ch){ch.play();ch.timeScale=.85}ready|=2},e=>console.warn("DIO alan",e))}catch(e){console.warn("DIO alan",e)}}}
+/* sombra de contacto */
+const shc=document.createElement("canvas");shc.width=shc.height=64;{const x=shc.getContext("2d"),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,"rgba(10,25,0,.5)");g.addColorStop(1,"rgba(10,25,0,0)");x.fillStyle=g;x.fillRect(0,0,64,64)}
+const shT=keep(new T.CanvasTexture(shc)),shadow=new T.Mesh(keep(new T.PlaneGeometry(1,1)),keep(new T.MeshBasicMaterial({map:shT,transparent:true,depthWrite:false})));shadow.renderOrder=-1;sceneC.add(shadow);
 function animAlan(dt,t){if(!mixer||!acts)return;cyc+=dt;const L=acts.ch?acts.ch.getClip().duration/acts.ch.timeScale:12,P=L+4.5,c=cyc%P;
- /* ciclo: saluda (cheer completo) y descansa unos segundos */
  const rest=c>L-.6?Math.min(1,(c-(L-.6))/.6)*(c<P-.6?1:Math.max(0,(P-c)/.6)):0;
- if(acts.ch){acts.ch.setEffectiveWeight(1-rest);if(c<dt*1.5)acts.ch.time=0}if(acts.rs)acts.rs.setEffectiveWeight(rest);
- mixer.update(dt);alan.rotation.y=Math.sin(t*.25)*.12}
+ if(acts.ch){acts.ch.setEffectiveWeight(1-rest);if(c<dt*1.5)acts.ch.time=0}if(acts.rs)acts.rs.setEffectiveWeight(rest);mixer.update(dt)}
 
-/* ---------------- encuadre ---------------- */
-const look=new T.Vector3();
-function update(t,dt,W,Hh){U.uT.value=t;
- for(const c of clouds){c.o.position.x+=c.v*dt;if(c.o.position.x>110)c.o.position.x=-110}
- for(const s of crowns){s.o.rotation.z=s.r0.z+Math.sin(t*.9+s.p)*.05;s.o.rotation.x=s.r0.x+Math.cos(t*.7+s.p)*.03}
- const lv=1.25+.25*Math.sin(t*2.);for(const m of lavaM)m.color.setRGB(1*lv,.42*lv,.1*lv);
+/* ---------------- ciclo ---------------- */
+let sx=1,sy=1,lastW=0,lastH=0,dprv=1;
+function update(t,dt,W,H){U.uT.value=t;
+ const ar=W/H,ia=RW/RH;sx=ar/ia;sy=1;U.uSc.value.set(sx,sy);U.uOf.value.set((1-sx)/2,0);U.uAsp.value=ar;
+ const sw=.0045;U.uSway.value.set(Math.sin(t*.31)*sw,Math.sin(t*.23)*sw*.35);
  animAlan(dt,t);
- const ar=W/Hh;camera.aspect=ar;const k=Math.min(1,ar/.5625);camera.fov=ar<1?44:34;
- const d=ar<1?7.4/Math.min(1,k*1.05):7;
- camera.position.set(Math.sin(t*.13)*.25,3.9+Math.sin(t*.17)*.06,AZ+d);look.set(Math.sin(t*.13)*.1,-.1,AZ-9);camera.lookAt(look);
- camera.updateProjectionMatrix()}
-function dispose(){scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material.map)o.material.map.dispose()});for(const d of disp){try{d.dispose()}catch(e){}}}
-return{scene,camera,update,dispose,alan,ready:()=>ready};
+ /* Alan: pies en (372,990) de la referencia; 500 px de referencia por cada unidad de alto del modelo */
+ const s=H/RH,ox=(W-RW*s)/2,k=500*s/ah;
+ camPx.left=0;camPx.right=W;camPx.top=H;camPx.bottom=0;camPx.updateProjectionMatrix();
+ const px=-U.uSway.value.x*1.0*W/sx,py=-U.uSway.value.y*1.0*H/sy;
+ alan.scale.setScalar(k);alan.position.set(ox+372*s+px,H-990*s+py,0);alan.rotation.y=Math.sin(t*.25)*.1;
+ shadow.scale.set(150*s,48*s,1);shadow.position.set(ox+372*s+px,H-992*s+py,-1);
+ PU.uPx.value=3*(window.devicePixelRatio||1);MU.uS.value=s*(window.devicePixelRatio||1);
+ lastW=W;lastH=H}
+function render(R,W,H){const ac=R.autoClear;R.autoClear=false;R.clear();R.render(sceneA,camN);R.clearDepth();
+ const tm=R.toneMapping;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.0;R.render(sceneC,camPx);R.toneMapping=tm;R.render(sceneB,camN);R.autoClear=ac}
+function dispose(){for(const d of disp){try{d.dispose()}catch(e){}}sceneC.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const m=o.material;for(const k in m)if(m[k]&&m[k].isTexture)m[k].dispose();m.dispose&&m.dispose()}})}
+return{update,render,dispose,ready:()=>ready|1,alan};
 };
