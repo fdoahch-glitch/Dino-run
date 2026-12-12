@@ -49,7 +49,11 @@ import java.util.zip.ZipInputStream;
 public class Juego extends Activity {
 
     static final String HOST = "appassets.androidplatform.net";
-    static final String REPO = "https://github.com/fdoahch-glitch/Dino-run/releases";
+    // Repo PÚBLICO solo con las actualizaciones (el código queda privado). Si falla, prueba el antiguo.
+    static final String[] REPOS = {
+        "https://github.com/fdoahch-glitch/Dinorun-actualizaciones/releases",
+        "https://github.com/fdoahch-glitch/Dino-run/releases"
+    };
 
     WebView web;
     WebViewAssetLoader cargador;
@@ -248,7 +252,12 @@ public class Juego extends Activity {
         new Thread(() -> {
             File tmp = new File(getFilesDir(), "sitio_nuevo"), zip = new File(getCacheDir(), "sitio.zip");
             try {
-                JSONObject v = new JSONObject(new String(bajar(REPO + "/latest/download/version.json"), StandardCharsets.UTF_8));
+                JSONObject v = null; String REPO = null; Exception ultimoError = null;
+                for (String r : REPOS) {
+                    try { v = new JSONObject(new String(bajar(r + "/latest/download/version.json"), StandardCharsets.UTF_8)); REPO = r; break; }
+                    catch (Exception ex) { ultimoError = ex; }
+                }
+                if (v == null) throw ultimoError != null ? ultimoError : new Exception("sin actualizaciones");
                 int nueva = v.optInt("build", 0);
                 if (nueva <= versionJuego()) { avisarJuego("al-dia", ",version:" + versionJuego()); return; }
                 HttpURLConnection c = abrir(REPO + "/download/build-" + nueva + "/sitio.zip");

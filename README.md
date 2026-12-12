@@ -14,3 +14,9 @@ Instala `DinoRun.apk` una vez. Después, cada cambio del juego que se suba a `ma
 Releases y en el juego basta tocar **⟳ Actualización** (pantalla de inicio o ⚙): baja `sitio.zip`
 y se reinicia con la versión nueva. Solo hay que instalar un APK nuevo si cambia la app
 (`android/`).
+
+## Repo privado + repo público de actualizaciones
+Este repo es privado. Como la app baja las actualizaciones sin iniciar sesión, cada compilación
+también se publica en el repo **público** `fdoahch-glitch/Dinorun-actualizaciones` (solo el juego
+listo, sin código). Para eso el workflow usa el secreto `ACTUALIZACIONES_TOKEN`. La app busca
+primero ahí y, si no hay nada, en este repo.

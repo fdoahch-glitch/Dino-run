@@ -82,3 +82,20 @@ jobs:
             --title "Dino Run · versión $VER" \
             --notes "App Android nativa de Dino Run (pantalla completa, sin Chrome). Instala DinoRun.apk una vez; después usa el botón ⟳ Actualización dentro del juego." \
             --latest
+
+      # El código es privado: la app baja las actualizaciones desde un repo PÚBLICO aparte
+      # (fdoahch-glitch/Dinorun-actualizaciones) que solo guarda el juego listo, sin código fuente.
+      # Necesita el secreto ACTUALIZACIONES_TOKEN (token con permiso "Contents: Read and write" en ese repo).
+      - name: Publicar actualización en el repo público
+        env:
+          GH_TOKEN: ${{ secrets.ACTUALIZACIONES_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::Falta el secreto ACTUALIZACIONES_TOKEN: la actualización no se publicó en el repo público."
+            exit 0
+          fi
+          gh release create "build-$VER" DinoRun.apk sitio.zip version.json \
+            --repo fdoahch-glitch/Dinorun-actualizaciones \
+            --title "Dino Run · versión $VER" \
+            --notes "Actualización del juego Dino Run. Instala DinoRun.apk una vez; después usa el botón ⟳ Actualización dentro del juego." \
+            --latest
