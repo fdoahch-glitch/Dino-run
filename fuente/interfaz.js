@@ -212,7 +212,7 @@ function homeLayout(k){const S=k.s,W=S.clientWidth,H=S.clientHeight;if(!W||!H)re
  for(const n of["solo","hist","comp","desb","anal","act"])P(E[n],...RB(n));for(const n of["desb","anal","act"])E[n].style.fontSize=(HR[n][3]-HR[n][1])*kb*(n==="act"?.42:.36)+"px"}
 
 /* ---------- escena 3D en vivo: el paisaje de la referencia con profundidad (parallax por altura), agua, cascadas, luz y polen ---------- */
-const U3={ok:null,R:null,sc:null,cam:null,mat:null,clk:null,raf:0,cur:null,idle:0,tex:null,msk:null,pts:null};
+const U3={dio:null,ok:null,R:null,sc:null,cam:null,mat:null,clk:null,raf:0,cur:null,idle:0,tex:null,msk:null,pts:null};
 function u3Build(){const T=window.THREE;if(!T)return false;if(U3.sc)return true;
  const sc=new T.Scene();U3.sc=sc;U3.clk=new T.Clock();const cam=new T.OrthographicCamera(-1,1,1,-1,0,10);cam.position.z=1;U3.cam=cam;
  const ld=new T.TextureLoader();const tex=ld.load(urU("bg"));tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8;tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;U3.tex=tex;
@@ -247,6 +247,11 @@ function u3Frame(){U3.raf=0;const k=U3.cur;if(!k||!U3.R||mode!=="3d")return;cons
  const W=slot.clientWidth,H=slot.clientHeight;if(!W||!H){U3.raf=requestAnimationFrame(u3Frame);return}
  const dpr=Math.min(window.devicePixelRatio||1,3);if(R.getPixelRatio()!==dpr)R.setPixelRatio(dpr);const sz=R.getSize(new T.Vector2());if(sz.x!==W||sz.y!==H)R.setSize(W,H,false);
  const dt=Math.min(U3.clk.getDelta(),.05),t=U3.clk.elapsedTime,u=U3.mat.uniforms;u.uT.value=t;const home=k.name==="home",sw=home?.0045:.002;
+ /* inicio: diorama 3D real (diorama.js) con Alan modelado; el Alan pintado se oculta */
+ if(home&&window.DR_DIO&&U3.dio!==false){if(!U3.dio){try{U3.dio=window.DR_DIO(T)}catch(e){console.warn("DIO",e);U3.dio=false}}
+  if(U3.dio){const dd=Math.min(window.devicePixelRatio||1,2);if(R.getPixelRatio()!==dd)R.setPixelRatio(dd);R.shadowMap.enabled=true;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;if(k.E&&k.E.alan&&k.E.alan.style.visibility!=="hidden")k.E.alan.style.visibility="hidden";
+   U3.dio.update(t,dt,W,H);R.render(U3.dio.scene,U3.dio.camera);U3.raf=requestAnimationFrame(u3Frame);return}}
+ if(k.E&&k.E.alan&&k.E.alan.style.visibility)k.E.alan.style.visibility="";R.toneMapping=T.NoToneMapping;
  /* cover: misma proporción que el arte; el inicio usa exactamente el encuadre de las piezas */
  const ar=W/H,ia=RW/RH;let sx=ar/ia,sy=1;if(!home&&ar>ia){sx=1;sy=ia/ar}u.uSc.value.set(sx,sy);u.uOf.value.set((1-sx)/2,(1-sy)/2);
  u.uSway.value.set(Math.sin(t*.31)*sw,Math.sin(t*.23)*sw*.35);u.uBlur.value=home?0:3.2;
@@ -256,7 +261,7 @@ function u3Frame(){U3.raf=0;const k=U3.cur;if(!k||!U3.R||mode!=="3d")return;cons
  R.render(U3.sc,U3.cam);U3.raf=requestAnimationFrame(u3Frame)}
 function u3Run(k){if(U3.ok===false)return false;if(!u3Build()){U3.ok=false;document.body.classList.add("ui3dFail");return false}const R=u3Renderer();if(!R){U3.ok=false;document.body.classList.add("ui3dFail");return false}U3.ok=true;
  const slot=Q(k.s,".uiBg");if(R.domElement.parentNode!==slot)slot.insertBefore(R.domElement,slot.firstChild);U3.cur=k;if(!U3.raf){U3.clk.getDelta();U3.raf=requestAnimationFrame(u3Frame)}return true}
-function u3Stop(){if(U3.raf){cancelAnimationFrame(U3.raf);U3.raf=0}if(U3.cur&&U3.cur.E&&U3.cur.E.alan)U3.cur.E.alan.style.translate="";U3.cur=null}
+function u3Stop(){if(U3.raf){cancelAnimationFrame(U3.raf);U3.raf=0}if(U3.cur&&U3.cur.E&&U3.cur.E.alan){U3.cur.E.alan.style.translate="";U3.cur.E.alan.style.visibility=""}U3.cur=null}
 
 /* ---------- utilidades de pieles ---------- */
 const vis=e=>!!e&&e.isConnected&&getComputedStyle(e).display!=="none";
