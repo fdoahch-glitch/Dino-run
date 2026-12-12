@@ -249,7 +249,7 @@ function u3Frame(){U3.raf=0;const k=U3.cur;if(!k||!U3.R||mode!=="3d")return;cons
  const dt=Math.min(U3.clk.getDelta(),.05),t=U3.clk.elapsedTime,u=U3.mat.uniforms;u.uT.value=t;const home=k.name==="home",sw=home?.0045:.002;
  /* inicio: diorama 3D real (diorama.js) con Alan modelado; el Alan pintado se oculta */
  if(home&&window.DR_DIO&&U3.dio!==false){if(!U3.dio){try{U3.dio=window.DR_DIO(T)}catch(e){console.warn("DIO",e);U3.dio=false}}
-  if(U3.dio){const dd=Math.min(window.devicePixelRatio||1,2);if(R.getPixelRatio()!==dd)R.setPixelRatio(dd);R.shadowMap.enabled=true;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;if(k.E&&k.E.alan&&k.E.alan.style.visibility!=="hidden")k.E.alan.style.visibility="hidden";
+  if(U3.dio&&U3.dio.ready&&!(U3.dio.ready()&1)){/* el paisaje aún se está leyendo: se ve el fondo de antes */}else if(U3.dio){const dd=Math.min(window.devicePixelRatio||1,2);if(R.getPixelRatio()!==dd)R.setPixelRatio(dd);R.shadowMap.enabled=true;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;if(k.E&&k.E.alan&&k.E.alan.style.visibility!=="hidden")k.E.alan.style.visibility="hidden";
    U3.dio.update(t,dt,W,H);R.render(U3.dio.scene,U3.dio.camera);U3.raf=requestAnimationFrame(u3Frame);return}}
  if(k.E&&k.E.alan&&k.E.alan.style.visibility)k.E.alan.style.visibility="";R.toneMapping=T.NoToneMapping;
  /* cover: misma proporción que el arte; el inicio usa exactamente el encuadre de las piezas */

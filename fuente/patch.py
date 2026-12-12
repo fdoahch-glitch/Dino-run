@@ -300,7 +300,8 @@ for _f in sorted(_os.listdir('/tmp/dr/build/ui_ref')):
     _k,_e=_os.path.splitext(_f);_UR[_k]='data:'+('image/webp' if _e=='.webp' else 'image/png')+';base64,'+base64.b64encode(open('/tmp/dr/build/ui_ref/'+_f,'rb').read()).decode()
 # 43b (9-dic) piezas del inicio de referencia (ui_ref/): paisaje limpio, Alan, letrero y botones recortados
 s+='\n<script id="drUIRef">window.DR_UIREF='+_jj.dumps(_UR)+';</script>\n'
-# 43c (12-dic) inicio 3D en vivo = diorama 3D real (volcán, lago, cascadas, nubes, Alan modelado) en diorama.js
+# 43c (12-dic) inicio 3D en vivo = diorama 3D: paisaje horneado en Blender (blender/build.py → blender/diorama.glb) + agua, cascadas, humo y nubes en vivo y el Alan GLB del juego (diorama.js)
+s+='\n<script type="application/octet-stream" id="drDioGLB">'+base64.b64encode(open('/tmp/dr/build/blender/diorama.glb','rb').read()).decode()+'</script>\n'
 s+='\n<script id="drDioramaJS">\n'+open('/tmp/dr/build/diorama.js').read()+'\n</script>\n'
 s+='\n<script id="drInterfazJS">\n'+open('/tmp/dr/build/interfaz.js').read()+'\n</script>\n'
 open(sys.argv[1],'w',encoding='utf-8').write(s)
