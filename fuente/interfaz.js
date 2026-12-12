@@ -284,6 +284,47 @@ body[data-ui] #drLevelScreen>.wBlur,body[data-ui] #drRank #rkBg{filter:none!impo
 body[data-ui] .uiTopLogo{position:absolute;left:50%;top:max(env(safe-area-inset-top),calc(var(--u)*1.5));transform:translateX(-50%);z-index:40;--u:min(1vw,.52dvh);width:calc(var(--u)*36)}
 @media (orientation:landscape) and (min-aspect-ratio:4/3){.uiSkin,body[data-ui] #drCompHub{--u:min(.5vw,.36dvh)}}
 `;document.head.appendChild(cssKit);
+
+/* ---- animaciones del inicio (13-dic): logo con vida, botones que respiran ---- */
+const cssAn=document.createElement("style");cssAn.id="drUIAnimCSS";cssAn.textContent=`
+.uiLogo{position:absolute;pointer-events:none;animation:lgIn 1.15s cubic-bezier(.2,1.4,.4,1) both;transform-origin:50% 62%}
+.uiLogo .lgF{position:absolute;inset:0;animation:lgFloat 4.4s ease-in-out 1.2s infinite;transform-origin:50% 60%}
+.uiLogo .lgI{position:absolute;inset:0;width:100%;height:100%;display:block;transform-origin:50% 70%;animation:lgJelly 6.2s ease-in-out 2.2s infinite;filter:drop-shadow(0 .6em .5em #0005)}
+.uiLogo .lgS{position:absolute;inset:0;overflow:hidden;-webkit-mask:var(--uiSignMask) center/100% 100% no-repeat;mask:var(--uiSignMask) center/100% 100% no-repeat}
+.uiLogo .lgS:after{content:"";position:absolute;top:-10%;bottom:-10%;width:34%;left:-50%;background:linear-gradient(100deg,#fff0 0,#fffb 50%,#fff0 100%);transform:skewX(-16deg);animation:lgShine 5.2s ease-in-out 1.6s infinite}
+.uiLogo .lgK{position:absolute;color:#fff6b8;font-size:2.4em;text-shadow:0 0 .4em #ffe36a,0 0 .9em #ffc928;opacity:0;animation:lgTw 3.1s ease-in-out infinite;line-height:1}
+.uiLogo .k1{left:6%;top:12%}.uiLogo .k2{right:5%;top:6%;animation-delay:-1s;font-size:1.8em}.uiLogo .k3{left:44%;top:-4%;animation-delay:-2s;font-size:1.5em}.uiLogo .k4{right:14%;bottom:18%;animation-delay:-.5s;font-size:1.6em}
+@keyframes lgIn{0%{transform:translateY(-55%) scale(.25) rotate(-10deg);opacity:0}55%{transform:translateY(4%) scale(1.1) rotate(2.5deg);opacity:1}75%{transform:translateY(-1%) scale(.96) rotate(-1deg)}100%{transform:none;opacity:1}}
+@keyframes lgFloat{0%,100%{transform:translateY(0) rotate(-.7deg)}50%{transform:translateY(-2.2%) rotate(.7deg)}}
+@keyframes lgJelly{0%,86%,100%{transform:scale(1,1)}89%{transform:scale(1.06,.93)}92%{transform:scale(.95,1.07)}95%{transform:scale(1.03,.98)}97.5%{transform:scale(.99,1.01)}}
+@keyframes lgShine{0%,55%{left:-50%}85%,100%{left:130%}}
+@keyframes lgTw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}45%{opacity:1;transform:scale(1) rotate(25deg)}70%{opacity:0;transform:scale(.4) rotate(50deg)}}
+.uiSpr>img{animation:spBob 3.6s ease-in-out infinite;animation-delay:calc(var(--i,0)*-.7s);transform-origin:50% 60%}
+.uiSpr[aria-label="Jugar Solo"]>img{animation:spPulse 1.5s ease-in-out infinite;filter:drop-shadow(0 0 .5em #ffd23ccc)}
+.uiSpr[aria-label="Modo Historia"]>img,.uiSpr[aria-label="Competir"]>img{animation-duration:3s}
+.uiSpr.pop>img{animation:spJelly .5s cubic-bezier(.3,1.6,.5,1)!important}
+.uiSpr:active{animation:none}
+@keyframes spBob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2.2%) scale(1.03)}}
+@keyframes spPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes spJelly{0%{transform:scale(1)}30%{transform:scale(1.14,.88)}55%{transform:scale(.92,1.1)}80%{transform:scale(1.04,.98)}100%{transform:scale(1)}}
+.uiSm{animation:spBob 3.4s ease-in-out infinite}
+.uiHsel{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1em;border:0;padding:0;cursor:pointer;color:#fff;font:800 1em/1.05 DRBaloo,'Trebuchet MS',sans-serif;border-radius:22%;background:linear-gradient(#6b3d16cc,#3a1f08cc);box-shadow:0 0 0 .08em #e9b05a,0 .12em .3em #000a;text-shadow:0 1px 0 #000a;touch-action:manipulation}
+.uiHsel i{font-style:normal;font-size:2.1em;animation:spBob 2.6s ease-in-out infinite}
+.uiHsel span{font-size:.46em;max-width:96%;text-align:center;padding:0 .2em}
+.uiHsel.on{background:linear-gradient(#8fe04acc,#2c8216cc)}
+.uiHsel:active{transform:scale(.94)}
+body[data-ui="css"] .uiHsel{display:none}
+.kLogo{animation:lgFloat 4.6s ease-in-out infinite;position:relative}
+.kLogo:after{content:"";position:absolute;inset:0;-webkit-mask:var(--k-logo) center/contain no-repeat;mask:var(--k-logo) center/contain no-repeat;background:linear-gradient(100deg,#fff0 35%,#fffa 50%,#fff0 65%) -160% 0/60% 100% no-repeat;animation:kLgShine 5.8s ease-in-out 1s infinite}
+@keyframes kLgShine{0%,60%{background-position:-160% 0}90%,100%{background-position:260% 0}}
+.kB:not(.s):not(.off){animation:kBreath 3.4s ease-in-out infinite}
+.kB:nth-child(2){animation-delay:-1.1s}.kB:nth-child(3){animation-delay:-2.2s}
+.kB:active,.kBack:active,.kDn:active{animation:none}
+.kBack{animation:kBreath 4s ease-in-out infinite}
+@keyframes kBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+@media(prefers-reduced-motion:reduce){.uiLogo,.uiLogo *,.uiSpr>img,.uiSm,.kLogo,.kLogo:after,.kB,.kBack,.uiHsel i{animation:none!important}}
+`;document.head.appendChild(cssAn);
+document.documentElement.style.setProperty("--uiSignMask",UR.sign?"url("+urU("sign")+")":"none");
 function kBg(){const d=el("div","uiSvg uiKitBg");d.setAttribute("aria-hidden","true");const im=new Image();im.alt="";im.decoding="async";im.src=ukU("bgm")||urU("bg");d.appendChild(im);return d}
 function kCol(fg){const c=el("div","kCol");fg.appendChild(c);return c}
 function kHdr(back){const h=el("div","kHdr");h.appendChild(back?btn("kBack","",back,"Volver"):el("span"));const l=el("div","kLogo");l.setAttribute("role","img");l.setAttribute("aria-label","DinoRun");h.appendChild(l);h.appendChild(el("span"));return h}
@@ -297,15 +338,16 @@ function homeBuild(k){const H=$("drHome"),st=$("drStage"),go=d=>()=>clickO(st,'[
  const s=el("div","uiSkin");s.dataset.s="home";const bg=el("div","uiBg");bg.appendChild(refBg(false));s.appendChild(bg);
  for(const ev of["pointerdown","pointerup","pointermove","touchstart","touchend"])s.addEventListener(ev,e=>e.stopPropagation());
  const L=el("div","uiHomeR");s.appendChild(L);H.appendChild(s);k.s=s;k.E={};
- const spr=(key,fn,aria)=>{const b=document.createElement("button");b.type="button";b.className="uiSpr";b.setAttribute("aria-label",aria);b.innerHTML='<img alt="" src="'+urU(key)+'">';b.addEventListener("click",e=>{e.stopPropagation();try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}fn()});L.appendChild(b);k.E[key]=b;return b};
+ let sprN=0;const spr=(key,fn,aria)=>{const b=document.createElement("button");b.type="button";b.className="uiSpr";b.setAttribute("aria-label",aria);b.style.setProperty("--i",String(sprN++));b.innerHTML='<img alt="" src="'+urU(key)+'">';b.addEventListener("click",e=>{e.stopPropagation();try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");setTimeout(()=>b.classList.remove("pop"),520);fn()});L.appendChild(b);k.E[key]=b;return b};
  const a=el("div","uiAlan");a.innerHTML='<img alt="Alan, el explorador" src="'+urU("alan")+'">';L.appendChild(a);k.E.alan=a;
- const sg=el("div","uiAlan");sg.style.animation="none";sg.innerHTML='<img alt="DinoRun · Inspirado en el libro Huellas: Dinosaurios chilenos de Marité Villablanca" src="'+urU("sign")+'">';L.appendChild(sg);k.E.sign=sg;
+ const sg=el("div","uiLogo");sg.innerHTML='<div class="lgF"><img class="lgI" alt="DinoRun · Inspirado en el libro Huellas: Dinosaurios chilenos de Marité Villablanca" src="'+urU("sign")+'"><i class="lgS"></i><b class="lgK k1">✦</b><b class="lgK k2">✦</b><b class="lgK k3">✧</b><b class="lgK k4">✦</b></div>';L.appendChild(sg);k.E.sign=sg;
  spr("coins_b",go("coins"),"Monedas").appendChild(el("span","uiCoinV","0"));spr("music",go("music"),"Sonido");
  spr("gear",()=>{const g=$("dr2Gear");if(g)g.click()},"Configuración");
  spr("perfil",go("perfil"),"Mi Perfil");spr("tienda",go("tienda"),"Tienda");spr("mis",go("mis"),"Misiones").appendChild(el("span","uiBadge",""));spr("mundos",go("mundos"),"Mundos");spr("rank",go("rank"),"Ranking");
- spr("solo",go("solo"),"Jugar Solo");spr("hist",go("hist"),"Modo Historia");spr("comp",go("comp"),"Competir");
+ let goingSolo=0;spr("solo",()=>{const D=U3.dio;if(D&&D.play&&U3.cur&&U3.cur.name==="home"&&mode==="3d"){if(goingSolo)return;goingSolo=1;const fire=()=>{if(!goingSolo)return;goingSolo=0;clickO(st,'[data-dr="solo"]')};if(!D.play(fire))goingSolo=0;else setTimeout(fire,2400)}else go("solo")()},"Jugar Solo");spr("hist",go("hist"),"Modo Historia");spr("comp",go("comp"),"Competir");
  const sm=(key,cls,fn)=>{const b=btn("uiSm "+cls,"",fn);L.appendChild(b);k.E[key]=b;return b};
- sm("desb","y",()=>clickO($("drLockBox"),"button"));sm("anal","t",()=>{const b=$("drAnBtn");if(b)b.click()});sm("act","g",()=>{const b=$("drUpdBtn");if(b)b.click()});
+ {const hs=btn("uiHsel","<i>🦖</i><span>Cambiar dino</span>",()=>{const D=U3.dio;if(!D||!D.next)return;D.next();const l=Q(hs,"span");l.textContent=D.heroName();hs.classList.add("on");clearTimeout(hs._t);hs._t=setTimeout(()=>{hs.classList.remove("on");l.textContent="Cambiar dino"},2200)},"Elegir qué dino se ve en el inicio");L.appendChild(hs);k.E.hsel=hs}
+  sm("desb","y",()=>clickO($("drLockBox"),"button"));sm("anal","t",()=>{const b=$("drAnBtn");if(b)b.click()});sm("act","g",()=>{const b=$("drUpdBtn");if(b)b.click()});
  const pr=el("div");pr.style.cssText="position:absolute;inset:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)";s.appendChild(pr);k.probe=pr;
  k.heroSlot=a}
 const lbl=e=>e?(e.textContent||"").replace(/^[^\wÁÉÍÓÚáéíóúñÑ¿¡]+/,"").trim():"";
@@ -320,11 +362,11 @@ function homeLayout(k){const S=k.s,W=S.clientWidth,H=S.clientHeight;if(!W||!H)re
  const s=H/RH,ox=(W-RW*s)/2,oy=0;k.geo={s,ox,oy,W,H};placeBg(k,s,ox,oy);
  const P=(e,x,y,w,h)=>{e.style.left=x+"px";e.style.top=y+"px";e.style.width=w+"px";e.style.height=h+"px"},R=n=>{const r=HR[n];return[ox+r[0]*s,oy+r[1]*s,(r[2]-r[0])*s,(r[3]-r[1])*s]},E=k.E,m=Math.max(6,W*.015);
  /* Alan y letrero: en la posición del paisaje, achicados si no caben a lo ancho */
- P(E.alan,...R("alan"));let[x,y,w,h]=R("sign");const mw=W-2*m;if(w>mw){const f=mw/w;x=(W-mw)/2;y+=h*(1-f)*.15;h*=f;w=mw}P(E.sign,x,y,w,h);
+ P(E.alan,...R("alan"));let[x,y,w,h]=R("sign");const mw=W-2*m;if(w>mw){const f=mw/w;x=(W-mw)/2;y+=h*(1-f)*.15;h*=f;w=mw}P(E.sign,x,y,w,h);E.sign.style.fontSize=(h*.085)+"px";
  /* barra superior */
  const top=Math.max(sT+4,oy+40*s);[x,y,w,h]=R("coins");P(E.coins_b,Math.max(sL+m,x),top,w,h);{const cv=E.coins_b.querySelector(".uiCoinV"),n=cv.textContent.length;cv.style.fontSize=(h*.42*Math.min(1,4.4/Math.max(n,1)))+"px"}
  [x,y,w,h]=R("music");P(E.music,Math.min(W-sR-m-w,x),Math.max(sT+2,oy+36*s),w,h);
- [x,y,w,h]=R("gear");P(E.gear,Math.max(sL+m*.7,x),y,w,h);
+ [x,y,w,h]=R("gear");P(E.gear,Math.max(sL+m*.7,x),y,w,h);{const gx=Math.max(sL+m*.7,x);P(E.hsel,gx-4*s,y+h+14*s,w+8*s,86*s);E.hsel.style.fontSize=(86*s*.3)+"px"}
  /* columna derecha */
  for(const n of["perfil","tienda","mis","mundos","rank"]){[x,y,w,h]=R(n);P(E[n],Math.min(W-sR-m*.6-w,x),y,w,h)}
  E.mis.querySelector(".uiBadge").style.fontSize=(h*.17)+"px";
@@ -372,7 +414,7 @@ function u3Frame(){U3.raf=0;const k=U3.cur;if(!k||!U3.R||mode!=="3d")return;cons
  const dt=Math.min(U3.clk.getDelta(),.05),t=U3.clk.elapsedTime,u=U3.mat.uniforms;u.uT.value=t;const home=k.name==="home",sw=home?.0045:.002;
  /* inicio: tu imagen en capas con profundidad + vida 3D (diorama.js); el Alan pintado se oculta y se usa el GLB */
  if(home&&window.DR_DIO&&U3.dio!==false){if(!U3.dio){try{U3.dio=window.DR_DIO(T)}catch(e){console.warn("DIO",e);U3.dio=false}}
-  if(U3.dio){const dd=Math.min(window.devicePixelRatio||1,2);if(R.getPixelRatio()!==dd){R.setPixelRatio(dd);R.setSize(W,H,false)}if(k.E&&k.E.alan&&k.E.alan.style.visibility!=="hidden")k.E.alan.style.visibility="hidden";
+  if(U3.dio){if(U3.dioReset){U3.dioReset=0;try{U3.dio.reset()}catch(e){}}const dd=Math.min(window.devicePixelRatio||1,2);if(R.getPixelRatio()!==dd){R.setPixelRatio(dd);R.setSize(W,H,false)}if(k.E&&k.E.alan&&k.E.alan.style.visibility!=="hidden")k.E.alan.style.visibility="hidden";
    U3.dio.update(t,dt,W,H);U3.dio.render(R,W,H);U3.raf=requestAnimationFrame(u3Frame);return}}
  if(k.E&&k.E.alan&&k.E.alan.style.visibility)k.E.alan.style.visibility="";R.toneMapping=T.NoToneMapping;
  /* cover: misma proporción que el arte; el inicio usa exactamente el encuadre de las piezas */
@@ -386,7 +428,7 @@ function u3Frame(){U3.raf=0;const k=U3.cur;if(!k||!U3.R||mode!=="3d")return;cons
  R.render(U3.sc,U3.cam);U3.raf=requestAnimationFrame(u3Frame)}
 function u3Run(k){if(U3.ok===false)return false;if(!u3Build()){U3.ok=false;document.body.classList.add("ui3dFail");return false}const R=u3Renderer();if(!R){U3.ok=false;document.body.classList.add("ui3dFail");return false}U3.ok=true;
  const slot=Q(k.s,".uiBg");if(R.domElement.parentNode!==slot)slot.insertBefore(R.domElement,slot.firstChild);U3.cur=k;if(!U3.raf){U3.clk.getDelta();U3.raf=requestAnimationFrame(u3Frame)}return true}
-function u3Stop(){if(U3.raf){cancelAnimationFrame(U3.raf);U3.raf=0}if(U3.cur&&U3.cur.E&&U3.cur.E.alan){U3.cur.E.alan.style.translate="";U3.cur.E.alan.style.visibility=""}U3.cur=null}
+function u3Stop(){U3.dioReset=1;if(U3.raf){cancelAnimationFrame(U3.raf);U3.raf=0}if(U3.cur&&U3.cur.E&&U3.cur.E.alan){U3.cur.E.alan.style.translate="";U3.cur.E.alan.style.visibility=""}U3.cur=null}
 
 /* ---------- utilidades de pieles ---------- */
 const vis=e=>!!e&&e.isConnected&&getComputedStyle(e).display!=="none";
@@ -530,7 +572,7 @@ function tick(){if(!isNew()){if(U3.R){u3Stop();u3Dispose()}return}
 let iv=0;function startLoop(){if(iv)return;iv=setInterval(tick,250)}
 function setMode(m){mode=m;try{localStorage.setItem(KEY,m)}catch(e){}if(m==="actual"){delete document.body.dataset.ui;document.body.classList.remove("uiHomeVis");unWin();u3Stop();u3Dispose();if(iv){clearInterval(iv);iv=0}}else{document.body.dataset.ui=m;document.body.classList.remove("ui3dFail");U3.ok=U3.ok===false?null:U3.ok;startLoop();tick()}
  document.querySelectorAll("#uiSelRow button").forEach(b=>b.classList.toggle("on",b.dataset.m===m))}
-window.drSetUIStyle=setMode;window.drUIStyle=()=>mode;
+window.drSetUIStyle=setMode;window.drDioGet=()=>U3.dio;window.drUIStyle=()=>mode;
 addEventListener("resize",()=>{if(isNew())setTimeout(tick,60)});
 
 /* selector en ⚙ (visible sin abrir Avanzado) */

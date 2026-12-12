@@ -82,6 +82,9 @@ rep('"Pieza de colección"]];\nvar PETMAP=','"Pieza de colección"]];\n'+open('/
 def glb(id,path):
     return '\n<script type="application/octet-stream" id="'+id+'">'+base64.b64encode(open(path,'rb').read()).decode()+'</script>'
 s+=glb('drChi_alan','/tmp/dr/glb/f_alan_principal.glb')
+# 13-dic: Alan sobre el Chilesaurio y sobre el Velocirraptor (elegibles en el inicio)
+s+=glb('drHero_chile','/tmp/dr/build/heroes/chile.glb')
+s+=glb('drHero_raptor','/tmp/dr/build/heroes/raptor.glb')
 # 13b (8-dic) los 5 dinosaurios chilenos nuevos (esqueleto y animaciones propias: fuente/dinos)
 for _k,_f in (('tripo','chile'),('stego','stego'),('meshy','arackar'),('atacamatitan','ata'),('gonkoken','gonk')):
     _a=s.index('<script type="application/octet-stream" id="drChi_'+_k+'">');_b=s.index('</script>',_a)
