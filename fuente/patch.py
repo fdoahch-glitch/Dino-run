@@ -294,6 +294,12 @@ if EDITOR:
     rep('<title>','<title>Editor · ',1) if s.count('<title>')==1 else None
 s+='\n<script id="drFixesPCJS">\nwindow.DR_HAND="data:image/webp;base64,'+base64.b64encode(open('/tmp/dr/build/hand_anim.webp','rb').read()).decode()+'";\n'+open('/tmp/dr/build/fixes.js').read()+open('/tmp/dr/build/ajustes.js').read()+open('/tmp/dr/build/mejoras.js').read()+open('/tmp/dr/build/analizador.js').read()+open('/tmp/dr/build/lan.js').read()+_edjs()+'\n</script>\n'
 # 43 (8-dic) interfaz de menús elegible en ⚙: Actual / 3D en vivo / CSS-SVG, a pantalla completa (interfaz.js)
+import os as _os,json as _jj,mimetypes as _mt
+_UR={}
+for _f in sorted(_os.listdir('/tmp/dr/build/ui_ref')):
+    _k,_e=_os.path.splitext(_f);_UR[_k]='data:'+('image/webp' if _e=='.webp' else 'image/png')+';base64,'+base64.b64encode(open('/tmp/dr/build/ui_ref/'+_f,'rb').read()).decode()
+# 43b (9-dic) piezas del inicio de referencia (ui_ref/): paisaje limpio, Alan, letrero y botones recortados
+s+='\n<script id="drUIRef">window.DR_UIREF='+_jj.dumps(_UR)+';</script>\n'
 s+='\n<script id="drInterfazJS">\n'+open('/tmp/dr/build/interfaz.js').read()+'\n</script>\n'
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))
