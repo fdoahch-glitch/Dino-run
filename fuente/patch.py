@@ -83,6 +83,7 @@ def glb(id,path):
     return '\n<script type="application/octet-stream" id="'+id+'">'+base64.b64encode(open(path,'rb').read()).decode()+'</script>'
 s+=glb('drChi_alan','/tmp/dr/glb/f_alan_principal.glb')
 # 13-dic: Alan sobre el Chilesaurio y sobre el Velocirraptor (elegibles en el inicio)
+s+=glb('drHero_alan','/tmp/dr/build/heroes/alan.glb')
 s+=glb('drHero_chile','/tmp/dr/build/heroes/chile.glb')
 s+=glb('drHero_raptor','/tmp/dr/build/heroes/raptor.glb')
 # 13b (8-dic) los 5 dinosaurios chilenos nuevos (esqueleto y animaciones propias: fuente/dinos)

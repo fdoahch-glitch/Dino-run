@@ -819,6 +819,7 @@ window.drFitViewport=fit;
 <script src="js/bloque17.js"></script>
 
 <script src="js/drChi_alan.js"></script>
+<script src="js/drHero_alan.js"></script>
 <script src="js/drHero_chile.js"></script>
 <script src="js/drHero_raptor.js"></script>
 <script src="js/drChi_ptero.js"></script>
@@ -958,9 +959,9 @@ sun.position.set(-2,2.6,3);rim.position.set(3,1.5,-2);fill.position.set(2,.5,3);
 const alan=new T.Group();sceneC.add(alan);
 const LD=window.GLTFLoaderLocal||window.DR_GLTFLoader;
 /* alto en px de la referencia y giro de cada héroe */
-const HEROES={alan:{id:"drChi_alan",h:500,ry:0,name:"Alan"},chile:{id:"drHero_chile",h:400,ry:-1.15,name:"Alan y el Chilesaurio"},raptor:{id:"drHero_raptor",h:430,ry:.6,name:"Alan y el Velocirraptor"}};
+const HEROES={alan:{id:"drHero_alan",alt:"drChi_alan",h:540,ry:0,name:"Alan"},chile:{id:"drHero_chile",h:530,ry:-1.15,name:"Alan y el Chilesaurio"},raptor:{id:"drHero_raptor",h:520,ry:.6,name:"Alan y el Velocirraptor"}};
 const H={};/* cargados: {g(Group),ah,mixer,acts,fore,rz0,ready} */
-function loadHero(n){if(H[n])return H[n];const d=HEROES[n],e=document.getElementById(d.id),o={g:new T.Group,ah:1,ready:false};H[n]=o;o.g.visible=false;alan.add(o.g);if(!e||!LD)return o;
+function loadHero(n){if(H[n])return H[n];const d=HEROES[n],e=document.getElementById(d.id)||(d.alt&&document.getElementById(d.alt)),o={g:new T.Group,ah:1,ready:false};H[n]=o;o.g.visible=false;alan.add(o.g);if(!e||!LD)return o;
  try{const s=atob(e.textContent.trim()),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);
   new LD().parse(a.buffer,"",g=>{const m=g.scene;m.traverse(c=>{if(c.isMesh)c.frustumCulled=false});const b=new T.Box3().setFromObject(m);o.ah=Math.max(b.getSize(new T.Vector3()).y,.01);m.position.y=-b.min.y;o.cx=-(b.min.x+b.max.x)/2;m.position.x=o.cx;o.cz=-(b.min.z+b.max.z)/2;m.position.z=o.cz;
    const holder=new T.Group;holder.add(m);o.g.add(holder);o.holder=holder;o.m=m;
@@ -973,8 +974,15 @@ function loadHero(n){if(H[n])return H[n];const d=HEROES[n],e=document.getElement
     o.acts={ch:A("cheer"),rn:rc?mx.clipAction(rc):null};if(o.acts.ch){o.acts.ch.play();o.acts.ch.timeScale=0;o.acts.ch.time=0}
     if(o.acts.rn){o.acts.rn.play();o.acts.rn.setEffectiveWeight(0);o.acts.rn.timeScale=1.3}
     mx.update(0);o.fore=m.getObjectByName("R_Forearm");o.rz0=o.fore?o.fore.rotation.z:0;o.head=m.getObjectByName("Head")}
+   o.bn=idleBones(n,m);
    o.ready=true;if(cur===n&&!(mode==="run"&&n!=="alan"))o.g.visible=true},e=>console.warn("DIO hero",n,e))}catch(e){console.warn("DIO hero",n,e)}
  return o}
+/* animación de espera procedural sobre los huesos (los GLB de jinete no traen clips) */
+function idleBones(n,m){const L=[],add=(nm,ax,amp,f,ph)=>{const b=m.getObjectByName(nm.replace(/:/g,""));if(b)L.push({b,ax,amp,f,ph:ph||0,base:b.rotation[ax]})};
+ if(n==="alan"){add("Spine01","x",.018,2.1);add("Spine02","x",.02,2.1,.4);add("Head","y",.16,.55);add("Head","x",.05,.9,1)}
+ else if(n==="chile"){add("Spine01","x",.03,2.2);add("Spine02","x",.035,2.2,.4);add("Head","y",.22,.6);add("Head","x",.07,1.1,1);add("L_Upperarm","z",.05,1.4);add("R_Upperarm","z",.05,1.4,2);add("Waist","z",.02,1.1)}
+ else{for(let i=0;i<5;i++)add("tripo::Tail_"+i,"y",.12+.03*i,2.2,-i*.7);add("tripo::Spine_1","x",.025,2.0);add("tripo::Spine_2","x",.03,2.0,.5);add("tripo::Head_0","y",.18,.6);add("tripo::Head_1","x",.08,1.2,1);add("tripo::Head_2","y",.1,.6,.4)}
+ return L}
 let cur="alan",mode="idle",tRun=0,runCb=null,runHero="alan";
 try{const sv=localStorage.getItem("drHomeHero");if(sv&&HEROES[sv])cur=sv}catch(e){}
 function showCur(){for(const k in H)H[k].g.visible=false;const n=(mode==="run")?"alan":cur;const o=loadHero(n);o.g.visible=o.ready}
@@ -987,6 +995,7 @@ function heroUpdate(dt,t){const n=(mode==="run")?"alan":cur,o=H[n];if(!o||!o.rea
   if(mode==="idle"){if(a.ch)a.ch.setEffectiveWeight(1);if(a.rn)a.rn.setEffectiveWeight(0);if(a.ch){a.ch.time=0}o.mixer.update(0);
    if(o.fore)o.fore.rotation.z=o.rz0+(-.5+.3*Math.sin(t*6.2));}
   else{const w=Math.min(1,tRun/.16);if(a.ch)a.ch.setEffectiveWeight(1-w);if(a.rn)a.rn.setEffectiveWeight(w);o.mixer.update(dt)}}
+ if(o.bn&&mode==="idle")for(const q of o.bn)q.b.rotation[q.ax]=q.base+q.amp*Math.sin(t*q.f+q.ph);
  if(o.holder){const br=1+Math.sin(t*2.1)*.006;o.holder.scale.set(1,br,1);
   if(n!=="alan"){o.holder.position.y=Math.sin(t*1.7)*.012;o.holder.rotation.z=Math.sin(t*1.1)*.018}}}
 function setHero(n){if(!HEROES[n])return;cur=n;try{localStorage.setItem("drHomeHero",n)}catch(e){}loadHero(n);showCur()}
@@ -1013,7 +1022,13 @@ function update(t,dt,W,H_){U.uT.value=t;const H$=H_;
  alan.scale.setScalar(k*sc);alan.position.set(ox+372*s+px,H$-990*s+py,0);alan.rotation.y=ry;
  const sh=sc*(n==="alan"?1:1.35);shadow.scale.set(150*s*sh,48*s*sh,1);shadow.position.set(ox+372*s+px,H$-992*s+py,-1);
  PU.uPx.value=3*(window.devicePixelRatio||1);MU.uS.value=s*(window.devicePixelRatio||1);DU.uS.value=s*(window.devicePixelRatio||1)}
-function render(R,W,H_){const ac=R.autoClear;R.autoClear=false;R.clear();R.render(sceneA,camN);R.clearDepth();
+let envOK=false;
+function mkEnv(R){envOK=true;try{const pm=new T.PMREMGenerator(R),sc=new T.Scene,g=new T.SphereGeometry(10,32,16),c=[];const P=g.attributes.position,tp=new T.Color(0xa9d4ff),hz=new T.Color(0xfff2d6),bt=new T.Color(0x56822f),cc=new T.Color;
+ for(let i=0;i<P.count;i++){const y=P.getY(i)/10;cc.copy(y>0?hz.clone().lerp(tp,Math.pow(y,.6)):hz.clone().lerp(bt,Math.min(1,-y*2)));c.push(cc.r,cc.g,cc.b)}
+ g.setAttribute("color",new T.Float32BufferAttribute(c,3));sc.add(new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide})));
+ const sn=new T.Mesh(new T.PlaneGeometry(6,6),new T.MeshBasicMaterial({color:0xfff0c0}));sn.position.set(-5,6,6);sn.scale.setScalar(1);sn.lookAt(0,0,0);sn.material.color.multiplyScalar(6);sc.add(sn);
+ const rt=pm.fromScene(sc,.03);sceneC.environment=rt.texture;sceneC.environmentIntensity=.85;pm.dispose();disp.push(rt);g.dispose()}catch(e){console.warn("DIO env",e)}}
+function render(R,W,H_){if(!envOK)mkEnv(R);const ac=R.autoClear;R.autoClear=false;R.clear();R.render(sceneA,camN);R.clearDepth();
  const tm=R.toneMapping;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.0;R.render(sceneC,camPx);R.toneMapping=tm;R.render(sceneB,camN);R.autoClear=ac}
 function dispose(){for(const d of disp){try{d.dispose()}catch(e){}}sceneC.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const m=o.material;for(const k in m)if(m[k]&&m[k].isTexture)m[k].dispose();m.dispose&&m.dispose()}})}
 return{update,render,dispose,ready:()=>1,alan,setHero,next,hero:()=>cur,heroName:()=>HEROES[cur].name,play,reset,running:()=>mode==="run",HEROES,dbg:{sceneA,sceneB,sceneC}};
