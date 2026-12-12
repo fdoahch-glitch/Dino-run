@@ -298,6 +298,12 @@ import os as _os,json as _jj,mimetypes as _mt
 _UR={}
 for _f in sorted(_os.listdir('/tmp/dr/build/ui_ref')):
     _k,_e=_os.path.splitext(_f);_UR[_k]='data:'+('image/webp' if _e=='.webp' else 'image/png')+';base64,'+base64.b64encode(open('/tmp/dr/build/ui_ref/'+_f,'rb').read()).decode()
+# 43d (12-dic) kit 3D de Blender para las pantallas (ui_kit/: marcos de troncos, letreros, botones fósil, fondo nítido, íconos, fuentes)
+_UK={}
+_MM={'.webp':'image/webp','.png':'image/png','.woff2':'font/woff2'}
+for _f in sorted(_os.listdir('/tmp/dr/build/ui_kit')):
+    _k,_e=_os.path.splitext(_f);_UK[_k]='data:'+_MM.get(_e,'application/octet-stream')+';base64,'+base64.b64encode(open('/tmp/dr/build/ui_kit/'+_f,'rb').read()).decode()
+s+='\n<script id="drUIKit">window.DR_UIKIT='+_jj.dumps(_UK)+';</script>\n'
 # 43b (9-dic) piezas del inicio de referencia (ui_ref/): paisaje limpio, Alan, letrero y botones recortados
 s+='\n<script id="drUIRef">window.DR_UIREF='+_jj.dumps(_UR)+';</script>\n'
 # 43c (12-dic) inicio 3D en vivo = imagen de referencia en capas (ui_ref/bg3,lay,masks2; herramientas en inicio3d/) + agua, cascadas, humo y nubes en vivo + Alan GLB (diorama.js)
