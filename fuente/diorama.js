@@ -19,7 +19,7 @@ const FALLS_PX=[[25,130,428,680],[460,532,400,656],[669,737,412,656]];/* x0,x1,y
 const EYE=[249,841];/* ojo del dinito detrás de la roca */
 const U={uT:{value:0},uMap:{value:tBg},uLay:{value:tLay},uMsk:{value:tMsk},uNz:{value:NZ},uSc:{value:new T.Vector2(1,1)},uOf:{value:new T.Vector2(0,0)},uSway:{value:new T.Vector2(0,0)},uAsp:{value:.5625}};
 const GL="float nz1(vec2 p){return texture2D(uNz,p*.0078125).r;}float vn(vec2 p){return texture2D(uNz,p*.0078125).g;}"+
- "float fb(vec2 p){return texture2D(uNz,p*.0078125).r*.5+texture2D(uNz,p*.01586+.31).g*.27+texture2D(uNz,p*.03203+.67).b*.15+texture2D(uNz,p*.06484+.13).a*.08;}";
+ "float fb2(vec2 p){return texture2D(uNz,p*.0078125).r*.62+texture2D(uNz,p*.01586+.31).g*.38;}float fb(vec2 p){return texture2D(uNz,p*.0078125).r*.5+texture2D(uNz,p*.01586+.31).g*.27+texture2D(uNz,p*.03203+.67).b*.15+texture2D(uNz,p*.06484+.13).a*.08;}";
 const VS="varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}";
 const COMMON="precision highp float;uniform float uT,uAsp;uniform sampler2D uMap,uLay,uMsk,uNz;uniform vec2 uSc,uOf,uSway;varying vec2 vUv;"+GL+
  "vec2 ruv(float k){return vUv*uSc+uOf+uSway*k;}"+
@@ -65,12 +65,12 @@ sceneA.add(quad(mk(
 sceneA.add(quad(mk(
  "void main(){vec2 u=ruv(.5);float a=msk(u).r;if(a<.003)discard;"+
  "vec2 p=u*vec2(40.*uAsp*1.8,40.);vec2 q1=p*vec2(1.,3.)+vec2(uT*.4,uT*.25),q2=p*vec2(2.1,6.)-vec2(uT*.3,-uT*.4);"+
- "float hA=fb(q1)+fb(q2)*.6;float hx=fb(q1+vec2(.4,0.))+fb(q2+vec2(.4,0.))*.6,hz=fb(q1+vec2(0.,.4))+fb(q2+vec2(0.,.4))*.6;"+
+ "float hA=fb2(q1)+fb2(q2)*.6;float hx=fb2(q1+vec2(.4,0.))+fb2(q2+vec2(.4,0.))*.6,hz=fb2(q1+vec2(0.,.4))+fb2(q2+vec2(0.,.4))*.6;"+
  "vec2 n=vec2(hA-hx,hA-hz);float depth=smoothstep(.40,.28,u.y);"+
  "vec3 c=bgc(u+n*.012*(.4+depth));"+
  "float v0=.487;vec2 ur=vec2(u.x+n.x*.03,2.*v0-u.y+n.y*.02);vec3 rf=bgc(ur);float rm=smoothstep(.30,.48,u.y)*.35;c=mix(c,rf,rm*smoothstep(.0,.05,.49-u.y+.02)*.8);"+
  "vec3 tn=vec3(.18,.62,.62);c=mix(c,c*vec3(.92,1.02,1.02)+tn*.04,.5);"+
- "float sp=smoothstep(.80,.97,fb(p*vec2(3.,9.)+n*6.+uT*vec2(.3,.1)));c+=sp*.28*vec3(1.,.95,.8);"+
+ "float sp=smoothstep(.80,.97,fb2(p*vec2(3.,9.)+n*6.+uT*vec2(.3,.1)));c+=sp*.28*vec3(1.,.95,.8);"+
  "float fo=smoothstep(.0,.03,.5-abs(u.x-.12))*smoothstep(.505,.49,u.y);c=mix(c,vec3(.95,.98,1.),fo*.18*fb(vec2(u.x*60.,uT*.8+u.y*30.)));"+
  "gl_FragColor=vec4(c,a);\n#include <colorspace_fragment>\n}"),3));
 
@@ -185,5 +185,5 @@ function update(t,dt,W,H_){U.uT.value=t;const H$=H_;
 function render(R,W,H_){const ac=R.autoClear;R.autoClear=false;R.clear();R.render(sceneA,camN);R.clearDepth();
  const tm=R.toneMapping;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.0;R.render(sceneC,camPx);R.toneMapping=tm;R.render(sceneB,camN);R.autoClear=ac}
 function dispose(){for(const d of disp){try{d.dispose()}catch(e){}}sceneC.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const m=o.material;for(const k in m)if(m[k]&&m[k].isTexture)m[k].dispose();m.dispose&&m.dispose()}})}
-return{update,render,dispose,ready:()=>1,alan,setHero,next,hero:()=>cur,heroName:()=>HEROES[cur].name,play,reset,running:()=>mode==="run",HEROES};
+return{update,render,dispose,ready:()=>1,alan,setHero,next,hero:()=>cur,heroName:()=>HEROES[cur].name,play,reset,running:()=>mode==="run",HEROES,dbg:{sceneA,sceneB,sceneC}};
 };

@@ -49,6 +49,7 @@ const iconURL=i=>{const c=icons()[i];return c?c.toDataURL("image/png"):""};
 function found(){const s=SV();if(!s)return [];if(!Array.isArray(s.fosFound)||s.fosFound.length!==FOS.length)s.fosFound=FOS.map((_,i)=>(s.fosFound&&s.fosFound[i])|0);return s.fosFound}
 function pick(){const F=found();let tot=0;const w=FOS.map((f,i)=>{const v=(1/Math.max(1,f.r))*(F[i]?1:3);tot+=v;return v});let r=Math.random()*tot;for(let i=0;i<w.length;i++){r-=w[i];if(r<=0)return i}return 0}
 window.drFosHas=i=>!!window.DR_MODO_PRUEBA||((found()[i]|0)>0);
+window.drFosCount=i=>found()[i]|0;window.drPieInfo=id=>{const p=PIE.find(x=>x[0]===id);return p?{name:p[1],pts:p[2],fos:PIE_F[id]}:null};
 /* Mi Perfil: "Huellas fósiles" = huellas encontradas en la pista; "Minerales prehistóricos" = piezas minerales que tienes (antes siempre 0) */
 setInterval(()=>{const s=SV();if(!s)return;const F=found(),hi=FOS.findIndex(f=>f.n==="Huella");const tr=hi>=0?(F[hi]|0):0;
  const own=Array.isArray(s.shopOwn)?s.shopOwn:[],IT=window.drShopIT||[];const mi=IT.filter(i=>i[1]==="pie"&&own.indexOf(i[0])>=0&&/Crist|Crisal|Gema|Esquirla|Ámbar|Núcleo|Meteor/i.test(i[2])).length;

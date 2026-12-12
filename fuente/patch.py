@@ -312,5 +312,6 @@ s+='\n<script id="drUIRef">window.DR_UIREF='+_jj.dumps(_UR)+';</script>\n'
 # 43c (12-dic) inicio 3D en vivo = imagen de referencia en capas (ui_ref/bg3,lay,masks2; herramientas en inicio3d/) + agua, cascadas, humo y nubes en vivo + Alan GLB (diorama.js)
 s+='\n<script id="drDioramaJS">\n'+open('/tmp/dr/build/diorama.js').read()+'\n</script>\n'
 s+='\n<script id="drInterfazJS">\n'+open('/tmp/dr/build/interfaz.js').read()+'\n</script>\n'
+s+='\n<script id="drFichasNatJS">\n'+open('/tmp/dr/build/fichas.js').read()+'\n</script>\n'
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))

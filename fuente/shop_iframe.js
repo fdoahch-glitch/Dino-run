@@ -37,3 +37,25 @@ function draw(){$("wc").textContent="🪙 "+fmt(bal("c"));$("wf").textContent="�
 "#nav button.mej{background:linear-gradient(#ffd84b,#e99b16)!important;color:#54230d!important;border-color:#6b3410!important;text-shadow:none!important}"+
 ".tab{background:linear-gradient(#7a5226,#4f3315)!important;border-color:#3a230d!important;box-shadow:inset 0 0 0 3px #a8742f,inset 0 0 30px #0006!important}";
 document.head.appendChild(st)})();
+
+/* 13-dic: la tienda con la paleta y las piezas de la interfaz nueva (troncos, piedra fósil, verde sobre madera) */
+(function(){var UK={};try{UK=parent.DR_UIKIT||{}}catch(e){}
+ if(!UK.k_frame)return;var r=document.documentElement.style;
+ ["k_frame","k_inner","k_btn_green","k_btn_stone","k_btn_orange","k_btn_wood","k_btn_blue","k_tile","k_plaque","bgm"].forEach(function(k){if(UK[k])r.setProperty("--"+k.replace(/_/g,"-"),"url("+UK[k]+")")});
+ try{[["DRLilita","f_lilita","400"],["DRBaloo","f_baloo8","800"],["DRBaloo","f_baloo6","600"]].forEach(function(f){if(UK[f[1]])new FontFace(f[0],"url("+UK[f[1]]+")",{weight:f[2]}).load().then(function(x){document.fonts.add(x)})})}catch(e){}
+ var st=document.createElement("style");st.textContent=
+ "body{background:#1d2a12 var(--bgm) 50% 30%/cover no-repeat!important;font-family:DRBaloo,'Trebuchet MS',system-ui,sans-serif!important}"+
+ "header{background:none!important;border:0!important;box-shadow:none!important}"+
+ ".ttl{font-family:DRLilita,'Trebuchet MS',sans-serif!important;font-weight:400!important;color:#9be84f!important;-webkit-text-stroke:3px #1f3a08;paint-order:stroke fill;text-shadow:0 3px 0 #1f3a08,0 6px 8px #000a!important;letter-spacing:.02em}"+
+ "#x{background:radial-gradient(circle at 35% 30%,#d08d45,#8a4b1a 70%)!important;border:3px solid #4a2209!important;color:#fff!important;box-shadow:inset 0 0 0 2px #e9b05a,0 3px 4px #0008!important}"+
+ ".pill{background:linear-gradient(#4a2a10,#2a1606)!important;border:2px solid #d9a441!important;color:#fff!important;box-shadow:0 2px 3px #0008}"+
+ "#nav button{border-style:solid!important;border-width:0!important;border-radius:0!important;border-image:var(--k-btn-stone) 45% 15.6% fill/15px stretch!important;background:none!important;color:#5a2a06!important;font-family:DRLilita,sans-serif!important;font-weight:400!important;text-shadow:0 1px 0 #fff8!important;box-shadow:none!important;padding:4px 16px 8px!important;min-height:36px;font-size:15px!important;border-image-width:17px!important}"+
+ "#nav button.on{border-image-source:var(--k-btn-green)!important;color:#fff!important;-webkit-text-stroke:1px #1d5a0e;paint-order:stroke fill;text-shadow:0 2px 0 #1d5a0e!important}"+
+ "#nav button.mej{border-image-source:var(--k-btn-orange)!important;color:#fff!important;-webkit-text-stroke:1px #7a3a04;paint-order:stroke fill;text-shadow:0 2px 0 #7a3a04!important}"+
+ ".tab{background:var(--k-inner) center/cover!important;background-clip:padding-box!important;border-style:solid!important;border-color:transparent!important;border-width:15px 13px 13px!important;border-image:var(--k-frame) 24.4% fill/ 16px stretch!important;border-image-slice:24.4%!important;box-shadow:none!important;border-radius:0!important}"+
+ ".buy,.own{border-style:solid!important;border-width:0!important;border-radius:0!important;border-image:var(--k-btn-green) 45% 15.6% fill/11px stretch!important;background:none!important;color:#fff!important;font-family:DRLilita,sans-serif!important;font-weight:400!important;-webkit-text-stroke:1px #1d5a0e;paint-order:stroke fill;text-shadow:0 2px 0 #1d5a0e!important;box-shadow:none!important}"+
+ ".buy:disabled{border-image-source:var(--k-btn-stone)!important;color:#7a5a30!important;-webkit-text-stroke:0;text-shadow:0 1px 0 #fff8!important;filter:saturate(.7)}"+
+ ".own.eq{border-image-source:var(--k-btn-orange)!important;color:#fff!important;-webkit-text-stroke:1px #7a3a04;text-shadow:0 2px 0 #7a3a04!important}"+
+ ".it.sel .img{outline-color:#ffd84b!important;box-shadow:0 0 12px 3px #ffd84bcc!important}"+
+ "#info{background:none!important;border-style:solid!important;border-width:0!important;border-radius:0!important;border-image:var(--k-tile) 30% 15% fill/14px stretch!important;color:#ffe9c4!important;font-family:DRBaloo,sans-serif!important;font-weight:700!important;text-shadow:0 1px 0 #2a1204}";
+ document.head.appendChild(st)})();
