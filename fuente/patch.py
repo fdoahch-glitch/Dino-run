@@ -82,6 +82,9 @@ rep('"Pieza de colección"]];\nvar PETMAP=','"Pieza de colección"]];\n'+open('/
 def glb(id,path):
     return '\n<script type="application/octet-stream" id="'+id+'">'+base64.b64encode(open(path,'rb').read()).decode()+'</script>'
 s+=glb('drChi_alan','/tmp/dr/glb/f_alan_principal.glb')
+# 13-dic: Alan sobre el Chilesaurio y sobre el Velocirraptor (elegibles en el inicio)
+s+=glb('drHero_chile','/tmp/dr/build/heroes/chile.glb')
+s+=glb('drHero_raptor','/tmp/dr/build/heroes/raptor.glb')
 # 13b (8-dic) los 5 dinosaurios chilenos nuevos (esqueleto y animaciones propias: fuente/dinos)
 for _k,_f in (('tripo','chile'),('stego','stego'),('meshy','arackar'),('atacamatitan','ata'),('gonkoken','gonk')):
     _a=s.index('<script type="application/octet-stream" id="drChi_'+_k+'">');_b=s.index('</script>',_a)
@@ -309,5 +312,6 @@ s+='\n<script id="drUIRef">window.DR_UIREF='+_jj.dumps(_UR)+';</script>\n'
 # 43c (12-dic) inicio 3D en vivo = imagen de referencia en capas (ui_ref/bg3,lay,masks2; herramientas en inicio3d/) + agua, cascadas, humo y nubes en vivo + Alan GLB (diorama.js)
 s+='\n<script id="drDioramaJS">\n'+open('/tmp/dr/build/diorama.js').read()+'\n</script>\n'
 s+='\n<script id="drInterfazJS">\n'+open('/tmp/dr/build/interfaz.js').read()+'\n</script>\n'
+s+='\n<script id="drFichasNatJS">\n'+open('/tmp/dr/build/fichas.js').read()+'\n</script>\n'
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))

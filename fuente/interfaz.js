@@ -223,7 +223,6 @@ body[data-ui="3d"]:not(.ui3dFail) .uiKitBg>img{visibility:hidden}
 .kWinP .uiWinWrap{flex:none;display:block;container-type:normal;width:100%}
 .kWinP .uiWin{display:block;margin:0 auto;width:min(100%,calc((100dvh - var(--u)*var(--chrome,92)) * var(--ar)))}
 body[data-ui] #drLevelScreen>.uiSkin{position:absolute!important;inset:0}
-body[data-ui] #drRank #rkSlices>.rkSl:first-child{visibility:hidden}
 .uiRkHead{position:absolute;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;pointer-events:none;gap:0}
 .uiRkHead .kLogo{width:calc(var(--u)*34);margin:0}
 .uiRkHead .kPlq{--ph:calc(var(--u)*14);margin-top:calc(var(--u)*-2.5);min-width:calc(var(--u)*56)}
@@ -284,6 +283,118 @@ body[data-ui] #drLevelScreen>.wBlur,body[data-ui] #drRank #rkBg{filter:none!impo
 body[data-ui] .uiTopLogo{position:absolute;left:50%;top:max(env(safe-area-inset-top),calc(var(--u)*1.5));transform:translateX(-50%);z-index:40;--u:min(1vw,.52dvh);width:calc(var(--u)*36)}
 @media (orientation:landscape) and (min-aspect-ratio:4/3){.uiSkin,body[data-ui] #drCompHub{--u:min(.5vw,.36dvh)}}
 `;document.head.appendChild(cssKit);
+
+/* ---- animaciones del inicio (13-dic): logo con vida, botones que respiran ---- */
+const cssAn=document.createElement("style");cssAn.id="drUIAnimCSS";cssAn.textContent=`
+.uiLogo{position:absolute;pointer-events:none;animation:lgIn 1.15s cubic-bezier(.2,1.4,.4,1) both;transform-origin:50% 62%}
+.uiLogo .lgF{position:absolute;inset:0;animation:lgFloat 4.4s ease-in-out 1.2s infinite;transform-origin:50% 60%}
+.uiLogo .lgI{position:absolute;inset:0;width:100%;height:100%;display:block;transform-origin:50% 70%;animation:lgJelly 6.2s ease-in-out 2.2s infinite;filter:drop-shadow(0 .6em .5em #0005)}
+.uiLogo .lgS{position:absolute;inset:0;overflow:hidden;-webkit-mask:var(--uiSignMask) center/100% 100% no-repeat;mask:var(--uiSignMask) center/100% 100% no-repeat}
+.uiLogo .lgS:after{content:"";position:absolute;top:-10%;bottom:-10%;width:34%;left:-50%;background:linear-gradient(100deg,#fff0 0,#fffb 50%,#fff0 100%);transform:skewX(-16deg);animation:lgShine 5.2s ease-in-out 1.6s infinite}
+.uiLogo .lgK{position:absolute;color:#fff6b8;font-size:2.4em;text-shadow:0 0 .4em #ffe36a,0 0 .9em #ffc928;opacity:0;animation:lgTw 3.1s ease-in-out infinite;line-height:1}
+.uiLogo .k1{left:6%;top:12%}.uiLogo .k2{right:5%;top:6%;animation-delay:-1s;font-size:1.8em}.uiLogo .k3{left:44%;top:-4%;animation-delay:-2s;font-size:1.5em}.uiLogo .k4{right:14%;bottom:18%;animation-delay:-.5s;font-size:1.6em}
+@keyframes lgIn{0%{transform:translateY(-55%) scale(.25) rotate(-10deg);opacity:0}55%{transform:translateY(4%) scale(1.1) rotate(2.5deg);opacity:1}75%{transform:translateY(-1%) scale(.96) rotate(-1deg)}100%{transform:none;opacity:1}}
+@keyframes lgFloat{0%,100%{transform:translateY(0) rotate(-.7deg)}50%{transform:translateY(-2.2%) rotate(.7deg)}}
+@keyframes lgJelly{0%,86%,100%{transform:scale(1,1)}89%{transform:scale(1.06,.93)}92%{transform:scale(.95,1.07)}95%{transform:scale(1.03,.98)}97.5%{transform:scale(.99,1.01)}}
+@keyframes lgShine{0%,55%{left:-50%}85%,100%{left:130%}}
+@keyframes lgTw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}45%{opacity:1;transform:scale(1) rotate(25deg)}70%{opacity:0;transform:scale(.4) rotate(50deg)}}
+.uiSpr>img{animation:spBob 3.6s ease-in-out infinite;animation-delay:calc(var(--i,0)*-.7s);transform-origin:50% 60%}
+.uiSpr[aria-label="Jugar Solo"]>img{animation:spPulse 1.5s ease-in-out infinite;filter:drop-shadow(0 0 .5em #ffd23ccc)}
+.uiSpr[aria-label="Modo Historia"]>img,.uiSpr[aria-label="Competir"]>img{animation-duration:3s}
+.uiSpr.pop>img{animation:spJelly .5s cubic-bezier(.3,1.6,.5,1)!important}
+.uiSpr:active{animation:none}
+@keyframes spBob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2.2%) scale(1.03)}}
+@keyframes spPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes spJelly{0%{transform:scale(1)}30%{transform:scale(1.14,.88)}55%{transform:scale(.92,1.1)}80%{transform:scale(1.04,.98)}100%{transform:scale(1)}}
+.uiSm{animation:spBob 3.4s ease-in-out infinite}
+.uiHsel{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1em;border:0;padding:0;cursor:pointer;color:#fff;font:800 1em/1.05 DRBaloo,'Trebuchet MS',sans-serif;border-radius:22%;background:linear-gradient(#6b3d16cc,#3a1f08cc);box-shadow:0 0 0 .08em #e9b05a,0 .12em .3em #000a;text-shadow:0 1px 0 #000a;touch-action:manipulation}
+.uiHsel i{font-style:normal;font-size:2.1em;animation:spBob 2.6s ease-in-out infinite}
+.uiHsel span{font-size:.46em;max-width:96%;text-align:center;padding:0 .2em}
+.uiHsel.on{background:linear-gradient(#8fe04acc,#2c8216cc)}
+.uiHsel:active{transform:scale(.94)}
+body[data-ui="css"] .uiHsel{display:none}
+.kLogo{animation:lgFloat 4.6s ease-in-out infinite;position:relative}
+.kLogo:after{content:"";position:absolute;inset:0;-webkit-mask:var(--k-logo) center/contain no-repeat;mask:var(--k-logo) center/contain no-repeat;background:linear-gradient(100deg,#fff0 35%,#fffa 50%,#fff0 65%) -160% 0/60% 100% no-repeat;animation:kLgShine 5.8s ease-in-out 1s infinite}
+@keyframes kLgShine{0%,60%{background-position:-160% 0}90%,100%{background-position:260% 0}}
+.kB:not(.s):not(.off){animation:kBreath 3.4s ease-in-out infinite}
+.kB:nth-child(2){animation-delay:-1.1s}.kB:nth-child(3){animation-delay:-2.2s}
+.kB:active,.kBack:active,.kDn:active{animation:none}
+.kBack{animation:kBreath 4s ease-in-out infinite}
+@keyframes kBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+@media(prefers-reduced-motion:reduce){.uiLogo,.uiLogo *,.uiSpr>img,.uiSm,.kLogo,.kLogo:after,.kB,.kBack,.uiHsel i{animation:none!important}}
+/* ---- Perfil: tabla más arriba y dinosaurios mucho más grandes (13-dic) ---- */
+.kPf{margin-top:calc(var(--u)*-6);padding-top:calc(var(--u)*9.5)}
+.pfHead{grid-template-columns:calc(var(--u)*25) minmax(0,1fr);margin-bottom:calc(var(--u)*1.4)}
+.pfName{--th:calc(var(--u)*11)}.pfName .v{font-size:calc(var(--u)*5.6)}
+.pfPen{width:calc(var(--u)*8.4);height:calc(var(--u)*8.4);font-size:calc(var(--u)*4.2)}
+.pfAlan{--bh:calc(var(--u)*11.5);font-size:calc(var(--u)*4.6)}
+.kG2.pfSt{grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--u)*1.2)}
+.pfSt .kTile{--th:calc(var(--u)*11.4);padding:0 calc(var(--u)*1.2);gap:calc(var(--u)*.9)}
+.pfSt .kTile img{height:calc(var(--th)*.66);max-width:calc(var(--u)*7.4)}
+.pfSt .kTile .l{font-size:calc(var(--u)*2.5);line-height:1}
+.pfSt .kTile .v{font-size:calc(var(--u)*5.2)}
+.pfSt .pfCo{grid-column:1/4;justify-self:center;width:46%}
+.pfSec{margin:calc(var(--u)*1.6) 0 calc(var(--u)*.8);font-size:calc(var(--u)*5)}
+.pfDn{grid-template-columns:repeat(6,1fr);gap:calc(var(--u)*1.2) calc(var(--u)*1.4);flex:1;align-content:center}
+.pfDn .kDn{grid-column:span 2}.pfDn .kDn:nth-child(4){grid-column:2/4}.pfDn .kDn:nth-child(5){grid-column:4/6}
+.pfDn .kDn img{transition:transform .2s}.pfDn .kDn:active img{transform:scale(.95)}
+
+
+/* ---- Bitácora, piezas, mascotas, accesorios (13-dic) ---- */
+.kBt{margin-top:calc(var(--u)*-5);padding:calc(var(--u)*9.5) calc(var(--u)*7) calc(var(--u)*6.5);gap:calc(var(--u)*1.2);justify-content:space-between;overflow:hidden}
+.kBt .kSub{font-size:calc(var(--u)*5.2)}
+.kBt .pfDn{flex:none;gap:calc(var(--u)*1.2) calc(var(--u)*1.2)}
+.kDn .bdSt{position:absolute;left:0;right:0;top:56%;text-align:center;font:800 calc(var(--u)*3)/1 DRBaloo,sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none}
+.bfG{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(var(--u)*1.2);flex:none}
+.bfI{position:relative;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.3);border:calc(var(--u)*.5) solid #a0622a;border-radius:calc(var(--u)*2.2);padding:calc(var(--u)*1) calc(var(--u)*.6) calc(var(--u)*.8);background:linear-gradient(#fff0c2,#e6bd68);box-shadow:inset 0 1px 0 #fff9,0 calc(var(--u)*.5) 0 #7a4410;cursor:pointer;touch-action:manipulation}
+.bfI img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
+.bfI span{font:800 calc(var(--u)*2.6)/1 DRBaloo,sans-serif;color:#5a2a06;white-space:nowrap}
+.bfI i{display:none;position:absolute;left:0;right:0;top:22%;text-align:center;font-style:normal;font-size:calc(var(--u)*6);filter:drop-shadow(0 1px 2px #000a)}
+.bfI.lk img{filter:brightness(0) opacity(.5)}.bfI.lk i{display:block}.bfI:active{transform:translateY(2px)}
+.bfFoot{--th:calc(var(--u)*11);width:100%;flex:none;margin-top:calc(var(--u)*.5)}.bfFoot>div{align-items:center}.bfFoot .l{font-size:calc(var(--u)*3.8);text-align:center}
+.bfM{position:absolute;inset:0;z-index:60;background:#000b;display:grid;place-items:center;animation:bfIn .22s ease-out;padding:calc(var(--u)*3)}
+@keyframes bfIn{from{opacity:0}to{opacity:1}}
+.bfCard{width:min(94%,calc(var(--u)*108));flex:none!important;min-height:0;max-height:94%;overflow:auto;align-items:center;text-align:center;gap:calc(var(--u)*1.6);padding:calc(var(--u)*11) calc(var(--u)*15) calc(var(--u)*9);animation:bfPop .3s cubic-bezier(.2,1.5,.4,1)}
+@keyframes bfPop{from{transform:scale(.7)}to{transform:scale(1)}}
+.bfBig{position:relative;width:68%;aspect-ratio:1;max-height:40dvh;display:grid;place-items:center;padding:calc(var(--u)*2);box-sizing:border-box;border-radius:calc(var(--u)*3);background:radial-gradient(#fffbe8,#ecca7c);box-shadow:inset 0 0 0 calc(var(--u)*.8) #a0622a,0 calc(var(--u)*.8) calc(var(--u)*2) #0005}
+.bfBig img{max-width:100%;max-height:100%;object-fit:contain;display:block;filter:drop-shadow(0 calc(var(--u)*.8) calc(var(--u)*1) #0005)}
+.bfBig.lk img{filter:brightness(0) opacity(.45)}.bfBig i{position:absolute;font-style:normal;font-size:calc(var(--u)*16);filter:drop-shadow(0 2px 3px #000a)}
+.bfCard .kSub{font-size:calc(var(--u)*6.6)}.bfCard .kTxt{font-size:calc(var(--u)*4.2)}
+.bfBar{display:flex;gap:calc(var(--u)*2);width:100%;justify-content:center;margin-top:calc(var(--u)*1)}.bfBar .kB{flex:1;--bh:calc(var(--u)*13.5);font-size:calc(var(--u)*5)}
+.kGp{margin-top:calc(var(--u)*-5);padding:calc(var(--u)*9.5) calc(var(--u)*6) calc(var(--u)*6.5);overflow:hidden}
+.kGg{flex:1 1 0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:calc(var(--u)*2);align-content:space-evenly;padding:calc(var(--u)*.6)}
+.kGg::-webkit-scrollbar{display:none}
+.kG{position:relative;border:0;padding:0;margin:0;border-radius:calc(var(--u)*2.6);overflow:hidden;background:#3a1a06;box-shadow:0 calc(var(--u)*.5) calc(var(--u)*1.2) #0006,0 0 0 calc(var(--u)*.55) #6b3512;cursor:pointer;touch-action:manipulation;display:block}
+.kG .kCr{display:block;width:100%;max-width:100%;max-height:none}
+.kG.lk .kCr{filter:grayscale(.85) brightness(.5)}
+.kG .kGl{display:none;position:absolute;left:0;right:0;top:34%;text-align:center;font-style:normal;font-size:calc(var(--u)*9);filter:drop-shadow(0 2px 3px #000)}
+.kG.lk .kGl{display:block}
+.kG .kGq{position:absolute;right:calc(var(--u)*1);top:calc(var(--u)*1);width:calc(var(--u)*6.4);height:calc(var(--u)*6.4);border-radius:50%;display:grid;place-items:center;font:900 calc(var(--u)*4)/1 sans-serif;color:#fff;background:#4f9a14;border:calc(var(--u)*.5) solid #2f5e0a;box-shadow:0 2px 0 #2f5e0a}
+.kG.lk .kGq{display:none}
+.kG .kGe{display:none;position:absolute;left:0;right:0;top:0;text-align:center;font:400 calc(var(--u)*3)/1 DRLilita,sans-serif;color:#fff;background:linear-gradient(#f5a516,#c97a08);padding:calc(var(--u)*.8) 0;text-decoration:none}
+.kG.eq .kGe{display:block}
+.kG:active{transform:scale(.97)}
+
+.wBoard{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;margin-top:calc(var(--u)*-2)}
+.wBoard .uiWinWrap{flex:none;display:block;container-type:normal;width:100%}
+.wBoard .uiWin{display:block;margin:0 auto;border-radius:0;box-shadow:none;width:min(100%,calc((100dvh - var(--u)*58) * var(--ar)))}
+
+/* Ranking (13-dic): sin la imagen de fondo antigua; se conservan las pestañas SOLO / RED LOCAL / ONLINE */
+body[data-ui] #drRank{background:#1d2a12 var(--bgm) 50% 30%/cover no-repeat}
+body[data-ui] #drRank #rkSlices,body[data-ui] #drRank #rkBg{display:none}
+body[data-ui] #drRank .rkTab{border-radius:calc(var(--u)*34);box-shadow:0 calc(var(--u)*4) calc(var(--u)*8) #0008,0 0 0 calc(var(--u)*2) #6b3512}
+body[data-ui] #drRank #rkPanel{background:linear-gradient(#4a1c02,#3a1401);border-radius:calc(var(--u)*8);z-index:1}
+body[data-ui] #drRank #rkBody{top:calc(var(--u)*66)}
+.rkFrame{position:absolute;pointer-events:none;border-style:solid;border-width:0;border-image-source:var(--k-frame);border-image-slice:24.4%;border-image-width:calc(var(--u)*30);border-image-repeat:stretch;z-index:0}
+.rkFrame:before{content:"";position:absolute;inset:calc(var(--u)*8);z-index:-1;background:var(--k-inner) center/cover;border-radius:calc(var(--u)*6)}
+.rkHd{position:absolute;left:0;right:0;top:0;height:calc(var(--u)*64);display:grid;grid-template-columns:calc(var(--u)*94) calc(var(--u)*254) calc(var(--u)*120) calc(var(--u)*155) calc(var(--u)*113);align-items:center;text-align:center;font:400 calc(var(--u)*23)/1 DRLilita,sans-serif;color:#ffe9b8;text-shadow:0 calc(var(--u)*2) 0 #2a0f02;border-bottom:calc(var(--u)*3) solid #a0622a;background:linear-gradient(#6b2f08,#4a1c02);border-radius:calc(var(--u)*8) calc(var(--u)*8) 0 0}
+.rkHd .two{font-size:calc(var(--u)*17);line-height:1.05}
+body[data-ui] #drRank #rkBack{background:none;border-style:solid;border-width:0;border-radius:0;border-image:var(--k-btn-green) 45% 15.6% fill/calc(var(--u)*56) stretch;display:flex;align-items:center;justify-content:center;font:400 calc(var(--u)*50)/1 DRLilita,sans-serif;color:#fff;-webkit-text-stroke:calc(var(--u)*3) #1d5a0e;paint-order:stroke fill;text-shadow:0 calc(var(--u)*3) 0 #1d5a0e}
+body[data-ui] #drRank #rkBack:after{content:"⬅ Volver"}
+body[data-ui] #drRank #rkBack:active{background:none;box-shadow:none;transform:translateY(2px)}
+body[data-ui] #drRank #rkFoot{color:#ffe9b8;font-weight:800;text-shadow:0 1px 2px #000,0 0 4px #000;z-index:2}
+`;document.head.appendChild(cssAn);
+document.documentElement.style.setProperty("--uiSignMask",UR.sign?"url("+urU("sign")+")":"none");
 function kBg(){const d=el("div","uiSvg uiKitBg");d.setAttribute("aria-hidden","true");const im=new Image();im.alt="";im.decoding="async";im.src=ukU("bgm")||urU("bg");d.appendChild(im);return d}
 function kCol(fg){const c=el("div","kCol");fg.appendChild(c);return c}
 function kHdr(back){const h=el("div","kHdr");h.appendChild(back?btn("kBack","",back,"Volver"):el("span"));const l=el("div","kLogo");l.setAttribute("role","img");l.setAttribute("aria-label","DinoRun");h.appendChild(l);h.appendChild(el("span"));return h}
@@ -297,15 +408,16 @@ function homeBuild(k){const H=$("drHome"),st=$("drStage"),go=d=>()=>clickO(st,'[
  const s=el("div","uiSkin");s.dataset.s="home";const bg=el("div","uiBg");bg.appendChild(refBg(false));s.appendChild(bg);
  for(const ev of["pointerdown","pointerup","pointermove","touchstart","touchend"])s.addEventListener(ev,e=>e.stopPropagation());
  const L=el("div","uiHomeR");s.appendChild(L);H.appendChild(s);k.s=s;k.E={};
- const spr=(key,fn,aria)=>{const b=document.createElement("button");b.type="button";b.className="uiSpr";b.setAttribute("aria-label",aria);b.innerHTML='<img alt="" src="'+urU(key)+'">';b.addEventListener("click",e=>{e.stopPropagation();try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}fn()});L.appendChild(b);k.E[key]=b;return b};
+ let sprN=0;const spr=(key,fn,aria)=>{const b=document.createElement("button");b.type="button";b.className="uiSpr";b.setAttribute("aria-label",aria);b.style.setProperty("--i",String(sprN++));b.innerHTML='<img alt="" src="'+urU(key)+'">';b.addEventListener("click",e=>{e.stopPropagation();try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");setTimeout(()=>b.classList.remove("pop"),520);fn()});L.appendChild(b);k.E[key]=b;return b};
  const a=el("div","uiAlan");a.innerHTML='<img alt="Alan, el explorador" src="'+urU("alan")+'">';L.appendChild(a);k.E.alan=a;
- const sg=el("div","uiAlan");sg.style.animation="none";sg.innerHTML='<img alt="DinoRun · Inspirado en el libro Huellas: Dinosaurios chilenos de Marité Villablanca" src="'+urU("sign")+'">';L.appendChild(sg);k.E.sign=sg;
+ const sg=el("div","uiLogo");sg.innerHTML='<div class="lgF"><img class="lgI" alt="DinoRun · Inspirado en el libro Huellas: Dinosaurios chilenos de Marité Villablanca" src="'+urU("sign")+'"><i class="lgS"></i><b class="lgK k1">✦</b><b class="lgK k2">✦</b><b class="lgK k3">✧</b><b class="lgK k4">✦</b></div>';L.appendChild(sg);k.E.sign=sg;
  spr("coins_b",go("coins"),"Monedas").appendChild(el("span","uiCoinV","0"));spr("music",go("music"),"Sonido");
  spr("gear",()=>{const g=$("dr2Gear");if(g)g.click()},"Configuración");
  spr("perfil",go("perfil"),"Mi Perfil");spr("tienda",go("tienda"),"Tienda");spr("mis",go("mis"),"Misiones").appendChild(el("span","uiBadge",""));spr("mundos",go("mundos"),"Mundos");spr("rank",go("rank"),"Ranking");
- spr("solo",go("solo"),"Jugar Solo");spr("hist",go("hist"),"Modo Historia");spr("comp",go("comp"),"Competir");
+ let goingSolo=0;spr("solo",()=>{const D=U3.dio;if(D&&D.play&&U3.cur&&U3.cur.name==="home"&&mode==="3d"){if(goingSolo)return;goingSolo=1;const fire=()=>{if(!goingSolo)return;goingSolo=0;clickO(st,'[data-dr="solo"]')};if(!D.play(fire))goingSolo=0;else setTimeout(fire,2400)}else go("solo")()},"Jugar Solo");spr("hist",go("hist"),"Modo Historia");spr("comp",go("comp"),"Competir");
  const sm=(key,cls,fn)=>{const b=btn("uiSm "+cls,"",fn);L.appendChild(b);k.E[key]=b;return b};
- sm("desb","y",()=>clickO($("drLockBox"),"button"));sm("anal","t",()=>{const b=$("drAnBtn");if(b)b.click()});sm("act","g",()=>{const b=$("drUpdBtn");if(b)b.click()});
+ {const hs=btn("uiHsel","<i>🦖</i><span>Cambiar dino</span>",()=>{const D=U3.dio;if(!D||!D.next)return;D.next();const l=Q(hs,"span");l.textContent=D.heroName();hs.classList.add("on");clearTimeout(hs._t);hs._t=setTimeout(()=>{hs.classList.remove("on");l.textContent="Cambiar dino"},2200)},"Elegir qué dino se ve en el inicio");L.appendChild(hs);k.E.hsel=hs}
+  sm("desb","y",()=>clickO($("drLockBox"),"button"));sm("anal","t",()=>{const b=$("drAnBtn");if(b)b.click()});sm("act","g",()=>{const b=$("drUpdBtn");if(b)b.click()});
  const pr=el("div");pr.style.cssText="position:absolute;inset:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)";s.appendChild(pr);k.probe=pr;
  k.heroSlot=a}
 const lbl=e=>e?(e.textContent||"").replace(/^[^\wÁÉÍÓÚáéíóúñÑ¿¡]+/,"").trim():"";
@@ -320,11 +432,11 @@ function homeLayout(k){const S=k.s,W=S.clientWidth,H=S.clientHeight;if(!W||!H)re
  const s=H/RH,ox=(W-RW*s)/2,oy=0;k.geo={s,ox,oy,W,H};placeBg(k,s,ox,oy);
  const P=(e,x,y,w,h)=>{e.style.left=x+"px";e.style.top=y+"px";e.style.width=w+"px";e.style.height=h+"px"},R=n=>{const r=HR[n];return[ox+r[0]*s,oy+r[1]*s,(r[2]-r[0])*s,(r[3]-r[1])*s]},E=k.E,m=Math.max(6,W*.015);
  /* Alan y letrero: en la posición del paisaje, achicados si no caben a lo ancho */
- P(E.alan,...R("alan"));let[x,y,w,h]=R("sign");const mw=W-2*m;if(w>mw){const f=mw/w;x=(W-mw)/2;y+=h*(1-f)*.15;h*=f;w=mw}P(E.sign,x,y,w,h);
+ P(E.alan,...R("alan"));let[x,y,w,h]=R("sign");const mw=W-2*m;if(w>mw){const f=mw/w;x=(W-mw)/2;y+=h*(1-f)*.15;h*=f;w=mw}P(E.sign,x,y,w,h);E.sign.style.fontSize=(h*.085)+"px";
  /* barra superior */
  const top=Math.max(sT+4,oy+40*s);[x,y,w,h]=R("coins");P(E.coins_b,Math.max(sL+m,x),top,w,h);{const cv=E.coins_b.querySelector(".uiCoinV"),n=cv.textContent.length;cv.style.fontSize=(h*.42*Math.min(1,4.4/Math.max(n,1)))+"px"}
  [x,y,w,h]=R("music");P(E.music,Math.min(W-sR-m-w,x),Math.max(sT+2,oy+36*s),w,h);
- [x,y,w,h]=R("gear");P(E.gear,Math.max(sL+m*.7,x),y,w,h);
+ [x,y,w,h]=R("gear");P(E.gear,Math.max(sL+m*.7,x),y,w,h);{const gx=Math.max(sL+m*.7,x);P(E.hsel,gx-4*s,y+h+14*s,w+8*s,86*s);E.hsel.style.fontSize=(86*s*.3)+"px"}
  /* columna derecha */
  for(const n of["perfil","tienda","mis","mundos","rank"]){[x,y,w,h]=R(n);P(E[n],Math.min(W-sR-m*.6-w,x),y,w,h)}
  E.mis.querySelector(".uiBadge").style.fontSize=(h*.17)+"px";
@@ -372,7 +484,7 @@ function u3Frame(){U3.raf=0;const k=U3.cur;if(!k||!U3.R||mode!=="3d")return;cons
  const dt=Math.min(U3.clk.getDelta(),.05),t=U3.clk.elapsedTime,u=U3.mat.uniforms;u.uT.value=t;const home=k.name==="home",sw=home?.0045:.002;
  /* inicio: tu imagen en capas con profundidad + vida 3D (diorama.js); el Alan pintado se oculta y se usa el GLB */
  if(home&&window.DR_DIO&&U3.dio!==false){if(!U3.dio){try{U3.dio=window.DR_DIO(T)}catch(e){console.warn("DIO",e);U3.dio=false}}
-  if(U3.dio){const dd=Math.min(window.devicePixelRatio||1,2);if(R.getPixelRatio()!==dd){R.setPixelRatio(dd);R.setSize(W,H,false)}if(k.E&&k.E.alan&&k.E.alan.style.visibility!=="hidden")k.E.alan.style.visibility="hidden";
+  if(U3.dio){if(U3.dioReset){U3.dioReset=0;try{U3.dio.reset()}catch(e){}}const dd=Math.min(window.devicePixelRatio||1,2);if(R.getPixelRatio()!==dd){R.setPixelRatio(dd);R.setSize(W,H,false)}if(k.E&&k.E.alan&&k.E.alan.style.visibility!=="hidden")k.E.alan.style.visibility="hidden";
    U3.dio.update(t,dt,W,H);U3.dio.render(R,W,H);U3.raf=requestAnimationFrame(u3Frame);return}}
  if(k.E&&k.E.alan&&k.E.alan.style.visibility)k.E.alan.style.visibility="";R.toneMapping=T.NoToneMapping;
  /* cover: misma proporción que el arte; el inicio usa exactamente el encuadre de las piezas */
@@ -386,7 +498,7 @@ function u3Frame(){U3.raf=0;const k=U3.cur;if(!k||!U3.R||mode!=="3d")return;cons
  R.render(U3.sc,U3.cam);U3.raf=requestAnimationFrame(u3Frame)}
 function u3Run(k){if(U3.ok===false)return false;if(!u3Build()){U3.ok=false;document.body.classList.add("ui3dFail");return false}const R=u3Renderer();if(!R){U3.ok=false;document.body.classList.add("ui3dFail");return false}U3.ok=true;
  const slot=Q(k.s,".uiBg");if(R.domElement.parentNode!==slot)slot.insertBefore(R.domElement,slot.firstChild);U3.cur=k;if(!U3.raf){U3.clk.getDelta();U3.raf=requestAnimationFrame(u3Frame)}return true}
-function u3Stop(){if(U3.raf){cancelAnimationFrame(U3.raf);U3.raf=0}if(U3.cur&&U3.cur.E&&U3.cur.E.alan){U3.cur.E.alan.style.translate="";U3.cur.E.alan.style.visibility=""}U3.cur=null}
+function u3Stop(){U3.dioReset=1;if(U3.raf){cancelAnimationFrame(U3.raf);U3.raf=0}if(U3.cur&&U3.cur.E&&U3.cur.E.alan){U3.cur.E.alan.style.translate="";U3.cur.E.alan.style.visibility=""}U3.cur=null}
 
 /* ---------- utilidades de pieles ---------- */
 const vis=e=>!!e&&e.isConnected&&getComputedStyle(e).display!=="none";
@@ -435,17 +547,69 @@ SK.push({name:"cole",z:9e9,host:aScr("aColeccion"),on:aOn("aColeccion"),
   c.appendChild(L);const tb=$("drTb");if(tb){const t=kB("p","🛒 Tienda",()=>tb.click());t.style.cssText="--bh:calc(var(--u)*15);font-size:calc(var(--u)*6);width:70%";c.appendChild(t)}c.appendChild(el("div","uiPad"));k.L=L},
  sync(k){for(const s of k.L.querySelectorAll("small[data-c]")){const v=cnt(s.dataset.c),t=v?v+" "+s.dataset.w:"";if(s.textContent!==t)s.textContent=t}}});
 
-/* ACCESORIOS / PIEZAS / MASCOTAS / BITÁCORA: el panel original (con sus ✓, candados y números) dentro del marco de troncos */
-function winScreen(name,id,title,sub,back,rect,W,H,foot){SK.push({name,z:9e9,host:aScr(id),on:aOn(id),win:{rect,W,H},
- build(k){const Hh=$(id);const{fg}=skinBase(Hh,name);Hh.classList.add("uiWinS");
-  const c=kCol(fg);c.append(kHdr(()=>clickO(Hh,'.aH[data-h="'+back+'"]')),kPlq(title,sub,sub?20:0));
-  const p=el("div","kPanel kWinP");if(foot)p.style.setProperty("--chrome","108");const ww=el("div","uiWinWrap"),w=el("div","uiWin");ww.appendChild(w);p.appendChild(ww);c.appendChild(p);k.winEl=w;
-  if(foot){const f=el("div","kTile",'<div style="align-items:center"><div class="l" style="font-size:calc(var(--u)*3.8);text-align:center">'+foot+"</div></div>");f.style.cssText="--th:calc(var(--u)*13);width:100%;flex:none";c.appendChild(f)}
-  c.appendChild(el("div","uiPad"))}})}
-winScreen("acc","aAccesorios","Accesorios","Mi colección de explorador","sBack",[5,26.5,90,56],941,1672);
-winScreen("pie","aPiezas","Piezas especiales","Mi colección de explorador","sBack",[3,38.9,94,43.6],941,1672);
-winScreen("mas","aMascotas","Mis mascotas","Mi colección de explorador","sBack",[2.5,34,95,44.5],941,1672);
-winScreen("bita","aBitacora","Bitácora del Paleontólogo","Aquí anotas tus descubrimientos","bBack",[2,27.5,96,60.5],1536,2752,"¡Descubre, colecciona y completa tu bitácora!");
+/* BITÁCORA, ACCESORIOS, PIEZAS y MASCOTAS: pantallas nativas (13-dic). Cada elemento usa su dibujo pintado, a tamaño grande y
+   sin recortes; al tocarlo se abre una ficha con la imagen completa y datos reales. La lógica sigue siendo la del juego. */
+const ORDF=[4,3,2,1,5],NMF=["Chilesaurus","Stegouros","Arackar","Atacamatitán","Gonkoken"];
+const FXI=[10.2,27.0,43.9,60.5,77.2],FYI=[62.9,74.5];
+const FOSX=["Los cráneos permiten estudiar la forma de los dientes, el tamaño de los ojos e incluso las cavidades del cerebro y del oído.",
+ "Los ammonites eran moluscos marinos emparentados con calamares y pulpos. Se extinguieron hace unos 66 millones de años, igual que los dinosaurios no avianos.",
+ "Un hueso se fosiliza cuando los minerales del agua subterránea reemplazan poco a poco su interior hasta volverlo piedra.",
+ "Las huellas son icnofósiles: no son parte del animal sino el rastro de su paso. Muestran su tamaño, cómo caminaba y a qué velocidad.",
+ "El esmalte es la parte más dura del cuerpo, por eso los dientes se conservan muy bien. Su forma (hoja, cono o sierra) indica la dieta.",
+ "En los saurópodos las vértebras eran enormes y tenían cavidades de aire que aligeraban el peso del cuello y la cola.",
+ "Los huevos fósiles permiten saber cómo nacían los dinosaurios y a veces conservan embriones en su interior.",
+ "Una garra era un hueso cubierto de queratina. La queratina casi nunca se fosiliza, por eso suele hallarse solo el hueso interno.",
+ "Los coprolitos son excrementos fosilizados. Al estudiarlos se descubren restos de plantas, huesos o escamas de lo que comió el animal.",
+ "Cuando aparecen varios huesos de un mismo animal juntos se puede reconstruir mejor su esqueleto, como ocurrió con el Chilesaurus."];
+const PETX={m1:"No era un dinosaurio: era un pterosaurio, un reptil volador del Cretácico Tardío.",m2:"Tenía tres cuernos y una gola ósea. Vivió al final del Cretácico en Norteamérica.",m3:"Era del tamaño de un pavo y tenía plumas. Vivió en Asia hace unos 75 millones de años.",m4:"Tenía dos crestas sobre la cabeza. Vivió en el Jurásico Temprano en Norteamérica.",m5:"Fue uno de los primeros dinosaurios descritos (1825). Tenía una espina en lugar de pulgar.",m6:"Tenía placas en el lomo y cuatro púas en la cola. Vivió en el Jurásico Tardío.",m7:"Su cresta hueca le servía para emitir sonidos graves. Vivió en el Cretácico Tardío.",m8:"Tenía el cráneo en forma de cúpula, con hueso muy grueso. Vivió en el Cretácico Tardío.",m9:"Tenía armadura de placas y una maza en la cola. Vivió en el Cretácico Tardío.",m10:"Saurópodo gigante del Jurásico Tardío, de más de 20 m de largo.",m11:"Tenía una gran vela en el lomo y cazaba cerca del agua. Vivió en el Cretácico, en el norte de África.",m12:"Vivió al final del Cretácico en Norteamérica y medía unos 12 m. Tenía una mordida muy potente."};
+const ACCX={a1:"Protegen tus ojos del sol en las expediciones.",a2:"El clásico sombrero de explorador.",a3:"Para correr por cualquier terreno.",a4:"Ropa fresca para la aventura. No se usa junto con la camisa.",a5:"Camisa de explorador. No se usa junto con la polera."};
+const fosIc=(()=>{const C={};return i=>{if(C[i])return C[i];const im=Q($("aBitacora"),".aStage>img");if(!im||!im.complete||!im.naturalWidth)return"";
+ const W=im.naturalWidth,H=im.naturalHeight,x=FXI[i%5]/100*W,y=FYI[(i/5)|0]/100*H,w=.149*W,h=.105*H*.74,c=document.createElement("canvas");c.width=c.height=240;
+ try{c.getContext("2d").drawImage(im,x+w*.06,y+h*.06,w*.88,h*.94,0,0,240,240);return C[i]=c.toDataURL("image/webp",.92)}catch(e){return""}}})();
+const FOSN=()=>window.DR_FOSILES||[];
+/* ventana emergente de una pieza (la imagen se ve completa) */
+function openCard(sk,o){let m=Q(sk,".bfM");if(m)m.remove();m=el("div","bfM");const card=el("div","kPanel bfCard");
+ card.innerHTML='<div class="bfBig'+(o.lock?" lk":"")+'">'+(o.img?'<img alt="" src="'+o.img+'">':"")+(o.lock?'<i>🔒</i>':"")+"</div><div class=\"kSub\">"+o.title+"</div>"+o.lines.map(l=>'<div class="kTxt">'+l+"</div>").join("");
+ const bar=el("div","bfBar");for(const b of(o.btns||[])){const x=kB(b.c||"",b.t,()=>{if(b.f)b.f();if(b.keep)return;m.remove()});bar.appendChild(x)}bar.appendChild(kB("s","Cerrar",()=>m.remove()));card.appendChild(bar);m.appendChild(card);
+ m.addEventListener("click",e=>{if(e.target===m)m.remove()});sk.appendChild(m)}
+SK.push({name:"bita",z:9e9,host:aScr("aBitacora"),on:aOn("aBitacora"),
+ build(k){const H=$("aBitacora");const{fg}=skinBase(H,"bita");H.classList.add("uiFull");
+  const c=kCol(fg);c.append(kHdr(()=>clickO(H,'.aH[data-h="bBack"]')),kPlq("Bitácora del Paleontólogo","Aquí anotas tus descubrimientos",20));
+  const p=el("div","kPanel kBt");c.appendChild(p);
+  p.appendChild(el("div","kSub","Mis Dinosaurios"));const dn=el("div","pfDn");k.dn=[];
+  ORDF.forEach((fi,i)=>{const b=btn("kDn",'<img alt="'+NMF[i]+'" src="'+ukU("th"+i)+'"><span class="bdSt"></span>',()=>clickO(H,'.aH[data-h="bd'+i+'"]'),NMF[i]);dn.appendChild(b);k.dn.push(b)});p.appendChild(dn);
+  p.appendChild(el("div","kSub","Mis Fósiles"));const fg2=el("div","bfG");k.fo=[];
+  FOSN().forEach((f,i)=>{const b=btn("bfI",'<img alt="" src=""><span>'+f.n+"</span><i>🔒</i>",()=>{const has=window.drFosHas?window.drFosHas(i):true,n=window.drFosCount?window.drFosCount(i):0;
+   openCard(k.s,{img:fosIc(i),lock:!has,title:f.n,lines:has?[f.t,FOSX[i]||"",n?"Lo has encontrado "+n+(n===1?" vez":" veces")+" en la pista.":"Desbloqueado por el modo prueba."]:["Aún no lo encuentras.","Búscalo en la pista: los fósiles brillan sobre el camino."]})},f.n);fg2.appendChild(b);k.fo.push(b)});p.appendChild(fg2);
+  c.appendChild(el("div","kTile bfFoot",'<div><div class="l">¡Descubre, colecciona y completa tu bitácora!</div></div>'));c.appendChild(el("div","uiPad"))},
+ sync(k){ORDF.forEach((fi,i)=>{const b=k.dn[i],ok=window.drFichaOK?window.drFichaOK(fi):true,w=window.drFichaWait?Math.ceil(window.drFichaWait(fi)/60):0;b.classList.toggle("lk",!ok);b.classList.toggle("sel",ok);
+   const st=Q(b,".bdSt"),t=ok?"":(w?"⏱ "+w+" min":"🦴 más fósiles");if(st.textContent!==t)st.textContent=t});
+  k.fo.forEach((b,i)=>{const has=window.drFosHas?window.drFosHas(i):true;b.classList.toggle("lk",!has);const im=Q(b,"img");if(!im.dataset.s){const u=fosIc(i);if(u){im.src=u;im.dataset.s="1"}}})}});
+
+function gridScreen(name,id,title,sub,cols,kind){SK.push({name,z:9e9,host:aScr(id),on:aOn(id),
+ build(k){const H=$(id);const{fg}=skinBase(H,name);H.classList.add("uiFull");const c=kCol(fg);c.append(kHdr(()=>clickO(H,'.aH[data-h="sBack"]')),kPlq(title,sub,20));
+  const p=el("div","kPanel kGp");const g=el("div","kGg");g.style.setProperty("--cols",String(cols));p.appendChild(g);c.appendChild(p);c.appendChild(el("div","uiPad"));k.g=g;k.items=[];k.built=false},
+ sync(k){const H=$(id),st=Q(H,".aStage"),im=st&&Q(st,":scope>img");if(!im)return;const ts=st.querySelectorAll(".drT");
+  if(!k.built){if(!ts.length||!im.complete||!im.naturalWidth)return;k.built=true;
+   ts.forEach(t=>{const r=[parseFloat(t.style.left),parseFloat(t.style.top),parseFloat(t.style.width),parseFloat(t.style.height)];const b=btn("kG","",()=>{},t.dataset.id);b.innerHTML="";const cr=crop(im.src,r,"kCr");cr.style.width="100%";b.appendChild(cr);b.appendChild(el("i","kGl","🔒"));b.appendChild(el("b","kGq","✓"));b.appendChild(el("u","kGe","EQUIPADA"));
+    b.onclick=()=>{try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}cardFor(k,t,r,im.src)};k.g.appendChild(b);k.items.push({b,t,r,cr})})}
+  k.items.forEach(x=>{setCrop(x.cr,im.src);const own=x.t.classList.contains("si");x.b.classList.toggle("lk",!own);const eq=[...st.querySelectorAll(".drEqB.on")].some(e=>e.style.left===x.t.style.left&&e.style.top===x.t.style.top);x.b.classList.toggle("eq",eq)})}});
+ /* ficha de cada pieza */
+ function cardFor(k,t,r,src){const id=t.dataset.id,it=(window.drShopIT||[]).find(x=>x[0]===id)||[],own=t.classList.contains("si"),name=it[2]||id;
+  const cr=document.createElement("canvas");const base={img:"",lock:false,title:name,lines:[],btns:[]};
+  /* la imagen del elemento, completa */
+  const imgEl=Q($(k.host?k.host().id:id),".aStage>img");let dataUrl="";
+  if(imgEl&&imgEl.complete&&imgEl.naturalWidth){const W=imgEl.naturalWidth,Hh=imgEl.naturalHeight,sx=r[0]/100*W,sy=r[1]/100*Hh,sw=r[2]/100*W,sh=r[3]/100*Hh;cr.width=Math.round(sw);cr.height=Math.round(sh);try{cr.getContext("2d").drawImage(imgEl,sx,sy,sw,sh,0,0,cr.width,cr.height);dataUrl=cr.toDataURL("image/webp",.92)}catch(e){}}
+  base.img=dataUrl;base.big=1;
+  if(kind==="pie"){const pi=window.drPieInfo&&window.drPieInfo(id);base.title=pi?pi.name:name;base.lines=own?["¡Ya es parte de tu colección!","Se consigue con fósiles en la Tienda o con puntaje en la pista."]:["Cómo conseguirla:","🛒 En la Tienda por "+(pi?pi.fos:it[3])+" 🦴 fósiles","🏆 o haciendo "+(pi?String(pi.pts).replace(/\B(?=(\d{3})+(?!\d))/g,"."):"?")+" puntos en una carrera"];base.lock=!own}
+  else if(kind==="pet"){const eq=[...Q(k.s.parentNode,".aStage").querySelectorAll(".drEqB.on")].some(e=>e.style.left===t.style.left&&e.style.top===t.style.top);base.lines=[PETX[id]||"",own?(eq?"Está equipada: te acompaña en la próxima carrera.":"Equípala para que te acompañe en la carrera."):"Se compra en la Tienda por "+(it[3]||"?")+" monedas 🪙."];base.lock=!own;
+   if(own)base.btns.push({c:eq?"o":"g",t:eq?"Guardar":"Equipar",f:()=>t.click()})}
+  else{const wear=window.drSV&&window.drSV.accEq&&window.drSV.accEq[id];base.lines=[ACCX[id]||"",own?(wear?"Lo llevas puesto: Alan lo luce en el menú.":"Póntelo y Alan lo lucirá en el menú."):"Se compra en la Tienda por "+(it[3]||"?")+" monedas 🪙."];base.lock=!own;
+   if(own)base.btns.push({c:wear?"o":"g",t:wear?"Quitar":"Ponerme",f:()=>t.click()})}
+  openCard(k.s,base)}}
+gridScreen("acc","aAccesorios","Accesorios","Mi colección de explorador",2,"acc");
+gridScreen("pie","aPiezas","Piezas especiales","Mi colección de explorador",3,"pie");
+gridScreen("mas","aMascotas","Mis mascotas","Mi colección de explorador",3,"pet");
 
 /* GAME OVER */
 SK.push({name:"defeat",z:9e9,host:aScr("aDefeat"),on:aOn("aDefeat"),
@@ -496,10 +660,10 @@ SK.push({name:"red",z:24,host:()=>$("drRed"),on:()=>{const e=$("drRed");return!!
   c.appendChild(L);const b3=kB("","⬅ Volver",go("volver"));b3.style.width="60%";c.appendChild(b3);c.appendChild(el("div","uiPad"))}});
 
 /* MUNDOS: la lámina pintada de mundos (con sus candados) dentro del marco, con logo y letrero */
-SK.push({name:"mundos",z:30,host:()=>$("drLevelScreen"),on:()=>{const e=$("drLevelScreen");return!!e&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0},stSel:"#wStage",win:{rect:[0,0,100,100],W:0,H:0},
+SK.push({name:"mundos",z:30,host:()=>$("drLevelScreen"),on:()=>{const e=$("drLevelScreen");return!!e&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0},stSel:"#wStage",feather:1,win:{rect:[0,0,100,100],W:0,H:0},
  build(k){const H=$("drLevelScreen");const{fg}=skinBase(H,"mundos");H.classList.add("uiWinS");
-  const c=kCol(fg);c.append(kHdr(()=>{const b=$("drLevelBack");if(b)b.click()}),kPlq("Elige tu mundo","Selecciona dónde empieza tu aventura",20));
-  const p=el("div","kPanel kWinP");const ww=el("div","uiWinWrap"),w=el("div","uiWin");ww.appendChild(w);p.appendChild(ww);c.appendChild(p);k.winEl=w;c.appendChild(el("div","uiPad"))}});
+  const c=kCol(fg);c.append(kHdr(()=>{const b=$("drLevelBack");if(b)b.click()}),kPlq("Elige tu mundo"));
+  const p=el("div","wBoard");const ww=el("div","uiWinWrap"),w=el("div","uiWin");ww.appendChild(w);p.appendChild(ww);c.appendChild(p);k.winEl=w;c.appendChild(el("div","uiPad"))}});
 
 /* ---------- ventana: coloca el panel original dentro del hueco responsivo ---------- */
 function fitWin(k){const H=k.host(),st=Q(H,k.stSel||".aStage"),w=k.winEl;if(!st||!w)return;const[x,y,ww,hh]=k.win.rect;
@@ -508,8 +672,9 @@ function fitWin(k){const H=k.host(),st=Q(H,k.stSel||".aStage"),w=k.winEl;if(!st|
  const r=w.getBoundingClientRect(),hr=H.getBoundingClientRect(),sw=st.offsetWidth,sh=st.offsetHeight;if(!sw||!sh||!r.width)return;
  const s=r.width/(sw*ww/100),tx=r.left-hr.left-sw*x/100*s,ty=r.top-hr.top-sh*y/100*s;
  const tf="translate("+tx.toFixed(2)+"px,"+ty.toFixed(2)+"px) scale("+s.toFixed(5)+")",cp="inset("+y+"% "+(100-x-ww)+"% "+(100-y-hh)+"% "+x+"% round "+(2.2/s).toFixed(2)+"%)";
- if(st.style.transform!==tf)st.style.transform=tf;if(st.style.clipPath!==cp){st.style.clipPath=cp;st.style.webkitClipPath=cp}}
-function unWin(){for(const k of SK){if(!k.win)continue;const H=k.host(),st=H&&Q(H,k.stSel||".aStage");if(st){st.style.transform="";st.style.clipPath="";st.style.webkitClipPath=""}}}
+ if(k.feather){const mk2="linear-gradient(to bottom,transparent "+y+"%,#000 "+(y+3.5)+"%,#000 "+(y+hh-3.5)+"%,transparent "+(y+hh)+"%)";if(st.style.webkitMaskImage!==mk2){st.style.webkitMaskImage=mk2;st.style.maskImage=mk2}}
+  if(st.style.transform!==tf)st.style.transform=tf;if(st.style.clipPath!==cp){st.style.clipPath=cp;st.style.webkitClipPath=cp}}
+function unWin(){for(const k of SK){if(!k.win)continue;const H=k.host(),st=H&&Q(H,k.stSel||".aStage");if(st){st.style.webkitMaskImage="";st.style.maskImage="";st.style.transform="";st.style.clipPath="";st.style.webkitClipPath=""}}}
 
 /* ---------- ciclo: construir pieles, sincronizar, mover la escena 3D ---------- */
 function ensure(k){if(k.s)return true;const H=k.host();if(!H)return false;try{k.build(k);k.s=Q(H,'.uiSkin[data-s="'+k.name+'"]')}catch(e){console.warn("UI skin",k.name,e);k.s=null;return false}return!!k.s}
@@ -517,20 +682,30 @@ const FLO=["drAnBtn","drLockBox","drAlanBtn"];
 function reserve(k){const H=innerHeight;let need=0;for(const id of FLO){const e=$(id);if(!e||!e.getClientRects().length)continue;const r=e.getBoundingClientRect();if(r.height<4||r.top<H*.6||getComputedStyle(e).visibility==="hidden")continue;const tp=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);if(!tp||!(e===tp||e.contains(tp)))continue;need=Math.max(need,H-r.top+6)}
  const p=Q(k.s,".uiPad");if(!p)return;const fg=Q(k.s,".uiFg"),pb=parseFloat(getComputedStyle(fg).paddingBottom)||0,v=Math.max(0,need-pb)+"px";if(p.style.height!==v)p.style.height=need?v:""}
 function hubLogo(){const h=$("drCompHub");if(h&&!Q(h,":scope>.kLogo")){const l=el("div","kLogo");l.setAttribute("role","img");l.setAttribute("aria-label","DinoRun");h.insertBefore(l,h.firstChild)}
- const r=$("drRank");if(r&&r.style.display!=="none"&&r.clientHeight){let hd=Q(r,":scope>.uiRkHead");if(!hd){hd=el("div","uiRkHead");hd.append(el("div","kLogo"),kPlq("Ranking global"));r.appendChild(hd)}
-  const sl=Q(r,"#rkSlices>.rkSl"),rr=r.getBoundingClientRect();if(sl){const b=sl.getBoundingClientRect(),u=Math.min(innerWidth*.01,innerHeight*.0052,b.height/33);const cs=[b.left-rr.left,b.top-rr.top,b.width,b.height].map(v=>v.toFixed(1)+"px");
-   const st="left:"+cs[0]+";top:"+cs[1]+";width:"+cs[2]+";height:"+cs[3]+";--u:"+u.toFixed(3)+"px;padding-top:"+Math.max(0,Math.min(b.height*.06,8)).toFixed(1)+"px";if(hd.dataset.st!==st){hd.dataset.st=st;hd.style.cssText=st}}}}
+  const r=$("drRank");if(r&&r.style.display!=="none"&&r.clientHeight)rkLayout(r)}
+function rkLayout(r){const st=Q(r,"#rkStage");if(!st)return;const u=parseFloat(st.style.getPropertyValue("--u"))||0;if(!u)return;const H=r.clientHeight;
+  let hd=Q(r,":scope>.uiRkHead");if(!hd){hd=el("div","uiRkHead");hd.append(el("div","kLogo"),kPlq("Ranking global"));r.appendChild(hd)}
+  const fr=Q(st,".rkFrame")||(()=>{const f=el("div","rkFrame");st.insertBefore(f,Q(st,"#rkPanel"));return f})(),pn=Q(st,"#rkPanel");
+  if(pn&&!Q(pn,".rkHd")){const h=el("div","rkHd","<span>POS.</span><span>JUGADOR</span><span>PUNTUACIÓN</span><span>NIVEL</span><span class=\"two\">DINOSAURIO<br>USADO</span>");pn.insertBefore(h,pn.firstChild)}
+  const headH=Math.min(300*u,H*.23),tTop=headH+2*u,tH=161*u,pTop=tTop+tH+26*u,bH=125*u,pBot=H-bH-56*u-6,pH=Math.max(160*u,pBot-pTop);
+  const key=[u.toFixed(4),H].join("|");if(st.dataset.lk===key&&Q(st,".rkTab").style.getPropertyPriority("top")==="important"&&pn.style.getPropertyPriority("top")==="important")return;st.dataset.lk=key;
+  const S=(e,p,v)=>{if(e)e.style.setProperty(p,v,"important")};
+  st.querySelectorAll(".rkTab").forEach(b=>S(b,"top",tTop+"px"));
+  S(pn,"top",pTop+"px");S(pn,"height",pH+"px");
+  S(fr,"left",(40*u)+"px");S(fr,"top",(pTop-12*u)+"px");S(fr,"width",(760*u)+"px");S(fr,"height",(pH+24*u)+"px");
+  S(Q(st,"#rkFoot"),"top",(pBot+10*u)+"px");S(Q(st,"#rkBack"),"top",(pBot+46*u)+"px");
+  const b=headH,uu=Math.min(innerWidth*.01,innerHeight*.0052,b/33),cs="left:"+st.offsetLeft+"px;top:0px;width:"+st.offsetWidth+"px;height:"+b+"px;--u:"+uu.toFixed(3)+"px;padding-top:"+Math.max(0,Math.min(b*.06,8)).toFixed(1)+"px";if(hd.dataset.st!==cs){hd.dataset.st=cs;hd.style.cssText=cs}}
 function tick(){if(!isNew()){if(U3.R){u3Stop();u3Dispose()}return}
  try{hubLogo()}catch(e){}
  const G=window.drGet&&window.drGet();let top=null;
  let homeV=false;for(const k of SK){if(!ensure(k))continue;let on=false;try{on=k.on()}catch(e){}if(k.name==="home")homeV=on;if(!on)continue;if(!top||k.z>=top.z)top=k;try{k.sync&&k.sync(k)}catch(e){}try{reserve(k)}catch(e){}if(k.win)fitWin(k)}
  document.body.classList.toggle("uiHomeVis",homeV);
- if(mode==="3d"&&top&&!(G&&G.state==="play"&&!top)){U3.idle=0;if(U3.cur!==top||!U3.raf)u3Run(top)}
+ if(mode==="3d"&&top&&!(window.drF3Open&&window.drF3Open())&&!(G&&G.state==="play"&&!top)){U3.idle=0;if(U3.cur!==top||!U3.raf)u3Run(top)}
  else if(U3.R){u3Stop();if(++U3.idle>8)u3Dispose()}}
 let iv=0;function startLoop(){if(iv)return;iv=setInterval(tick,250)}
 function setMode(m){mode=m;try{localStorage.setItem(KEY,m)}catch(e){}if(m==="actual"){delete document.body.dataset.ui;document.body.classList.remove("uiHomeVis");unWin();u3Stop();u3Dispose();if(iv){clearInterval(iv);iv=0}}else{document.body.dataset.ui=m;document.body.classList.remove("ui3dFail");U3.ok=U3.ok===false?null:U3.ok;startLoop();tick()}
  document.querySelectorAll("#uiSelRow button").forEach(b=>b.classList.toggle("on",b.dataset.m===m))}
-window.drSetUIStyle=setMode;window.drUIStyle=()=>mode;
+window.drSetUIStyle=setMode;window.drDioGet=()=>U3.dio;window.drBlobURL=blobURL;window.drUIStyle=()=>mode;
 addEventListener("resize",()=>{if(isNew())setTimeout(tick,60)});
 
 /* selector en ⚙ (visible sin abrir Avanzado) */
