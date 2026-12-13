@@ -244,7 +244,10 @@ setInterval(()=>{const d=document.querySelector(".drLoadDescription");if(!d||!d.
 /* Pantallas pintadas a pantalla completa: las franjas de arriba y abajo continúan el color del borde de la propia imagen (sin deformarla ni repetir textos) */
 (function(){const css=document.createElement("style");css.textContent=".aFill{position:absolute;pointer-events:none;background-repeat:no-repeat;background-position:center top;z-index:2;filter:blur(9px) brightness(.9) saturate(1);transform:scale(1.06)}.aScr .aStage,#drHome #drStage{position:relative;z-index:3}";document.head.appendChild(css);
 const ROWS=26;
-function fill(host,st){const im=st.querySelector("img");if(!im||!im.src)return;const r=st.getBoundingClientRect(),H=innerHeight;if(r.width<10||r.height<10)return;
+function fill(host,st){const im=st.querySelector("img");if(!im||!im.src)return;
+ /* ocupar más pantalla sin deformar casi nada: estira hasta +9 % a lo alto y +3 % a lo ancho (sobra menos barra) */
+ {const oh=st.offsetHeight,ow=st.offsetWidth;if(oh>50&&ow>50){const ky=Math.max(1,Math.min(innerHeight/oh,1.09)),kx=1+(ky-1)*.2,t=ky>1.004?'scale('+kx.toFixed(4)+','+ky.toFixed(4)+')':'';if(st.style.transform!==t){st.style.transform=t;st.style.transformOrigin='50% 50%'}}}
+ const r=st.getBoundingClientRect(),H=innerHeight;if(r.width<10||r.height<10)return;
  let t=host.querySelector(":scope>.aFill.t"),b=host.querySelector(":scope>.aFill.b");if(!t){t=document.createElement("div");t.className="aFill t";b=document.createElement("div");b.className="aFill b";host.insertBefore(b,host.firstChild);host.insertBefore(t,host.firstChild)}
  const bg='url("'+im.src+'")',th=Math.max(0,r.top),bh=Math.max(0,H-r.bottom);
  const fk=[Math.round(r.left),Math.round(r.width),Math.round(r.height),Math.round(th),Math.round(bh),im.src.length,im.src.slice(-24)].join("|");if(host._fk===fk&&host.querySelector(":scope>.aFill.t"))return;host._fk=fk;

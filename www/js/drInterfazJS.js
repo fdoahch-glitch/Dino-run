@@ -616,6 +616,7 @@ body[data-ui] .kFoot .kB{filter:drop-shadow(0 calc(var(--u)*1.2) calc(var(--u)*1
 /* multijugador: dinos metidos en el agua, base difuminada */
 body[data-ui] #drRed .cutS .cw{-webkit-mask:linear-gradient(#000 0,#000 54%,#0000 90%);mask:linear-gradient(#000 0,#000 54%,#0000 90%);transform:translateY(7%)}
 body[data-ui] #drRed .cutS:after{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;background:radial-gradient(ellipse 48% 46% at 25% 40%,#9fe6e8aa 0,#9fe6e855 55%,#0000 72%),radial-gradient(ellipse 48% 46% at 75% 40%,#9fe6e8aa 0,#9fe6e855 55%,#0000 72%);pointer-events:none;animation:cutBob 3.6s ease-in-out infinite}
+body[data-ui] .kList .kBig,body[data-ui] .kPanel .kBig{width:calc(100% + var(--u)*3.6)!important}
 `;document.head.appendChild(cssV2);
 
 document.documentElement.style.setProperty("--uiSignMask",UR.sign?"url("+urU("sign")+")":"none");
