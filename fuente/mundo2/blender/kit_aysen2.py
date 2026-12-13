@@ -3,6 +3,7 @@
 # cordillera y nubes. Estilo juguete/plástico (formas redondas, colores vivos) con luz horneada en los
 # colores de vértice (oclusión ambiental + sombra propia del sol + degradado cálido/frío). Sin texturas.
 # Uso:  python kit_aysen2.py <salida_dir>   (bpy 5.0.1 por pip)   → aysen2_kit.glb + aysen2_kit.blend
+import time
 import bpy, bmesh, math, random, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mathutils import Vector, noise
@@ -453,6 +454,20 @@ def cerro(seed, R=60, H=55, peaks=3):
         return mix(g, mix(C['snowS'], C['snow'], sstep(.3, .8, n.dot(SUN))), sn)
     P.col = mc; return [P]
 
+def cerro_roca(seed, R=60, H=55, peaks=3):
+    """Cerro como el de la imagen de referencia: picos rocosos marrón claro con estratos, pie de bosque verde y sin nieve."""
+    P = cerro(seed, R, H, peaks)[0]
+    P.v = [Vector((v.x, v.y, v.z + (noise.noise(Vector((v.x * .17, v.y * .17, seed))) * 3.2 + abs(noise.noise(Vector((v.x * .4, v.y * .4, 2)))) * 1.4) * min(1, max(0, v.z) / (H * .3)))) for v in P.v]
+    def mc(p, n, i):
+        nz = noise.noise(Vector((p.x * .06, p.y * .06, 5))); st = .5 + .5 * math.sin(p.z * .55 + nz * 3)
+        lit = sstep(.0, .95, n.dot(SUN))
+        rock = mix(mix(srgb('#6d5b4c'), srgb('#b09a82'), lit), mix(srgb('#85705d'), srgb('#cdb79c'), lit), st * .6)
+        rock = mix(rock, srgb('#4a3b30'), sstep(.6, .15, n.z) * .7)          # grietas oscuras en lo vertical
+        forest = sstep(H * .3, H * .1, p.z + 6 * nz) * sstep(.1, .6, n.z + .3)
+        fc = mix(srgb('#2f7a34'), srgb('#6bb84a'), sstep(.3, .9, lit))
+        return mix(rock, fc, forest)
+    P.col = mc; return [P]
+
 def nube(seed):
     rnd = random.Random(seed); parts = []
     def cc(p, n, i): return mix(C['cloudS'], C['cloud'], sstep(-.5, .45, n.z))
@@ -609,6 +624,28 @@ def hongo(R=.6, H=.8, c=(0, 0, 0), spots=True):
 
 def hongos():
     return hongo(.65, .85) + hongo(.32, .45, (.75, .35, 0)) + hongo(.22, .3, (-.5, .55, 0))
+
+
+# ---- moneda con cara de dinosaurio (relieve en las dos caras; eje del disco = eje y de Blender) ----
+def moneda():
+    R, T_ = .38, .1
+    def gold(p, n, i): return mix(srgb('#ffc20f'), srgb('#fff29a'), sstep(-.3, .9, abs(n.y)))
+    def rim(p, n, i): return srgb('#c4720a')
+    def rel(p, n, i): return srgb('#8f3f05')
+    def cre(p, n, i): return srgb('#fff1b0')
+    parts = []
+    disc = lathe([(0, T_ / 2), (R * .8, T_ / 2), (R * .8, T_ / 2 - .012), (R * .8, T_ / 2), (R * .96, T_ / 2 + .012), (R, T_ / 2 - .02), (R, -T_ / 2 + .02), (R * .96, -T_ / 2 - .012), (R * .8, -T_ / 2), (0, -T_ / 2)], 14, gold)
+    xform(disc, (0, 0, 0), (math.pi / 2, 0, 0)); parts.append(disc)
+    for side in (-1, 1):   # cada cara mira hacia -y / +y; la cabeza se ve de perfil mirando a la derecha
+        y0 = side * (T_ / 2 + .006); sx = 1 if side < 0 else -1
+        def at(x, z, r, sq=.35, col=rel):
+            b = blob((sx * x, y0, z), (r, r * sq, r), 0, col, amp=0); return b
+        parts += [at(-.02, -.02, .15, .45), at(.1, .09, .1, .5), at(.2, .06, .09, .5),       # cuello, cráneo, hocico
+                  at(-.14, -.12, .07, .5), at(-.22, -.15, .05, .5),                          # cresta
+                  at(.045, .125, .03, .6, cre), at(.2, .0, .035, .6, cre), at(.15, .0, .03, .6, cre)]   # ojo y dientes
+        ring = lathe([(R * .72, 0), (R * .74, .008), (R * .76, 0)], 14, rim); xform(ring, (0, y0 - side * .002, 0), (math.pi / 2, 0, 0)); parts.append(ring)
+    for P in parts: xform(P, (0, 0, 0), (0, 0, 0), (1.35, 1.35, 1.35))
+    return parts
 
 # ---- tótem de piedra con cara de dinosaurio ----
 def stone_col(seed, moss=.72):
@@ -784,14 +821,15 @@ ASSETS = [
     ('obst_tronco', lambda: log_parts(3.6, .5, mush=False, moss=.86), dict(dist=1.5), False), ('obst_roca', lambda: roca(0, 13), dict(dist=1.5), False), ('obst_tocon', lambda: tocon(.62, 1.25), dict(dist=1.5), False),
     ('pista_tramo', pista, dict(dist=3.0, ground=False, rays=(8 if FAST else 24)), False),
     ('pista_tramo_far', lambda: pista(False), dict(dist=3.0, ground=False, rays=(8 if FAST else 24)), False),
-    ('cerro_1', lambda: cerro(1, 60, 58, 3), dict(dist=25, ground=False, rays=(8 if FAST else 24), sunmin=.35), False),
-    ('cerro_2', lambda: cerro(2, 55, 46, 2), dict(dist=25, ground=False, rays=(8 if FAST else 24), sunmin=.35), False),
-    ('cerro_3', lambda: cerro(3, 70, 66, 4), dict(dist=25, ground=False, rays=(8 if FAST else 24), sunmin=.35), False),
+    ('cerro_1', lambda: cerro_roca(1, 60, 58, 3), dict(dist=25, ground=False, rays=(8 if FAST else 24), sunmin=.45), False),
+    ('cerro_2', lambda: cerro_roca(2, 55, 46, 2), dict(dist=25, ground=False, rays=(8 if FAST else 24), sunmin=.45), False),
+    ('cerro_3', lambda: cerro_roca(3, 70, 66, 4), dict(dist=25, ground=False, rays=(8 if FAST else 24), sunmin=.45), False),
     ('flores_1', lambda: flores(1, ('#ff5fa8', '#ff8a2a', '#ffd23a')), dict(dist=1.0), False),
     ('flores_2', lambda: flores(2, ('#ff3f6a', '#ffffff', '#c45cff')), dict(dist=1.0), False),
     ('hojas_tropicales', hojas_tropicales, dict(dist=1.5), False),
     ('hongos', hongos, dict(dist=1.2), False),
     ('totem', totem, dict(dist=2.0), False),
+    ('moneda_dino', moneda, dict(dist=.3, ground=False, sunmin=1.0), False),
     ('nube_1', lambda: nube(1), dict(dist=3, ground=False, sunmin=.6), False), ('nube_2', lambda: nube(7), dict(dist=3, ground=False, sunmin=.6), False),
 ]
 only = [a for a in sys.argv if a.startswith('--only=')]

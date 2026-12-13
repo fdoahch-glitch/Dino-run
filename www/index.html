@@ -1356,7 +1356,7 @@ function plastic(m,rim){/* brillo de juguete: borde luminoso suave + realce espe
 function mats(){const S=(o)=>new T.MeshStandardMaterial(Object.assign({vertexColors:true,roughness:.42,metalness:0,envMapIntensity:.55},o));
  return{prop:plastic(S({}),.22),leaf:plastic(S({roughness:.5,side:T.DoubleSide}),.18),
   ground:new T.MeshLambertMaterial({vertexColors:true}),
-  mtn:new T.MeshLambertMaterial({vertexColors:true,fog:false}),cloud:new T.MeshBasicMaterial({vertexColors:true,fog:false,transparent:true,opacity:.96,depthWrite:false})}}
+  coin:new T.MeshStandardMaterial({vertexColors:true,roughness:.3,metalness:.35,emissive:0xa86a00,envMapIntensity:1.1}),mtn:new T.MeshLambertMaterial({vertexColors:true,fog:false}),cloud:new T.MeshBasicMaterial({vertexColors:true,fog:false,transparent:true,opacity:.96,depthWrite:false})}}
 function shadowTex(){const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d"),g=x.createRadialGradient(32,32,2,32,32,31);
  g.addColorStop(0,"rgba(20,40,10,.55)");g.addColorStop(.6,"rgba(20,40,10,.25)");g.addColorStop(1,"rgba(20,40,10,0)");x.fillStyle=g;x.fillRect(0,0,64,64);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
 function load(){if(loading)return loading;const g=G();if(!g)return Promise.reject("sin juego");T=g.T;
@@ -1394,8 +1394,27 @@ function place(){if(!O)O=new T.Object3D;const dlw=window.drDLW||0;let shk=0;cons
    if(gr.r.sh&&z<FAR+30){const w=gr.r.sh*o.s;O.position.y+=.08;O.rotation.set(0,0,0);O.scale.set(w*1.15,1,w);O.position.x+=.35;O.position.z+=.45;O.updateMatrix();SH.setMatrixAt(shk++,O.matrix)}}
   gr.near.count=c0;gr.near.instanceMatrix.needsUpdate=true;if(gr.far){gr.far.count=c1;gr.far.instanceMatrix.needsUpdate=true}}
  SH.count=shk;SH.instanceMatrix.needsUpdate=true}
+
+/* polvo al correr (solo Aysén 2.0): nubecitas beige que se levantan detrás del jugador, crecen y se desvanecen */
+let DU=null,duI=0,duAcc=0,wasAir=false;
+function dustTex(){const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d"),g=x.createRadialGradient(32,32,2,32,32,31);
+ g.addColorStop(0,"rgba(236,215,178,.95)");g.addColorStop(.5,"rgba(226,203,165,.55)");g.addColorStop(1,"rgba(220,196,158,0)");x.fillStyle=g;x.fillRect(0,0,64,64);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
+function dustEmit(px,n,up){for(let k=0;k<n;k++){const d=DU[duI++%DU.length];d.life=1;d.vx=(Math.random()-.5)*1.6;d.vy=up*(.5+Math.random()*.6);d.vz=-.4-Math.random()*.8;d.sz=.6+Math.random()*.5;
+  d.sp.position.set(px+(Math.random()-.5)*.5,.4,-.7-Math.random()*.4);d.sp.visible=true}}
+function dustStep(ds,dt){if(!DU){const tx=dustTex();DU=[];for(let i=0;i<20;i++){const sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,depthTest:false,opacity:0}));sp.visible=false;sp.renderOrder=4;root.add(sp);DU.push({sp,life:0,vx:0,vy:0,vz:0,sz:1})}}
+ const B=window.drBossAPI,g=G();if(!B||!g)return;const px=B.px(),py=B.py(),air=py>.06;
+ if(g.state==="play"&&!air){duAcc+=dt*13;while(duAcc>=1){duAcc--;dustEmit(px,1,.9)}}
+ if(wasAir&&!air)dustEmit(px,7,1.6);wasAir=air;
+ for(const d of DU){if(d.life<=0)continue;d.life-=dt/.95;if(d.life<=0){d.sp.visible=false;continue}const p=d.sp.position;p.x+=d.vx*dt;p.y+=d.vy*dt;p.z+=d.vz*dt-ds;
+  const a=1-d.life;d.sp.scale.setScalar(d.sz*(1+a*2.4));d.sp.material.opacity=.62*Math.min(1,d.life*2.2)}}
+/* moneda con cara de dinosaurio (solo en Aysén 2.0): mismo objeto y misma colisión, cambia lo que se ve */
+const CO=new WeakMap();
+function skinCoins(g,on){const geo=K&&K.moneda_dino;if(!geo||!g.pools||!g.pools.coin)return;for(const o of g.pools.coin){const m=o.m;if(!m||!m.isMesh)continue;let s=CO.get(m);
+  if(!s){s={g:m.geometry,m:m.material};CO.set(m,s)}
+  if(on){if(m.geometry!==geo){m.geometry=geo;m.material=M2.mats.coin}}else if(m.geometry!==s.g){m.geometry=s.g;m.material=s.m}}}
 /* avance: lo llama scenery(ds) del juego (mismo ds que obstáculos y premios) */
-window.drM2Step=function(ds){if(!M2.on||!M2.ready)return;
+let lastT=0;
+window.drM2Step=function(ds){if(!M2.on||!M2.ready)return;const now=performance.now(),dt=lastT?Math.min(.05,(now-lastT)/1000):.016;lastT=now;try{dustStep(ds,dt)}catch(e){}
  for(const t of tiles){t.position.z-=ds;if(t.position.z<ZMIN)t.position.z+=LOOP}
  for(const gr of groups)for(const o of gr.it){o.z-=ds;if(o.z<ZMIN+4)spawn(gr.r,o,o.z+LOOP)}
  for(const t of clouds)for(const c of t.cs){c.x+=c.v*.016;if(c.x>200)c.x=-200}
@@ -1420,9 +1439,9 @@ function skinObst(on){const g=G();if(!g||!g.pools)return;for(const k in OB){for(
   if(s){s.mesh.visible=on;if(!on)for(const c of o.m.children)if(c!==s.mesh&&c.userData.m2h){c.visible=true;c.userData.m2h=0}}}}}
 function hideObst(g){for(const k in OB)for(const o of g.pools[k]||[]){const s=obst.get(o);if(!s||!o.m.visible)continue;s.mesh.visible=true;
   for(const c of o.m.children)if(c!==s.mesh&&c.visible){c.visible=false;c.userData.m2h=1}}}
-function enforce(g){const want=M2.want&&g.WIN===0&&M2.ready;if(want!==M2.on){M2.on=want;root.visible=want;skinObst(want);
+function enforce(g){const want=M2.want&&g.WIN===0&&M2.ready;if(want!==M2.on){M2.on=want;root.visible=want;skinObst(want);skinCoins(g,want);
   if(!want){for(const [o,v] of hidden)o.visible=v;hidden.clear()}else place()}
- if(!M2.on)return;root.visible=true;hideObst(g);for(const o of g.sc.children){if(o.visible&&cls(o)){if(!hidden.has(o))hidden.set(o,true);o.visible=false}}}
+ if(!M2.on)return;root.visible=true;hideObst(g);skinCoins(g,true);for(const o of g.sc.children){if(o.visible&&cls(o)){if(!hidden.has(o))hidden.set(o,true);o.visible=false}}}
 /* se aplica justo antes de cada dibujo de la escena (después de que el juego mueve todo) */
 let hooked=false;function hook(){const R=window.drR;if(!R||hooked)return;hooked=true;const r0=R.render;
  R.render=function(s,c){try{const g=G();if(g&&s===g.sc){if(M2.want&&!M2.ready)load().catch(e=>console.warn("M2",e));if(M2.ready)enforce(g)}}catch(e){console.warn("M2",e)}return r0.call(this,s,c)}}
