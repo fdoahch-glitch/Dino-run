@@ -42,7 +42,7 @@ document.head.appendChild(st)})();
 (function(){var UK={};try{UK=parent.DR_UIKIT||{}}catch(e){}
  if(!UK.k_frame)return;var r=document.documentElement.style;
  ["k_frame","k_inner","k_btn_green","k_btn_stone","k_btn_orange","k_btn_wood","k_btn_blue","k_tile","k_plaque","bgm"].forEach(function(k){if(UK[k])r.setProperty("--"+k.replace(/_/g,"-"),"url("+UK[k]+")")});
- try{[["DRLilita","f_lilita","400"],["DRBaloo","f_baloo8","800"],["DRBaloo","f_baloo6","600"]].forEach(function(f){if(UK[f[1]])new FontFace(f[0],"url("+UK[f[1]]+")",{weight:f[2]}).load().then(function(x){document.fonts.add(x)})})}catch(e){}
+ try{if(UK.f_lilita){var st0=document.createElement("style");st0.textContent="@font-face{font-family:DRLilita;font-weight:400;src:url("+UK.f_lilita+");size-adjust:86%}";document.head.appendChild(st0)}[["DRBaloo","f_baloo8","800"],["DRBaloo","f_baloo6","600"]].forEach(function(f){if(UK[f[1]])new FontFace(f[0],"url("+UK[f[1]]+")",{weight:f[2]}).load().then(function(x){document.fonts.add(x)})})}catch(e){}
  var st=document.createElement("style");st.textContent=
  "body{background:#1d2a12 var(--bgm) 50% 30%/cover no-repeat!important;font-family:DRBaloo,'Trebuchet MS',system-ui,sans-serif!important}"+
  "header{background:none!important;border:0!important;box-shadow:none!important}"+

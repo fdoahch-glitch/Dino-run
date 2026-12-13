@@ -72,8 +72,8 @@ const css=document.createElement("style");css.textContent=`
 #drF3 .uiFg{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;padding:max(env(safe-area-inset-top),calc(var(--u)*2.5)) max(env(safe-area-inset-right),calc(var(--u)*3)) max(env(safe-area-inset-bottom),calc(var(--u)*3)) max(env(safe-area-inset-left),calc(var(--u)*3))}
 @media (orientation:landscape) and (min-aspect-ratio:4/3){#drF3{--u:min(.5vw,.36dvh)}}
 .f3Col{position:relative;width:100%;max-width:calc(var(--u)*118);flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.6)}
-.f3P{flex:1 1 0;min-height:0;width:100%;display:flex;flex-direction:column;gap:calc(var(--u)*1.6);padding:0;margin:0}
-.f3View{position:relative;flex:1 1 0;min-height:calc(var(--u)*50);border-radius:calc(var(--u)*3);overflow:hidden;background:radial-gradient(120% 90% at 50% 100%,#e8f6c4 0,#9ed3e8 55%,#5fb4e6 100%);box-shadow:inset 0 0 0 calc(var(--u)*.7) #6b3512,inset 0 0 calc(var(--u)*5) #0006;touch-action:none}
+.f3P{flex:1 1 0;min-height:0;width:100%;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:calc(var(--u)*1.6);padding:0;margin:0}
+.f3View{position:relative;flex:none;height:clamp(260px,56dvh,720px);border-radius:calc(var(--u)*3);overflow:hidden;background:radial-gradient(120% 90% at 50% 100%,#e8f6c4 0,#9ed3e8 55%,#5fb4e6 100%);box-shadow:inset 0 0 0 calc(var(--u)*.7) #6b3512,inset 0 0 calc(var(--u)*5) #0006;touch-action:none}
 .f3View canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .f3Load{position:absolute;inset:0;display:grid;place-items:center;font:400 calc(var(--u)*5)/1 DRLilita,sans-serif;color:#5a2a06;text-shadow:0 1px 0 #fff8;pointer-events:none}
 .f3Hint{position:absolute;left:0;right:0;bottom:calc(var(--u)*1);text-align:center;font:700 calc(var(--u)*2.8)/1 DRBaloo,sans-serif;color:#fff;text-shadow:0 1px 2px #000b;pointer-events:none;opacity:.9}
@@ -93,14 +93,14 @@ const css=document.createElement("style");css.textContent=`
 .f3Fc ul{margin:0;padding-left:calc(var(--u)*4)}.f3Fc li{margin:calc(var(--u)*.6) 0}
 .f3Src{margin-top:calc(var(--u)*1.4);font:600 calc(var(--u)*2.8)/1.2 DRBaloo,sans-serif;color:#7a5a30;text-align:right}
 .f3Info{flex:none;overflow:visible;border-radius:calc(var(--u)*3);background:#fff3d8f0;box-shadow:inset 0 0 0 calc(var(--u)*.6) #a0622a,inset 0 0 calc(var(--u)*4) #a0622a55;padding:calc(var(--u)*2) calc(var(--u)*2.4);color:#4a2306;display:flex;flex-direction:column;gap:calc(var(--u)*1.4)}
-.f3G{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.2)}
+.f3G{display:grid;grid-template-columns:1fr;gap:calc(var(--u)*1.2)}
 .f3T{display:flex;gap:calc(var(--u)*1.4);align-items:flex-start;padding:calc(var(--u)*1.2) calc(var(--u)*1.6);border-radius:calc(var(--u)*2);background:#ffe9a8;box-shadow:inset 0 0 0 calc(var(--u)*.45) #d9a441;min-width:0}
 .f3T i{font-style:normal;font-size:calc(var(--u)*5);line-height:1;flex:none}
-.f3T b{display:block;font:400 calc(var(--u)*3.2)/1.1 DRLilita,sans-serif;color:#9a4a08}
-.f3T span{display:block;font:700 calc(var(--u)*3.15)/1.18 DRBaloo,sans-serif;color:#4a2306}
-.f3Info .f3Fc{margin:0;padding:calc(var(--u)*1.2) calc(var(--u)*2.2);font-size:calc(var(--u)*3.15)}
-.f3Info .f3Fc h5{font-size:calc(var(--u)*3.4);margin:0 0 calc(var(--u)*.4)}
-.f3Info .f3Fc li{margin:calc(var(--u)*.3) 0;font:700 calc(var(--u)*3.1)/1.2 DRBaloo,sans-serif}
+.f3T b{display:block;font:400 calc(var(--u)*3.8)/1.1 DRLilita,sans-serif;color:#9a4a08}
+.f3T span{display:block;font:700 calc(var(--u)*3.7)/1.22 DRBaloo,sans-serif;color:#4a2306}
+.f3Info .f3Fc{margin:0;padding:calc(var(--u)*1.6) calc(var(--u)*2.4);font-size:calc(var(--u)*3.6)}
+.f3Info .f3Fc h5{font-size:calc(var(--u)*4.4);margin:0 0 calc(var(--u)*.4)}
+.f3Info .f3Fc li{margin:calc(var(--u)*.5) 0;font:700 calc(var(--u)*3.6)/1.25 DRBaloo,sans-serif}
 .f3Info .f3Src{margin:0;font-size:calc(var(--u)*2.5)}
 .f3Ctl button{--bh:calc(var(--u)*11)!important;font-size:calc(var(--u)*3.2)!important}
 .f3Ctl button i{font-size:calc(var(--u)*4.4)!important}
@@ -131,7 +131,7 @@ function ensureGL(){if(R)return true;const t=T();if(!t)return false;try{R=new t.
  const gr=new t.Mesh(new t.CylinderGeometry(1.2,1.2,.012,56),new t.MeshStandardMaterial({color:0x7fb84a,roughness:1}));gr.position.y=.004;ped.add(gr);scn.add(ped);
  grp=new t.Group();scn.add(grp);return true}
 function size(){if(!R||!cv)return;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const d=Math.min(window.devicePixelRatio||1,2.5);if(R.getPixelRatio()!==d)R.setPixelRatio(d);const s=R.getSize(new (T().Vector2)());if(Math.abs(s.x-w)>1||Math.abs(s.y-h)>1)R.setSize(w,h,false);
- cam.aspect=w/h;const ft=Math.tan(cam.fov*Math.PI/360),oo=MC[cur],hh=oo?oo.H:1.2,dist=Math.max(2.8,1.02/(ft*cam.aspect),(hh*1.18+.3)/(2*ft));cam.position.set(0,hh*.5+.3,dist);cam.lookAt(0,hh*.3,0);cam.updateProjectionMatrix()}
+ cam.aspect=w/h;const ft=Math.tan(cam.fov*Math.PI/360),oo=MC[cur],hh=oo?oo.H:1.2,dist=Math.max(2.8,1.12/(ft*cam.aspect),(hh*(cur===2||cur===1?1.42:1.22)+.4)/(2*ft));cam.position.set(0,hh*.5+.3,dist);cam.lookAt(0,hh*.3,0);cam.updateProjectionMatrix()}
 function setMode(m){mode=m;const o=MC[cur];if(!o)return;const A=o.A,run=A.Run,idle=A.Idle;o._tw=m==="walk"?.42:1;
  root.querySelectorAll(".f3Ctl button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));const hint=root.querySelector(".f3Hint");if(hint)hint.textContent=m==="spin"?"Girando · arrastra para moverlo":"Arrastra para girarlo · toca para saltar"}
 function frame(){raf=0;if(!root||!root.classList.contains("on")||!R)return;raf=requestAnimationFrame(frame);const dt=Math.min(clk.getDelta(),.05),o=MC[cur];size();
@@ -162,8 +162,8 @@ function fill(fi){const d=D[fi],B=window.drBlobURL||(x=>x),UK=window.DR_UIKIT||{
   '<div class="kPlq" style="--ph:calc(var(--u)*17);--fs:'+Math.min(7.4,120/Math.max(d.n.length,1)).toFixed(2)+'"><div class="kT">'+d.n+'</div><small>'+d.sci+'</small></div>'+
   '<div class="f3P"><div class="f3View"><canvas></canvas><div class="f3Load">Cargando…</div><div class="f3Hint"></div>'+
   '<div class="f3Ctl">'+MODES.map(m=>'<button type="button" data-m="'+m[0]+'"><i>'+m[1]+'</i>'+m[2]+'</button>').join("")+'</div></div>'+
-  '<div class="f3Info"><div class="f3G">'+[["📏","Tamaño",SH[fi].len],["⏳","Cuándo vivió",SH[fi].age],["📍","Dónde",SH[fi].place],["🌿","Alimentación",SH[fi].diet],["🦴","Grupo",SH[fi].grp],["🔎","Descubrimiento",SH[fi].disc]].map(r=>'<div class="f3T"><i>'+r[0]+'</i><div><b>'+r[1]+'</b><span>'+r[2]+'</span></div></div>').join("")+'</div>'+
-  '<div class="f3Fc"><h5>Datos curiosos</h5><ul>'+SH[fi].facts.map(f=>"<li>"+f+"</li>").join("")+'</ul></div><div class="f3Src">Fuente: '+d.src+'</div></div></div>'+
+  '<div class="f3Info"><div class="f3G">'+[["📖","Significado del nombre",d.mean],["🦴","Grupo",d.grp],["📏","Tamaño",d.len],["⏳","Cuándo vivió",d.age],["📍","Dónde vivió",d.place],["🌿","Alimentación",d.diet],["🔎","Descubrimiento",d.disc]].map(r=>'<div class="f3T"><i>'+r[0]+'</i><div><b>'+r[1]+'</b><span>'+r[2]+'</span></div></div>').join("")+'</div>'+
+  '<div class="f3Fc"><h5>Datos curiosos</h5><ul>'+d.facts.map(f=>"<li>"+f+"</li>").join("")+'</ul></div><div class="f3Src">Fuente: '+d.src+'</div></div></div>'+
   '<div class="f3Nav">'+ORDER.map(k=>'<button type="button" data-f="'+k+'" class="'+(k===fi?"cur ":"")+(ok(k)?"":"lk")+'" aria-label="'+D[k].n+'"><img alt="'+D[k].n+'" src="'+B(UK[TH[k]]||"")+'"></button>').join("")+'</div>'+
   '</div></div>';
  cv=root.querySelector("canvas");
