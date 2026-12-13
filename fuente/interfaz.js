@@ -640,6 +640,20 @@ body[data-ui] #dr2Settings .dr2Actions button,body[data-ui] #dr2QualityTest{widt
 body[data-ui] #dr2Settings .dr2Actions button *{color:#fff!important;-webkit-text-stroke:0}
 body[data-ui] #dr2Settings input[type=checkbox]{accent-color:#2f8a14}
 body[data-ui] #dr2Settings button:not(.dr2Close):not([data-drq]):not([data-m]):not(#drAdvBtn):not(#drUpdBtn2):not(#drUSm):not(#drUSp):not(#drUSr){border:0!important;border-style:solid!important;border-width:0!important;border-image-source:var(--k-btn-green)!important;border-image-slice:45% 15.6% fill!important;border-image-width:22px!important;border-image-repeat:stretch!important;background:none!important;border-radius:0!important;box-shadow:none!important;min-height:48px;width:100%;padding:10px 10px 12px!important;margin:5px 0;font:400 16px/1.05 DRLilita,sans-serif!important;color:#fff!important;-webkit-text-stroke:3px #0b2a05;paint-order:stroke fill;text-shadow:0 2px 0 #0b2a05!important;white-space:normal;filter:drop-shadow(0 3px 3px #0008)}
+
+/* ===== ronda 19-dic: estadísticas del perfil más grandes (dinos intactos) ===== */
+body[data-ui] .pfCol .kLogo{width:calc(var(--u)*50)!important}
+body[data-ui] .pfSt{gap:calc(var(--u)*1.6) calc(var(--u)*1.2)!important}
+body[data-ui] .pfSt .kTile{--th:min(calc(var(--u)*16.5),7.4dvh)!important;min-height:var(--th)!important;padding:0 calc(var(--u)*1)!important;gap:calc(var(--u)*.8)!important}
+body[data-ui] .pfSt .kTile img{max-width:calc(var(--u)*8.4)!important;height:calc(var(--th)*.66)!important}
+body[data-ui] .pfSt .kTile>div{min-width:0;flex:1}
+body[data-ui] .pfSt .kTile .l{font-size:calc(var(--u)*2.9)!important;line-height:1.02!important;white-space:normal!important;letter-spacing:-.02em!important}
+body[data-ui] .pfSt .kTile .v{font-size:calc(var(--u)*6.4)!important;line-height:1!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
+body[data-ui] .pfSt .kTile .v[data-n="5"]{font-size:calc(var(--u)*5.4)!important}
+body[data-ui] .pfSt .kTile .v[data-n="6"]{font-size:calc(var(--u)*4.5)!important}
+body[data-ui] .pfSt .kTile .v[data-n="7"]{font-size:calc(var(--u)*3.9)!important}
+body[data-ui] .pfSt .pfCo{width:64%!important}
+body[data-ui] .pfSt .pfCo .v{font-size:calc(var(--u)*7)!important}
 `;document.head.appendChild(cssV2);
 
 document.documentElement.style.setProperty("--uiSignMask",UR.sign?"url("+urU("sign")+")":"none");
@@ -794,7 +808,7 @@ SK.push({name:"perfil",z:9e9,host:aScr("aPerfil"),on:aOn("aPerfil"),
   const f=el("div","kFoot kG2");f.append(kB("",kI("ic_col")+"Colección",go("cole")),kB("s",kI("ic_bita")+"Bitácora",go("bita")));c.appendChild(f);c.appendChild(el("div","uiPad"));
   k.v={nm:Q(nt,".v"),st,al}},
  sync(k){const H=$("aPerfil"),g=t=>((Q(H,'.aT[data-t="'+t+'"]')||{}).textContent||"").trim();const n=g("name")||"Jugador";if(k.v.nm.textContent!==n)k.v.nm.textContent=n;
-  for(const x of PF){const e=Q(k.v.st,'[data-k="'+x[0]+'"]'),y=g(x[0])||"0";if(e.textContent!==y)e.textContent=y}
+  for(const x of PF){const e=Q(k.v.st,'[data-k="'+x[0]+'"]'),y=g(x[0])||"0";if(e.textContent!==y){e.textContent=y;e.setAttribute("data-n",String(Math.min(7,y.length)))}}
   const lk=H.querySelectorAll(".aV"),sl=H.querySelectorAll(".aSel");k.dn.forEach((b,i)=>{b.classList.toggle("lk",!!lk[i]&&lk[i].classList.contains("on"));b.classList.toggle("sel",!!sl[i]&&sl[i].classList.contains("on"))});
   const a=$("drAlanBtn"),t=a&&/✓/.test(a.textContent)?"✓ Corres con Alan":"🏃 Correr con Alan";if(k.v.al.textContent!==t)k.v.al.textContent=t}});
 
