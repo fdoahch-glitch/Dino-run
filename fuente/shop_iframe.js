@@ -59,3 +59,15 @@ document.head.appendChild(st)})();
  ".it.sel .img{outline-color:#ffd84b!important;box-shadow:0 0 12px 3px #ffd84bcc!important}"+
  "#info{background:none!important;border-style:solid!important;border-width:0!important;border-radius:0!important;border-image:var(--k-tile) 30% 15% fill/14px stretch!important;color:#ffe9c4!important;font-family:DRBaloo,sans-serif!important;font-weight:700!important;text-shadow:0 1px 0 #2a1204}";
  document.head.appendChild(st)})();
+
+/* Aspectos: cada tarjeta muestra su nombre y qué hace (cambia el COLOR de tu dinosaurio en la carrera) */
+(function(){
+ var st=document.createElement("style");st.textContent=".skN{position:absolute;left:0;right:0;bottom:5%;text-align:center;font:400 13px/1.05 DRLilita,sans-serif;color:#fff;-webkit-text-stroke:1.4px #0009;paint-order:stroke fill;text-shadow:0 2px 0 #0007;pointer-events:none}.img{position:relative}.skHd{grid-column:1/-1;text-align:center;font:700 12px/1.25 DRBaloo,sans-serif;color:#5a2a06;padding:2px 6px 4px}";
+ document.head.appendChild(st);
+ function fix(){try{var P=parent,S=P.drSkins?P.drSkins():[],g=document.getElementById("gw");if(!g)return;
+  var cs=g.querySelectorAll('.it[id^="i_k"]');if(!cs.length)return;
+  cs.forEach(function(c){if(c.dataset.sk)return;c.dataset.sk=1;var s=S[+c.id.slice(3)],im=c.querySelector(".img");if(!s||!im)return;
+   var b=document.createElement("b");b.className="skN";b.textContent=s.n;im.appendChild(b);var u=c.querySelector("button.buy:not([disabled])");if(u&&/USAR/.test(u.textContent))u.textContent="USAR COLOR"});
+ }catch(e){}}
+ setInterval(fix,500);
+})();

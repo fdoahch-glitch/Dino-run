@@ -127,7 +127,7 @@ sun.position.set(-2,2.6,3);rim.position.set(3,1.5,-2);fill.position.set(2,.5,3);
 const alan=new T.Group();sceneC.add(alan);
 const LD=window.GLTFLoaderLocal||window.DR_GLTFLoader;
 /* alto en px de la referencia y giro de cada héroe */
-const HEROES={alan:{id:"drHero_alan",alt:"drChi_alan",h:540,ry:0,name:"Alan"},chile:{id:"drHero_chile",h:530,ry:-1.15,name:"Alan y el Chilesaurio"},raptor:{id:"drHero_raptor",h:520,ry:.6,name:"Alan y el Velocirraptor"}};
+const HEROES={alan:{id:"drHero_alan",alt:"drChi_alan",h:540,ry:0,name:"Alan"},raptor:{id:"drHero_raptor",h:410,ry:.3,dx:-62,name:"Alan y el Velocirraptor"}};
 const H={};/* cargados: {g(Group),ah,mixer,acts,fore,rz0,ready} */
 function loadHero(n){if(H[n])return H[n];const d=HEROES[n],e=document.getElementById(d.id)||(d.alt&&document.getElementById(d.alt)),o={g:new T.Group,ah:1,ready:false};H[n]=o;o.g.visible=false;alan.add(o.g);if(!e||!LD)return o;
  try{const s=atob(e.textContent.trim()),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);
@@ -160,10 +160,11 @@ const shc=document.createElement("canvas");shc.width=shc.height=64;{const x=shc.
 const shT=keep(new T.CanvasTexture(shc)),shadow=new T.Mesh(keep(new T.PlaneGeometry(1,1)),keep(new T.MeshBasicMaterial({map:shT,transparent:true,depthWrite:false})));shadow.renderOrder=-1;sceneC.add(shadow);
 function heroUpdate(dt,t){const n=(mode==="run")?"alan":cur,o=H[n];if(!o||!o.ready)return;
  if(n==="alan"&&o.mixer){const a=o.acts;
-  if(mode==="idle"){if(a.ch)a.ch.setEffectiveWeight(1);if(a.rn)a.rn.setEffectiveWeight(0);if(a.ch){a.ch.time=0}o.mixer.update(0);
-   if(o.fore)o.fore.rotation.z=o.rz0+(-.5+.3*Math.sin(t*6.2));}
+  if(mode==="idle"){const cyc=t%11,tg=(cyc>4.3&&cyc<9.3)?1:0;o.rw=(o.rw||0)+(tg-(o.rw||0))*Math.min(1,dt*3.5);const rw=o.rw;
+   if(a.ch)a.ch.setEffectiveWeight(1-rw);if(a.rn){a.rn.setEffectiveWeight(rw);a.rn.timeScale=1.55}o.mixer.update(dt);
+   if(o.fore&&rw<.98)o.fore.rotation.z=o.fore.rotation.z*rw+(o.rz0+(-.5+.3*Math.sin(t*6.2)))*(1-rw);}
   else{const w=Math.min(1,tRun/.16);if(a.ch)a.ch.setEffectiveWeight(1-w);if(a.rn)a.rn.setEffectiveWeight(w);o.mixer.update(dt)}}
- if(o.bn&&mode==="idle")for(const q of o.bn)q.b.rotation[q.ax]=q.base+q.amp*Math.sin(t*q.f+q.ph);
+ if(o.bn&&mode==="idle"){const rw=o.rw||0;for(const q of o.bn){const sw=q.base+q.amp*Math.sin(t*q.f+q.ph);q.b.rotation[q.ax]=rw>0.001?q.b.rotation[q.ax]*rw+sw*(1-rw):sw}}
  if(o.holder){const br=1+Math.sin(t*2.1)*.006;o.holder.scale.set(1,br,1);
   if(n!=="alan"){o.holder.position.y=Math.sin(t*1.7)*.012;o.holder.rotation.z=Math.sin(t*1.1)*.018}}}
 function setHero(n){if(!HEROES[n])return;cur=n;try{localStorage.setItem("drHomeHero",n)}catch(e){}loadHero(n);showCur()}
@@ -185,7 +186,8 @@ function update(t,dt,W,H_){U.uT.value=t;const H$=H_;
  /* pies en (372,990) de la referencia; d.h px de referencia por cada unidad de alto del modelo */
  const s=H$/RH,ox=(W-RW*s)/2,k=o&&o.ready?d.h*s/o.ah:1;
  camPx.left=0;camPx.right=W;camPx.top=H$;camPx.bottom=0;camPx.updateProjectionMatrix();
- let px=-U.uSway.value.x*1.0*W/sx,py=-U.uSway.value.y*1.0*H$/sy,sc=1,ry=d.ry+Math.sin(t*.25)*.1,hop=0;
+ let px=-U.uSway.value.x*1.0*W/sx+(d.dx||0)*s,py=-U.uSway.value.y*1.0*H$/sy,sc=1,ry=d.ry+Math.sin(t*.25)*.1,hop=0;
+ if(mode!=="run"&&n==="alan"&&o&&o.rw)ry+=Math.PI*.82*o.rw;
  if(mode==="run"){const p=Math.min(1,tRun/RUNT),e=p*p*(1.5-.5*p);px+=230*s*e;py+=330*s*e;sc=1-.52*e;ry=d.ry*(1-Math.min(1,tRun/.22))+2.35*Math.min(1,tRun/.22)}
  alan.scale.setScalar(k*sc);alan.position.set(ox+372*s+px,H$-990*s+py,0);alan.rotation.y=ry;
  const sh=sc*(n==="alan"?1:1.35);shadow.scale.set(150*s*sh,48*s*sh,1);shadow.position.set(ox+372*s+px,H$-992*s+py,-1);
@@ -199,5 +201,5 @@ function mkEnv(R){envOK=true;try{const pm=new T.PMREMGenerator(R),sc=new T.Scene
 function render(R,W,H_){if(!envOK)mkEnv(R);const ac=R.autoClear;R.autoClear=false;R.clear();R.render(sceneA,camN);R.clearDepth();
  const tm=R.toneMapping;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.0;R.render(sceneC,camPx);R.toneMapping=tm;R.render(sceneB,camN);R.autoClear=ac}
 function dispose(){for(const d of disp){try{d.dispose()}catch(e){}}sceneC.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const m=o.material;for(const k in m)if(m[k]&&m[k].isTexture)m[k].dispose();m.dispose&&m.dispose()}})}
-return{update,render,dispose,ready:()=>1,alan,setHero,next,hero:()=>cur,heroName:()=>HEROES[cur].name,play,reset,running:()=>mode==="run",HEROES,dbg:{sceneA,sceneB,sceneC}};
+return{update,render,dispose,ready:()=>1,heroReady:()=>{const o=H[(mode==="run")?"alan":cur];return!!(o&&o.ready)},alan,setHero,next,hero:()=>cur,heroName:()=>HEROES[cur].name,play,reset,running:()=>mode==="run",HEROES,dbg:{sceneA,sceneB,sceneC}};
 };
