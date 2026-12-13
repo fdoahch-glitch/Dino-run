@@ -320,8 +320,6 @@ s+='\n<script id="drFichasNatJS">\n'+open('/tmp/dr/build/fichas.js').read()+'\n<
 # 45 (13-dic) MUNDO DE PRUEBA "Aysén 2.0": todo el escenario modelado en Blender (mundo2/blender/kit_aysen2.py → aysen2_kit.glb).
 #    Mundo aparte, elegible en Mundos; los 5 mundos actuales no cambian. scenery(ds) avisa a mundo2.js cuánto avanzar.
 rep('const _sc=scenery;scenery=function(ds){_sc(ds);if(state!=="play"||paused||ds<=0)return;','const _sc=scenery;scenery=function(ds){_sc(ds);if(state!=="play"||paused||ds<=0)return;try{window.drM2Step&&window.drM2Step(ds)}catch(e){}')
-# 45b monedas por carril de Aysén 2.0 (mundo2.js decide; si devuelve true la fila es solo de monedas)
-rep('function drSpawnLine(k,l,zz,n,y){for(let i=0;i<n;i++)put(k,l,zz+i*2,y)}function spawnRow(z){','function drSpawnLine(k,l,zz,n,y){for(let i=0;i<n;i++)put(k,l,zz+i*2,y)}function spawnRow(z){try{if(window.drM2Row&&window.drM2Row(z,put))return}catch(e){}')
 s+=glb('drMundo2Kit','/tmp/dr/build/mundo2/aysen2_kit.glb')
 s+='\n<script id="drMundo2JS">\n'+open('/tmp/dr/build/mundo2/mundo2.js').read()+'\n</script>\n'
 open(sys.argv[1],'w',encoding='utf-8').write(s)

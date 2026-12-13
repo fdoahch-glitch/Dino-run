@@ -782,33 +782,22 @@ ASSETS = [
     ('roca_1', lambda: roca(0, 1), dict(dist=1.5), False), ('roca_2', lambda: roca(1, 5), dict(dist=1.5), False), ('roca_3', lambda: roca(2, 9), dict(dist=1.5), False),
     ('deco_tronco', lambda: log_parts(4.2, .48), dict(dist=1.5), False), ('deco_tocon', lambda: tocon(.7, 1.0), dict(dist=1.5), False),
     ('obst_tronco', lambda: log_parts(3.6, .5, mush=False, moss=.86), dict(dist=1.5), False), ('obst_roca', lambda: roca(0, 13), dict(dist=1.5), False), ('obst_tocon', lambda: tocon(.62, 1.25), dict(dist=1.5), False),
-    ('pista_tierra', suelo_tierra, dict(dist=3.0, ground=False, rays=(8 if FAST else 24), mat='tierra'), False),
-    ('pista_pasto', suelo_pasto, dict(dist=3.0, ground=False, rays=(8 if FAST else 20), mat='pasto'), False),
-    ('pista_pasto_far', lambda: suelo_pasto(True), dict(dist=3.0, ground=False, rays=(8 if FAST else 16), mat='pasto'), False),
-    ('pista_deco', suelo_deco, dict(dist=1.5, rays=(8 if FAST else 20)), False),
-    ('cerro_1', lambda: cerro2(1, 62, 50, 3), dict(dist=25, ground=False, rays=(8 if FAST else 24), sunmin=.35), False),
-    ('cerro_2', lambda: cerro2(2, 58, 42, 2), dict(dist=25, ground=False, rays=(8 if FAST else 24), sunmin=.35), False),
-    ('cerro_3', lambda: cerro2(3, 72, 58, 4), dict(dist=25, ground=False, rays=(8 if FAST else 24), sunmin=.35), False),
+    ('pista_tramo', pista, dict(dist=3.0, ground=False, rays=(8 if FAST else 24)), False),
+    ('pista_tramo_far', lambda: pista(False), dict(dist=3.0, ground=False, rays=(8 if FAST else 24)), False),
+    ('cerro_1', lambda: cerro(1, 60, 58, 3), dict(dist=25, ground=False, rays=(8 if FAST else 24), sunmin=.35), False),
+    ('cerro_2', lambda: cerro(2, 55, 46, 2), dict(dist=25, ground=False, rays=(8 if FAST else 24), sunmin=.35), False),
+    ('cerro_3', lambda: cerro(3, 70, 66, 4), dict(dist=25, ground=False, rays=(8 if FAST else 24), sunmin=.35), False),
     ('flores_1', lambda: flores(1, ('#ff5fa8', '#ff8a2a', '#ffd23a')), dict(dist=1.0), False),
     ('flores_2', lambda: flores(2, ('#ff3f6a', '#ffffff', '#c45cff')), dict(dist=1.0), False),
     ('hojas_tropicales', hojas_tropicales, dict(dist=1.5), False),
     ('hongos', hongos, dict(dist=1.2), False),
-    ('totem', totem, dict(dist=2.0, mat='roca'), False),
-    ('arco', arco, dict(dist=4.0, mat='roca'), False),
-    ('acantilado', acantilado, dict(dist=6.0, mat='roca'), False),
-    ('cascada_agua', cascada_agua, dict(dist=2.0, ground=False, sunmin=1.0, mat='agua'), False),
-    ('sauropodo', sauropodo, dict(dist=3.0), False),
-    ('arbol_frondoso', arbol_frondoso, dict(dist=4.0), True),
-    ('mariposa_1', lambda: mariposa('#ff9a1f', '#3a1a08'), dict(dist=.3, ground=False, sunmin=1.0), False),
-    ('mariposa_2', lambda: mariposa('#3fb8ff', '#10204a'), dict(dist=.3, ground=False, sunmin=1.0), False),
-    ('pajaro', pajaro, dict(dist=.3, ground=False, sunmin=1.0), False),
+    ('totem', totem, dict(dist=2.0), False),
     ('nube_1', lambda: nube(1), dict(dist=3, ground=False, sunmin=.6), False), ('nube_2', lambda: nube(7), dict(dist=3, ground=False, sunmin=.6), False),
 ]
 only = [a for a in sys.argv if a.startswith('--only=')]
 if only: keep = only[0][7:].split(','); ASSETS = [a for a in ASSETS if a[0] in keep]
 
-import time, kit_texturas
-TEX = kit_texturas.all_textures(os.path.join(OUT, 'tex'), fast=FAST)
+TEX = {}  # v1: sin texturas (todo en colores de vértice)
 def tex_mat(name):
     m = bpy.data.materials.new(name); m.use_nodes = True; t = m.node_tree; bs = t.nodes.get('Principled BSDF')
     im = t.nodes.new('ShaderNodeTexImage'); im.image = TEX[name]; t.links.new(im.outputs['Color'], bs.inputs['Base Color']); bs.inputs['Roughness'].default_value = .7
