@@ -617,6 +617,30 @@ body[data-ui] .kFoot .kB{filter:drop-shadow(0 calc(var(--u)*1.2) calc(var(--u)*1
 body[data-ui] #drRed .cutS .cw{-webkit-mask:linear-gradient(#000 0,#000 54%,#0000 90%);mask:linear-gradient(#000 0,#000 54%,#0000 90%);transform:translateY(7%)}
 body[data-ui] #drRed .cutS:after{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;background:radial-gradient(ellipse 48% 46% at 25% 40%,#9fe6e8aa 0,#9fe6e855 55%,#0000 72%),radial-gradient(ellipse 48% 46% at 75% 40%,#9fe6e8aa 0,#9fe6e855 55%,#0000 72%);pointer-events:none;animation:cutBob 3.6s ease-in-out infinite}
 body[data-ui] .kList .kBig,body[data-ui] .kPanel .kBig{width:calc(100% + var(--u)*3.6)!important}
+
+/* ===== ronda 18-dic: perfil (cifras grandes, dinos se ajustan al alto) + configuración avanzada legible ===== */
+body[data-ui] .pfSt{gap:calc(var(--u)*1.4) calc(var(--u)*1.2)!important}
+body[data-ui] .pfSt .kTile{--th:min(calc(var(--u)*13.6),6.05dvh)!important;min-height:var(--th)!important;padding:0 calc(var(--u)*1)!important}
+body[data-ui] .pfSt .kTile img{max-width:calc(var(--u)*8.6)!important;height:calc(var(--th)*.7)!important}
+body[data-ui] .pfSt .kTile .l{font-size:calc(var(--u)*2.4)!important;letter-spacing:-.03em!important}
+body[data-ui] .pfSt .kTile .v{font-size:calc(var(--u)*6)!important}
+body[data-ui] .pfSt .pfCo{width:58%!important}
+body[data-ui] .pfDn{flex:1 1 0!important;min-height:0!important;grid-template-rows:1fr 1fr!important;align-content:stretch!important}
+body[data-ui] .pfDn .kDn{min-height:0;height:100%;width:auto;justify-self:center;display:block;max-height:calc(var(--u)*33.5)}
+body[data-ui] .pfDn .kDn img{height:100%!important;width:auto!important;aspect-ratio:255/313;max-width:100%}
+body[data-ui] .pfSec{flex:none}
+/* configuración avanzada */
+body[data-ui] #dr2Settings{color:#3a1c06!important}
+body[data-ui] #dr2Settings :is(label,span,small,p,li,em,b,i,div,td,th){color:#3a1c06!important;text-shadow:none!important}
+body[data-ui] #dr2Settings :is(h3,h4,summary,legend){color:#9a3f06!important;text-shadow:none!important}
+body[data-ui] #dr2Settings .dr2Head{position:sticky;top:-18px;z-index:6;background:#e8d6a8!important;border-radius:12px;box-shadow:0 3px 8px #0005;margin:-10px -8px 8px!important;padding:8px 10px!important}
+body[data-ui] #dr2Settings .dr2Head h2{color:#9be84f!important;text-shadow:0 2px 0 #1f3a08!important}
+body[data-ui] #drTestPanel,body[data-ui] #dr2Settings .dr2Group{background:#fff6dccc!important;border:2px solid #b8812f88!important;color:#3a1c06!important}
+body[data-ui] #dr2Settings .dr2Actions{display:grid!important;grid-template-columns:1fr 1fr;gap:10px 8px!important}
+body[data-ui] #dr2Settings .dr2Actions button,body[data-ui] #dr2QualityTest{width:100%!important;min-height:52px!important;height:auto!important;padding:10px 8px 12px!important;border-image-width:22px!important;font:400 16px/1.05 DRLilita,sans-serif!important;color:#fff!important;-webkit-text-stroke:3px #0b2a05!important;paint-order:stroke fill;text-shadow:0 2px 0 #0b2a05!important;white-space:normal;filter:drop-shadow(0 3px 3px #0008)}
+body[data-ui] #dr2Settings .dr2Actions button *{color:#fff!important;-webkit-text-stroke:0}
+body[data-ui] #dr2Settings input[type=checkbox]{accent-color:#2f8a14}
+body[data-ui] #dr2Settings button:not(.dr2Close):not([data-drq]):not([data-m]):not(#drAdvBtn):not(#drUpdBtn2):not(#drUSm):not(#drUSp):not(#drUSr){border:0!important;border-style:solid!important;border-width:0!important;border-image-source:var(--k-btn-green)!important;border-image-slice:45% 15.6% fill!important;border-image-width:22px!important;border-image-repeat:stretch!important;background:none!important;border-radius:0!important;box-shadow:none!important;min-height:48px;width:100%;padding:10px 10px 12px!important;margin:5px 0;font:400 16px/1.05 DRLilita,sans-serif!important;color:#fff!important;-webkit-text-stroke:3px #0b2a05;paint-order:stroke fill;text-shadow:0 2px 0 #0b2a05!important;white-space:normal;filter:drop-shadow(0 3px 3px #0008)}
 `;document.head.appendChild(cssV2);
 
 document.documentElement.style.setProperty("--uiSignMask",UR.sign?"url("+urU("sign")+")":"none");
