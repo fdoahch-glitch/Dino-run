@@ -454,6 +454,20 @@ def cerro(seed, R=60, H=55, peaks=3):
         return mix(g, mix(C['snowS'], C['snow'], sstep(.3, .8, n.dot(SUN))), sn)
     P.col = mc; return [P]
 
+def cerro_roca(seed, R=60, H=55, peaks=3):
+    """Cerro como el de la imagen de referencia: picos rocosos marrón claro con estratos, pie de bosque verde y sin nieve."""
+    P = cerro(seed, R, H, peaks)[0]
+    P.v = [Vector((v.x, v.y, v.z + (noise.noise(Vector((v.x * .17, v.y * .17, seed))) * 3.2 + abs(noise.noise(Vector((v.x * .4, v.y * .4, 2)))) * 1.4) * min(1, max(0, v.z) / (H * .3)))) for v in P.v]
+    def mc(p, n, i):
+        nz = noise.noise(Vector((p.x * .06, p.y * .06, 5))); st = .5 + .5 * math.sin(p.z * .55 + nz * 3)
+        lit = sstep(.0, .95, n.dot(SUN))
+        rock = mix(mix(srgb('#6d5b4c'), srgb('#b09a82'), lit), mix(srgb('#85705d'), srgb('#cdb79c'), lit), st * .6)
+        rock = mix(rock, srgb('#4a3b30'), sstep(.6, .15, n.z) * .7)          # grietas oscuras en lo vertical
+        forest = sstep(H * .3, H * .1, p.z + 6 * nz) * sstep(.1, .6, n.z + .3)
+        fc = mix(srgb('#2f7a34'), srgb('#6bb84a'), sstep(.3, .9, lit))
+        return mix(rock, fc, forest)
+    P.col = mc; return [P]
+
 def nube(seed):
     rnd = random.Random(seed); parts = []
     def cc(p, n, i): return mix(C['cloudS'], C['cloud'], sstep(-.5, .45, n.z))
@@ -807,9 +821,9 @@ ASSETS = [
     ('obst_tronco', lambda: log_parts(3.6, .5, mush=False, moss=.86), dict(dist=1.5), False), ('obst_roca', lambda: roca(0, 13), dict(dist=1.5), False), ('obst_tocon', lambda: tocon(.62, 1.25), dict(dist=1.5), False),
     ('pista_tramo', pista, dict(dist=3.0, ground=False, rays=(8 if FAST else 24)), False),
     ('pista_tramo_far', lambda: pista(False), dict(dist=3.0, ground=False, rays=(8 if FAST else 24)), False),
-    ('cerro_1', lambda: cerro(1, 60, 58, 3), dict(dist=25, ground=False, rays=(8 if FAST else 24), sunmin=.35), False),
-    ('cerro_2', lambda: cerro(2, 55, 46, 2), dict(dist=25, ground=False, rays=(8 if FAST else 24), sunmin=.35), False),
-    ('cerro_3', lambda: cerro(3, 70, 66, 4), dict(dist=25, ground=False, rays=(8 if FAST else 24), sunmin=.35), False),
+    ('cerro_1', lambda: cerro_roca(1, 60, 58, 3), dict(dist=25, ground=False, rays=(8 if FAST else 24), sunmin=.45), False),
+    ('cerro_2', lambda: cerro_roca(2, 55, 46, 2), dict(dist=25, ground=False, rays=(8 if FAST else 24), sunmin=.45), False),
+    ('cerro_3', lambda: cerro_roca(3, 70, 66, 4), dict(dist=25, ground=False, rays=(8 if FAST else 24), sunmin=.45), False),
     ('flores_1', lambda: flores(1, ('#ff5fa8', '#ff8a2a', '#ffd23a')), dict(dist=1.0), False),
     ('flores_2', lambda: flores(2, ('#ff3f6a', '#ffffff', '#c45cff')), dict(dist=1.0), False),
     ('hojas_tropicales', hojas_tropicales, dict(dist=1.5), False),
