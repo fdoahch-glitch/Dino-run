@@ -6,6 +6,7 @@
 import time
 import bpy, bmesh, math, random, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kit_texturas
 from mathutils import Vector, noise
 from mathutils.bvhtree import BVHTree
 
@@ -474,11 +475,11 @@ def cerro_roca(seed, R=60, H=55, peaks=3):
             G[i, j] = Vector((x, y, h(x, y) * edge - 3 * (1 - edge)))
     def mc(p, n, i):
         lit = max(0.0, n.dot(SUN)); jit = .9 + .2 * hsh(p * .5, seed)
-        sand = mix(srgb('#a99886'), srgb('#f3e8d6'), sstep(.15, .85, lit)) * jit
+        sand = mix(srgb('#b69267'), srgb('#ffe9c2'), sstep(.15, .85, lit)) * jit
         slate = mix(srgb('#4d6190'), srgb('#93a6c9'), sstep(0, .5, lit))
         c = mix(slate, sand, sstep(.2, .5, lit))
-        moss = sstep(.5, .78, n.z) * sstep(H * .16, H * .3, p.z) * sstep(H * .75, H * .5, p.z) * sstep(.35, .6, hsh(p * .12, seed + 3))
-        c = mix(c, mix(srgb('#5f9a46'), srgb('#9ccb62'), lit), moss * .9)
+        moss = sstep(.3, .6, n.z) * sstep(H * .12, H * .22, p.z) * sstep(H * .85, H * .6, p.z) * sstep(.25, .5, hsh(p * .12, seed + 3))
+        c = mix(c, mix(srgb('#4f9a3c'), srgb('#a6dc62'), lit), moss)
         forest = sstep(H * .22, H * .07, p.z + 4 * noise.noise(Vector((p.x * .1, p.y * .1, 2))))
         c = mix(c, mix(srgb('#2f7a3a'), srgb('#6bb84a'), lit), forest)
         return c
@@ -492,12 +493,42 @@ def cerro_roca(seed, R=60, H=55, peaks=3):
             else: tri(a, b, d); tri(b, c, d)
     return [P]
 
+# ---- árboles como los de la imagen de referencia: pino por pisos y árbol de copa redonda con tronco ----
+def pino():
+    parts = [tube(lambda t: (0, 0, t * 13.0), lambda t, a: .38 * (1 - .6 * t) * (1 + .6 * math.exp(-t * 12)), 10, 8, bark_col('bark', 'bark2'), cap1=False)]
+    def fol(p, n, i):
+        g = mix(srgb('#1f6f35'), srgb('#46a844'), sstep(-.6, .5, n.z) * .8 + .2 * hsh(p * 1.4, 4))
+        return mix(g, srgb('#8fe06a'), sstep(.55, 1, n.z) * .6)
+    z0 = 3.4; k = 0
+    while z0 < 12.2:
+        r = 3.3 * (1 - (z0 - 3.4) / 10.5) + .55; hh = 2.7
+        parts.append(lathe([(r, 0), (r * .8, hh * .28), (r * .45, hh * .62), (0, hh)], 10, fol, c=(0, 0, z0), wob=.12, seed=k)); z0 += 1.75; k += 1
+    return parts
+
+def arbol_copa():
+    parts = [tube(lambda t: (.3 * math.sin(t * 2.4), .12 * math.sin(t * 1.5), t * 8.2), lambda t, a: .52 * (1 - .4 * t) * (1 + .9 * math.exp(-t * 9)) * (1 + .05 * math.sin(a * 5 + t * 4)), 12, 9, bark_col('bark', 'bark2'), cap1=False)]
+    for (a, L, z) in ((.6, 2.4, 5.6), (2.9, 2.2, 6.2), (4.7, 2.0, 6.7)):
+        parts.append(tube(lambda t, a=a, L=L, z=z: (.3 + math.cos(a) * L * t, math.sin(a) * L * t, z + 1.5 * t), lambda t, a2: .21 * (1 - .6 * t), 6, 6, bark_col('bark', 'bark2')))
+    def fol(p, n, i):
+        g = mix(srgb('#2a7f36'), srgb('#4fb343'), sstep(6.5, 11, p.z) * .7 + sstep(-.4, .6, n.z) * .4)
+        return mix(g, srgb('#a8ec62'), sstep(.55, 1, n.z) * .65 + .1 * hsh(p * .9, 2))
+    rnd = random.Random(21)
+    for k in range(8):
+        a = k / 8 * TAU + rnd.uniform(-.2, .2); r = 2.6 + rnd.uniform(-.3, .4)
+        parts.append(blob((.3 + math.cos(a) * r, math.sin(a) * r, 8.6 + rnd.uniform(-.5, 1.2)), (2.0, 2.0, 1.7), 2, fol, amp=.12, seed=k + 5, freq=1.4))
+    for k in range(3):
+        parts.append(blob((.3 + rnd.uniform(-.8, .8), rnd.uniform(-.8, .8), 10.6 + k * .4), (2.4 - k * .5, 2.4 - k * .5, 1.8), 2, fol, amp=.1, seed=k + 30, freq=1.4))
+    return parts
+
 def nube(seed):
     rnd = random.Random(seed); parts = []
-    def cc(p, n, i): return mix(C['cloudS'], C['cloud'], sstep(-.5, .45, n.z))
-    for k in range(6):
-        x = (k / 5 - .5) * 9 + rnd.uniform(-.6, .6); r = 2.2 + 1.6 * math.sin(k / 5 * math.pi) + rnd.uniform(-.3, .3)
-        parts.append(blob((x, rnd.uniform(-.8, .8), r * .4), (r, r * .9, r * .8), 1, cc, amp=.08, seed=seed + k, flat=.35))
+    def cc(p, n, i): return mix(srgb('#c4d3e6'), mix(srgb('#f1f6fc'), srgb('#ffffff'), sstep(.2, 1, n.z)), sstep(-.55, .35, n.z))
+    n_ = 9
+    for k in range(n_):
+        u = k / (n_ - 1); x = (u - .5) * 11 + rnd.uniform(-.5, .5); r = 1.6 + 2.4 * math.sin(u * math.pi) ** .8 + rnd.uniform(-.3, .5)
+        parts.append(blob((x, rnd.uniform(-1, 1), r * .5), (r, r * .85, r * .72), 2, cc, amp=.14, seed=seed + k * 3, freq=1.1, flat=.5))
+    for k in range(4):   # bultos chicos arriba
+        x = rnd.uniform(-3.5, 3.5); parts.append(blob((x, rnd.uniform(-.6, .6), 2.9 + rnd.uniform(0, 1.2)), (1.3, 1.2, 1.0), 2, cc, amp=.14, seed=seed + 50 + k, freq=1.2))
     return parts
 
 # ======================= v2 (referencia del usuario, 13-dic): más detalle y texturas horneadas =======================
@@ -544,13 +575,18 @@ def suelo_pasto(far=False):
         parts.append(P)
     return parts
 
+def piedra_cafe(seed):
+    def f(p, n, i):
+        return mix(srgb('#8a6140'), srgb('#d1ab80'), sstep(-.2, .9, n.z) * .8 + .2 * hsh(p * 1.7, seed))
+    return f
+
 def suelo_deco():
     parts = []; rnd = random.Random(3)
     for s in (-1, 1):   # piedras del borde
         y = -TL / 2 + .9
         while y < TL / 2 - .9:
             x = s * (PW + .3 + rnd.uniform(-.1, .25)); r = rnd.uniform(.2, .34)
-            parts.append(blob((x, y, ground_h(x, y) + r * .25), (r * 1.3, r, r * .7), 1, rock_col(int(y * 10)), amp=.15, seed=int(y * 7 + s)))
+            parts.append(blob((x, y, ground_h(x, y) + r * .25), (r * 1.3, r, r * .7), 1, piedra_cafe(int(y * 10)), amp=.15, seed=int(y * 7 + s)))
             y += rnd.uniform(1.6, 2.6)
     def tc(p, n, i): return mix(C['grassD'], srgb('#b6f060'), sstep(0, .7, p.z - ground_h(p.x, p.y)))
     for k in range(46):   # matas de pasto alto, sobre todo en la orilla
@@ -836,15 +872,17 @@ def clear():
 clear()
 
 ASSETS = [
-    ('arbol_araucaria', araucaria, dict(dist=4.0), True), ('arbol_coihue', coihue, dict(dist=4.0), True),
-    ('arbol_cipres', cipres, dict(dist=3.0), True), ('arbol_helecho', helecho_arb, dict(dist=2.5), True),
+    ('arbol_pino', pino, dict(dist=4.0), True), ('arbol_copa', arbol_copa, dict(dist=4.0), True),
+    ('arbol_helecho', helecho_arb, dict(dist=2.5), True), ('arbol_coihue', coihue, dict(dist=4.0), True),
     ('arbusto_nalca', nalca, dict(dist=1.5), False), ('arbusto_helechos', helechos, dict(dist=1.2), False),
     ('arbusto_calafate', calafate, dict(dist=1.2), False), ('arbusto_equiseto', equiseto, dict(dist=1.0), False),
     ('roca_1', lambda: roca(0, 1), dict(dist=1.5), False), ('roca_2', lambda: roca(1, 5), dict(dist=1.5), False), ('roca_3', lambda: roca(2, 9), dict(dist=1.5), False),
     ('deco_tronco', lambda: log_parts(4.2, .48), dict(dist=1.5), False), ('deco_tocon', lambda: tocon(.7, 1.0), dict(dist=1.5), False),
     ('obst_tronco', lambda: log_parts(3.6, .5, mush=False, moss=.86), dict(dist=1.5), False), ('obst_roca', lambda: roca(0, 13), dict(dist=1.5), False), ('obst_tocon', lambda: tocon(.62, 1.25), dict(dist=1.5), False),
-    ('pista_tramo', pista, dict(dist=3.0, ground=False, rays=(8 if FAST else 24)), False),
-    ('pista_tramo_far', lambda: pista(False), dict(dist=3.0, ground=False, rays=(8 if FAST else 24)), False),
+    ('pista_tierra', suelo_tierra, dict(dist=3.0, ground=False, rays=(8 if FAST else 24), mat='tierra'), False),
+    ('pista_pasto', suelo_pasto, dict(dist=3.0, ground=False, rays=(8 if FAST else 20), mat='pasto'), False),
+    ('pista_pasto_far', lambda: suelo_pasto(True), dict(dist=3.0, ground=False, rays=(8 if FAST else 16), mat='pasto'), False),
+    ('pista_deco', suelo_deco, dict(dist=1.5, rays=(8 if FAST else 20)), False),
     ('cerro_1', lambda: cerro_roca(1, 60, 58, 3), dict(dist=25, ground=False, rays=(8 if FAST else 24), sunmin=.75), False),
     ('cerro_2', lambda: cerro_roca(2, 55, 46, 2), dict(dist=25, ground=False, rays=(8 if FAST else 24), sunmin=.75), False),
     ('cerro_3', lambda: cerro_roca(3, 70, 66, 4), dict(dist=25, ground=False, rays=(8 if FAST else 24), sunmin=.75), False),
@@ -859,7 +897,7 @@ ASSETS = [
 only = [a for a in sys.argv if a.startswith('--only=')]
 if only: keep = only[0][7:].split(','); ASSETS = [a for a in ASSETS if a[0] in keep]
 
-TEX = {}  # v1: sin texturas (todo en colores de vértice)
+TEX = kit_texturas.all_textures(os.path.join(OUT, 'tex'), fast=FAST)
 def tex_mat(name):
     m = bpy.data.materials.new(name); m.use_nodes = True; t = m.node_tree; bs = t.nodes.get('Principled BSDF')
     im = t.nodes.new('ShaderNodeTexImage'); im.image = TEX[name]; t.links.new(im.outputs['Color'], bs.inputs['Base Color']); bs.inputs['Roughness'].default_value = .7
