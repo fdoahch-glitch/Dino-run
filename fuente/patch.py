@@ -310,6 +310,9 @@ s+='\n<script id="drUIKit">window.DR_UIKIT='+_jj.dumps(_UK)+';</script>\n'
 # 43b (9-dic) piezas del inicio de referencia (ui_ref/): paisaje limpio, Alan, letrero y botones recortados
 s+='\n<script id="drUIRef">window.DR_UIREF='+_jj.dumps(_UR)+';</script>\n'
 # 43c (12-dic) inicio 3D en vivo = imagen de referencia en capas (ui_ref/bg3,lay,masks2; herramientas en inicio3d/) + agua, cascadas, humo y nubes en vivo + Alan GLB (diorama.js)
+# 44 (14-dic) Multijugador online: al tocar Volver no debe aparecer Game Over
+rep('function backHome(){hideHub();','function backHome(){window.__drnBackT=Date.now();hideHub();try{const d=document.getElementById("aDefeat");if(d)d.classList.remove("on");const dd=document.getElementById("drDefeat");if(dd)dd.hidden=true}catch(_){}')
+rep('showDefeatMenu=function(){drShowDefeatOriginal();','showDefeatMenu=function(){if(Date.now()-(window.__drnBackT||0)<4000)return;drShowDefeatOriginal();')
 s+='\n<script id="drDioramaJS">\n'+open('/tmp/dr/build/diorama.js').read()+'\n</script>\n'
 s+='\n<script id="drInterfazJS">\n'+open('/tmp/dr/build/interfaz.js').read()+'\n</script>\n'
 s+='\n<script id="drFichasNatJS">\n'+open('/tmp/dr/build/fichas.js').read()+'\n</script>\n'

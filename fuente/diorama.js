@@ -141,7 +141,7 @@ function loadHero(n){if(H[n])return H[n];const d=HEROES[n],e=document.getElement
     /* saludo: la pose inicial del clip "cheer" (mano en alto, lejos de la cabeza) + el antebrazo que va y viene. No se usa el resto del clip: ahí las manos se cruzaban con el casco. */
     o.acts={ch:A("cheer"),rn:rc?mx.clipAction(rc):null};if(o.acts.ch){o.acts.ch.play();o.acts.ch.timeScale=0;o.acts.ch.time=0}
     if(o.acts.rn){o.acts.rn.play();o.acts.rn.setEffectiveWeight(0);o.acts.rn.timeScale=1.3}
-    mx.update(0);o.fore=m.getObjectByName("R_Forearm");o.rz0=o.fore?o.fore.rotation.z:0;o.head=m.getObjectByName("Head")}
+    mx.update(0);o.fore=m.getObjectByName("R_Forearm");o.rz0=o.fore?o.fore.rotation.z:0;o.head=m.getObjectByName("Head");o.lids=[];if(o.head){const hp=[.0019,.6942,.0096];for(const sx of[1,-1]){const ld=new T.Mesh(new T.SphereGeometry(1,18,12),new T.MeshStandardMaterial({color:0xe8b090,emissive:0x4a2a1c,roughness:.7,metalness:0}));{let sk=null;m.traverse(c=>{if(c.isSkinnedMesh&&!sk)sk=c});const bi=sk?sk.skeleton.bones.indexOf(o.head):-1;const v3=new T.Vector3(sx*.0363,.7795,.098);if(bi>=0){v3.applyMatrix4(sk.bindMatrix).applyMatrix4(sk.skeleton.boneInverses[bi])}else v3.set(sx*.0363-hp[0],.7899-hp[1],.098-hp[2]);ld.position.copy(v3)}ld.scale.set(.0235,.0165,.0085);ld._y=.0165;ld.scale.y=.0001;o.head.add(ld);o.lids.push(ld)}}}
    o.bn=idleBones(n,m);
    o.ready=true;if(cur===n&&!(mode==="run"&&n!=="alan"))o.g.visible=true},e=>console.warn("DIO hero",n,e))}catch(e){console.warn("DIO hero",n,e)}
  return o}
@@ -160,10 +160,11 @@ const shc=document.createElement("canvas");shc.width=shc.height=64;{const x=shc.
 const shT=keep(new T.CanvasTexture(shc)),shadow=new T.Mesh(keep(new T.PlaneGeometry(1,1)),keep(new T.MeshBasicMaterial({map:shT,transparent:true,depthWrite:false})));shadow.renderOrder=-1;sceneC.add(shadow);
 function heroUpdate(dt,t){const n=(mode==="run")?"alan":cur,o=H[n];if(!o||!o.ready)return;
  if(n==="alan"&&o.mixer){const a=o.acts;
-  if(mode==="idle"){const cyc=t%11,tg=(cyc>4.3&&cyc<9.3)?1:0;o.rw=(o.rw||0)+(tg-(o.rw||0))*Math.min(1,dt*3.5);const rw=o.rw;
+  if(mode==="idle"){const tg=0;o.rw=(o.rw||0)+(tg-(o.rw||0))*Math.min(1,dt*3.5);const rw=o.rw;
    if(a.ch)a.ch.setEffectiveWeight(1-rw);if(a.rn){a.rn.setEffectiveWeight(rw);a.rn.timeScale=1.55}o.mixer.update(dt);
    if(o.fore&&rw<.98)o.fore.rotation.z=o.fore.rotation.z*rw+(o.rz0+(-.5+.3*Math.sin(t*6.2)))*(1-rw);}
   else{const w=Math.min(1,tRun/.16);if(a.ch)a.ch.setEffectiveWeight(1-w);if(a.rn)a.rn.setEffectiveWeight(w);o.mixer.update(dt)}}
+ if(o.lids&&o.lids.length){let bb;const ph=(t+.7)%3.6,bl=ph<.18?Math.sin(ph/.18*Math.PI):0,ph2=(t+2.1)%7.3,bl2=ph2<.16?Math.sin(ph2/.16*Math.PI):0;bb=Math.min(1,Math.max(bl,bl2)*1.4);bb=Math.max(bb,window.__lidMin||0);for(const q of o.lids){q.visible=mode!=="run";q.scale.y=Math.max(.0001,q._y*bb)}}
  if(o.bn&&mode==="idle"){const rw=o.rw||0;for(const q of o.bn){const sw=q.base+q.amp*Math.sin(t*q.f+q.ph);q.b.rotation[q.ax]=rw>0.001?q.b.rotation[q.ax]*rw+sw*(1-rw):sw}}
  if(o.holder){const br=1+Math.sin(t*2.1)*.006;o.holder.scale.set(1,br,1);
   if(n!=="alan"){o.holder.position.y=Math.sin(t*1.7)*.012;o.holder.rotation.z=Math.sin(t*1.1)*.018}}}
@@ -188,7 +189,7 @@ function update(t,dt,W,H_){U.uT.value=t;const H$=H_;
  camPx.left=0;camPx.right=W;camPx.top=H$;camPx.bottom=0;camPx.updateProjectionMatrix();
  let px=-U.uSway.value.x*1.0*W/sx+(d.dx||0)*s,py=-U.uSway.value.y*1.0*H$/sy,sc=1,ry=d.ry+Math.sin(t*.25)*.1,hop=0;
  if(mode!=="run"&&n==="alan"&&o&&o.rw)ry+=Math.PI*.82*o.rw;
- if(mode==="run"){const p=Math.min(1,tRun/RUNT),e=p*p*(1.5-.5*p);px+=230*s*e;py+=330*s*e;sc=1-.52*e;ry=d.ry*(1-Math.min(1,tRun/.22))+2.35*Math.min(1,tRun/.22)}
+ if(mode==="run"){const p=Math.min(1,tRun/RUNT),e=p*p*(1.5-.5*p);px+=330*s*e;py-=130*s*e;sc=1+.4*e;ry=d.ry*(1-Math.min(1,tRun/.22))+1.3*Math.min(1,tRun/.22)}
  alan.scale.setScalar(k*sc);alan.position.set(ox+372*s+px,H$-990*s+py,0);alan.rotation.y=ry;
  const sh=sc*(n==="alan"?1:1.35);shadow.scale.set(150*s*sh,48*s*sh,1);shadow.position.set(ox+372*s+px,H$-992*s+py,-1);
  PU.uPx.value=3*(window.devicePixelRatio||1);MU.uS.value=s*(window.devicePixelRatio||1);DU.uS.value=s*(window.devicePixelRatio||1)}
