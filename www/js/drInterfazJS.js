@@ -124,7 +124,7 @@ document.head.appendChild(css);
 /* ---------- fondo SVG (modo CSS/SVG) ---------- */
 /* ---------- arte de referencia (inicio "estilo 3D" que entregó el usuario, 9-dic) ---------- */
 const UR=window.DR_UIREF||{};const RW=756,RH=1344;
-const urU=k=>UR[k]?blobURL(UR[k]):"";
+const urU=k=>UR[k]?blobURL(UR[k]):"";window.drRefURL=urU;
 /* fondo de cada piel: paisaje de la referencia a pantalla completa (cover); fuera del inicio va desenfocado */
 function refBg(blur){const d=document.createElement("div");d.className="uiSvg uiRefBg"+(blur?" blur":"");d.setAttribute("aria-hidden","true");
  if(!blur){const bb=new Image();bb.alt="";bb.className="uiWide";bb.src=urU("bg");d.appendChild(bb)}const im=new Image();im.alt="";im.decoding="async";im.src=urU("bg");d.appendChild(im);
@@ -593,6 +593,29 @@ body[data-ui] #drLanN .l2bot{display:flex;flex-direction:column;gap:calc(var(--u
 .kWd2 .wD{font:800 calc(var(--u)*3.3)/1.15 DRBaloo,sans-serif;color:#fff;text-shadow:0 1px 0 #2a1204,0 0 5px #000a}
 .kWd2 .wGo{position:absolute;right:calc(var(--u)*3);top:50%;transform:translateY(-50%);width:calc(var(--u)*11);height:calc(var(--u)*11);border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#ffd66a,#f08a10 65%,#b45a06);box-shadow:0 0 0 calc(var(--u)*.8) #5a4636,inset 0 -3px 0 #0003,0 3px 5px #0007}
 .kWd2 .wGo svg{width:56%;height:56%;margin-left:8%}
+
+/* ===== ronda 16-dic: marcos más grandes, piezas grandes, botones que sobresalen, dinos en el agua ===== */
+body[data-ui] .kPanel:not(.bfCard):not(.uiPzP){margin-left:calc(var(--u)*-7)!important;margin-right:calc(var(--u)*-7)!important;width:calc(100% + var(--u)*14)!important;border-image-width:calc(var(--u)*15.5)!important;padding-left:calc(var(--u)*12.4)!important;padding-right:calc(var(--u)*12.4)!important}
+body[data-ui] .kPanel.uiPzP{margin-left:calc(var(--u)*-7)!important;margin-right:calc(var(--u)*-7)!important;width:calc(100% + var(--u)*14)!important;border-image-width:calc(var(--u)*15.5)!important;padding-left:calc(var(--u)*12.4)!important;padding-right:calc(var(--u)*12.4)!important}
+body[data-ui] .kPanel:not(.bfCard):before{inset:calc(var(--u)*3.4)!important}
+body[data-ui] .kGp,body[data-ui] .kBt,body[data-ui] .kPf{padding-top:calc(var(--u)*9)!important;padding-bottom:calc(var(--u)*10)!important}
+/* perfil: cifras completas y dinosaurios más grandes */
+body[data-ui] .pfSt{gap:calc(var(--u)*1)!important}
+body[data-ui] .pfSt .kTile{--th:calc(var(--u)*11)!important;padding:0 calc(var(--u)*.8)!important;gap:calc(var(--u)*.6)!important}
+body[data-ui] .pfSt .kTile img{max-width:calc(var(--u)*6.6)!important}
+body[data-ui] .pfSt .kTile .l{font-size:calc(var(--u)*2.2)!important;letter-spacing:-.02em;white-space:nowrap}
+body[data-ui] .pfSt .kTile .v{font-size:calc(var(--u)*4.6)!important;white-space:nowrap}
+body[data-ui] .pfDn{gap:calc(var(--u)*.8) calc(var(--u)*1)!important}
+body[data-ui] .pfDn .kDn{grid-column:span 2}
+body[data-ui] .pfHead{grid-template-columns:calc(var(--u)*26) minmax(0,1fr)!important}
+/* botones que sobresalen hacia afuera del marco, como en el inicio */
+body[data-ui] .kPanel .kB,body[data-ui] .kList .kB,body[data-ui] .kBig{margin-left:calc(var(--u)*-1.8)!important;margin-right:calc(var(--u)*-1.8)!important;filter:drop-shadow(0 calc(var(--u)*1) calc(var(--u)*1) #000b)}
+body[data-ui] .kList{margin-left:calc(var(--u)*-1)!important;margin-right:calc(var(--u)*-1)!important}
+body[data-ui] .l2go{margin-left:calc(var(--u)*-3)!important;margin-right:calc(var(--u)*-3)!important;filter:drop-shadow(0 calc(var(--u)*1) calc(var(--u)*1) #000b)}
+body[data-ui] .kFoot .kB{filter:drop-shadow(0 calc(var(--u)*1.2) calc(var(--u)*1.2) #000b)}
+/* multijugador: dinos metidos en el agua, base difuminada */
+body[data-ui] #drRed .cutS .cw{-webkit-mask:linear-gradient(#000 0,#000 54%,#0000 90%);mask:linear-gradient(#000 0,#000 54%,#0000 90%);transform:translateY(7%)}
+body[data-ui] #drRed .cutS:after{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;background:radial-gradient(ellipse 48% 46% at 25% 40%,#9fe6e8aa 0,#9fe6e855 55%,#0000 72%),radial-gradient(ellipse 48% 46% at 75% 40%,#9fe6e8aa 0,#9fe6e855 55%,#0000 72%);pointer-events:none;animation:cutBob 3.6s ease-in-out infinite}
 `;document.head.appendChild(cssV2);
 
 document.documentElement.style.setProperty("--uiSignMask",UR.sign?"url("+urU("sign")+")":"none");

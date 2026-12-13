@@ -821,7 +821,6 @@ window.drFitViewport=fit;
 <script src="js/drChi_alan.js"></script>
 <script src="js/drHero_alan.js"></script>
 <script src="js/drHero_raptor.js"></script>
-<script src="js/drLogo3D.js"></script>
 <script src="js/drChi_ptero.js"></script>
 <script src="js/drFixesPCJS.js" id="drFixesPCJS"></script>
 
@@ -974,9 +973,18 @@ function loadHero(n){if(H[n])return H[n];const d=HEROES[n],e=document.getElement
     o.acts={ch:A("cheer"),rn:rc?mx.clipAction(rc):null};if(o.acts.ch){o.acts.ch.play();o.acts.ch.timeScale=0;o.acts.ch.time=0}
     if(o.acts.rn){o.acts.rn.play();o.acts.rn.setEffectiveWeight(0);o.acts.rn.timeScale=1.3}
     mx.update(0);o.fore=m.getObjectByName("R_Forearm");o.rz0=o.fore?o.fore.rotation.z:0;o.head=m.getObjectByName("Head");o.lids=[];if(o.head){const hp=[.0019,.6942,.0096];for(const sx of[1,-1]){const ld=new T.Mesh(new T.SphereGeometry(1,18,12),new T.MeshStandardMaterial({color:0xe8b090,emissive:0x4a2a1c,roughness:.7,metalness:0}));{let sk=null;m.traverse(c=>{if(c.isSkinnedMesh&&!sk)sk=c});const bi=sk?sk.skeleton.bones.indexOf(o.head):-1;const v3=new T.Vector3(sx*.0363,.7795,.098);if(bi>=0){v3.applyMatrix4(sk.bindMatrix).applyMatrix4(sk.skeleton.boneInverses[bi])}else v3.set(sx*.0363-hp[0],.7899-hp[1],.098-hp[2]);ld.position.copy(v3)}ld.scale.set(.0235,.0165,.0085);ld._y=.0165;ld.scale.y=.0001;o.head.add(ld);o.lids.push(ld)}}}
+   if(n==="raptor")addHands(o,m);
    o.bn=idleBones(n,m);
    o.ready=true;if(cur===n&&!(mode==="run"&&n!=="alan"))o.g.visible=true},e=>console.warn("DIO hero",n,e))}catch(e){console.warn("DIO hero",n,e)}
  return o}
+/* el jinete del GLB no trae manos: se le agregan (piel + dedos) al hueso del torso, en las puntas de los antebrazos */
+function addHands(o,m){try{if(o.hg){for(const g of o.hg)g.parent&&g.parent.remove(g);o.hg=[]}const bone=m.getObjectByName("tripoSpine_3");if(!bone)return;m.updateMatrixWorld(true);
+ const skin=new T.MeshStandardMaterial({color:0xe3a584,roughness:.62,metalness:0}),P=window.__hands||[[.133,.452,.09,0],[.133,.452,-.09,1]];
+ for(const h of P){const g=new T.Group,w=new T.Vector3(h[0],h[1],h[2]).applyMatrix4(m.matrixWorld);bone.worldToLocal(w);g.position.copy(w);
+  const palm=new T.Mesh(new T.SphereGeometry(.026*(window.__hs||.82),16,12),skin);palm.scale.set(1.1,.85,.8);g.add(palm);
+  for(let i=0;i<4;i++){const f=new T.Mesh(new T.CapsuleGeometry(.0065,.022,4,8),skin);f.position.set(.012+i*.0,-.02,(i-1.5)*.011);f.rotation.z=.25;g.add(f)}
+  const th=new T.Mesh(new T.CapsuleGeometry(.0075,.02,4,8),skin);th.position.set(-.02,-.008,h[3]?-.02:.02);th.rotation.x=1.1;g.add(th);
+  bone.add(g);(o.hg=o.hg||[]).push(g)}}catch(e){console.warn("DIO manos",e)}}
 /* animación de espera procedural sobre los huesos (los GLB de jinete no traen clips) */
 function idleBones(n,m){const L=[],add=(nm,ax,amp,f,ph)=>{const b=m.getObjectByName(nm.replace(/:/g,""));if(b)L.push({b,ax,amp,f,ph:ph||0,base:b.rotation[ax]})};
  if(n==="alan"){add("Spine01","x",.018,2.1);add("Spine02","x",.02,2.1,.4);add("Head","y",.16,.55);add("Head","x",.05,.9,1)}
@@ -985,8 +993,13 @@ function idleBones(n,m){const L=[],add=(nm,ax,amp,f,ph)=>{const b=m.getObjectByN
  return L}
 /* 3D 2.0: logo DinoRun modelado en Blender (heroes/logo3d.glb) y Alan sobre el dinosaurio */
 const logoG=new T.Group;sceneC.add(logoG);logoG.visible=false;let logoW=1,v2=false,v2prev=null;
-{const e=document.getElementById("drLogo3D");if(e&&LD){try{const s=atob(e.textContent.trim()),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);
- new LD().parse(a.buffer,"",g=>{const m=g.scene;m.traverse(c=>{if(c.isMesh){c.frustumCulled=false;const mt=c.material;if(mt){mt.envMapIntensity=.9}}});const b=new T.Box3().setFromObject(m),c=b.getCenter(new T.Vector3());logoW=Math.max(b.getSize(new T.Vector3()).x,.01);m.position.sub(c);const h=new T.Group;h.add(m);h.rotation.x=Math.PI/2;logoG.add(h);logoG.userData.ok=1;logoG.visible=v2},e=>console.warn("DIO logo",e))}catch(e){console.warn("DIO logo",e)}}}
+/* el logo ORIGINAL (ui_ref/sign) con volumen: capas apiladas con borde oscuro + capa frontal brillante; se mueve en 3D */
+{const u=window.drRefURL&&window.drRefURL("sign");if(u){new T.TextureLoader().load(u,tx=>{tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=8;const ar=tx.image.height/tx.image.width,N=16,st=.0042;
+ for(let i=N;i>=0;i--){const f=i===0,k=i/N,m=new T.MeshBasicMaterial({map:tx,transparent:true,alphaTest:f?.08:.5,toneMapped:false,depthWrite:true,color:f?0xffffff:new T.Color().setRGB(.34-.2*k,.2-.12*k,.08-.05*k)});
+  const p=new T.Mesh(new T.PlaneGeometry(1,ar),m);p.position.z=-i*st;p.frustumCulled=false;logoG.add(p)}
+ /* destello que cruza el letrero */
+ const sh=new T.Mesh(new T.PlaneGeometry(1,ar),new T.ShaderMaterial({transparent:true,depthWrite:false,toneMapped:false,uniforms:{t:{value:0},m:{value:tx}},vertexShader:"varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",fragmentShader:"uniform sampler2D m;uniform float t;varying vec2 v;void main(){float a=texture2D(m,v).a;float d=abs(v.x*.8+v.y*.25-t);float g=smoothstep(.09,0.,d)*.6;gl_FragColor=vec4(vec3(1.,.97,.8),g*a);}"}));
+ sh.position.z=.004;sh.frustumCulled=false;logoG.add(sh);logoG.userData.sh=sh;logoW=1;logoG.userData.ok=1;logoG.visible=v2})}}
 let cur="alan",mode="idle",tRun=0,runCb=null,runHero="alan";
 try{const sv=localStorage.getItem("drHomeHero");if(sv&&HEROES[sv])cur=sv}catch(e){}
 function showCur(){for(const k in H)H[k].g.visible=false;const n=(mode==="run")?"alan":cur;const o=loadHero(n);o.g.visible=o.ready}
@@ -1027,7 +1040,7 @@ function update(t,dt,W,H_){U.uT.value=t;const H$=H_;
  let px=-U.uSway.value.x*1.0*W/sx+(d.dx||0)*s,py=-U.uSway.value.y*1.0*H$/sy,sc=1,ry=d.ry+Math.sin(t*.25)*.1,hop=0;
  if(mode!=="run"&&n==="alan"&&o&&o.rw)ry+=Math.PI*.82*o.rw;
  if(mode==="run"){const p=Math.min(1,tRun/RUNT),e=p*p*(1.5-.5*p);px+=330*s*e;py-=130*s*e;sc=1+.4*e;ry=d.ry*(1-Math.min(1,tRun/.22))+1.3*Math.min(1,tRun/.22)}
- if(v2&&logoG.visible){const lw=540*s*(W<H$*.62?1.04:1);logoG.scale.setScalar(lw/logoW);logoG.position.set(ox+378*s,H$-292*s,10);const e1=mode==="run"?Math.min(1,tRun/.4):0;logoG.rotation.set(-.1+Math.sin(t*.7)*.03,Math.sin(t*.5)*.2,Math.sin(t*.43)*.012);logoG.position.y+=Math.sin(t*1.2)*5*s+e1*160*s;logoG.position.z=10}
+ if(v2&&logoG.visible){const lw=540*s*(W<H$*.62?1.04:1);logoG.scale.setScalar(lw/logoW);logoG.position.set(ox+378*s,H$-292*s,10);const e1=mode==="run"?Math.min(1,tRun/.4):0;logoG.rotation.set(-.06+Math.sin(t*.7)*.04,Math.sin(t*.5)*.32,Math.sin(t*.43)*.012);logoG.position.y+=Math.sin(t*1.2)*5*s+e1*160*s;logoG.position.z=10;if(logoG.userData.sh)logoG.userData.sh.material.uniforms.t.value=((t*.35)%1.8)-.3}
  alan.scale.setScalar(k*sc);alan.position.set(ox+372*s+px,H$-990*s+py,0);alan.rotation.y=ry;
  const sh=sc*(n==="alan"?1:1.35);shadow.scale.set(150*s*sh,48*s*sh,1);shadow.position.set(ox+372*s+px,H$-992*s+py,-1);
  PU.uPx.value=3*(window.devicePixelRatio||1);MU.uS.value=s*(window.devicePixelRatio||1);DU.uS.value=s*(window.devicePixelRatio||1)}
@@ -1040,7 +1053,7 @@ function mkEnv(R){envOK=true;try{const pm=new T.PMREMGenerator(R),sc=new T.Scene
 function render(R,W,H_){if(!envOK)mkEnv(R);const ac=R.autoClear;R.autoClear=false;R.clear();R.render(sceneA,camN);R.clearDepth();
  const tm=R.toneMapping;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.0;R.render(sceneC,camPx);R.toneMapping=tm;R.render(sceneB,camN);R.autoClear=ac}
 function dispose(){for(const d of disp){try{d.dispose()}catch(e){}}sceneC.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const m=o.material;for(const k in m)if(m[k]&&m[k].isTexture)m[k].dispose();m.dispose&&m.dispose()}})}
-return{update,render,dispose,ready:()=>1,heroReady:()=>{const o=H[(mode==="run")?"alan":cur];return!!(o&&o.ready)},alan,setHero,next,hero:()=>cur,heroName:()=>HEROES[cur].name,play,reset,setV2,running:()=>mode==="run",HEROES,dbg:{sceneA,sceneB,sceneC}};
+return{update,render,dispose,ready:()=>1,heroReady:()=>{const o=H[(mode==="run")?"alan":cur];return!!(o&&o.ready)},alan,setHero,next,hero:()=>cur,heroName:()=>HEROES[cur].name,play,reset,setV2,running:()=>mode==="run",HEROES,dbg:{reHands:(P,s)=>{window.__hands=P;window.__hs=s;const o=H.raptor;addHands(o,o.m)},sceneA,sceneB,sceneC}};
 };
 
 </script>
@@ -1177,6 +1190,12 @@ const css=document.createElement("style");css.textContent=`
 #drF3 .f3Cb p{margin:0 0 calc(var(--u)*1.2)}#drF3 .f3Cb .f3Sm{font-size:calc(var(--u)*3.6);color:#7a3a08}
 #drF3 .f3Cb ul{margin:0;padding-left:calc(var(--u)*5)}#drF3 .f3Cb li{margin:calc(var(--u)*1) 0}
 #drF3 .f3Cx{--bh:calc(var(--u)*12);min-width:60%;border-style:solid;border-width:0;border-image-source:var(--k-btn-green);border-image-slice:45% 15.6% fill;border-image-width:calc(var(--bh)*.45);border-image-repeat:stretch;background:none;font:400 calc(var(--u)*6)/1 DRLilita,sans-serif;color:#fff;-webkit-text-stroke:calc(var(--u)*.9) #123a06;paint-order:stroke fill;min-height:var(--bh);padding:0 calc(var(--bh)*.6);cursor:pointer}
+
+/* ronda 16-dic: letras dentro del botón y botones que sobresalen del marco */
+#drF3 .f3Btns{margin:0 calc(var(--u)*-2);gap:calc(var(--u)*1.1) calc(var(--u)*1)}
+#drF3 .f3Tb{--bh:calc(var(--u)*11.6);padding:0 calc(var(--bh)*.36) calc(var(--bh)*.06)!important;font-size:calc(var(--u)*3.55)!important;line-height:1!important;text-align:center;filter:drop-shadow(0 calc(var(--u)*.9) calc(var(--u)*.9) #000a)}
+#drF3 .f3Tb b{display:block;max-width:100%;text-wrap:balance}
+#drF3 .f3Ctl{margin:0 calc(var(--u)*-1)}
 `;document.head.appendChild(css);
 /* ---------- visor 3D ---------- */
 let root,cv,R=null,scn=null,cam=null,grp=null,ped=null,clk=null,raf=0,cur=4,mode="idle",spinY=0,baseY=-.6,drag=null,jumpT=0,loadTok=0;
@@ -1202,6 +1221,17 @@ function sceneURL(fi){
  if(cfg.kind==="valley"||cfg.kind==="plain"){g+='<path d="M-2 122q30-6 52 0t54-4v14q-30 6-54 2t-52 4z" fill="'+cfg.water+'" opacity=".85"/>';for(const [x,y,h] of[[10,112,30],[90,112,32],[78,108,22]])g+=tree(x,y,h,cfg.near)}
  if(cfg.kind==="canyon"||cfg.kind==="desert"){for(const [x,y,h] of[[10,122,26],[92,118,22]])g+='<rect x="'+(x-1.4)+'" y="'+(y-h)+'" width="2.8" height="'+h+'" rx="1.4" fill="#4f7a3a"/><rect x="'+(x-5)+'" y="'+(y-h*.7)+'" width="2.2" height="'+(h*.35)+'" rx="1.1" fill="#4f7a3a"/><rect x="'+(x+3)+'" y="'+(y-h*.8)+'" width="2.2" height="'+(h*.35)+'" rx="1.1" fill="#4f7a3a"/>'}
  if(fi===1||fi===2)g+=palm(88,124,26,"#4a8a3a")+palm(10,126,22,"#5a9a44");
+ /* más vida: rayos de sol, nubes, nieve en las cumbres, aves, helechos y flores, bruma y grano de pintura */
+ g+='<defs><filter id="n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="'+fi+'"/><feColorMatrix values="0 0 0 0 .1 0 0 0 0 .1 0 0 0 0 .05 0 0 0 .25 -.06"/></filter><linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>';
+ g+='<g fill="#fffbe0" opacity=".16"><path d="M74 66L20 44h18zM74 66L52 44h16zM74 66L84 44h18zM74 66L100 54v14z"/></g>';
+ g+='<g fill="#fff" opacity=".78"><ellipse cx="22" cy="62" rx="12" ry="3.2"/><ellipse cx="30" cy="59" rx="8" ry="3"/><ellipse cx="60" cy="54" rx="10" ry="2.6"/><ellipse cx="66" cy="52" rx="6" ry="2.4"/><ellipse cx="90" cy="72" rx="9" ry="2.4"/></g>';
+ g+='<g fill="#fff" opacity=".9"><path d="M26 60l-2 4 3-1 2 2-1-5zM56 56l2 3 2-2 1 3-2-6z" opacity=".0"/></g>';
+ if(cfg.kind==="conifer"||cfg.kind==="valley")g+='<path d="M0 78l14-18 5 5-3 1-3-3-3 4zM42 54l5 7-3-1-2 2-2-3zM84 56l5 6-3-1-2 2z" fill="#fff" opacity=".9" transform="translate(0 0)"/>';
+ g+='<rect y="84" width="100" height="26" fill="url(#h)"/>';
+ g+='<g stroke="#2c3a2a" stroke-width=".7" fill="none" stroke-linecap="round" opacity=".7"><path d="M30 70q2-2.4 4 0q2-2.4 4 0"/><path d="M42 64q1.6-2 3.2 0q1.6-2 3.2 0"/><path d="M58 74q1.4-1.8 2.8 0q1.4-1.8 2.8 0"/></g>';
+ for(const [x,y,r] of[[6,138,1],[16,146,1.3],[34,150,1],[66,148,1.2],[86,142,1.4],[96,150,1]])g+='<g transform="translate('+x+' '+y+') scale('+r+')"><path d="M0 0q-6-8-12-6 6-1 12 6zM0 0q6-8 12-6-6-1-12 6zM0 0q-2-10 2-16-1 10-2 16z" fill="#2f7a2a"/><circle cx="3" cy="-4" r="1.4" fill="#ffd84b"/><circle cx="-4" cy="-2" r="1.2" fill="#ff8aa8"/></g>';
+ g+='<ellipse cx="46" cy="156" rx="9" ry="3" fill="#6b6a66"/><ellipse cx="84" cy="158" rx="12" ry="4" fill="#5a5953"/>';
+ g+='<rect y="44" width="100" height="116" filter="url(#n)" opacity=".35"/>';
  g+='<path d="M0 132q30-6 50-2t50-4v34H0z" fill="'+cfg.gr[1]+'" opacity=".55"/>';
  return 'url("data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 44 100 116" preserveAspectRatio="xMidYMax slice">'+g+'</svg>')+'")'}
 const TOPICS=[["Significado del nombre","mean"],["Dónde vivió","place"],["Qué comía","diet"],["Qué tan grande era","len"],["Cuándo vivió","age"],["Quién lo encontró","disc"],["Grupo de dinosaurio","grp"],["Datos curiosos","facts"]];
