@@ -127,6 +127,12 @@ const css=document.createElement("style");css.textContent=`
 #drF3 .f3Cb p{margin:0 0 calc(var(--u)*1.2)}#drF3 .f3Cb .f3Sm{font-size:calc(var(--u)*3.6);color:#7a3a08}
 #drF3 .f3Cb ul{margin:0;padding-left:calc(var(--u)*5)}#drF3 .f3Cb li{margin:calc(var(--u)*1) 0}
 #drF3 .f3Cx{--bh:calc(var(--u)*12);min-width:60%;border-style:solid;border-width:0;border-image-source:var(--k-btn-green);border-image-slice:45% 15.6% fill;border-image-width:calc(var(--bh)*.45);border-image-repeat:stretch;background:none;font:400 calc(var(--u)*6)/1 DRLilita,sans-serif;color:#fff;-webkit-text-stroke:calc(var(--u)*.9) #123a06;paint-order:stroke fill;min-height:var(--bh);padding:0 calc(var(--bh)*.6);cursor:pointer}
+
+/* ronda 16-dic: letras dentro del botón y botones que sobresalen del marco */
+#drF3 .f3Btns{margin:0 calc(var(--u)*-2);gap:calc(var(--u)*1.1) calc(var(--u)*1)}
+#drF3 .f3Tb{--bh:calc(var(--u)*11.6);padding:0 calc(var(--bh)*.36) calc(var(--bh)*.06)!important;font-size:calc(var(--u)*3.55)!important;line-height:1!important;text-align:center;filter:drop-shadow(0 calc(var(--u)*.9) calc(var(--u)*.9) #000a)}
+#drF3 .f3Tb b{display:block;max-width:100%;text-wrap:balance}
+#drF3 .f3Ctl{margin:0 calc(var(--u)*-1)}
 `;document.head.appendChild(css);
 /* ---------- visor 3D ---------- */
 let root,cv,R=null,scn=null,cam=null,grp=null,ped=null,clk=null,raf=0,cur=4,mode="idle",spinY=0,baseY=-.6,drag=null,jumpT=0,loadTok=0;
@@ -152,6 +158,17 @@ function sceneURL(fi){
  if(cfg.kind==="valley"||cfg.kind==="plain"){g+='<path d="M-2 122q30-6 52 0t54-4v14q-30 6-54 2t-52 4z" fill="'+cfg.water+'" opacity=".85"/>';for(const [x,y,h] of[[10,112,30],[90,112,32],[78,108,22]])g+=tree(x,y,h,cfg.near)}
  if(cfg.kind==="canyon"||cfg.kind==="desert"){for(const [x,y,h] of[[10,122,26],[92,118,22]])g+='<rect x="'+(x-1.4)+'" y="'+(y-h)+'" width="2.8" height="'+h+'" rx="1.4" fill="#4f7a3a"/><rect x="'+(x-5)+'" y="'+(y-h*.7)+'" width="2.2" height="'+(h*.35)+'" rx="1.1" fill="#4f7a3a"/><rect x="'+(x+3)+'" y="'+(y-h*.8)+'" width="2.2" height="'+(h*.35)+'" rx="1.1" fill="#4f7a3a"/>'}
  if(fi===1||fi===2)g+=palm(88,124,26,"#4a8a3a")+palm(10,126,22,"#5a9a44");
+ /* más vida: rayos de sol, nubes, nieve en las cumbres, aves, helechos y flores, bruma y grano de pintura */
+ g+='<defs><filter id="n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="'+fi+'"/><feColorMatrix values="0 0 0 0 .1 0 0 0 0 .1 0 0 0 0 .05 0 0 0 .25 -.06"/></filter><linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>';
+ g+='<g fill="#fffbe0" opacity=".16"><path d="M74 66L20 44h18zM74 66L52 44h16zM74 66L84 44h18zM74 66L100 54v14z"/></g>';
+ g+='<g fill="#fff" opacity=".78"><ellipse cx="22" cy="62" rx="12" ry="3.2"/><ellipse cx="30" cy="59" rx="8" ry="3"/><ellipse cx="60" cy="54" rx="10" ry="2.6"/><ellipse cx="66" cy="52" rx="6" ry="2.4"/><ellipse cx="90" cy="72" rx="9" ry="2.4"/></g>';
+ g+='<g fill="#fff" opacity=".9"><path d="M26 60l-2 4 3-1 2 2-1-5zM56 56l2 3 2-2 1 3-2-6z" opacity=".0"/></g>';
+ if(cfg.kind==="conifer"||cfg.kind==="valley")g+='<path d="M0 78l14-18 5 5-3 1-3-3-3 4zM42 54l5 7-3-1-2 2-2-3zM84 56l5 6-3-1-2 2z" fill="#fff" opacity=".9" transform="translate(0 0)"/>';
+ g+='<rect y="84" width="100" height="26" fill="url(#h)"/>';
+ g+='<g stroke="#2c3a2a" stroke-width=".7" fill="none" stroke-linecap="round" opacity=".7"><path d="M30 70q2-2.4 4 0q2-2.4 4 0"/><path d="M42 64q1.6-2 3.2 0q1.6-2 3.2 0"/><path d="M58 74q1.4-1.8 2.8 0q1.4-1.8 2.8 0"/></g>';
+ for(const [x,y,r] of[[6,138,1],[16,146,1.3],[34,150,1],[66,148,1.2],[86,142,1.4],[96,150,1]])g+='<g transform="translate('+x+' '+y+') scale('+r+')"><path d="M0 0q-6-8-12-6 6-1 12 6zM0 0q6-8 12-6-6-1-12 6zM0 0q-2-10 2-16-1 10-2 16z" fill="#2f7a2a"/><circle cx="3" cy="-4" r="1.4" fill="#ffd84b"/><circle cx="-4" cy="-2" r="1.2" fill="#ff8aa8"/></g>';
+ g+='<ellipse cx="46" cy="156" rx="9" ry="3" fill="#6b6a66"/><ellipse cx="84" cy="158" rx="12" ry="4" fill="#5a5953"/>';
+ g+='<rect y="44" width="100" height="116" filter="url(#n)" opacity=".35"/>';
  g+='<path d="M0 132q30-6 50-2t50-4v34H0z" fill="'+cfg.gr[1]+'" opacity=".55"/>';
  return 'url("data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 44 100 116" preserveAspectRatio="xMidYMax slice">'+g+'</svg>')+'")'}
 const TOPICS=[["Significado del nombre","mean"],["Dónde vivió","place"],["Qué comía","diet"],["Qué tan grande era","len"],["Cuándo vivió","age"],["Quién lo encontró","disc"],["Grupo de dinosaurio","grp"],["Datos curiosos","facts"]];
