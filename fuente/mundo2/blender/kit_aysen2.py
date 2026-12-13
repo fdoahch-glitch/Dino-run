@@ -4,6 +4,7 @@
 # colores de vértice (oclusión ambiental + sombra propia del sol + degradado cálido/frío). Sin texturas.
 # Uso:  python kit_aysen2.py <salida_dir>   (bpy 5.0.1 por pip)   → aysen2_kit.glb + aysen2_kit.blend
 import bpy, bmesh, math, random, sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mathutils import Vector, noise
 from mathutils.bvhtree import BVHTree
 
@@ -20,8 +21,8 @@ def sstep(a, b, x): t = max(0.0, min(1.0, (x - a) / (b - a))); return t * t * (3
 
 # ---------- geometría: cada pieza = (verts, faces, color_fn) ----------
 class Part:
-    def __init__(s, col, kind='solid'):
-        s.v = []; s.f = []; s.col = col; s.kind = kind
+    def __init__(s, col, kind='solid', uv=None):
+        s.v = []; s.f = []; s.col = col; s.kind = kind; s.uv = uv
     def add_v(s, p): s.v.append(Vector(p)); return len(s.v) - 1
 
 def tube(path, rad, rings, sides, col, cap0=False, cap1=True, kind='solid', squash=1.0):
@@ -114,6 +115,13 @@ def to_object(name, parts):
         o = len(verts); verts += [tuple(v) for v in P.v]; faces += [tuple(i + o for i in f) for f in P.f]
         cols.append((o, len(P.v), P)); kinds.append(P.kind)
     me.from_pydata(verts, [], faces); me.validate(); me.update()
+    if any(P.uv for P in parts):   # UV por vértice (textura horneada)
+        uvv = [(0.0, 0.0)] * len(verts)
+        for (o, n, P) in cols:
+            if P.uv:
+                for i in range(o, o + n): uvv[i] = P.uv(Vector(verts[i]))
+        ul = me.uv_layers.new(name='UV')
+        for lp in me.loops: ul.data[lp.index].uv = uvv[lp.vertex_index]
     ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob)
     for p in me.polygons: p.use_smooth = True
     ob['parts'] = [(o, n) for (o, n, P) in cols]
@@ -453,6 +461,313 @@ def nube(seed):
         parts.append(blob((x, rnd.uniform(-.8, .8), r * .4), (r, r * .9, r * .8), 1, cc, amp=.08, seed=seed + k, flat=.35))
     return parts
 
+# ======================= v2 (referencia del usuario, 13-dic): más detalle y texturas horneadas =======================
+from mathutils import Matrix, Euler
+def xform(P, loc=(0, 0, 0), rot=(0, 0, 0), scale=(1, 1, 1)):
+    M = Matrix.LocRotScale(Vector(loc), Euler(rot), Vector(scale))
+    P.v = [M @ v for v in P.v]; return P
+
+def box(c, size, col, bevel=.12, seg=2, uv=None):
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0)
+    for v in bm.verts: v.co = Vector((v.co.x * size[0], v.co.y * size[1], v.co.z * size[2]))
+    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=bevel, segments=seg, affect='EDGES', profile=.5)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+    P = Part(col, uv=uv); P.v = [v.co + Vector(c) for v in bm.verts]; P.f = [tuple(v.index for v in f.verts) for f in bm.faces]; bm.free(); return P
+
+WHITE = Vector((1, 1, 1))
+def white(p, n, i): return WHITE
+
+# ---- suelo con texturas: tierra (pista + orilla), pasto (costados y cerros) y detalles ----
+def suelo_tierra():
+    P = Part(white, uv=lambda p: ((p.x + 8) / 16, (p.y + TL / 2) / TL))
+    xs = sorted(set([round(i * .4, 3) for i in range(-20, 21)] + [s * (PW + d) for s in (-1, 1) for d in (.2, .45, .7, 1.0)]))
+    ny = int(TL / .8); g = []
+    for j in range(ny + 1):
+        y = -TL / 2 + j * TL / ny; g.append([P.add_v((x, y, ground_h(x, y))) for x in xs])
+    for j in range(ny):
+        for i in range(len(xs) - 1): P.f.append((g[j][i], g[j][i + 1], g[j + 1][i + 1], g[j + 1][i]))
+    return [P]
+
+def suelo_pasto(far=False):
+    def col(p, n, i):
+        t = sstep(18, 55, abs(p.x)); c = mix(WHITE, Vector((.72, .86, .74)), t)
+        return mix(c, c * .78, sstep(.75, .35, n.z))
+    parts = []
+    for s in (-1, 1):
+        P = Part(col, uv=lambda p: (p.x / 4, p.y / 4))
+        xs = [8.0 + i * (1.0 if not far else 2.0) for i in range(int(13 / (1.0 if not far else 2.0)) + 1)] + [21 + i * 3.2 for i in range(19)]
+        xs = [s * x for x in xs]; xs = sorted(xs)
+        ny = int(TL / (1.0 if not far else 2.4)); g = []
+        for j in range(ny + 1):
+            y = -TL / 2 + j * TL / ny; g.append([P.add_v((x, y, ground_h(x, y))) for x in xs])
+        for j in range(ny):
+            for i in range(len(xs) - 1): P.f.append((g[j][i], g[j][i + 1], g[j + 1][i + 1], g[j + 1][i]))
+        parts.append(P)
+    return parts
+
+def suelo_deco():
+    parts = []; rnd = random.Random(3)
+    for s in (-1, 1):   # piedras del borde
+        y = -TL / 2 + .9
+        while y < TL / 2 - .9:
+            x = s * (PW + .3 + rnd.uniform(-.1, .25)); r = rnd.uniform(.2, .34)
+            parts.append(blob((x, y, ground_h(x, y) + r * .25), (r * 1.3, r, r * .7), 1, rock_col(int(y * 10)), amp=.15, seed=int(y * 7 + s)))
+            y += rnd.uniform(1.6, 2.6)
+    def tc(p, n, i): return mix(C['grassD'], srgb('#b6f060'), sstep(0, .7, p.z - ground_h(p.x, p.y)))
+    for k in range(46):   # matas de pasto alto, sobre todo en la orilla
+        s = rnd.choice((-1, 1)); x = s * (PW + .6 + abs(rnd.gauss(0, 2.2))); y = rnd.uniform(-TL / 2 + .6, TL / 2 - .6); z0 = ground_h(x, y)
+        for b in range(5):
+            a = rnd.uniform(0, TAU); h = rnd.uniform(.4, .85); lx, ly = math.cos(a) * .16, math.sin(a) * .16
+            P = lathe([(.07, -.02), (.04, h * .55), (0, h)], 4, tc, c=(0, 0, 0)); xform(P, (x + lx * .6, y + ly * .6, z0), (rnd.uniform(-.35, .35), rnd.uniform(-.35, .35), 0)); parts.append(P)
+    def pc(p, n, i): return srgb('#a8825c')
+    for k in range(3):    # huellas grandes de dinosaurio
+        x = (-1.3 if k % 2 else 1.3) + rnd.uniform(-.3, .3); y = -TL / 2 + 4 + k * 7.5 + rnd.uniform(-.5, .5); rot = rnd.uniform(-.25, .25)
+        zz = ground_h(x, y) + .006; ca, sa = math.cos(rot), math.sin(rot)
+        def T2(px, py): return (x + px * ca - py * sa, y + px * sa + py * ca, zz)
+        for (dx, dy, L, w) in ((0, 0, 0, .55), (-.45, .7, .75, .17), (0, .9, .85, .18), (.45, .7, .75, .17)):
+            fp = Part(pc)
+            if L == 0:
+                ctr = fp.add_v(T2(0, 0)); ring = [fp.add_v(T2(math.cos(a / 12 * TAU) * w, math.sin(a / 12 * TAU) * w * .8)) for a in range(12)]
+                for a in range(12): fp.f.append((ctr, ring[a], ring[(a + 1) % 12]))
+            else:
+                ang = math.atan2(dy, dx); ux, uy = math.cos(ang), math.sin(ang); vx, vy = -uy, ux; pts = []
+                for t in range(7):
+                    u = t / 6; ww = w * math.sin(math.pi * min(1, u * 1.15 + .05)); px0 = dx * .4 + ux * L * u; py0 = dy * .4 + uy * L * u
+                    pts.append((fp.add_v(T2(px0 + vx * ww, py0 + vy * ww)), fp.add_v(T2(px0 - vx * ww, py0 - vy * ww))))
+                for t in range(6): fp.f.append((pts[t][0], pts[t][1], pts[t + 1][1], pts[t + 1][0]))
+            parts.append(fp)
+    def stc(p, n, i): return mix(srgb('#9a9286'), srgb('#e2dccf'), sstep(.3, 1, n.z))
+    for k in range(14):   # piedritas sueltas sobre la tierra
+        x = rnd.uniform(-PW + .5, PW - .5); y = rnd.uniform(-TL / 2 + .5, TL / 2 - .5); r = rnd.uniform(.07, .15)
+        parts.append(blob((x, y, ground_h(x, y)), (r * 1.4, r, r * .6), 1, stc, amp=.2, seed=k))
+    return parts
+
+# ---- flores grandes, hojas tropicales, hongos ----
+def petal_flower(c, R, col, up=.55, n=5, seed=0):
+    parts = []
+    for k in range(n):
+        a = k / n * TAU + seed
+        P = blob((0, 0, 0), (R * .55, R * .3, R * .06), 1, lambda p, nn, i, col=col: mix(col * .7, col, sstep(-.2, .6, nn.z)), amp=.05, seed=k)
+        xform(P, (0, 0, 0), (0, -up, 0)); xform(P, (math.cos(a) * R * .45, math.sin(a) * R * .45, 0), (0, 0, a)); xform(P, c); parts.append(P)
+    parts.append(blob(c, R * .18, 1, lambda p, nn, i: srgb('#ffe066'), amp=0))
+    parts.append(tube(lambda t, c=c: (c[0], c[1], c[2] + t * R * .45), lambda t, a: R * .04, 3, 4, lambda p, nn, i: srgb('#ffd02a')))
+    return parts
+
+def flores(seed, cols):
+    rnd = random.Random(seed); parts = []
+    def lc(p, n, i): return mix(srgb('#1f7a33'), srgb('#5ccf4a'), sstep(-.3, .7, n.z))
+    for k in range(7):
+        a = k / 7 * TAU + rnd.uniform(-.2, .2)
+        parts.append(frond((0, 0, .05), a, rnd.uniform(.8, 1.1), .26, .55, .7, lc, segs=6, lobes=False))
+    for k, col in enumerate(cols):
+        a = k / len(cols) * TAU + .4; r = .35; h = rnd.uniform(.6, .95)
+        top = (math.cos(a) * r, math.sin(a) * r, h)
+        parts.append(tube(lambda t, top=top: (top[0] * t, top[1] * t, top[2] * t), lambda t, a2: .035, 4, 4, lc))
+        parts += petal_flower(top, rnd.uniform(.32, .42), srgb(col), seed=k)
+    return parts
+
+def hojas_tropicales():
+    parts = []; rnd = random.Random(21)
+    def stalk(p, n, i): return srgb('#3b8a3a')
+    for k in range(6):
+        a = k / 6 * TAU + rnd.uniform(-.25, .25); L = rnd.uniform(.9, 1.3); R = rnd.uniform(.55, .75)
+        top = Vector((math.cos(a) * L, math.sin(a) * L, rnd.uniform(.7, 1.1)))
+        parts.append(tube(lambda t, top=top: (top.x * t, top.y * t, top.z * (1 - (1 - t) ** 2)), lambda t, a2: .04, 5, 4, stalk))
+        lc = Part(None, 'leaf'); rows = []; segs = 16
+        for j in range(5):
+            r0 = (j + .25) / 4.25 * R; row = []
+            for s2 in range(segs):
+                th = s2 / segs * TAU; heart = 1 - .25 * max(0, math.cos(th)) ** 8
+                rr = r0 * heart * (1.0 if (j < 3 or s2 % 4 != 0) else .72)   # cortes de la hoja
+                q = Vector((math.cos(th) * rr * 1.25, math.sin(th) * rr, -.18 * (rr / R) ** 2 + .04 * math.cos(th * 2)))
+                row.append(lc.add_v(q))
+            rows.append(row)
+        ctr = lc.add_v(Vector((0, 0, .02)))
+        for s2 in range(segs): lc.f.append((ctr, rows[0][s2], rows[0][(s2 + 1) % segs]))
+        for j in range(4):
+            for s2 in range(segs): lc.f.append((rows[j][s2], rows[j + 1][s2], rows[j + 1][(s2 + 1) % segs], rows[j][(s2 + 1) % segs]))
+        def lcol(p, n, i, R=R):
+            return mix(srgb('#17703a'), srgb('#3fb453'), sstep(-.3, .6, n.z)) * (1 + .25 * sstep(.92, 1, abs(math.cos(math.atan2(p.y, p.x) * 6))))
+        lc.col = lcol; xform(lc, (0, 0, 0), (0, .55, 0)); xform(lc, tuple(top), (0, 0, a)); parts.append(lc)
+    return parts
+
+SPOTS = [Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e))) for a, e in ((0, .5), (1.3, .9), (2.4, .4), (3.5, .75), (4.6, .45), (5.5, .95), (.7, 1.35), (2.9, 1.2), (4.2, 1.1), (6.0, .3))]
+def hongo(R=.6, H=.8, c=(0, 0, 0), spots=True):
+    parts = []
+    def sc(p, n, i): return mix(srgb('#e9dcc2'), srgb('#fff5e2'), sstep(0, H, p.z - c[2]))
+    parts.append(lathe([(R * .28, 0), (R * .22, H * .5), (R * .2, H), (0, H + .01)], 12, sc, c=c))
+    cz = Vector(c) + Vector((0, 0, H * .95))
+    def cc(p, n, i, cz=cz):
+        d = (p - cz); d.normalize() if d.length > 1e-6 else None
+        g = mix(srgb('#c4281e'), srgb('#ff4a30'), sstep(-.2, .8, n.z))
+        if spots and any(d.dot(s2) > .96 for s2 in SPOTS): return srgb('#fff8ee')
+        return g if n.z > -.2 else srgb('#f0dcc0')
+    prof = [(R * .3, -.05)] + [(R * math.cos(t), R * .62 * math.sin(t)) for t in [i / 8 * math.pi / 2 for i in range(9)]]
+    prof = [(R * .3, -.05), (R * .95, -.02)] + prof[1:]
+    parts.append(lathe(prof, 22, cc, c=tuple(cz)))
+    return parts
+
+def hongos():
+    return hongo(.65, .85) + hongo(.32, .45, (.75, .35, 0)) + hongo(.22, .3, (-.5, .55, 0))
+
+# ---- tótem de piedra con cara de dinosaurio ----
+def stone_col(seed, moss=.72):
+    def f(p, n, i):
+        g = mix(srgb('#9aa79a'), srgb('#d8dccd'), sstep(-.4, .8, n.z) * .6 + .2 * hsh(p * 1.5, seed))
+        return mix(g, mix(srgb('#3f9a35'), srgb('#7fd04a'), sstep(.8, 1, n.z)), sstep(moss, moss + .15, n.z + .25 * hsh(p * 1.2, seed + 2)))
+    return f
+def totem():
+    uvf = lambda p: (p.x / 2 + p.y / 2, p.z / 2)
+    sc = stone_col(3); dark = lambda p, n, i: srgb('#2a3028'); parts = []
+    parts.append(box((0, 0, .55), (1.5, 1.3, 1.1), sc, .15, 2, uvf))
+    parts.append(box((0, 0, 1.55), (1.3, 1.15, 1.0), sc, .15, 2, uvf))
+    parts.append(box((0, -.15, 2.45), (1.25, 1.35, .95), sc, .18, 2, uvf))   # cabeza
+    parts.append(box((0, -.95, 2.25), (.9, .6, .55), sc, .14, 2, uvf))       # hocico
+    parts.append(box((0, -.25, 2.98), (1.35, .55, .22), sc, .08, 1, uvf))    # ceja
+    for sx in (-1, 1):
+        e = blob((sx * .34, -.84, 2.62), (.17, .08, .14), 1, dark, amp=0); e.uv = uvf; parts.append(e)
+        n_ = blob((sx * .18, -1.26, 2.36), (.07, .05, .05), 1, dark, amp=0); n_.uv = uvf; parts.append(n_)
+        for k in range(3):
+            t = lathe([(.06, 0), (0, -.14)], 4, lambda p, n, i: srgb('#f3eedc'), c=(sx * (.12 + k * .12), -1.2 + k * .07, 2.02)); t.uv = uvf; parts.append(t)
+    for k in range(4):   # líneas talladas en el cuerpo
+        parts.append(box((0, -.66, .35 + k * .45), (1.2, .06, .08), dark, .02, 1, uvf))
+    return parts
+
+# ---- arco de piedra con musgo y lianas (cruza la pista) ----
+def arco():
+    uvf = lambda p: (p.x / 3 + p.y / 3, p.z / 3); sc = stone_col(7, moss=.6); parts = []
+    W = 7.6; H0 = 6.4; R = W
+    for sx in (-1, 1):
+        for k in range(5):
+            w = 1.9 - k * .05
+            parts.append(box((sx * W, 0, .65 + k * 1.28), (w, 1.9, 1.2), sc, .2, 2, uvf))
+        parts.append(box((sx * W, 0, .18), (2.5, 2.5, .4), sc, .12, 1, uvf))
+    nb = 13
+    for k in range(nb):
+        a = math.pi * (k + .5) / nb; cx = math.cos(a) * R; cz = H0 + math.sin(a) * R * .62
+        P = box((0, 0, 0), (1.35 if k != nb // 2 else 1.7, 1.9, 1.15 if k != nb // 2 else 1.6), sc, .2, 2, uvf)
+        tang = math.atan2(math.sin(a) * .62, math.cos(a)); xform(P, (cx, 0, cz), (0, -(a - math.pi / 2) * .9, 0)); parts.append(P)
+    def vc(p, n, i): return mix(srgb('#2d7a2c'), srgb('#62c445'), .5 + .5 * math.sin(p.z * 3))
+    rnd = random.Random(5)
+    for k in range(9):   # lianas colgando
+        a = math.pi * rnd.uniform(.12, .88); x0 = math.cos(a) * R; z0 = H0 + math.sin(a) * R * .62 - .6; L = rnd.uniform(1.5, 3.4)
+        parts.append(tube(lambda t, x0=x0, z0=z0, L=L: (x0 + .15 * math.sin(t * 5), -.7 + rnd.uniform(-.01, .01) * 0, z0 - L * t), lambda t, a2: .06, 7, 4, vc))
+        for j in range(3):
+            parts.append(blob((x0 + .15 * math.sin(j * 1.7), -.75, z0 - L * (j + 1) / 3.5), (.16, .06, .1), 0, lambda p, n, i: srgb('#4cb83f'), amp=0))
+    return parts
+
+# ---- acantilado con cascada ----
+def acantilado():
+    """Pared de roca en bloques (mismo estilo que el arco y los tótems) con musgo arriba y una abertura al centro para la cascada."""
+    uvf = lambda p: (p.x / 4 + p.y / 4, p.z / 4); sc = stone_col(11, moss=.6); rnd = random.Random(17); parts = []
+    for i, x in enumerate((-8.2, -5.6, -3.2, 3.2, 5.6, 8.2)):
+        hgt = (9.5, 12.5, 14.5, 14.0, 11.5, 8.5)[i]; z = 0
+        while z < hgt - .5:
+            hh = rnd.uniform(1.8, 2.8); w = rnd.uniform(2.4, 3.0) * (1 - z / hgt * .25)
+            P = box((0, 0, 0), (w, rnd.uniform(3.4, 4.4), hh), sc, .3, 2, uvf)
+            xform(P, (x + rnd.uniform(-.2, .2), rnd.uniform(-.2, .3), z + hh / 2), (0, rnd.uniform(-.06, .06), rnd.uniform(-.12, .12))); parts.append(P); z += hh * .92
+    for (x, w, z0, hh) in ((0, 4.2, 12.6, 2.4), (0, 3.6, 14.4, 1.6)):   # dintel sobre la caída
+        parts.append(box((x, .8, z0 + hh / 2), (w, 3.8, hh), sc, .3, 2, uvf))
+    parts.append(box((0, 1.6, 6.5), (3.8, 2.2, 13), sc, .25, 1, uvf))   # fondo detrás del agua
+    def lc(p, n, i): return mix(srgb('#2f8f3a'), srgb('#8ee052'), sstep(-.3, .8, n.z))
+    for k in range(9):   # matas verdes arriba
+        x = rnd.uniform(-9, 9); top = 14.8 if abs(x) < 4.5 else 13 - abs(x) * .4
+        parts.append(blob((x, rnd.uniform(-1, 1.5), top + .2), (rnd.uniform(1.2, 2), rnd.uniform(1.2, 1.8), rnd.uniform(.7, 1.1)), 1, lc, amp=.2, seed=k + 70))
+    return parts
+
+def cascada_agua():
+    P = Part(white, uv=lambda p: (p.x / 3, p.z / 6)); rows = []
+    for j in range(13):
+        t = j / 12; z = 13.0 * (1 - t) + .1; y = -1.2 - 1.0 * t * t - .6 * math.sin(t * math.pi) * (1 - t); row = []
+        for i in range(5): x = (i / 4 - .5) * (2.8 + t * 1.2); row.append(P.add_v((x, y, z)))
+        rows.append(row)
+    for j in range(12):
+        for i in range(4): P.f.append((rows[j][i], rows[j + 1][i], rows[j + 1][i + 1], rows[j][i + 1]))
+    pool = Part(white, uv=lambda p: (p.x / 3, p.y / 3)); ctr = pool.add_v((0, -4.2, .18)); ring = [pool.add_v((math.cos(a / 20 * TAU) * 4.6, -4.2 + math.sin(a / 20 * TAU) * 2.6, .16)) for a in range(20)]
+    for a in range(20): pool.f.append((ctr, ring[(a + 1) % 20], ring[a]))
+    return [P, pool]
+
+# ---- saurópodo de fondo ----
+def sauropodo():
+    def bc(p, n, i):
+        g = mix(srgb('#5aa83a'), srgb('#9ed65a'), sstep(-.5, .6, n.z))
+        stripe = sstep(.55, .8, math.sin(p.x * 1.6 + p.z * .4)) * sstep(.2, .6, n.z)
+        return mix(mix(g, srgb('#e8f0b0'), sstep(-.3, -.8, n.z) * .6), srgb('#3c7a2a'), stripe * .6)
+    parts = [blob((0, 0, 3.4), (3.3, 1.7, 1.75), 3, bc, amp=.05, seed=2)]
+    parts.append(tube(lambda t: (2.6 + 2.2 * t, 0, 3.8 + 5.0 * math.sin(t * 1.4) ), lambda t, a: .95 * (1 - .62 * t), 12, 10, bc, cap1=False))
+    parts.append(blob((5.1, 0, 8.75), (.85, .55, .5), 2, bc, amp=.04, seed=5))
+    for sx, sy in ((1.6, .9), (1.6, -.9), (-1.7, .9), (-1.7, -.9)):
+        parts.append(tube(lambda t, sx=sx, sy=sy: (sx, sy, 3.0 * (1 - t)), lambda t, a: .55 * (1 + .25 * t), 5, 9, bc, cap1=True))
+    parts.append(tube(lambda t: (-2.8 - 5.0 * t, .4 * math.sin(t * 3), 3.4 - 2.4 * t + .8 * t * t), lambda t, a: 1.05 * (1 - .92 * t), 14, 9, bc))
+    def ec(p, n, i): return srgb('#1b1b1b')
+    for sy in (.42, -.42): parts.append(blob((5.5, sy, 8.95), .1, 1, ec, amp=0))
+    return parts
+
+# ---- mariposa y pajarito (se animan en el juego) ----
+def mariposa(c1, c2):
+    parts = []
+    def wc(p, n, i, c1=c1, c2=c2): return mix(srgb(c2), srgb(c1), sstep(.05, .2, abs(p.x)))
+    for sx in (-1, 1):
+        P = Part(wc); a = P.add_v((0, 0, 0)); pts = [P.add_v((sx * math.cos(t) * r, math.sin(t) * r * .9, 0)) for t, r in ((-.9, .18), (-.3, .26), (.4, .3), (1.1, .22), (1.6, .1))]
+        for k in range(4): P.f.append((a, pts[k], pts[k + 1]) if sx > 0 else (a, pts[k + 1], pts[k]))
+        parts.append(P)
+    parts.append(tube(lambda t: (0, -.12 + .26 * t, 0), lambda t, a: .025, 3, 4, lambda p, n, i: srgb('#2a1a10')))
+    return parts
+def pajaro():
+    def bc(p, n, i): return mix(srgb('#2f6fd0'), srgb('#9fd0ff'), sstep(-.5, .6, n.z))
+    parts = [blob((0, 0, 0), (.12, .28, .12), 1, bc, amp=0), blob((0, .28, .05), .09, 1, bc, amp=0),
+             lathe([(.035, 0), (0, .09)], 4, lambda p, n, i: srgb('#ffb020'), c=(0, .37, .05))]
+    parts[-1].v = [Vector((v.x, .37 + (v.z - .05), .05 + (v.y - .37) * 0)) for v in parts[-1].v]
+    for sx in (-1, 1):
+        P = Part(lambda p, n, i: srgb('#3b7fe0')); a = P.add_v((0, .08, .05)); b = P.add_v((0, -.1, .05)); c = P.add_v((sx * .42, -.08, .12)); d = P.add_v((sx * .3, .1, .1))
+        P.f += [(a, b, c, d) if sx > 0 else (d, c, b, a)]; parts.append(P)
+    return parts
+
+# ---- árbol frondoso con lianas (como la referencia) ----
+def arbol_frondoso():
+    parts = []
+    parts.append(tube(lambda t: (.25 * math.sin(t * 2), 0, t * 6.2), lambda t, a: .55 * (1 - .45 * t) * (1 + .8 * math.exp(-t * 10)) * (1 + .06 * math.sin(a * 5 + t * 4)), 12, 10, bark_col('bark', 'bark2'), cap1=False))
+    for (a, L, z) in ((.4, 2.4, 4.6), (2.5, 2.2, 5.0), (4.4, 2.0, 5.4)):
+        parts.append(tube(lambda t, a=a, L=L, z=z: (math.cos(a) * L * t, math.sin(a) * L * t, z + 1.8 * t), lambda t, a2: .24 * (1 - .6 * t), 6, 6, bark_col('bark', 'bark2')))
+    def fol(p, n, i):
+        g = mix(srgb('#1f8a3a'), srgb('#4fc244'), sstep(-.4, .5, n.z)); return mix(g, srgb('#a8ec5c'), sstep(.6, 1, n.z) * .6 + .1 * hsh(p * .9, 3))
+    rnd = random.Random(31); cl = []
+    for k in range(10):
+        a = rnd.uniform(0, TAU); r = rnd.uniform(0, 2.4); c = (math.cos(a) * r, math.sin(a) * r, 7.2 + rnd.uniform(-.8, 1.6) - r * .25)
+        rr = rnd.uniform(1.4, 2.1); cl.append((c, rr)); parts.append(blob(c, (rr, rr, rr * .72), 2, fol, amp=.14, seed=k + 40, freq=1.2, flat=.5))
+    def vc(p, n, i): return mix(srgb('#2a7a2c'), srgb('#5cc243'), .5 + .5 * math.sin(p.z * 4))
+    for k in range(8):
+        c, rr = cl[k]; a = rnd.uniform(0, TAU); x0, y0 = c[0] + math.cos(a) * rr * .8, c[1] + math.sin(a) * rr * .8; L = rnd.uniform(1.8, 3.4)
+        parts.append(tube(lambda t, x0=x0, y0=y0, z0=c[2] - rr * .3, L=L: (x0 + .12 * math.sin(t * 6), y0, z0 - L * t), lambda t, a2: .05, 6, 4, vc))
+    return parts
+
+def cerro2(seed, R=60, H=55, peaks=3):
+    """Cerro redondeado con quebradas y crestas (no pirámide): bosque verde abajo, roca gris azulada arriba y nieve en la cumbre."""
+    P = Part(None, uv=lambda p: (p.x / 14 + p.y / 14, p.z / 14)); rnd = random.Random(seed); N = 48 if not FAST else 28; idx = {}
+    pk = [(rnd.uniform(-.38, .38) * R, rnd.uniform(-.2, .2) * R, rnd.uniform(.55, .9) * H) for _ in range(peaks)]; pk[0] = (0, 0, H)
+    def h(x, y):
+        v = 0
+        for (px, py, ph) in pk:
+            d = min(1, math.hypot(x - px, (y - py) * 1.25) / (R * .66)); t = 1 - d; v = max(v, ph * t * t * (3 - 2 * t) * (.55 + .45 * t))
+        rid = 1 - abs(noise.noise(Vector((x * .05, y * .05, seed))))
+        gul = noise.noise(Vector((math.atan2(y, x) * 3.2, seed + 5, 0)))
+        return v * (.82 + .3 * rid * rid + .1 * gul) + 1.6 * noise.noise(Vector((x * .11, y * .11, seed + 2))) * min(1, v / 8)
+    for j in range(N + 1):
+        for i in range(N + 1):
+            x = (i / N - .5) * 2 * R; y = (j / N - .5) * 2 * R * .7
+            edge = sstep(1, .8, max(abs(i / N - .5) * 2, abs(j / N - .5) * 2))
+            idx[i, j] = P.add_v((x, y, h(x, y) * edge - 3 * (1 - edge)))
+    for j in range(N):
+        for i in range(N): P.f.append((idx[i, j], idx[i + 1, j], idx[i + 1, j + 1], idx[i, j + 1]))
+    def mc(p, n, i):
+        nz = noise.noise(Vector((p.x * .07, p.y * .07, 3)))
+        forest = sstep(H * .62, H * .42, p.z + 9 * nz) * sstep(.25, .55, n.z + .15)
+        rock = mix(srgb('#7d8fa6'), srgb('#c3d0dc'), sstep(.2, .9, n.dot(SUN)))
+        g = mix(rock, mix(srgb('#2f7d3a'), srgb('#79c94e'), sstep(.3, .95, n.dot(SUN))), forest)
+        snow = sstep(H * .8, H * .9, p.z + 4 * nz) * sstep(.3, .6, n.z)
+        return mix(g, mix(srgb('#dfe9f5'), srgb('#ffffff'), sstep(.3, .8, n.dot(SUN))), snow)
+    P.col = mc; return [P]
+
 # ======================= ARMADO =======================
 def clear():
     for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
@@ -467,23 +782,44 @@ ASSETS = [
     ('roca_1', lambda: roca(0, 1), dict(dist=1.5), False), ('roca_2', lambda: roca(1, 5), dict(dist=1.5), False), ('roca_3', lambda: roca(2, 9), dict(dist=1.5), False),
     ('deco_tronco', lambda: log_parts(4.2, .48), dict(dist=1.5), False), ('deco_tocon', lambda: tocon(.7, 1.0), dict(dist=1.5), False),
     ('obst_tronco', lambda: log_parts(3.6, .5, mush=False, moss=.86), dict(dist=1.5), False), ('obst_roca', lambda: roca(0, 13), dict(dist=1.5), False), ('obst_tocon', lambda: tocon(.62, 1.25), dict(dist=1.5), False),
-    ('pista_tramo', pista, dict(dist=3.0, ground=False, rays=(8 if FAST else 24)), False),
-    ('pista_tramo_far', lambda: pista(False), dict(dist=3.0, ground=False, rays=(8 if FAST else 24)), False),
-    ('cerro_1', lambda: cerro(1, 60, 58, 3), dict(dist=25, ground=False, rays=(8 if FAST else 24), sunmin=.35), False),
-    ('cerro_2', lambda: cerro(2, 55, 46, 2), dict(dist=25, ground=False, rays=(8 if FAST else 24), sunmin=.35), False),
-    ('cerro_3', lambda: cerro(3, 70, 66, 4), dict(dist=25, ground=False, rays=(8 if FAST else 24), sunmin=.35), False),
+    ('pista_tierra', suelo_tierra, dict(dist=3.0, ground=False, rays=(8 if FAST else 24), mat='tierra'), False),
+    ('pista_pasto', suelo_pasto, dict(dist=3.0, ground=False, rays=(8 if FAST else 20), mat='pasto'), False),
+    ('pista_pasto_far', lambda: suelo_pasto(True), dict(dist=3.0, ground=False, rays=(8 if FAST else 16), mat='pasto'), False),
+    ('pista_deco', suelo_deco, dict(dist=1.5, rays=(8 if FAST else 20)), False),
+    ('cerro_1', lambda: cerro2(1, 62, 50, 3), dict(dist=25, ground=False, rays=(8 if FAST else 24), sunmin=.35), False),
+    ('cerro_2', lambda: cerro2(2, 58, 42, 2), dict(dist=25, ground=False, rays=(8 if FAST else 24), sunmin=.35), False),
+    ('cerro_3', lambda: cerro2(3, 72, 58, 4), dict(dist=25, ground=False, rays=(8 if FAST else 24), sunmin=.35), False),
+    ('flores_1', lambda: flores(1, ('#ff5fa8', '#ff8a2a', '#ffd23a')), dict(dist=1.0), False),
+    ('flores_2', lambda: flores(2, ('#ff3f6a', '#ffffff', '#c45cff')), dict(dist=1.0), False),
+    ('hojas_tropicales', hojas_tropicales, dict(dist=1.5), False),
+    ('hongos', hongos, dict(dist=1.2), False),
+    ('totem', totem, dict(dist=2.0, mat='roca'), False),
+    ('arco', arco, dict(dist=4.0, mat='roca'), False),
+    ('acantilado', acantilado, dict(dist=6.0, mat='roca'), False),
+    ('cascada_agua', cascada_agua, dict(dist=2.0, ground=False, sunmin=1.0, mat='agua'), False),
+    ('sauropodo', sauropodo, dict(dist=3.0), False),
+    ('arbol_frondoso', arbol_frondoso, dict(dist=4.0), True),
+    ('mariposa_1', lambda: mariposa('#ff9a1f', '#3a1a08'), dict(dist=.3, ground=False, sunmin=1.0), False),
+    ('mariposa_2', lambda: mariposa('#3fb8ff', '#10204a'), dict(dist=.3, ground=False, sunmin=1.0), False),
+    ('pajaro', pajaro, dict(dist=.3, ground=False, sunmin=1.0), False),
     ('nube_1', lambda: nube(1), dict(dist=3, ground=False, sunmin=.6), False), ('nube_2', lambda: nube(7), dict(dist=3, ground=False, sunmin=.6), False),
 ]
 only = [a for a in sys.argv if a.startswith('--only=')]
 if only: keep = only[0][7:].split(','); ASSETS = [a for a in ASSETS if a[0] in keep]
 
-import time
+import time, kit_texturas
+TEX = kit_texturas.all_textures(os.path.join(OUT, 'tex'), fast=FAST)
+def tex_mat(name):
+    m = bpy.data.materials.new(name); m.use_nodes = True; t = m.node_tree; bs = t.nodes.get('Principled BSDF')
+    im = t.nodes.new('ShaderNodeTexImage'); im.image = TEX[name]; t.links.new(im.outputs['Color'], bs.inputs['Base Color']); bs.inputs['Roughness'].default_value = .7
+    return m
+MATS = {k: tex_mat(k) for k in TEX}
 mat = bpy.data.materials.new('aysen2'); mat.use_nodes = True
 nt = mat.node_tree; bsdf = nt.nodes.get('Principled BSDF'); vc = nt.nodes.new('ShaderNodeVertexColor'); vc.layer_name = 'Col'
 nt.links.new(vc.outputs['Color'], bsdf.inputs['Base Color']); bsdf.inputs['Roughness'].default_value = .5
 objs = []
 for name, fn, kw, lod in ASSETS:
-    t0 = time.time(); ob = to_object(name, fn()); bake(ob, **kw); ob.data.materials.append(mat)
+    t0 = time.time(); mk = kw.pop('mat', None); ob = to_object(name, fn()); bake(ob, **kw); ob.data.materials.append(MATS[mk] if mk else mat)
     tris = sum(len(p.vertices) - 2 for p in ob.data.polygons); objs.append(ob)
     print('%-18s %6d tris  %.1fs' % (name, tris, time.time() - t0), flush=True)
     if lod:   # versión lejana (más de 80 m) con menos triángulos, mismos colores horneados
@@ -498,5 +834,5 @@ for k, ob in enumerate([o for o in bpy.data.objects]):
     ob['dr_kit'] = 1
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'aysen2_kit.blend'))
 bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'aysen2_kit.glb'), export_format='GLB', export_apply=True, export_vertex_color='ACTIVE',
-                          export_normals=True, export_texcoords=False, export_materials='EXPORT', export_extras=False, export_yup=True)
+                          export_normals=True, export_texcoords=True, export_materials='EXPORT', export_image_format='JPEG', export_jpeg_quality=88, export_extras=False, export_yup=True)
 print('ok', os.path.getsize(os.path.join(OUT, 'aysen2_kit.glb')))
