@@ -317,5 +317,10 @@ rep('showDefeatMenu=function(){drShowDefeatOriginal();','showDefeatMenu=function
 s+='\n<script id="drDioramaJS">\n'+open('/tmp/dr/build/diorama.js').read()+'\n</script>\n'
 s+='\n<script id="drInterfazJS">\n'+open('/tmp/dr/build/interfaz.js').read()+'\n</script>\n'
 s+='\n<script id="drFichasNatJS">\n'+open('/tmp/dr/build/fichas.js').read()+'\n</script>\n'
+# 45 (13-dic) MUNDO DE PRUEBA "Aysén 2.0": todo el escenario modelado en Blender (mundo2/blender/kit_aysen2.py → aysen2_kit.glb).
+#    Mundo aparte, elegible en Mundos; los 5 mundos actuales no cambian. scenery(ds) avisa a mundo2.js cuánto avanzar.
+rep('const _sc=scenery;scenery=function(ds){_sc(ds);if(state!=="play"||paused||ds<=0)return;','const _sc=scenery;scenery=function(ds){_sc(ds);if(state!=="play"||paused||ds<=0)return;try{window.drM2Step&&window.drM2Step(ds)}catch(e){}')
+s+=glb('drMundo2Kit','/tmp/dr/build/mundo2/aysen2_kit.glb')
+s+='\n<script id="drMundo2JS">\n'+open('/tmp/dr/build/mundo2/mundo2.js').read()+'\n</script>\n'
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))
