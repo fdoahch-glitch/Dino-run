@@ -455,7 +455,7 @@ body[data-ui] #uiSelRow .r button{border:0;border-style:solid;border-width:0;bor
 body[data-ui] #uiSelRow .r button.on{border-image-source:var(--k-btn-green)}
 
 /* Competir local (lobby/resultado): mismo kit que el resto */
-body[data-ui] #drL2Lobby,body[data-ui] #drL2Res{--u:min(1vw,.52dvh);font-family:DRBaloo,'Trebuchet MS',sans-serif;font-weight:800}
+body[data-ui] #drL2Lobby,body[data-ui] #drL2Res,body[data-ui] #drLanN{--u:min(1vw,.52dvh);font-family:DRBaloo,'Trebuchet MS',sans-serif;font-weight:800}
 body[data-ui] #drL2Lobby{background:#2a1608 var(--bgm) 50% 30%/cover!important}
 body[data-ui] #drL2Res{background:#080400b0}
 body[data-ui] #drL2Lobby .l2bg{display:none}
@@ -496,6 +496,29 @@ body[data-ui] .l2c{padding:calc(var(--u)*3.2) calc(var(--u)*5.5);gap:calc(var(--
 body[data-ui] .l2p{padding:calc(var(--u)*7.5) calc(var(--u)*6.5) calc(var(--u)*6.5);gap:calc(var(--u)*1.6)}
 body[data-ui] .l2b,body[data-ui] .l2go{min-height:calc(var(--u)*11.5);padding:calc(var(--u)*1.2) calc(var(--u)*4) calc(var(--u)*2.2)}
 body[data-ui] .l2go{min-height:calc(var(--u)*16)}
+/* sala LAN: mismo --u, botones y textos legibles sobre el pergamino, sin desbordes */
+body[data-ui] #drLanN{background:#2a1608 var(--bgm) 50% 30%/cover!important}
+body[data-ui] #drLanN .l2bg{display:none}
+body[data-ui] #drLanN>.kLogo{flex:none;width:calc(var(--u)*44);margin:calc(var(--u)*2) auto 0;position:relative;z-index:2}
+body[data-ui] #drLanN .l2p{min-width:0;overflow-x:hidden}
+body[data-ui] #drLanN .l2cards,body[data-ui] #drLanN .l2c,body[data-ui] #drLanN .lnCfg>div{min-width:0}
+body[data-ui] #drLanN .l2c{overflow-wrap:anywhere;padding:calc(var(--u)*4.5) calc(var(--u)*8)}
+body[data-ui] #drLanN .l2c .lnQ{color:#fff3c8;text-shadow:0 1px 0 #2a1204;font-size:calc(var(--u)*4.4)}
+body[data-ui] #drLanN .lnCfg{gap:calc(var(--u)*2)}
+body[data-ui] #drLanN .lnCfg .l2b{width:100%;min-width:0;white-space:normal;font-size:calc(var(--u)*4.2);--bh:calc(var(--u)*7)}
+body[data-ui] #drLanN .lnCfg>div:first-child .l2b{border-image-source:var(--k-btn-blue)}
+body[data-ui] #drLanN .lnCfg>div:last-child .l2b{border-image-source:var(--k-btn-purple)}
+body[data-ui] #drLanN .lnCfg label{color:#4a2306;text-shadow:0 1px 0 #fff9;font-size:calc(var(--u)*3.6)}
+body[data-ui] #drLanN .l2sub,body[data-ui] #drLanN .lnVacio,body[data-ui] #drLanN .lnFoot,body[data-ui] #drLanN .lnSt{color:#4a2306;text-shadow:0 1px 0 #fff9}
+body[data-ui] #drLanN .lnSt.ok{color:#2b6a0b}body[data-ui] #drLanN .lnSt.err{color:#a02a10}
+body[data-ui] #drLanN .l2go[disabled]{filter:grayscale(.55);opacity:.85}
+body[data-ui] #drLanN .lnSala{border:0 solid transparent;background:none;box-shadow:none;border-image-source:var(--k-btn-green);border-image-slice:45% 15.6% fill;border-image-width:calc(var(--u)*9);border-image-repeat:stretch;padding:calc(var(--u)*3) calc(var(--u)*8) calc(var(--u)*4);font-family:DRLilita,sans-serif;font-weight:400;text-shadow:0 1px 0 #0006}
+/* recortes de los dinos: base difuminada (sin corte seco) y aire arriba para que no se corte el sombrero */
+.cutS{box-sizing:border-box;padding-top:calc(var(--u)*3)}
+.cutS .cw>img,.cutS .cw>.cp{-webkit-mask-image:linear-gradient(#000 0,#000 66%,#0000 96%);mask-image:linear-gradient(#000 0,#000 66%,#0000 96%)}
+.kHeroRed{position:relative;z-index:1;flex:1.5 1 0}
+.kBig .ie img{position:static;transform:none;height:calc(var(--bh)*.62);width:auto}
+.kListOver{position:relative;z-index:2;margin-top:calc(var(--u)*-17)!important}
 `;document.head.appendChild(cssV2);
 
 document.documentElement.style.setProperty("--uiSignMask",UR.sign?"url("+urU("sign")+")":"none");
@@ -763,9 +786,9 @@ SK.push({name:"comp",z:24,host:()=>$("drComp"),on:()=>{const e=$("drComp");retur
 SK.push({name:"red",z:24,host:()=>$("drRed"),on:()=>{const e=$("drRed");return!!e&&e.style.display==="flex"},
  build(k){const H=$("drRed"),go=d=>()=>clickO(H,'.drCH[data-r="'+d+'"]');const{fg}=skinBase(H,"red");
   const c=kCol(fg);c.append(kHdr(go("volver")),kPlq("Multijugador","Elige qué quieres hacer",20));
-  const hb=el("div","uiFlex");hb.appendChild(cutSprite("cut_red","red"));c.appendChild(hb);
-  const L=el("div","kList");L.style.cssText="gap:calc(var(--u)*3.4);margin:0";
-  for(const x of[["crear",BONESTICK,"Crear sala","o"],["unir","👥","Unirse a sala","bl"]]){const b=kB("kBig "+x[3],'<span class="ie">'+x[1]+"</span><span>"+x[2]+"</span>",go(x[0]),x[2]);b.style.cssText="--bh:calc(var(--u)*20);font-size:calc(var(--u)*7.4)";L.appendChild(b)}
+  const hb=el("div","uiFlex kHeroRed");hb.appendChild(cutSprite("cut_red","red"));c.appendChild(hb);
+  const L=el("div","kList kListOver");L.style.cssText="gap:calc(var(--u)*3.4)";
+  for(const x of[["crear",BONESTICK,"Crear sala","o",28,9.4],["unir",kI("ic_huella"),"Unirse a sala","bl",20,7.4]]){const b=kB("kBig "+x[3],'<span class="ie">'+x[1]+"</span><span>"+x[2]+"</span>",go(x[0]),x[2]);b.style.cssText="--bh:calc(var(--u)*"+x[4]+");font-size:calc(var(--u)*"+x[5]+")";L.appendChild(b)}
   c.appendChild(L);const b3=kB("","⬅ Volver",go("volver"));b3.style.width="60%";c.appendChild(b3);c.appendChild(el("div","uiPad"))}});
 
 
