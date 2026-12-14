@@ -1360,7 +1360,7 @@ function mats(){
   ground:new T.MeshLambertMaterial({vertexColors:true}),
   tierra:new T.MeshLambertMaterial({vertexColors:true,map:tx("tierra"),color:0xf6eee6}),pasto:new T.MeshLambertMaterial({vertexColors:true,map:tx("pasto")}),
   roca:new T.MeshLambertMaterial({vertexColors:true,map:tx("roca")}),
-  coin:new T.MeshStandardMaterial({vertexColors:true,roughness:.3,metalness:.35,emissive:0xa86a00,envMapIntensity:1.1}),mtn:new T.MeshLambertMaterial({vertexColors:true,fog:false}),mtnT:new T.MeshLambertMaterial({vertexColors:true,map:tx("roca"),fog:false}),cloud:new T.MeshBasicMaterial({vertexColors:true,fog:false,transparent:true,opacity:.96,depthWrite:false})}}
+  coin:new T.MeshStandardMaterial({vertexColors:true,roughness:.3,metalness:.35,emissive:0xd89000,fog:false,envMapIntensity:1.1}),mtn:new T.MeshLambertMaterial({vertexColors:true,fog:false}),mtnT:new T.MeshLambertMaterial({vertexColors:true,map:tx("roca"),fog:false}),cloud:new T.MeshBasicMaterial({vertexColors:true,fog:false,transparent:true,opacity:.96,depthWrite:false})}}
 function shadowTex(){const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d"),g=x.createRadialGradient(32,32,2,32,32,31);
  g.addColorStop(0,"rgba(20,40,10,.55)");g.addColorStop(.6,"rgba(20,40,10,.25)");g.addColorStop(1,"rgba(20,40,10,0)");x.fillStyle=g;x.fillRect(0,0,64,64);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
 function load(){if(loading)return loading;const g=G();if(!g)return Promise.reject("sin juego");T=g.T;
@@ -1383,10 +1383,10 @@ function build(){const g=G(),sc=g.sc,MT=mats();M2.mats=MT;root=new T.Group;root.
  /* cordillera nevada (quieta, al fondo, como la actual) y nubes de juguete: instancias por modelo */
  const MP=[[-175,250,1.25,"cerro_3"],[-105,225,1.0,"cerro_1"],[-40,262,1.35,"cerro_2"],[30,238,1.15,"cerro_3"],[100,228,1.05,"cerro_2"],[165,252,1.3,"cerro_1"],[-240,215,1.0,"cerro_2"],[235,220,1.1,"cerro_3"]];
  const O0=new T.Object3D,byK={};for(const m of MP)(byK[m[3]]=byK[m[3]]||[]).push(m);
- for(const k in byK){const im=new T.InstancedMesh(K[k],MT.mtn,byK[k].length);im.frustumCulled=false;byK[k].forEach(([x,z,s],i)=>{O0.position.set(x,-6,z);O0.scale.setScalar(s);O0.rotation.set(0,ru(-.3,.3),0);O0.updateMatrix();im.setMatrixAt(i,O0.matrix)});root.add(im)}
- for(const k of["nube_1","nube_2"]){const im=new T.InstancedMesh(K[k],MT.cloud,5);im.frustumCulled=false;const cs=[];for(let i=0;i<5;i++)cs.push({x:ru(-150,150),y:ru(26,44),z:ru(170,260),s:ru(1.4,2.4),r:ru(-.4,.4),v:ru(.4,1.1)});clouds.push({im,cs});root.add(im)}
+ for(const k in byK){const im=new T.InstancedMesh(K[k],MT.mtn,byK[k].length);im.frustumCulled=false;im.userData.keep=1;byK[k].forEach(([x,z,s],i)=>{O0.position.set(x,-6,z);O0.scale.setScalar(s);O0.rotation.set(0,ru(-.3,.3),0);O0.updateMatrix();im.setMatrixAt(i,O0.matrix)});root.add(im)}
+ for(const k of["nube_1","nube_2"]){const im=new T.InstancedMesh(K[k],MT.cloud,5);im.frustumCulled=false;im.userData.keep=1;const cs=[];for(let i=0;i<5;i++)cs.push({x:ru(-150,150),y:ru(26,44),z:ru(170,260),s:ru(1.4,2.4),r:ru(-.4,.4),v:ru(.4,1.1)});clouds.push({im,cs});root.add(im)}
  moveClouds(0);
- root.traverse(o=>{if(o.isInstancedMesh)o.count=0});M2.ready=true}
+ root.traverse(o=>{if(o.isInstancedMesh&&!o.userData.keep)o.count=0});M2.ready=true}
 function spawn(r,o,z){const side=rnd()<.5?-1:1,x=side*(r.x[0]+(r.x[1]-r.x[0])*Math.pow(rnd(),1.6));o.x=x;o.z=z;o.s=ru(r.s[0],r.s[1]);o.ry=r.face?Math.atan2(-Math.sign(x)*r.face,-1)+ru(-.12,.12):rnd()*TAU;o.fl=r.face?1:(rnd()<.5?-1:1);o.y=0}
 function groundAt(x,z){const p=tiles.length?tiles[0].position.z:0;let zl=((z-p)%TL+TL)%TL;if(zl>TL/2)zl-=TL;return gH(x,zl)}
 let O=null;
