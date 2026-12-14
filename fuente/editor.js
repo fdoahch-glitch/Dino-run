@@ -11,7 +11,7 @@ const VAR=()=>isPC()?"pc":"movil";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=p=>p+"_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function readFile(f,asText){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;asText?r.readAsText(f):r.readAsDataURL(f)})}
-function pick(accept){return new Promise(res=>{const i=document.createElement("input");i.type="file";i.accept=accept;i.style.display="none";document.body.appendChild(i);i.onchange=()=>{res(i.files[0]||null);i.remove()};i.click()})}
+function pick(accept){if(window.__edDrop){const f=window.__edDrop;window.__edDrop=null;return Promise.resolve(f)}return new Promise(res=>{const i=document.createElement("input");i.type="file";i.accept=accept;i.style.display="none";document.body.appendChild(i);i.onchange=()=>{res(i.files[0]||null);i.remove()};i.click()})}
 async function uploadAsset(accept,tipo){const f=await pick(accept);if(!f)return null;const data=await readFile(f);const id=uid(tipo);AS().put(id,{tipo,nombre:f.name,data});return id}
 const b64of=d=>String(d||"").replace(/^data:[^,]*,/,"");
 
@@ -42,16 +42,19 @@ function applyScreen(S,none){const st=document.querySelector(S.sel);if(!st)retur
  if(img){if(img.dataset.edOrig===undefined)img.dataset.edOrig=img.getAttribute("src")||"";const want=v.img&&AS().get(v.img);
   if(want){if(img.getAttribute("src")!==want)img.setAttribute("src",want);if(v.ar){st.style.setProperty("aspect-ratio",String(v.ar),"important");st.style.setProperty("width","min(100vw,calc(100dvh*"+v.ar+"))","important");st.style.setProperty("height","auto","important");st.style.setProperty("max-width","none","important");img.style.setProperty("object-fit","fill","important");img.style.setProperty("width","100%","important");img.style.setProperty("height","100%","important")}st.dataset.edImg="1"}
   else if(st.dataset.edImg){img.setAttribute("src",img.dataset.edOrig);["aspect-ratio","width","height","max-width"].forEach(p=>st.style.removeProperty(p));["object-fit","width","height"].forEach(p=>img.style.removeProperty(p));delete st.dataset.edImg}}
- kids.forEach((e,i)=>{const key=hk(e,i),r=(v.hots||{})[key],bi=(v.btn||{})[key],bd=bi&&AS().get(bi);
+ kids.forEach((e,i)=>{const key=hk(e,i),r=(v.hots||{})[key],bi=(v.btn||{})[key],bd=bi&&AS().get(bi);try{applyTxt(e,(v.txt||{})[key])}catch(_){}
   if(r){PROPS.forEach((p,j)=>e.style.setProperty(p,r[j]+"%","important"));e.style.setProperty("right","auto","important");e.style.setProperty("bottom","auto","important");e.style.setProperty("position","absolute","important");e.dataset.edHot="1"}
   else if(e.dataset.edHot){PROPS.concat(["right","bottom","position"]).forEach(p=>e.style.removeProperty(p));delete e.dataset.edHot}
   if(bd){e.style.setProperty("background","url("+bd+") center/100% 100% no-repeat","important");e.dataset.edBtn="1"}else if(e.dataset.edBtn){e.style.removeProperty("background");delete e.dataset.edBtn}})}
+const TXO=new WeakMap;
+function txtNode(e){const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(n.nodeValue.trim())return n;return null}
+function applyTxt(e,t){const n=txtNode(e);if(t!=null){if(!n)return;if(!TXO.has(e))TXO.set(e,{n,v:n.nodeValue});if(n.nodeValue!==t)n.nodeValue=t;e.dataset.edTxt="1"}else if(e.dataset.edTxt){const o=TXO.get(e);if(o&&o.n.isConnected)o.n.nodeValue=o.v;TXO.delete(e);delete e.dataset.edTxt}}
 function applyScreens(){SCR.forEach(S=>{try{applyScreen(S)}catch(e){}})}
 /* medir posiciones (en %) aunque la pantalla esté oculta */
 function measure(S){const st=document.querySelector(S.sel);if(!st)return null;applyScreen(S,true);const undo=[];let p=st;
  while(p&&p!==document.body){const cs=getComputedStyle(p);if(p.hidden){p.hidden=false;undo.push(()=>p.hidden=true)}if(cs.display==="none"){const q=p,o=q.style.getPropertyValue("display"),pr=q.style.getPropertyPriority("display");q.style.setProperty("display",q.classList.contains("aScr")?"flex":"block","important");undo.push(()=>{q.style.removeProperty("display");if(o)q.style.setProperty("display",o,pr)})}if(cs.visibility==="hidden"){const q=p,o=q.style.visibility;q.style.visibility="visible";undo.push(()=>q.style.visibility=o)}p=p.parentElement}
  const R=st.getBoundingClientRect(),{img,kids}=parts(st);
- const out={src:img?(img.dataset.edOrig||img.getAttribute("src")):"",ar:R.width&&R.height?R.width/R.height:(img&&img.naturalWidth?img.naturalWidth/img.naturalHeight:.6667),items:kids.map((e,i)=>{const r=e.getBoundingClientRect();return{key:hk(e,i),lab:hl(e,i),txt:/(^|\s)aT(\s|$)/.test(e.className),r:R.width?[(r.left-R.left)/R.width*100,(r.top-R.top)/R.height*100,r.width/R.width*100,r.height/R.height*100].map(x=>Math.round(x*100)/100):[0,0,10,10]}}).filter(it=>it.r[2]>0.3&&it.r[3]>0.3)};
+ const out={src:img?(img.dataset.edOrig||img.getAttribute("src")):"",ar:R.width&&R.height?R.width/R.height:(img&&img.naturalWidth?img.naturalWidth/img.naturalHeight:.6667),items:kids.map((e,i)=>{const r=e.getBoundingClientRect(),tn=txtNode(e);return{key:hk(e,i),lab:hl(e,i),hasTxt:!!tn,t0:tn?tn.nodeValue.trim():"",txt:/(^|\s)aT(\s|$)/.test(e.className),r:R.width?[(r.left-R.left)/R.width*100,(r.top-R.top)/R.height*100,r.width/R.width*100,r.height/R.height*100].map(x=>Math.round(x*100)/100):[0,0,10,10]}}).filter(it=>it.r[2]>0.3&&it.r[3]>0.3)};
  undo.reverse().forEach(f=>f());applyScreen(S);return out}
 
 /* ---------- MUNDOS: objetos de la pista y del escenario ---------- */
@@ -103,7 +106,8 @@ function applyModels(){const d=E().dinos||{};for(const i in d){const id=d[i]&&d[
 let started=false;AS().ready.then(()=>{started=true;applyScreens();applyShopTiles();setTimeout(applyModels,1500)});
 setInterval(()=>{if(started&&!(window.drRunning&&window.drRunning())){applyScreens();applyShopTiles()}},1500);addEventListener("resize",()=>started&&applyScreens());
 
-/* ---------- INTERFAZ ---------- */
+/* ---------- INTERFAZ (solo en el editor: archivo del editor o programa de Windows) ---------- */
+if(!window.DR_EDITOR)return;
 const css=document.createElement("style");css.textContent=`
 #drEdBtn{position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 116px);z-index:30;width:44px;height:44px;border:2px solid #fff5;border-radius:50%;background:#7a3a12ef;color:#fffbe6;font-size:21px;display:none;align-items:center;justify-content:center;box-shadow:0 3px 12px #0007;cursor:pointer;touch-action:manipulation}
 body.drHomeOn #drEdBtn{display:flex}body.drReal #drEdBtn{display:none!important}
@@ -126,17 +130,22 @@ body.drHomeOn #drEdBtn{display:flex}body.drReal #drEdBtn{display:none!important}
 #drEdx .hb{position:absolute;border:2px dashed #ffe45c;background:#ffe45c22;color:#fff;font:800 10px system-ui;text-shadow:0 1px 2px #000;display:flex;align-items:flex-start;justify-content:flex-start;padding:1px 3px;cursor:move;overflow:hidden;background-size:100% 100%;background-repeat:no-repeat}
 #drEdx .hb.t{border-color:#7fd8ff;background-color:#7fd8ff22}#drEdx .hb.sel{border-style:solid;border-color:#ff5a3c;background-color:#ff5a3c33;z-index:3}
 #drEdx .hb i{position:absolute;right:-2px;bottom:-2px;width:16px;height:16px;background:#ff5a3c;border:2px solid #fff;border-radius:3px;cursor:nwse-resize}
-#drEdx .seg{display:flex;gap:4px}#drEdx .seg button{flex:1}#drEdx .msg{min-height:18px;color:#24510c;font-weight:800}
+#drEdx .row.dz{outline:4px dashed #4f9a14;background:#eaffd6}#drEdx .seg{display:flex;gap:4px}#drEdx .seg button{flex:1}#drEdx .msg{min-height:18px;color:#24510c;font-weight:800}
 `;document.head.appendChild(css);
 const btn=document.createElement("button");btn.id="drEdBtn";btn.type="button";btn.title="Editor visual";btn.textContent="✏️";document.body.appendChild(btn);
-const P=document.createElement("div");P.id="drEdx";P.innerHTML=`<header><h2>✏️ Editor de Dino Run</h2><button class="b bl" data-g="save">💾 Guardar ajustes</button><button class="x" data-g="close" aria-label="Cerrar">✕</button></header><nav></nav><main></main>`;document.body.appendChild(P);
+const P=document.createElement("div");P.id="drEdx";P.innerHTML=`<header><h2>✏️ Editor de Dino Run</h2>${window.drPC?`<button class="b" data-g="pub">⬆ Guardar y subir a GitHub</button>`:""}<button class="b bl" data-g="save">💾 Guardar ajustes</button><button class="x" data-g="close" aria-label="Cerrar">✕</button></header><nav></nav><main></main>`;document.body.appendChild(P);
 for(const el of[btn,P])for(const ev of["pointerdown","pointerup","pointermove","pointercancel","touchstart","touchend","touchmove","keydown"])el.addEventListener(ev,e=>e.stopPropagation());
 const TABS=[["pant","🖼 Pantallas"],["mund","🌎 Mundos"],["tien","🛒 Tienda"],["mods","🦖 Dinos y mascotas"],["eco","⚖️ Economía"]];let tab="pant";
 const main=P.querySelector("main"),nav=P.querySelector("nav");
 function drawNav(){nav.innerHTML=TABS.map(t=>`<button data-t="${t[0]}" class="${t[0]===tab?"on":""}">${t[1]}</button>`).join("")}
 nav.addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;tab=b.dataset.t;drawNav();render()});
 btn.addEventListener("click",()=>{P.classList.add("on");drawNav();render()});
-P.querySelector("header").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(!b)return;if(b.dataset.g==="close"){P.classList.remove("on");applyScreens()}else window.drGuardarAjustes&&window.drGuardarAjustes()});
+P.querySelector("header").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(!b)return;if(b.dataset.g==="close"){P.classList.remove("on");applyScreens()}else if(b.dataset.g==="pub")window.drPublicar&&window.drPublicar();else window.drGuardarAjustes&&window.drGuardarAjustes()});
+main.addEventListener("dragover",e=>{e.preventDefault();const r=e.target.closest(".row");main.querySelectorAll(".row.dz").forEach(q=>q!==r&&q.classList.remove("dz"));if(r)r.classList.add("dz")});
+main.addEventListener("dragleave",e=>{if(!main.contains(e.relatedTarget))main.querySelectorAll(".row.dz").forEach(q=>q.classList.remove("dz"))});
+main.addEventListener("drop",e=>{e.preventDefault();main.querySelectorAll(".row.dz").forEach(q=>q.classList.remove("dz"));const f=e.dataTransfer.files[0],r=e.target.closest(".row");if(!f||!r)return;const glb=/\.glb$/i.test(f.name),img=/^image\//.test(f.type);
+ const b=glb?r.querySelector("[data-up],[data-d],[data-p3]"):img?r.querySelector("[data-img],[data-b=bg],[data-b=bimg]"):null;
+ if(!b){alert(glb?"Aquí no se puede poner un GLB: suéltalo sobre un objeto, un dinosaurio o una mascota.":img?"Aquí no se puede poner una imagen.":"Solo se aceptan imágenes y archivos .glb");return}window.__edDrop=f;b.click()});
 function render(){({pant:rPant,mund:rMund,tien:rTien,mods:rMods,eco:rEco})[tab]()}
 
 /* --- miniaturas: cada elemento muestra cómo se ve (3D renderizado o imagen) --- */
@@ -170,7 +179,7 @@ function rPant(){if(cur)return rCanvas();main.innerHTML=`<p class="h">Elige una 
   const st0=document.querySelector(S.sel),im0=st0&&[...st0.children].find(c=>c.tagName==="IMG"),src0=v.movil&&v.movil.img&&AS().get(v.movil.img)||(im0&&im0.getAttribute("src"))||"";
   return `<div class="row"><div class="th big" style="${src0?`background-image:url('${src0}')`:""}"></div><div class="n">${esc(S.n)}<small>${ok?(tags.length?"Editada: "+tags.join(" y "):"Original"):"Se crea al abrir el juego"}</small></div><button class="b" data-s="${S.k}" ${ok?"":"disabled"}>Editar</button></div>`}).join("")+`</div>`;
  main.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{cur=SCR.find(S=>S.k===b.dataset.s);vr=VAR();selKey=null;load();rCanvas()})}
-function load(){M=measure(cur);const v=(((E().pantallas||{})[cur.k]||{})[vr])||{};work={img:v.img||null,ar:v.ar||null,hots:Object.assign({},v.hots||{}),btn:Object.assign({},v.btn||{})}}
+function load(){M=measure(cur);const v=(((E().pantallas||{})[cur.k]||{})[vr])||{};work={img:v.img||null,ar:v.ar||null,hots:Object.assign({},v.hots||{}),btn:Object.assign({},v.btn||{}),txt:Object.assign({},v.txt||{})}}
 function rCanvas(){if(!M){main.innerHTML=`<p>No se pudo leer esta pantalla.</p><button class="b s" data-b="back">← Volver</button>`;main.querySelector("[data-b]").onclick=()=>{cur=null;rPant()};return}
  const ar=work.ar||M.ar,bg=work.img?AS().get(work.img):M.src;
  const maxW=Math.min(main.clientWidth-20,isPC()?760:main.clientWidth-20),maxH=Math.max(260,innerHeight-(isPC()?190:330));let w=maxW,h=w/ar;if(h>maxH){h=maxH;w=h*ar}
@@ -180,7 +189,7 @@ function rCanvas(){if(!M){main.innerHTML=`<p>No se pudo leer esta pantalla.</p><
  <div class="tools"><b>Editando la versión ${vr==="pc"?"PC (horizontal)":"celular (vertical)"}</b>
  <button class="b" data-b="bg">🖼 Cambiar imagen de fondo ${vr==="pc"?"(horizontal)":"(vertical)"}</button>${work.img?`<button class="b r" data-b="bg0">Quitar imagen nueva (volver a la original)</button>`:""}
  <p class="h">Arrastra un recuadro para moverlo. Usa la esquina roja para cambiar su tamaño. Los recuadros amarillos son botones y los celestes son textos.</p>
- ${it?`<div class="row"><div class="n">Seleccionado: ${esc(it.lab)}</div><button class="b" data-b="bimg">🖼 Imagen del botón</button>${work.btn[it.key]?`<button class="b r" data-b="bimg0">Quitar imagen</button>`:""}<button class="b s" data-b="rpos">↺ Posición original</button></div>`:`<p class="h">Toca un recuadro para seleccionarlo y ponerle una imagen.</p>`}
+ ${it?`<div class="row"><div class="n">Seleccionado: ${esc(it.lab)}</div><button class="b" data-b="bimg">🖼 Imagen del botón</button>${work.btn[it.key]?`<button class="b r" data-b="bimg0">Quitar imagen</button>`:""}<button class="b s" data-b="rpos">↺ Posición original</button>${it.hasTxt?`<label style="flex:1 1 100%;display:flex;gap:6px;align-items:center">✍️ Texto <input type="text" data-b="txt" value="${esc(work.txt[it.key]!=null?work.txt[it.key]:it.t0)}" style="flex:1"></label>${work.txt[it.key]!=null?`<button class="b r" data-b="txt0">↺ Texto original</button>`:""}`:""}</div>`:`<p class="h">Toca un recuadro para seleccionarlo y ponerle una imagen.</p>`}
  <div class="row"><button class="b" data-b="ok" style="flex:1">✓ Guardar esta pantalla</button><button class="b r" data-b="rall">↺ Restablecer ${vr==="pc"?"PC":"celular"}</button></div><div class="msg"></div></div></div>`;
  const cv=main.querySelector(".cv"),msg=t=>main.querySelector(".msg").textContent=t;
  main.querySelector("[data-b=back]").onclick=()=>{cur=null;rPant()};
@@ -191,7 +200,13 @@ function rCanvas(){if(!M){main.innerHTML=`<p>No se pudo leer esta pantalla.</p><
  on("bimg",async()=>{const id=await uploadAsset("image/*","btn");if(id){work.btn[selKey]=id;rCanvas()}});
  on("bimg0",()=>{delete work.btn[selKey];rCanvas()});
  on("rpos",()=>{delete work.hots[selKey];rCanvas()});
- on("rall",()=>{work={img:null,ar:null,hots:{},btn:{}};save();rCanvas();msg("Versión restablecida.")});
+ {const ti=main.querySelector("[data-b=txt]");if(ti){ti.onclick=null;ti.onchange=()=>{work.txt[selKey]=ti.value;rCanvas()}}}
+ on("txt0",()=>{delete work.txt[selKey];rCanvas()});
+ /* arrastrar y soltar una imagen: sobre un recuadro = imagen del botón; sobre el fondo = imagen de fondo */
+ cv.addEventListener("dragover",e=>{e.preventDefault();e.stopPropagation();cv.style.outline="4px solid #4f9a14"});cv.addEventListener("dragleave",()=>cv.style.outline="");
+ cv.addEventListener("drop",e=>{e.preventDefault();e.stopPropagation();cv.style.outline="";const f=e.dataTransfer.files[0];if(!f||!/^image\//.test(f.type))return msg("Suelta una imagen (PNG, JPG o WEBP).");const hb=e.target.closest(".hb");window.__edDrop=f;
+  if(hb){selKey=hb.dataset.k;rCanvas();const b=main.querySelector("[data-b=bimg]");b&&b.click()}else{const b=main.querySelector("[data-b=bg]");b&&b.click()}});
+ on("rall",()=>{work={img:null,ar:null,hots:{},btn:{},txt:{}};save();rCanvas();msg("Versión restablecida.")});
  on("ok",()=>{save();msg("✓ Guardado. Se ve en el juego "+(vr===VAR()?"ahora mismo.":"cuando lo abras en "+(vr==="pc"?"PC.":"celular.")))});
  /* arrastrar / redimensionar */
  let drag=null;cv.addEventListener("pointerdown",e=>{const hb=e.target.closest(".hb");if(!hb)return;e.preventDefault();const k=hb.dataset.k;if(selKey!==k){selKey=k}const x=M.items.find(q=>q.key===k);const r=(work.hots[k]||x.r).slice();
@@ -199,7 +214,7 @@ function rCanvas(){if(!M){main.innerHTML=`<p>No se pudo leer esta pantalla.</p><
  cv.addEventListener("pointermove",e=>{if(!drag)return;const dx=(e.clientX-drag.sx)/drag.W*100,dy=(e.clientY-drag.sy)/drag.H*100;if(Math.abs(dx)+Math.abs(dy)>.3)drag.moved=true;const r=drag.r.slice();
   if(drag.rs){r[2]=Math.max(1,r[2]+dx);r[3]=Math.max(1,r[3]+dy)}else{r[0]=r[0]+dx;r[1]=r[1]+dy}drag.cur=r.map(v=>Math.round(v*100)/100);const s=drag.hb.style;s.left=drag.cur[0]+"%";s.top=drag.cur[1]+"%";s.width=drag.cur[2]+"%";s.height=drag.cur[3]+"%"});
  const end=()=>{if(!drag)return;if(drag.moved&&drag.cur)work.hots[drag.k]=drag.cur;drag=null;rCanvas()};cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end)}
-function save(){const all=Object.assign({},E().pantallas||{});const s=Object.assign({},all[cur.k]||{});const clean={};if(work.img){clean.img=work.img;clean.ar=work.ar}if(Object.keys(work.hots).length)clean.hots=work.hots;if(Object.keys(work.btn).length)clean.btn=work.btn;
+function save(){const all=Object.assign({},E().pantallas||{});const s=Object.assign({},all[cur.k]||{});const clean={};if(work.img){clean.img=work.img;clean.ar=work.ar}if(Object.keys(work.hots).length)clean.hots=work.hots;if(Object.keys(work.btn).length)clean.btn=work.btn;if(Object.keys(work.txt||{}).length)clean.txt=work.txt;
  if(Object.keys(clean).length)s[vr]=clean;else delete s[vr];all[cur.k]=s;setE("pantallas",all);applyScreens()}
 
 /* --- pestaña Mundos --- */
@@ -261,11 +276,27 @@ function rEco(){const e=window.DR_CFG.economia,DN=window.drDinoNames?window.drDi
  main.querySelectorAll("[data-p]").forEach(f=>f.onchange=()=>{const p=f.dataset.p,pc=/^(powerUp|huevoDorado|reliquia|piezaPista)$/.test(p);let v=+f.value||0;if(pc)v=v/100;const ks=p.split(".");
   if(ks.length===2&&Array.isArray(e[ks[0]])){const a=e[ks[0]].slice();a[+ks[1]]=v;window.drCfgSet("economia."+ks[0],a)}else window.drCfgSet("economia."+p,v);try{window.drEcoSync&&window.drEcoSync()}catch(_){}main.querySelector(".msg").textContent="✓ Guardado"})}
 
+/* --- Programa de Windows: guardar y subir a GitHub (window.drPC lo pone el programa) --- */
+window.drPaqueteEditor=function(){const cp=o=>JSON.parse(JSON.stringify(o||{}));const base=window.DR_EDITOR_PACK||{},U=cp(window.drCfgUser?window.drCfgUser():{});
+ const cambios=window.drCfgMerge(cp(base.cambios),U);if(U.editor){cambios.editor=cambios.editor||{};for(const k in U.editor)cambios.editor[k]=U.editor[k]}
+ const txt=JSON.stringify(cambios),all=AS().all(),assets={};for(const k in all)if(txt.indexOf('"'+k+'"')>=0)assets[k]=all[k];
+ /* solo ajustes de mundos y tamaño del dino (la calidad gráfica del PC no se manda al celular) */
+ let claves={};try{const c=(window.drAjustes&&window.drAjustes().claves)||{};for(const k of["dr2WorldCfg","dr2WorldPresets","drDinoSizeUser"])if(c[k]!=null)claves[k]=c[k]}catch(e){}
+ return{id:"editor-"+new Date().toISOString(),cambios,claves,assets}};
+window.drPublicar=async function(){if(!window.drPC)return;const box=document.createElement("div");box.id="drPubBox";
+ box.innerHTML=`<div><h3>⬆ Subir cambios a GitHub</h3><p class="h">Se guardan todos los cambios del editor en el juego (archivo <b>www/cambios_editor.js</b>). GitHub compila el APK nuevo solo y en el celular basta tocar <b>⟳ Actualización</b>.</p><label>Nota (opcional) <input type="text" data-n placeholder="Ej.: botones nuevos del inicio" style="width:100%"></label><div class="m"></div><div class="row" style="border:0;background:none;padding:0"><button class="b" data-ok>⬆ Subir ahora</button><button class="b s" data-x>Cancelar</button></div></div>`;
+ P.appendChild(box);const m=t=>box.querySelector(".m").innerHTML=t;
+ box.querySelector("[data-x]").onclick=()=>box.remove();
+ box.querySelector("[data-ok]").onclick=async()=>{const ok=box.querySelector("[data-ok]");ok.disabled=true;m("Preparando…");
+  try{const pk=window.drPaqueteEditor();m("Subiendo a GitHub… (puede tardar si hay GLB grandes)");const r=await window.drPC.publicar(pk,box.querySelector("[data-n]").value||"");
+   if(r&&r.ok){window.DR_EDITOR_PACK=pk;m(`✓ Subido. <a href="#" data-l="${esc(r.url)}">Ver el cambio en GitHub</a> · <a href="#" data-l="${esc(r.acciones)}">Ver la compilación del APK</a>`);box.querySelectorAll("[data-l]").forEach(a=>a.onclick=e=>{e.preventDefault();window.drPC.abrir(a.dataset.l)});ok.textContent="Listo";box.querySelector("[data-x]").textContent="Cerrar"}
+   else{m("✕ "+esc((r&&r.error)||"No se pudo subir"));ok.disabled=false}}catch(e){m("✕ "+esc(e.message||e));ok.disabled=false}}};
+const pubCss=document.createElement("style");pubCss.textContent="#drPubBox{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#0008;z-index:5}#drPubBox>div{width:min(520px,94%);background:#f6ead0;border:4px solid #7a4a1e;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}#drPubBox h3{margin:0}#drPubBox .m{min-height:20px;font-weight:800;color:#24510c}#drPubBox a{color:#1d6fb0}";document.head.appendChild(pubCss);
 /* posición del botón en celular (junto a ⚙ y 🧪) */
 setInterval(()=>{const g=[document.getElementById("drMejBtn"),document.getElementById("drTestBtn")].find(e=>e&&e.getClientRects().length&&getComputedStyle(e).display!=="none");if(!g){btn.style.removeProperty("top");btn.style.removeProperty("left");return}if(!document.body.classList.contains("drHomeOn")||!g.getClientRects().length){btn.style.removeProperty("top");btn.style.removeProperty("left");btn.style.removeProperty("right");return}
  const r=g.getBoundingClientRect();btn.style.setProperty("left",r.left+"px","important");btn.style.setProperty("right","auto","important");btn.style.setProperty("top",(r.bottom+8)+"px","important");btn.style.width=btn.style.height=r.width+"px"},500);
 /* archivo del editor: abre el panel al cargar y muestra el botón en todas las pantallas */
 if(window.DR_EDITOR){const c2=document.createElement("style");c2.textContent="#drEdBtn{display:flex!important}#drEdBanner{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:2147483000;background:#7a3a12ef;color:#ffe9b0;font:800 12px system-ui;padding:4px 10px;border-radius:10px;pointer-events:none}";document.head.appendChild(c2);
- const bn=document.createElement("div");bn.id="drEdBanner";bn.textContent="✏️ Archivo del editor · los cambios se exportan con 💾 Guardar ajustes";document.body.appendChild(bn);
+ const bn=document.createElement("div");bn.id="drEdBanner";bn.textContent=window.drPC?"✏️ Editor de Windows · tus cambios llegan al celular con ⬆ Guardar y subir a GitHub":"✏️ Archivo del editor · los cambios se exportan con 💾 Guardar ajustes";document.body.appendChild(bn);
  let op=false;const t=setInterval(()=>{if(op)return clearInterval(t);if(window.drGet&&window.drGet()&&document.body.classList.contains("drHomeOn")){op=true;btn.click()}},800)}
 })();
