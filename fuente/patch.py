@@ -322,5 +322,10 @@ s+='\n<script id="drFichasNatJS">\n'+open('/tmp/dr/build/fichas.js').read()+'\n<
 rep('const _sc=scenery;scenery=function(ds){_sc(ds);if(state!=="play"||paused||ds<=0)return;','const _sc=scenery;scenery=function(ds){_sc(ds);if(state!=="play"||paused||ds<=0)return;try{window.drM2Step&&window.drM2Step(ds)}catch(e){}')
 s+=glb('drMundo2Kit','/tmp/dr/build/mundo2/aysen2_kit.glb')
 s+='\n<script id="drMundo2JS">\n'+open('/tmp/dr/build/mundo2/mundo2.js').read()+'\n</script>\n'
+# 46 (14-dic) MUNDO "Atacama 2.0": clon del Mundo 2 con todo el escenario hecho en Blender (mundo3/blender/kit_atacama2.py → atacama2_kit.glb).
+#    Aparte de los mundos clásicos (que no cambian), con tarjeta propia en Mundos. scenery(ds) avisa a atacama2.js cuánto avanzar.
+rep('try{window.drM2Step&&window.drM2Step(ds)}catch(e){}','try{window.drM2Step&&window.drM2Step(ds)}catch(e){}try{window.drM3Step&&window.drM3Step(ds)}catch(e){}')
+s+=glb('drMundo3Kit','/tmp/dr/build/mundo3/atacama2_kit.glb')
+s+='\n<script id="drMundo3JS">\n'+open('/tmp/dr/build/mundo3/atacama2.js').read()+'\n</script>\n'
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))
