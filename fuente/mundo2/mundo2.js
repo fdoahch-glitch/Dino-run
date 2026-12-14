@@ -64,7 +64,7 @@ function build(){const g=G(),sc=g.sc,MT=mats();M2.mats=MT;root=new T.Group;root.
  for(const k in byK){const im=new T.InstancedMesh(K[k],MT.mtn,byK[k].length);im.frustumCulled=false;byK[k].forEach(([x,z,s],i)=>{O0.position.set(x,-6,z);O0.scale.setScalar(s);O0.rotation.set(0,ru(-.3,.3),0);O0.updateMatrix();im.setMatrixAt(i,O0.matrix)});root.add(im)}
  for(const k of["nube_1","nube_2"]){const im=new T.InstancedMesh(K[k],MT.cloud,5);im.frustumCulled=false;const cs=[];for(let i=0;i<5;i++)cs.push({x:ru(-150,150),y:ru(26,44),z:ru(170,260),s:ru(1.4,2.4),r:ru(-.4,.4),v:ru(.4,1.1)});clouds.push({im,cs});root.add(im)}
  moveClouds(0);
- M2.ready=true}
+ root.traverse(o=>{if(o.isInstancedMesh)o.count=0});M2.ready=true}
 function spawn(r,o,z){const side=rnd()<.5?-1:1,x=side*(r.x[0]+(r.x[1]-r.x[0])*Math.pow(rnd(),1.6));o.x=x;o.z=z;o.s=ru(r.s[0],r.s[1]);o.ry=r.face?Math.atan2(-Math.sign(x)*r.face,-1)+ru(-.12,.12):rnd()*TAU;o.fl=r.face?1:(rnd()<.5?-1:1);o.y=0}
 function groundAt(x,z){const p=tiles.length?tiles[0].position.z:0;let zl=((z-p)%TL+TL)%TL;if(zl>TL/2)zl-=TL;return gH(x,zl)}
 let O=null;
@@ -126,7 +126,7 @@ let FOG0=null;
 function fogSet(g,on){const f=g.sc.fog;if(!f)return;if(on){if(!FOG0)FOG0={n:f.near,f:f.far};f.near=FOG0.n*2.4;f.far=FOG0.f*2.6}else if(FOG0){f.near=FOG0.n;f.far=FOG0.f}}
 function enforce(g){const want=M2.want&&g.WIN===0&&M2.ready;if(want!==M2.on){M2.on=want;root.visible=want;skinObst(want);skinCoins(g,want);fogSet(g,want);
   if(!want){for(const [o,v] of hidden)o.visible=v;hidden.clear()}else place()}
- if(!M2.on)return;root.visible=true;hideObst(g);skinCoins(g,true);for(const o of g.sc.children){if(o.visible&&cls(o)){if(!hidden.has(o))hidden.set(o,true);o.visible=false}}}
+ if(!M2.on){root.visible=false;return}root.visible=true;hideObst(g);skinCoins(g,true);for(const o of g.sc.children){if(o.visible&&cls(o)){if(!hidden.has(o))hidden.set(o,true);o.visible=false}}}
 /* se aplica justo antes de cada dibujo de la escena (después de que el juego mueve todo) */
 let hooked=false;function hook(){const R=window.drR;if(!R||hooked)return;hooked=true;const r0=R.render;
  R.render=function(s,c){try{const g=G();if(g&&s===g.sc){if(M2.want&&!M2.ready)load().catch(e=>console.warn("M2",e));if(M2.ready)enforce(g)}}catch(e){console.warn("M2",e)}return r0.call(this,s,c)}}
