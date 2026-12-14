@@ -14,3 +14,10 @@ Instala `DinoRun.apk` una vez. Después, cada cambio del juego que se suba a `ma
 Releases y en el juego basta tocar **⟳ Actualización** (pantalla de inicio o ⚙): baja `sitio.zip`
 y se reinicia con la versión nueva. Solo hay que instalar un APK nuevo si cambia la app
 (`android/`).
+
+## Para IAs (ChatGPT, Codex, Claude): trabajo en curso
+- **Toqui 2.0 (Mundo 3 rehecho en Blender):** antes de hacer cualquier cosa lee
+  `fuente/mundo4/PROMPT_CHATGPT.md` y `fuente/mundo4/PROGRESO.md`. Haz la primera casilla sin
+  marcar, márcala `- [x]` solo si quedó comprobada y agrega tu avance al final de la bitácora.
+- Cómo se hizo un mundo 2.0: `fuente/mundo3/GUIA_PASO_A_PASO.md`.
+- Original del juego para armarlo (`patch.py`): `fuente/original/`.
