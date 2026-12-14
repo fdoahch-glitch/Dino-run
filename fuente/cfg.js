@@ -37,9 +37,13 @@ function merge(a,b){if(!b||typeof b!=="object")return a;for(const k in b){const 
 const C=JSON.parse(JSON.stringify(D));
 /* 1) configuración empaquetada (archivo subido y aplicado al construir) */
 if(window.DR_CFG_PACK)merge(C,window.DR_CFG_PACK);
+/* 1b) cambios del editor de Windows (www/cambios_editor.js, subido a GitHub) */
+const EP=window.DR_EDITOR_PACK;if(EP&&EP.cambios)merge(C,JSON.parse(JSON.stringify(EP.cambios)));
 /* 2) cambios locales hechos en el ⚙ o el Editor */
 let U={};try{U=JSON.parse(localStorage.getItem("drCfgUser")||"{}")||{}}catch(e){}
 merge(C,U);
+/* lo del editor que está en los cambios locales manda entero (así un "quitar" también vale) */
+if(U.editor&&typeof U.editor==="object")for(const k in U.editor)C.editor[k]=JSON.parse(JSON.stringify(U.editor[k]));
 window.DR_CFG=C;window.DR_CFG_DEF=D;window.drCfgMerge=merge;
 window.drCfgSet=function(path,val){/* path "economia.powerUp" */const ks=path.split(".");let o=U;for(let i=0;i<ks.length-1;i++){o[ks[i]]=o[ks[i]]&&typeof o[ks[i]]==="object"?o[ks[i]]:{};o=o[ks[i]]}o[ks[ks.length-1]]=val;
  let c=C;for(let i=0;i<ks.length-1;i++){c[ks[i]]=c[ks[i]]||{};c=c[ks[i]]}c[ks[ks.length-1]]=val;try{localStorage.setItem("drCfgUser",JSON.stringify(U))}catch(e){}};
@@ -50,10 +54,13 @@ window.drCfgReset=function(){U={};try{localStorage.removeItem("drCfgUser")}catch
 (function(){try{const P=window.DR_LS_PACK;if(!P||!P.id)return;if(localStorage.getItem("drPackVer")===P.id)return;
  for(const k in P.claves){const v=P.claves[k];localStorage.setItem(k,typeof v==="string"?v:JSON.stringify(v))}
  localStorage.setItem("drPackVer",P.id)}catch(e){}})();
+(function(){try{const P=window.DR_EDITOR_PACK;if(!P||!P.id||!P.claves)return;if(localStorage.getItem("drEdPackVer")===P.id)return;
+ for(const k in P.claves){const v=P.claves[k];localStorage.setItem(k,typeof v==="string"?v:JSON.stringify(v))}
+ localStorage.setItem("drEdPackVer",P.id)}catch(e){}})();
 /* (detección de tarjeta gráfica de PC quitada: el juego es solo para móvil) */
 try{if(localStorage.getItem("drQualAuto")==="1"){localStorage.removeItem("drQual");localStorage.removeItem("drQualAuto")}}catch(e){}
 /* ===== Archivos del editor (imágenes y GLB) en IndexedDB ===== */
-(function(){const cache={},PK=window.DR_ASSETS_PACK||{};for(const k in PK)cache[k]=PK[k];
+(function(){const cache={},PK=Object.assign({},window.DR_ASSETS_PACK||{},(window.DR_EDITOR_PACK&&window.DR_EDITOR_PACK.assets)||{});for(const k in PK)cache[k]=PK[k];
  let db=null;const open=()=>new Promise(res=>{try{const r=indexedDB.open("drEditor",1);r.onupgradeneeded=()=>r.result.createObjectStore("a");r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
  const ready=open().then(d=>new Promise(res=>{if(!d)return res();try{const tx=d.transaction("a","readonly"),st=tx.objectStore("a"),rq=st.openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){cache[c.key]=c.value;c.continue()}else res()};rq.onerror=()=>res()}catch(e){res()}}));
  window.drEdAssets={cache,ready,get:id=>cache[id]?cache[id].data:null,info:id=>cache[id]||null,
