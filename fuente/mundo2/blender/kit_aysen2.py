@@ -345,6 +345,26 @@ def tocon(R=.65, H=1.1):
     # tapa plana
     return [P]
 
+
+# ---- fósil real: montículo de arenisca con costillas de esqueleto y un amonite en espiral ----
+def fosil():
+    bone = lambda p, n, i: mix(srgb('#e9dcc0'), srgb('#fff7e0'), sstep(-.2, .9, n.z))
+    boneD = lambda p, n, i: mix(srgb('#c9b78f'), srgb('#e9dcc0'), sstep(-.3, .8, n.z))
+    def sand(p, n, i):
+        g = mix(srgb('#a98c62'), srgb('#d9bf8c'), sstep(-.5, .8, n.z)); return mix(g, srgb('#8a6e49'), .3 * hsh(p * 1.7, 5))
+    parts = [blob((0, 0, .38), (1.05, 1.0, .5), 2, sand, amp=.1, seed=21, freq=1.4, flat=.75)]
+    for k in range(5):   # costillas en arco que salen del montículo
+        y = -.62 + k * .31; hh = 1.0 - .12 * abs(k - 2); w = .78 - .08 * abs(k - 2)
+        parts.append(tube(lambda t, y=y, hh=hh, w=w: (-w * math.cos(t * math.pi) , y, .3 + hh * math.sin(t * math.pi) ** .9), lambda t, a: .075 * (.55 + .45 * math.sin(t * math.pi) ** .5), 12, 7, bone))
+    parts.append(tube(lambda t: (0, -.8 + 1.7 * t, .78 + .1 * math.sin(t * 8)), lambda t, a: .06, 12, 7, boneD))   # columna
+    # amonite: espiral logarítmica con costillas, de pie en la cara frontal
+    def spir(t):
+        a = t * 3.3 * math.pi; r = .06 + .42 * (t ** 1.1) * 1.0
+        return (-.15 + r * math.cos(a), .98, .78 + r * math.sin(a))
+    def amc(p, n, i): return mix(srgb('#c79a5a'), srgb('#f2d9a0'), .5 + .5 * math.sin(i * 1.3))
+    parts.append(tube(spir, lambda t, a: .04 + .13 * t * (1 + .12 * math.sin(a * 2)), 40, 8, amc, cap1=True))
+    return parts
+
 # ======================= PISTA EN LOOP =======================
 TL = 24.0   # largo del tramo (m) — se repite sin costuras
 PW = 5.4    # medio ancho de la pista (la pista del juego mide 10,8)
@@ -688,23 +708,28 @@ def hongos():
 
 # ---- moneda con cara de dinosaurio (relieve en las dos caras; eje del disco = eje y de Blender) ----
 def moneda():
-    R, T_ = .38, .1
-    def gold(p, n, i): return mix(srgb('#ffc20f'), srgb('#fff29a'), sstep(-.3, .9, abs(n.y)))
-    def rim(p, n, i): return srgb('#c4720a')
-    def rel(p, n, i): return srgb('#8f3f05')
-    def cre(p, n, i): return srgb('#fff1b0')
+    R, T_ = .4, .14
+    def gold(p, n, i): return mix(srgb('#f0a800'), srgb('#ffd23a'), sstep(-.3, .9, abs(n.y)))
+    def rimc(p, n, i): return srgb('#ffe066')
+    def groove(p, n, i): return srgb('#b36a00')
+    def dino(p, n, i): return srgb('#fff0a6')
+    def spike(p, n, i): return srgb('#9a4a10')
+    def dark(p, n, i): return srgb('#4a2000')
     parts = []
-    disc = lathe([(0, T_ / 2), (R * .8, T_ / 2), (R * .8, T_ / 2 - .012), (R * .8, T_ / 2), (R * .96, T_ / 2 + .012), (R, T_ / 2 - .02), (R, -T_ / 2 + .02), (R * .96, -T_ / 2 - .012), (R * .8, -T_ / 2), (0, -T_ / 2)], 14, gold)
+    disc = lathe([(0, T_ / 2), (R * .86, T_ / 2), (R * .86, T_ / 2 + .02), (R * .97, T_ / 2 + .02), (R, T_ / 2 - .02), (R, -T_ / 2 + .02), (R * .97, -T_ / 2 - .02), (R * .86, -T_ / 2 - .02), (R * .86, -T_ / 2), (0, -T_ / 2)], 16, gold)
     xform(disc, (0, 0, 0), (math.pi / 2, 0, 0)); parts.append(disc)
-    for side in (-1, 1):   # cada cara mira hacia -y / +y; la cabeza se ve de perfil mirando a la derecha
-        y0 = side * (T_ / 2 + .006); sx = 1 if side < 0 else -1
-        def at(x, z, r, sq=.35, col=rel):
-            b = blob((sx * x, y0, z), (r, r * sq, r), 0, col, amp=0); return b
-        parts += [at(-.02, -.02, .15, .45), at(.1, .09, .1, .5), at(.2, .06, .09, .5),       # cuello, cráneo, hocico
-                  at(-.14, -.12, .07, .5), at(-.22, -.15, .05, .5),                          # cresta
-                  at(.045, .125, .03, .6, cre), at(.2, .0, .035, .6, cre), at(.15, .0, .03, .6, cre)]   # ojo y dientes
-        ring = lathe([(R * .72, 0), (R * .74, .008), (R * .76, 0)], 14, rim); xform(ring, (0, y0 - side * .002, 0), (math.pi / 2, 0, 0)); parts.append(ring)
-    for P in parts: xform(P, (0, 0, 0), (0, 0, 0), (1.35, 1.35, 1.35))
+    for side in (-1, 1):
+        y0 = side * (T_ / 2 + .004); sx = 1 if side < 0 else -1
+        def at(x, z, r, sq=.5, col=dino): return blob((sx * x, y0, z), (r, r * sq, r), 0, col, amp=0)
+        g = lathe([(R * .66, 0), (R * .68, .012), (R * .70, 0)], 16, groove); xform(g, (0, y0, 0), (math.pi / 2, 0, 0)); parts.append(g)
+        for k in range(10):   # remaches
+            ang = k * TAU / 10; parts.append(at(.79 * R * math.cos(ang) * -sx * -1, .79 * R * math.sin(ang), .028, .8, rimc))
+        parts += [at(.05, -.14, .13, .45), at(.12, -.2, .07, .45),                      # cuerpo y cola
+                  at(.04, -.04, .075), at(.02, .03, .07), at(0, .09, .065), at(-.03, .14, .065),   # cuello
+                  at(-.08, .18, .09), at(-.17, .16, .06),                               # cabeza y hocico
+                  at(-.1, .21, .02, .6, dark),                                           # ojo
+                  at(.085, .0, .03, .6, spike), at(.07, .07, .03, .6, spike), at(.04, .13, .028, .6, spike), at(.13, -.13, .03, .6, spike), at(.17, -.19, .025, .6, spike)]
+    for P in parts: xform(P, (0, 0, 0), (0, 0, 0), (1.6, 1.6, 1.6))
     return parts
 
 # ---- tótem de piedra con cara de dinosaurio ----
@@ -878,7 +903,7 @@ ASSETS = [
     ('arbusto_calafate', calafate, dict(dist=1.2), False), ('arbusto_equiseto', equiseto, dict(dist=1.0), False),
     ('roca_1', lambda: roca(0, 1), dict(dist=1.5), False), ('roca_2', lambda: roca(1, 5), dict(dist=1.5), False), ('roca_3', lambda: roca(2, 9), dict(dist=1.5), False),
     ('deco_tronco', lambda: log_parts(4.2, .48), dict(dist=1.5), False), ('deco_tocon', lambda: tocon(.7, 1.0), dict(dist=1.5), False),
-    ('obst_tronco', lambda: log_parts(3.6, .5, mush=False, moss=.86), dict(dist=1.5), False), ('obst_roca', lambda: roca(0, 13), dict(dist=1.5), False), ('obst_tocon', lambda: tocon(.62, 1.25), dict(dist=1.5), False),
+    ('obst_tronco', lambda: log_parts(3.6, .5, mush=False, moss=.86), dict(dist=1.5), False), ('obst_roca', lambda: roca(0, 13), dict(dist=1.5), False), ('obst_tocon', fosil, dict(dist=1.5), False),
     ('pista_tierra', suelo_tierra, dict(dist=3.0, ground=False, rays=(8 if FAST else 24), mat='tierra'), False),
     ('pista_pasto', suelo_pasto, dict(dist=3.0, ground=False, rays=(8 if FAST else 20), mat='pasto'), False),
     ('pista_pasto_far', lambda: suelo_pasto(True), dict(dist=3.0, ground=False, rays=(8 if FAST else 16), mat='pasto'), False),
