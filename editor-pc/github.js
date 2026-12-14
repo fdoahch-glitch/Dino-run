@@ -3,13 +3,16 @@ const fs = require('fs');
 const path = require('path');
 
 const API = 'https://api.github.com';
+/* dentro del programa se usa la red de Chromium (proxy y certificados de Windows); fuera, fetch normal */
+let netFetch = null; try { const e = require('electron'); if (e && e.net && e.net.fetch) netFetch = e.net.fetch.bind(e.net); } catch (e) {}
+const pedir = (url, op) => (netFetch || fetch)(url, op);
 
 class GitHub {
   constructor({ repo, rama, token }) {
     this.repo = repo; this.rama = rama; this.token = token;
   }
   async api(ruta, opciones = {}) {
-    const r = await fetch(API + ruta, {
+    const r = await pedir(API + ruta, {
       ...opciones,
       headers: {
         'Accept': 'application/vnd.github+json',
