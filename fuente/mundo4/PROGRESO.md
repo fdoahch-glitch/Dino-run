@@ -8,7 +8,7 @@
 ## Casillas
 
 ### 0. Preparación
-- [ ] **0.1 Leer.** Lee los 7 archivos de la lista de `PROMPT_CHATGPT.md`.
+- [x] **0.1 Leer.** Lee los 7 archivos de la lista de `PROMPT_CHATGPT.md`.
   Listo cuando: escribiste en la bitácora un resumen de 10 líneas de cómo funciona Atacama 2.0
   (kit → GLB → módulo → patch → tarjeta) y de la regla anti-pegado.
 - [ ] **0.2 Rama y entorno.** Crea la rama `chatgpt/toqui-2-0` desde `main`. Instala `bpy==5.0.1`
