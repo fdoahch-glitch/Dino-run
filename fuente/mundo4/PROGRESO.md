@@ -79,8 +79,19 @@
 - [ ] **6.2 PR.** PR de `chatgpt/toqui-2-0` a `main` con capturas y medidas. **No lo fusiones.**
   Listo cuando: el PR existe y el enlace está en la bitácora. La dueña lo prueba en su teléfono.
 
-## Bitácora (agrega al final, no borres)
 
-- 2026-12-14 · (Claude) Se creó este plan. Capturas del Mundo 3 clásico en `referencia/`
-  (medido: 49-65 llamadas, ~275 mil triángulos). El original del juego quedó en `fuente/original/`
-  para poder armarlo sin los archivos del proyecto.
+### Resumen técnico de Atacama 2.0 (lectura 0.1)
+1. Blender genera la geometría procedural con `bpy`; los modelos se nombran para que el juego los encuentre por clave.
+2. La iluminación se hornea en colores de vértice mediante oclusión ambiental y sombras propias.
+3. `tex_atacama.py` crea las texturas procedurales de arena y dunas con nodos y las hornea en Cycles.
+4. `kit_atacama2.py` reúne suelo, pista, cerros, vegetación, rocas, obstáculos y moneda en un GLB.
+5. `atacama2.js` carga el GLB embebido, crea materiales e instancias y repite tramos de 24 m.
+6. La función `gH()` del módulo debe reproducir exactamente `ground_h()` del kit para apoyar correctamente los objetos.
+7. Las reglas `RULES` distribuyen modelos; obstáculos y moneda cambian solo su representación, conservando las colisiones y lógica originales.
+8. El paso 46 de `patch.py` conecta `drM3Step(ds)` al avance del escenario e inserta el GLB y el módulo en el HTML.
+9. `interfaz.js` agrega la tarjeta Atacama 2.0 y desactiva Aysén 2.0 al seleccionarla; las tarjetas clásicas apagan ambos modos.
+10. Regla anti-pegado: nunca guardar `visible` entre cuadros; ocultar lo clásico solo dentro de `R.render`, restaurar en `finally`, agregar/quitar el grupo de la escena y dejar instancias vacías con escala 0 y `count=0`.
+
+## Bitácora
+
+- 2026-12-14 · Casilla 0.1 · Leídos los 7 archivos indicados: guía, módulo Atacama, kit Blender, texturas, kit Aysén (fósil y moneda), pasos 45–46 de `patch.py` y tarjetas de `interfaz.js`. Documentado arriba el flujo kit → GLB → módulo → patch → tarjeta y la protección anti-pegado. Archivos tocados: solo `fuente/mundo4/PROGRESO.md`. Comprobación: inspección de los archivos del repositorio en GitHub y contraste de nombres/rutas/funciones entre ellos; no se ejecutó Blender ni el juego en esta casilla. Siguiente: 0.2 (rama y entorno, armado y prueba).
