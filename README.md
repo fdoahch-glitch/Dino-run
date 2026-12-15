@@ -6,6 +6,7 @@ completa (sin Chrome ni barras), con tope fijo de 60 FPS y la pantalla pedida a 
 - `www/` – el juego (salida de `fuente/split.py` sobre `Dinorun_PC_y_celular.html`).
 - `fuente/` – código con el que se arma el juego (`patch.py` + scripts) y `ajustes_usuario.json`.
 - `android/` – la app (`Juego.java`).
+- `.claude/skills/` – guías de gamedev para IA (ver `AGENTS.md`); no entran en el juego.
 - `.github/workflows/apk.yml` – compila en cada cambio y publica en **Releases**:
   `DinoRun.apk`, `sitio.zip` y `version.json`.
 
