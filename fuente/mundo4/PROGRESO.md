@@ -94,4 +94,8 @@
 
 ## Bitácora
 
+- 2026-12-14 · (Claude) Se creó este plan. Capturas del Mundo 3 clásico en `referencia/`
+  (medido: 49-65 llamadas, ~275 mil triángulos). El original del juego quedó en `fuente/original/`
+  para poder armarlo sin los archivos del proyecto.
+
 - 2026-12-14 · Casilla 0.1 · Leídos los 7 archivos indicados: guía, módulo Atacama, kit Blender, texturas, kit Aysén (fósil y moneda), pasos 45–46 de `patch.py` y tarjetas de `interfaz.js`. Documentado arriba el flujo kit → GLB → módulo → patch → tarjeta y la protección anti-pegado. Archivos tocados: solo `fuente/mundo4/PROGRESO.md`. Comprobación: inspección de los archivos del repositorio en GitHub y contraste de nombres/rutas/funciones entre ellos; no se ejecutó Blender ni el juego en esta casilla. Siguiente: 0.2 (rama y entorno, armado y prueba).
