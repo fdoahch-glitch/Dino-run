@@ -337,6 +337,25 @@ s+='\n<script id="drMundo4JS">\n'+open('/tmp/dr/build/mundo4/toqui2.js').read()+
 #    Vale para el que viene de frente (abre y cierra la boca) y el que persigue (rexM). rexGLB() antiguo queda como respaldo.
 rep('function rexGLB(){const b2a=','function rexGLB(){return window.drRexNew?window.drRexNew(T):rexGLBold()}function rexGLBold(){const b2a=')
 rep('return C})();window.drRexCatch=drRexCatch;','return C})();window.drRexCatch=drRexCatch;try{window.drCatchInstall&&window.drCatchInstall(drRexCatch,{T,sc:()=>sc,rexM:()=>rexM,dino:()=>dino,chase:()=>chase,px:()=>px,state:v=>{state=v},beep:(a,b,c)=>beep(a,b,c),shake:v=>{shake=Math.max(shake,v)}})}catch(e){console.warn("drCatchInstall",e)};')
+
+# 49 (19-dic) Ronda "revivir / nitidez / objetos": ver fuente/ronda19dic.js (CSS y ajustes) y los cambios de abajo.
+#    Brillo: bloom más bajo y solo con brillos reales, bruma del horizonte y destello del sol casi quitados, reflejos a la mitad, curva S más suave.
+rep('U.uBloomI.value=.35;const W=','U.uBloomI.value=.16;const W=')
+rep('o=vec4(c*smoothstep(.9,1.0,l),1.0);','o=vec4(c*smoothstep(.96,1.2,l),1.0);')
+rep('.09*exp(-dy*dy*60.0)','.025*exp(-dy*dy*60.0)')
+rep('*(.75+.25*sin(sa*16.0))*.06;','*(.75+.25*sin(sa*16.0))*.025;')
+rep('drV=mix(drV,drV*drV*(3.0-2.0*drV),.2)','drV=mix(drV,drV*drV*(3.0-2.0*drV),.1)')
+rep('sc.environmentIntensity=dxF.env?.6:0','sc.environmentIntensity=dxF.env?.3:0')
+rep('.35+.15*swN};nb.__sw=1','.16+.1*swN};nb.__sw=1')
+#    Nitidez sin costo de GPU extra: el mismo pase de reescalado afila más (sin tocar la resolución interna).
+rep('uSharpness:{value:.16}','uSharpness:{value:.4}')
+rep('float sharp=uSharpness*(.35+.65*contrast);','float sharp=uSharpness*(.5+.5*contrast);')
+rep('mn-vec3(.012));vec3 safeHi=min(vec3(1.0),mx+vec3(.012));','mn-vec3(.03));vec3 safeHi=min(vec3(1.0),mx+vec3(.03));')
+#    Huevos: más color (naranja intenso con manchas oscuras) y 30 % más grandes para que se vean sobre la pista clara.
+rep('addColorStop(0,"#f3dca0");gr.addColorStop(1,"#d9b36a")','addColorStop(0,"#ffb938");gr.addColorStop(1,"#e0701a")')
+rep('emissive:1708032,roughness:.45','emissive:2631680,roughness:.45')
+rep('o.m.scale.setScalar((window.drK||1)*(kind==="fossil"?1.9:1));o.z=z','o.m.scale.setScalar((window.drK||1)*(kind==="fossil"?1.9:kind==="egg"?1.3:1));o.z=z')
+s+='\n<script id="drRonda19JS">\n'+open('/tmp/dr/build/ronda19dic.js').read()+'\n</script>\n'
 s+=glb('drTrex','/tmp/dr/build/trex/trex.glb')
 s+=glb('drAlanPoses','/tmp/dr/build/trex/alan_poses.glb')
 s+=glb('drPajaritos','/tmp/dr/build/trex/pajaritos.glb')

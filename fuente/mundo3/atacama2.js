@@ -84,7 +84,7 @@ function dustStep(ds,dt){if(!DU){const tx=dustTex();DU=[];for(let i=0;i<20;i++){
   const a=1-d.life;d.sp.scale.setScalar(d.sz*(1+a*2.4));d.sp.material.opacity=.62*Math.min(1,d.life*2.2)}}
 /* moneda dorada con dinosaurio (misma colisión, cambia lo que se ve) */
 const CO=new WeakMap();
-function skinCoins(g,on){const geo=K&&K.moneda_dino;if(!geo||!g.pools||!g.pools.coin)return;for(const o of g.pools.coin){const m=o.m;if(!m||!m.isMesh)continue;let s=CO.get(m);
+function skinCoins(g,on){const geo=K&&K.moneda_dino?(window.drBoostGeo?window.drBoostGeo(K.moneda_dino):K.moneda_dino):null;if(!geo||!g.pools||!g.pools.coin)return;for(const o of g.pools.coin){const m=o.m;if(!m||!m.isMesh)continue;let s=CO.get(m);
   if(!s){if(!on)continue;s={g:m.geometry,m:m.material};CO.set(m,s)}
   if(on){if(m.geometry!==geo){m.geometry=geo;m.material=M3.mats.coin}}else if(m.geometry!==s.g){m.geometry=s.g;m.material=s.m}}}
 /* avance: lo llama scenery(ds) del juego (mismo ds que obstáculos y premios) */
@@ -105,7 +105,7 @@ const OB={log:"obst_tronco",boulder:"obst_roca",stump:"obst_tocon"},OBS={log:{x:
 function skinObst(on){const g=G();if(!g||!g.pools)return;for(const k in OB){for(const o of g.pools[k]||[]){let s=obst.get(o);
   if(on&&!s&&K&&K[OB[k]]){const g2=K[OB[k]],b2=g2.boundingBox,s2=b2.getSize(new T.Vector3()),c2=b2.getCenter(new T.Vector3()),Z=OBS[k];
     let kx,ky,kz;if(k==="log"){kx=Z.x/s2.x;ky=kz=Z.y/s2.y}else{kx=kz=Z.x/Math.max(s2.x,s2.z);ky=Z.y/s2.y}
-    const mesh=new T.Mesh(g2,M3.mats.prop);mesh.castShadow=true;mesh.userData.m3=1;mesh.scale.set(kx,ky,kz);mesh.position.set(-c2.x*kx,-b2.min.y*ky,-c2.z*kz);
+    const mesh=new T.Mesh(g2,M3.mats.prop);mesh.castShadow=true;mesh.userData.m3=1;{const B=window.DR_OBJ_BOOST||1;kx*=B;ky*=B;kz*=B}mesh.scale.set(kx,ky,kz);mesh.position.set(-c2.x*kx,-b2.min.y*ky,-c2.z*kz);
     s={mesh};obst.set(o,s);o.m.add(mesh)}
   if(s)s.mesh.visible=on}}}
 function setOn(g,on){M3.on=on;if(on){if(root.parent!==g.sc)g.sc.add(root);place()}else if(root.parent)root.parent.remove(root);skinObst(on);skinCoins(g,on)}
