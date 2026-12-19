@@ -327,5 +327,10 @@ s+='\n<script id="drMundo2JS">\n'+open('/tmp/dr/build/mundo2/mundo2.js').read()+
 rep('try{window.drM2Step&&window.drM2Step(ds)}catch(e){}','try{window.drM2Step&&window.drM2Step(ds)}catch(e){}try{window.drM3Step&&window.drM3Step(ds)}catch(e){}')
 s+=glb('drMundo3Kit','/tmp/dr/build/mundo3/atacama2_kit.glb')
 s+='\n<script id="drMundo3JS">\n'+open('/tmp/dr/build/mundo3/atacama2.js').read()+'\n</script>\n'
+# 47 (19-dic) MUNDO "Toqui 2.0": el Mundo 3 (Valle del Toqui) con todo el escenario hecho en Blender (mundo4/blender/kit_toqui2.py → toqui2_kit.glb).
+#    Aparte de los mundos clásicos y de Aysén/Atacama 2.0 (que no cambian), con tarjeta propia en Mundos. scenery(ds) avisa a toqui2.js cuánto avanzar.
+rep('try{window.drM3Step&&window.drM3Step(ds)}catch(e){}','try{window.drM3Step&&window.drM3Step(ds)}catch(e){}try{window.drM4Step&&window.drM4Step(ds)}catch(e){}')
+s+=glb('drMundo4Kit','/tmp/dr/build/mundo4/toqui2_kit.glb')
+s+='\n<script id="drMundo4JS">\n'+open('/tmp/dr/build/mundo4/toqui2.js').read()+'\n</script>\n'
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))

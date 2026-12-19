@@ -1,3 +1,8 @@
+> **19-dic: Toqui 2.0 ya está hecho** (no lo rehagas con ChatGPT). Lo construyó Claude con el diseño que aprobó la dueña
+> (concepto con base científica de la Formación Toqui: pista de arenisca con huellas, río a la izquierda, mesetas de estratos,
+> volcán lejano con ceniza, pinos/araucarias/cicadáceas). Archivos: `fuente/mundo4/blender/kit_toqui2.py` + `tex_toqui.py` →
+> `toqui2_kit.glb`, `toqui2.js` (`window.drM4`), patch paso 47 y tarjeta `wM4`. Este archivo queda solo como historial.
+
 # PROGRESO de "Toqui 2.0" (Mundo 3 en Blender)
 
 > **ChatGPT: lee este archivo y `PROMPT_CHATGPT.md` COMPLETOS al empezar cada sesión.**
