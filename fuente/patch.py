@@ -339,6 +339,16 @@ s+='\n<script id="drMundo3JS">\n'+open('/tmp/dr/build/mundo3/atacama2.js').read(
 rep('try{window.drM3Step&&window.drM3Step(ds)}catch(e){}','try{window.drM3Step&&window.drM3Step(ds)}catch(e){}try{window.drM4Step&&window.drM4Step(ds)}catch(e){}')
 s+=glb('drMundo4Kit','/tmp/dr/build/mundo4/toqui2_kit.glb')
 s+='\n<script id="drMundo4JS">\n'+open('/tmp/dr/build/mundo4/toqui2.js').read()+'\n</script>\n'
+# 50 (19-dic) MUNDO "Hornitos 2.0": el Mundo 4 (Humedal de Hornitos) con todo el escenario hecho en Blender (mundo5/blender/kit_hornitos2.py → hornitos2_kit.glb).
+#    Aparte de los mundos clásicos y de los otros 2.0 (que no cambian), con tarjeta propia en Mundos. scenery(ds) avisa a hornitos2.js cuánto avanzar.
+rep('try{window.drM4Step&&window.drM4Step(ds)}catch(e){}','try{window.drM4Step&&window.drM4Step(ds)}catch(e){}try{window.drM5Step&&window.drM5Step(ds)}catch(e){}')
+s+=glb('drMundo5Kit','/tmp/dr/build/mundo5/hornitos2_kit.glb')
+s+='\n<script id="drMundo5JS">\n'+open('/tmp/dr/build/mundo5/hornitos2.js').read()+'\n</script>\n'
+# 51 (19-dic) MUNDO "Magallanes 2.0": el Mundo 5 (Llanura de Magallanes) con todo el escenario hecho en Blender (mundo6/blender/kit_magallanes2.py → magallanes2_kit.glb).
+#    scenery(ds) avisa a magallanes2.js cuánto avanzar.
+rep('try{window.drM5Step&&window.drM5Step(ds)}catch(e){}','try{window.drM5Step&&window.drM5Step(ds)}catch(e){}try{window.drM6Step&&window.drM6Step(ds)}catch(e){}')
+s+=glb('drMundo6Kit','/tmp/dr/build/mundo6/magallanes2_kit.glb')
+s+='\n<script id="drMundo6JS">\n'+open('/tmp/dr/build/mundo6/magallanes2.js').read()+'\n</script>\n'
 # 48 (19-dic) T-Rex con esqueleto y MANDÍBULA real hecho en Blender (fuente/trex/blender/build_rex.py → trex.glb) y derrota amable:
 #    el T-Rex se pone de frente, toma al jugador con la mano y le giran pajaritos (o Alan de brazos cruzados); ya no se lo come.
 #    Vale para el que viene de frente (abre y cierra la boca) y el que persigue (rexM). rexGLB() antiguo queda como respaldo.
@@ -367,5 +377,10 @@ s+=glb('drTrex','/tmp/dr/build/trex/trex.glb')
 s+=glb('drAlanPoses','/tmp/dr/build/trex/alan_poses.glb')
 s+=glb('drPajaritos','/tmp/dr/build/trex/pajaritos.glb')
 s+='\n<script id="drTrexJS">\n'+open('/tmp/dr/build/trex/trex.js').read()+'\n</script>\n'
+# 48b (19-dic, PR #25) JEFE FINAL DEL MUNDO 1 "Pterodáctilo de Fuego": modelo, huesos y animaciones hechos en Blender (jefes/blender/).
+#    Aparece en vez del jefe de los huesos cuando lo has derrotado 3 veces (localStorage drJefeHuesosWins). El jefe de los huesos no cambia.
+s+=glb('drJefeFinalGLB','/tmp/dr/build/jefes/ptero_jefe_final.glb')
+s+=glb('drBolaFuegoGLB','/tmp/dr/build/jefes/bola_fuego.glb')
+s+='\n<script id="drJefeFinalJS">\n'+open('/tmp/dr/build/jefes/ptero_final.js').read()+'\n</script>\n'
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))

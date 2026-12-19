@@ -4,8 +4,8 @@
    El código solo carga los modelos y decide al azar qué aparece y dónde (InstancedMesh, 1 llamada de dibujo por modelo).
    Los 5 mundos de siempre no cambian: este modo solo se activa al elegir "Aysén 2.0" en Mundos (window.drM2.want). */
 (()=>{
-const M2=window.drM2={want:(()=>{try{return localStorage.getItem("drM2")==="1"}catch(e){return false}})(),on:false,ready:false,stats:null};
-M2.setWant=v=>{M2.want=!!v;try{localStorage.setItem("drM2",v?"1":"0")}catch(e){}};
+const M2=window.drM2={want:true,on:false,ready:false,stats:null};
+M2.setWant=()=>{M2.want=true}; /* 19-dic: siempre activo (los mundos clásicos se quitaron) */
 const TL=24,PW=5.4,NTILE=8,LOOP=TL*NTILE,ZMIN=-26,FAR=80;
 const TAU=Math.PI*2,ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
 /* misma altura del suelo que kit_aysen2.py (ground_h). y de Blender = -z local del juego */
