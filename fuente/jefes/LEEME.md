@@ -2,7 +2,9 @@
 
 Rama aparte: todavía **no** se incorpora al juego principal.
 
-- `ptero_jefe_final.glb`: modelo hecho en Blender a partir del diseño del usuario (pterodáctilo naranja, cresta, boca abierta con dientes, garras).
+- `ptero_jefe_final.glb` (v3): el modelo que Meshy generó desde la imagen del usuario (`jefe_meshy_original.glb`, solo geometría, 20 mil triángulos), pintado, horneado a una textura 2048 con Blender, con 25 huesos y las 5 animaciones. Scripts en `blender_meshy/`.
+  (Las versiones 1 y 2, armadas con piezas propias, quedaron en `blender/`, ya no se usan.) Descripción de la v1:
+- v1: modelo hecho en Blender a partir del diseño del usuario (pterodáctilo naranja, cresta, boca abierta con dientes, garras).
   25 huesos (raíz, pecho, cuello, cabeza, mandíbula, cola; por lado: hombro, brazo, antebrazo, mano, dedo1, dedo2, muslo, pierna, pie),
   piel horneada en una sola textura 2048 (color + normal, WebP), ~50 mil triángulos, 1 malla = 1 llamada de dibujo.
   Animaciones: `Aleteo` (bucle 0,8 s), `Planear` (bucle 1,6 s), `Rugido` (1,5 s), `Lanzar` (1 s, el fuego sale a los 0,43 s), `Golpe` (0,6 s).
