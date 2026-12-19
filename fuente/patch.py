@@ -327,7 +327,12 @@ s+='\n<script id="drMundo2JS">\n'+open('/tmp/dr/build/mundo2/mundo2.js').read()+
 rep('try{window.drM2Step&&window.drM2Step(ds)}catch(e){}','try{window.drM2Step&&window.drM2Step(ds)}catch(e){}try{window.drM3Step&&window.drM3Step(ds)}catch(e){}')
 s+=glb('drMundo3Kit','/tmp/dr/build/mundo3/atacama2_kit.glb')
 s+='\n<script id="drMundo3JS">\n'+open('/tmp/dr/build/mundo3/atacama2.js').read()+'\n</script>\n'
-# 47 (19-dic) T-Rex con esqueleto y MANDÍBULA real hecho en Blender (fuente/trex/blender/build_rex.py → trex.glb) y derrota amable:
+# 47 (19-dic) MUNDO "Toqui 2.0": el Mundo 3 (Valle del Toqui) con todo el escenario hecho en Blender (mundo4/blender/kit_toqui2.py → toqui2_kit.glb).
+#    Aparte de los mundos clásicos y de Aysén/Atacama 2.0 (que no cambian), con tarjeta propia en Mundos. scenery(ds) avisa a toqui2.js cuánto avanzar.
+rep('try{window.drM3Step&&window.drM3Step(ds)}catch(e){}','try{window.drM3Step&&window.drM3Step(ds)}catch(e){}try{window.drM4Step&&window.drM4Step(ds)}catch(e){}')
+s+=glb('drMundo4Kit','/tmp/dr/build/mundo4/toqui2_kit.glb')
+s+='\n<script id="drMundo4JS">\n'+open('/tmp/dr/build/mundo4/toqui2.js').read()+'\n</script>\n'
+# 48 (19-dic) T-Rex con esqueleto y MANDÍBULA real hecho en Blender (fuente/trex/blender/build_rex.py → trex.glb) y derrota amable:
 #    el T-Rex se pone de frente, toma al jugador con la mano y le giran pajaritos (o Alan de brazos cruzados); ya no se lo come.
 #    Vale para el que viene de frente (abre y cierra la boca) y el que persigue (rexM). rexGLB() antiguo queda como respaldo.
 rep('function rexGLB(){const b2a=','function rexGLB(){return window.drRexNew?window.drRexNew(T):rexGLBold()}function rexGLBold(){const b2a=')
