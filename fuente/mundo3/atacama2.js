@@ -6,8 +6,8 @@
    Seguridad contra "objetos pegados en pantalla": el grupo del escenario 2.0 SOLO está dentro de la escena mientras
    corres en Atacama 2.0 (se agrega y se quita de la escena), y toda instancia sin colocar tiene escala 0 y count 0. */
 (()=>{
-const M3=window.drM3={want:(()=>{try{return localStorage.getItem("drM3")==="1"}catch(e){return false}})(),on:false,ready:false,WIN:1};
-M3.setWant=v=>{M3.want=!!v;try{localStorage.setItem("drM3",v?"1":"0")}catch(e){}};
+const M3=window.drM3={want:true,on:false,ready:false,WIN:1};
+M3.setWant=()=>{M3.want=true}; /* 19-dic: siempre activo (los mundos clásicos se quitaron) */
 const TL=24,PW=5.4,NTILE=8,LOOP=TL*NTILE,ZMIN=-26,FAR=80;
 const TAU=Math.PI*2,ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
 /* misma altura del suelo que kit_atacama2.py (ground_h). y de Blender = -z local del juego */

@@ -7,8 +7,8 @@
    Seguridad contra "objetos pegados en pantalla": el grupo del escenario 2.0 SOLO está dentro de la escena mientras
    corres en Toqui 2.0 (se agrega y se quita de la escena), y toda instancia sin colocar tiene escala 0 y count 0. */
 (()=>{
-const M4=window.drM4={want:(()=>{try{return localStorage.getItem("drM4")==="1"}catch(e){return false}})(),on:false,ready:false,WIN:2};
-M4.setWant=v=>{M4.want=!!v;try{localStorage.setItem("drM4",v?"1":"0")}catch(e){}};
+const M4=window.drM4={want:true,on:false,ready:false,WIN:2};
+M4.setWant=()=>{M4.want=true}; /* 19-dic: siempre activo (los mundos clásicos se quitaron) */
 const TL=24,PW=5.4,NTILE=8,LOOP=TL*NTILE,ZMIN=-26,FAR=80;
 const TAU=Math.PI*2,ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
 /* misma altura del suelo que kit_toqui2.py (ground_h). y de Blender = -z local del juego */
