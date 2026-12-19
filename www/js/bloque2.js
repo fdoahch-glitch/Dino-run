@@ -728,7 +728,7 @@ deco([9],peak,stoneM,14,16,34,6,12,.8,1,[.07,.1,.14,.28,.4],1);
 /* valle de los titanes */
 deco([4],fern,plantM,60,3.6,12,1.8,3,0,1,[.25,.31,.55,.24,.36],1);
 deco([4],capRock,stoneM,18,4.5,13,.5,1.2,.25,.7,[.05,.08,.35,.4,.55],1);for(const e of[[0,fern,[.27,.33,.65,.3,.42]],[1,shrub,[.1,.15,.4,.34,.46]],[2,fern,[.25,.31,.55,.28,.4]],[3,fern,[.28,.35,.7,.34,.46]],[4,shrub,[.22,.3,.4,.3,.42]]]){deco([e[0]],e[1],plantM,64,.2,2.2,.55,.9,0,1,e[2],1);DECO[DECO.length-1].edge=true}
-const _sc=scenery;scenery=function(ds){_sc(ds);if(state!=="play"||paused||ds<=0)return;try{window.drM2Step&&window.drM2Step(ds)}catch(e){}try{window.drM3Step&&window.drM3Step(ds)}catch(e){}try{window.drM4Step&&window.drM4Step(ds)}catch(e){}for(const d of DECO)if(d.m.visible)place(d,ds)};
+const _sc=scenery;scenery=function(ds){_sc(ds);if(state!=="play"||paused||ds<=0)return;try{window.drM2Step&&window.drM2Step(ds)}catch(e){}try{window.drM3Step&&window.drM3Step(ds)}catch(e){}try{window.drM4Step&&window.drM4Step(ds)}catch(e){}try{window.drM5Step&&window.drM5Step(ds)}catch(e){}for(const d of DECO)if(d.m.visible)place(d,ds)};
 /* ===== v9: modelos 3D con textura (Tripo) + Quaternius, adaptados a cada mundo ===== */
 try{
 const M9=window.DR_M9||{},TM=window.DR_T9||{},G9={},c9=new T.Color,D9=new T.Object3D;
