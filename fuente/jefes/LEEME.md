@@ -4,7 +4,7 @@ Rama aparte: todavía **no** se incorpora al juego principal.
 
 - `ptero_jefe_final.glb`: modelo hecho en Blender a partir del diseño del usuario (pterodáctilo naranja, cresta, boca abierta con dientes, garras).
   25 huesos (raíz, pecho, cuello, cabeza, mandíbula, cola; por lado: hombro, brazo, antebrazo, mano, dedo1, dedo2, muslo, pierna, pie),
-  piel horneada en una sola textura 2048 (color + normal, WebP), ~42 mil triángulos, 1 malla = 1 llamada de dibujo.
+  piel horneada en una sola textura 2048 (color + normal, WebP), ~50 mil triángulos, 1 malla = 1 llamada de dibujo.
   Animaciones: `Aleteo` (bucle 0,8 s), `Planear` (bucle 1,6 s), `Rugido` (1,5 s), `Lanzar` (1 s, el fuego sale a los 0,43 s), `Golpe` (0,6 s).
 - `bola_fuego.glb`: bola de fuego de Blender (núcleo, llama y halo con colores de vértice).
 - `ptero_final.js`: lógica en el juego (patch.py paso 48). El jefe de los huesos no cambia; con 3 victorias sobre él

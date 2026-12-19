@@ -7,9 +7,9 @@ B={}  # nombre:(head,tail,parent)
 def b(n,h,t,p=None):B[n]=(V(h),V(t),p)
 b('raiz',(0,0.06,0.78),(0,0.0,1.08))
 b('pecho',(0,0.0,1.08),(0,0.0,1.55),'raiz')
-b('cuello',(0,-0.02,1.55),(0,-0.06,1.98),'pecho')
-b('cabeza',(0,-0.06,1.98),(0,0.02,2.62),'cuello')
-b('mandibula',(0,-0.06,2.00),(0,-0.40,1.50),'cabeza')
+b('cuello',(0,-0.02,1.55),(0,-0.03,2.18),'pecho')
+b('cabeza',(0,-0.03,2.18),(0,0.07,3.07),'cuello')
+b('mandibula',(0,-0.12,2.226),(0,-0.94,1.394),'cabeza')
 b('cola',(0,0.06,0.70),(0,0.09,0.26),'raiz')
 for s,S in((1,'L'),(-1,'R')):
     b('hombro.'+S,(s*.12,0.0,1.48),(s*.42,0.0,1.55),'pecho')
@@ -49,6 +49,7 @@ for v in ob.data.vertices:
         if g.group in gi:part=gi[g.group];break
     p=v.co
     if part=='cabeza':VG['cabeza'].add([v.index],1,'REPLACE');continue
+    if part=='mandib':VG['mandibula'].add([v.index],1,'REPLACE');continue
     if part=='mand':
         # el cascaron de la boca: arriba sigue a la cabeza, abajo a la mandibula
         k=max(0,min(1,(2.02-p.z)/0.22));k=k*k*(3-2*k)

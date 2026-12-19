@@ -52,18 +52,18 @@ def build(m):
             c=ramp(n1.outputs[0],[(.3,(0.50,0.12,0.03)),(.75,(0.78,0.27,0.08))]).outputs[0]
             # venitas: voronoi distancia al borde, deformada con ruido
             nd=noise(4,3);mv=N.new('ShaderNodeMix');mv.data_type='VECTOR';mv.inputs[0].default_value=.35;L.new(obj,mv.inputs[4]);L.new(nd.outputs[1],mv.inputs[5])
-            vo=N.new('ShaderNodeTexVoronoi');vo.feature='DISTANCE_TO_EDGE';vo.inputs['Scale'].default_value=1.6;L.new(mv.outputs[1],vo.inputs['Vector'])
-            vr=ramp(vo.outputs[0],[(0.0,(0,0,0)),(0.022,(1,1,1))])
-            c=mix((0.45,0.09,0.02),c,vr.outputs[0])
+            vo=N.new('ShaderNodeTexVoronoi');vo.feature='DISTANCE_TO_EDGE';vo.inputs['Scale'].default_value=1.1;L.new(mv.outputs[1],vo.inputs['Vector'])
+            vr=ramp(vo.outputs[0],[(0.0,(0,0,0)),(0.012,(1,1,1))])
+            c=mix((0.55,0.13,0.03),c,vr.outputs[0])
             vo2=N.new('ShaderNodeTexVoronoi');vo2.feature='DISTANCE_TO_EDGE';vo2.inputs['Scale'].default_value=9;L.new(mv.outputs[1],vo2.inputs['Vector'])
-            vr2=ramp(vo2.outputs[0],[(0.0,(0.78,0.72,0.70)),(0.02,(1,1,1))])
+            vr2=ramp(vo2.outputs[0],[(0.0,(0.88,0.84,0.82)),(0.012,(1,1,1))])
             c=mix(c,vr2.outputs[0],1.0,'MULTIPLY')
             bump(vr.outputs[0],.35,.01);rough=.5
     elif nm=='panza':
         w=N.new('ShaderNodeTexWave');w.inputs['Scale'].default_value=7;w.inputs['Distortion'].default_value=4;w.inputs['Detail'].default_value=3;L.new(obj,w.inputs['Vector']);w.bands_direction='Z'
-        r=ramp(w.outputs[1],[(.0,(0.82,0.42,0.18)),(.12,(0.93,0.60,0.33))])
-        c=mix(r.outputs[0],ramp(noise(6).outputs[0],[(.3,(0.85,0.48,0.24)),(.7,(0.95,0.65,0.38))]).outputs[0],.35)
-        bump(w.outputs[1],.15,.02)
+        r=ramp(w.outputs[1],[(.0,(0.72,0.34,0.13)),(.10,(0.86,0.48,0.24))])
+        c=mix(r.outputs[0],ramp(noise(6).outputs[0],[(.3,(0.74,0.33,0.12)),(.7,(0.90,0.52,0.27))]).outputs[0],.35)
+        bump(w.outputs[1],.08,.02)
     elif nm in('pico','garra','diente'):
         base={'pico':(0.93,0.83,0.66),'garra':(0.88,0.80,0.64),'diente':(0.98,0.95,0.86)}[nm]
         c=mix(ramp(noise(5).outputs[0],[(.3,tuple(x*.82 for x in base)),(.7,base)]).outputs[0],base,.5);rough=.35
