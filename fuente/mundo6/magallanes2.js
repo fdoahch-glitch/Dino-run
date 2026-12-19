@@ -42,7 +42,7 @@ function mats(){
  const S=o=>new T.MeshStandardMaterial(Object.assign({vertexColors:true,roughness:.8,metalness:0,envMapIntensity:.15},o));
  /* CAL = corrección por la luz y el post-proceso del juego (luz cálida + contraste + saturación se comen el azul).
     Mismos factores de partida que Hornitos 2.0, ajustados mirando capturas del juego. */
- const CAL={pista:[1.04,1.04,1.42],suelo:[1.0,1.0,1.4],mtn:[1.0,1.0,1.35],vega:[1.0,1.04,1.3],agua:[1.0,1.08,1.45],prop:[1.15,1.14,1.4],leaf:[1.02,1.16,1.0],dino:[1.15,1.1,1.35],deco:[1.06,1.06,1.3]},c=k=>new T.Color().setRGB(...CAL[k]);
+ const CAL={pista:[1.04,1.04,1.42],suelo:[1.0,1.0,1.4],mtn:[1.0,1.0,1.35],vega:[1.0,1.0,1.25],agua:[1.0,1.08,1.45],prop:[1.15,1.14,1.4],leaf:[1.02,1.16,1.0],dino:[1.15,1.1,1.35],deco:[1.06,1.06,1.3]},c=k=>new T.Color().setRGB(...CAL[k]);
  M6.CAL=CAL;
  return{prop:S({color:c("prop"),map:tx("roca_t")}),dino:S({color:c("dino")}),deco:new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,color:c("deco")}),leaf:S({side:T.DoubleSide,color:c("leaf"),map:tx("follaje")}),
   pista:new T.MeshLambertMaterial({vertexColors:true,map:tx("pista"),color:c("pista")}),suelo:new T.MeshLambertMaterial({vertexColors:true,map:tx("suelo"),color:c("suelo")}),
@@ -72,7 +72,7 @@ function build(){const MT=mats();M6.mats=MT;root=new T.Group;root.name="drM6";ro
  const O0=new T.Object3D,byK={};for(const m of MP)(byK[m[3]]=byK[m[3]]||[]).push(m);
  for(const k in byK){const im=IM(K[k],MT.mtn,byK[k].length,true);byK[k].forEach(([x,z,s],i)=>{O0.position.set(x,-3,z);O0.scale.setScalar(s);O0.rotation.set(0,ru(-.3,.3),0);O0.updateMatrix();im.setMatrixAt(i,O0.matrix)})}
  if(K.cordillera){const v=IM(K.cordillera,MT.far,1,true);O0.position.set(0,-4,330);O0.scale.set(1.3,1,1);O0.rotation.set(0,0,0);O0.updateMatrix();v.setMatrixAt(0,O0.matrix)}
- if(K.vega){const v=IM(K.vega,MT.vega,1,true);O0.position.set(0,-1.6,232);O0.scale.set(1,1,3.4);O0.rotation.set(0,0,0);O0.updateMatrix();v.setMatrixAt(0,O0.matrix)}
+ if(K.vega){const v=IM(K.vega,MT.vega,1,true);O0.position.set(0,-2.4,232);O0.scale.set(1,1,3.4);O0.rotation.set(0,0,0);O0.updateMatrix();v.setMatrixAt(0,O0.matrix)}
  M6.ready=true}
 function zlAt(z){const p=tiles[0]?tiles[0].z:0;let zl=((z-p)%TL+TL)%TL;if(zl>TL/2)zl-=TL;return zl}
 function spawn(r,o,z){let x=0;

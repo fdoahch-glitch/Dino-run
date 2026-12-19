@@ -597,7 +597,8 @@ def vega():
     for j in range(NY):
         for i in range(NX): P.f.append((idx[i, j], idx[i + 1, j], idx[i + 1, j + 1], idx[i, j + 1]))
     def gc(p, n, i):
-        return mix(srgb('#4f8a48'), srgb('#86b860'), .5 + .5 * noise.noise(Vector((p.x * .05, p.y * .08, 9))))
+        g = mix(srgb('#4f8a48'), srgb('#86b860'), .5 + .5 * noise.noise(Vector((p.x * .05, p.y * .08, 9))))
+        return mix(g, srgb('#a9c0b2'), sstep(-35, 40, p.y) * .85)      # se pierde en la bruma azulada hacia el fondo: sin franja verde dura
     P.col = gc; return [P]
 
 # ======================= DETALLES DEL TRAMO =======================
