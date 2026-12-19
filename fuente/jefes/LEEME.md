@@ -19,3 +19,9 @@ Rama aparte: todavía **no** se incorpora al juego principal.
     python esqueleto.py     # huesos, pesos, animaciones → ptero_final.blend + ptero_jefe_final.glb
     python fuego.py         # bola_fuego.glb
 Las rutas de trabajo están en /tmp/ptb (cámbialas si hace falta).
+
+## Orden en el Mundo 1 (19-dic, ya incorporado en la partida)
+1. Jefe de los huesos (pequeño) ×3 seguidos, corriendo entre uno y otro (16-22 s).
+2. Tras el tercero, tras ~7 s aparece el Pterodáctilo de Fuego (jefe supremo). Solo al vencerlo se da el premio y se desbloquea el Mundo 2.
+3. Sube y baja, lanza bolas de fuego; al enfurecerse (mitad de vida) aletea fuerte, vuela un viento de hojas y lanza dos bolas.
+Pruebas: `drJefeFinalSiempre="1"` (solo el gigante), `drJefeFinal.disparo()`, `.estado()`, `.acelerar(t)`.
