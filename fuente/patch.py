@@ -332,5 +332,14 @@ s+='\n<script id="drMundo3JS">\n'+open('/tmp/dr/build/mundo3/atacama2.js').read(
 rep('try{window.drM3Step&&window.drM3Step(ds)}catch(e){}','try{window.drM3Step&&window.drM3Step(ds)}catch(e){}try{window.drM4Step&&window.drM4Step(ds)}catch(e){}')
 s+=glb('drMundo4Kit','/tmp/dr/build/mundo4/toqui2_kit.glb')
 s+='\n<script id="drMundo4JS">\n'+open('/tmp/dr/build/mundo4/toqui2.js').read()+'\n</script>\n'
+# 48 (19-dic) T-Rex con esqueleto y MANDÍBULA real hecho en Blender (fuente/trex/blender/build_rex.py → trex.glb) y derrota amable:
+#    el T-Rex se pone de frente, toma al jugador con la mano y le giran pajaritos (o Alan de brazos cruzados); ya no se lo come.
+#    Vale para el que viene de frente (abre y cierra la boca) y el que persigue (rexM). rexGLB() antiguo queda como respaldo.
+rep('function rexGLB(){const b2a=','function rexGLB(){return window.drRexNew?window.drRexNew(T):rexGLBold()}function rexGLBold(){const b2a=')
+rep('return C})();window.drRexCatch=drRexCatch;','return C})();window.drRexCatch=drRexCatch;try{window.drCatchInstall&&window.drCatchInstall(drRexCatch,{T,sc:()=>sc,rexM:()=>rexM,dino:()=>dino,chase:()=>chase,px:()=>px,state:v=>{state=v},beep:(a,b,c)=>beep(a,b,c),shake:v=>{shake=Math.max(shake,v)}})}catch(e){console.warn("drCatchInstall",e)};')
+s+=glb('drTrex','/tmp/dr/build/trex/trex.glb')
+s+=glb('drAlanPoses','/tmp/dr/build/trex/alan_poses.glb')
+s+=glb('drPajaritos','/tmp/dr/build/trex/pajaritos.glb')
+s+='\n<script id="drTrexJS">\n'+open('/tmp/dr/build/trex/trex.js').read()+'\n</script>\n'
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))
