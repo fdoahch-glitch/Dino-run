@@ -299,6 +299,12 @@ def suelo_deco():
             for q in range(rnd.randint(2, 4)):
                 parts.append(prisma(x + rnd.uniform(-.35, .35), y + rnd.uniform(-.35, .35), z0, rnd.uniform(.14, .22), rnd.uniform(.25, .75), rnd))
             y += rnd.uniform(6, 9)
+    for s in (-1, 1):     # hilera de piedras oscuras que marcan el borde de la pista
+        y = -TL / 2 + .5
+        while y < TL / 2 - .3:
+            x = s * (PW + .05 + rnd.uniform(-.1, .1)); r = rnd.uniform(.13, .2)
+            parts.append(blob((x, y, ground_h(x, y) + r * .25), (r * 1.3, r, r * .7), 0, lambda p, n, i: mix(srgb('#4c4640'), srgb('#7d756b'), sstep(-.2, .9, n.z)), amp=.15, seed=int(y * 5)))
+            y += rnd.uniform(.8, 1.3)
     def stc(seed): return lambda p, n, i: mix(srgb('#8c7c62'), srgb('#d8c9a6'), sstep(-.2, .9, n.z) * .8 + .2 * hsh(p * 1.7, seed))
     for k in range(16):   # guijarros en la pista
         x = rnd.uniform(-PW + .4, PW - .4); y = rnd.uniform(-TL / 2 + .4, TL / 2 - .4); r = rnd.uniform(.05, .11)
@@ -413,15 +419,15 @@ def moneda():
     R, T_ = .42, .2
     def gold(p, n, i):
         r = math.hypot(p.x, p.z) / R; ang = math.atan2(p.z, p.x)
-        face = mix(srgb('#f0a800'), srgb('#ffd23a'), sstep(-.3, .9, abs(n.y)))
-        ring = mix(srgb('#e0a000'), srgb('#ffdc5a'), sstep(-.3, .9, abs(n.y)))
-        edge = mix(srgb('#b07c12'), srgb('#e2ac28'), .5 + .5 * math.sin(ang * 18))     # canto acanalado oscuro: separa la moneda del fondo
+        face = mix(srgb('#8a2fd8'), srgb('#c47bff'), sstep(-.3, .9, abs(n.y)))
+        ring = mix(srgb('#5b1c9c'), srgb('#9a4be0'), sstep(-.3, .9, abs(n.y)))
+        edge = mix(srgb('#3a0f78'), srgb('#6a2cb8'), .5 + .5 * math.sin(ang * 18))     # canto acanalado oscuro: separa la moneda del fondo
         c = mix(face, ring, sstep(.84, .9, r))
         return mix(c, edge, sstep(.55, .3, abs(n.y)) * sstep(.9, .96, r))
-    def rimc(p, n, i): return srgb('#ffe9a0')
-    def groove(p, n, i): return srgb('#b36a00')
-    def dino(p, n, i): return srgb('#fff0a6')
-    def spike(p, n, i): return srgb('#9a4a10')
+    def rimc(p, n, i): return srgb('#f1deff')
+    def groove(p, n, i): return srgb('#41108a')
+    def dino(p, n, i): return srgb('#ecd6ff')
+    def spike(p, n, i): return srgb('#b98af0')
     def dark(p, n, i): return srgb('#4a2000')
     parts = []
     disc = lathe([(0, T_ / 2), (R * .86, T_ / 2), (R * .86, T_ / 2 + .02), (R * .97, T_ / 2 + .02), (R, T_ / 2 - .02), (R, -T_ / 2 + .02), (R * .97, -T_ / 2 - .02), (R * .86, -T_ / 2 - .02), (R * .86, -T_ / 2), (0, -T_ / 2)], 16, gold)

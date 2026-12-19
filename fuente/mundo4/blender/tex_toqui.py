@@ -33,8 +33,14 @@ def pista(g, u, v):
     base = g.mix(base, C('#7d6849'), g.math('MULTIPLY', crack, .55))
     lane = g.math('MAXIMUM', g.math('SUBTRACT', 1.0, g.ss(g.math('ABSOLUTE', g.math('SUBTRACT', ax, 3.0)), .0, .9)), g.math('SUBTRACT', 1.0, g.ss(ax, 0, .9)))
     base = g.mix(base, C('#c9b58d'), g.math('MULTIPLY', lane, .22))
-    edge = g.math('ADD', 5.6, g.math('MULTIPLY', g.math('SUBTRACT', g.noise(P, 1.6, 3, .6), .5), 1.0))
-    return g.mix(base, suelo_col(g, P), g.ss(g.math('SUBTRACT', ax, edge), -.4, .6))
+    edge = g.math('ADD', 5.6, g.math('MULTIPLY', g.math('SUBTRACT', g.noise(P, 1.6, 3, .6), .5), .5))
+    # borde de la pista bien marcado: franja oscura de arenisca mojada con un labio claro hacia adentro
+    d = g.math('SUBTRACT', ax, edge)
+    band = g.math('MULTIPLY', g.ss(d, -1.0, -.55), g.math('SUBTRACT', 1.0, g.ss(d, -.1, .15)))
+    base = g.mix(base, C('#5e442c'), g.math('MULTIPLY', band, .92))
+    lip = g.math('MULTIPLY', g.ss(d, -1.35, -1.05), g.math('SUBTRACT', 1.0, g.ss(d, -1.05, -.8)))
+    base = g.mix(base, C('#f1e6c8'), g.math('MULTIPLY', lip, .7))
+    return g.mix(base, suelo_col(g, P), g.ss(d, -.05, .3))
 
 def suelo(g, u, v):
     """Costados: 8 × 8 m, se repite en los dos sentidos (toro en ruido 4D)."""
