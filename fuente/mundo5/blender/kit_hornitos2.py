@@ -218,18 +218,32 @@ def moneda():
     return parts
 
 def vega():
-    """Llanura verde al pie de las mesetas (franja baja y ancha; queda quieta al fondo)."""
-    P = Part(None); NX, NY = 96, 30; idx = {}
+    """Llanura del fondo que CONTINÚA la pista: el camino de caliche sigue derecho por el medio, la laguna sigue a la
+    izquierda (+x) y la pradera llega plana hasta el pie de las paredes. Queda quieta al fondo (desde z 150 del juego),
+    unos centímetros bajo los tramos para no pelear con ellos. Sin textura: a esa distancia basta el color de vértice."""
+    P = Part(None); idx = {}
+    xs = sorted(set([-300 + i * 12 for i in range(51)] + [s * d for s in (-1, 1) for d in (0, 2.5, 4.6, 5.4, 6.2, 8, 11, 13.5, 14.5, 16, 19, 22, 23.5, 24.5, 27, 30, 34, 40, 48)]))
+    NY = 44; L = 140.0
     for j in range(NY + 1):
-        for i in range(NX + 1):
-            x = (i / NX - .5) * 560; y = (j / NY) * 90 - 45
-            z = 1.2 * math.sin(x * .03 + j) + .8 * noise.noise(Vector((x * .02, y * .03, 4))) - 1.5 * sstep(-30, -45, y) + 3.2 * sstep(-25, 45, y)
+        for i, x in enumerate(xs):
+            y = -L + j * 2 * L / NY; ax = abs(x)
+            z = -.06 + sstep(40, 140, ax) * (1.0 + .6 * noise.noise(Vector((x * .02, y * .02, 4)))) + .25 * noise.noise(Vector((x * .05, y * .05, 7))) * sstep(7, 14, ax)
+            if x > 0: z -= .35 * (1 - sstep(4.5, 7.5, abs(x - RX)))
             idx[i, j] = P.add_v((x, y, z))
     for j in range(NY):
-        for i in range(NX): P.f.append((idx[i, j], idx[i + 1, j], idx[i + 1, j + 1], idx[i, j + 1]))
+        for i in range(len(xs) - 1): P.f.append((idx[i, j], idx[i + 1, j], idx[i + 1, j + 1], idx[i, j + 1]))
     def gc(p, n, i):
-        g = mix(srgb('#5f8236'), srgb('#8aa84a'), .5 + .5 * noise.noise(Vector((p.x * .05, p.y * .08, 9))))
-        return mix(g, srgb('#bba988'), sstep(-30, -44, p.y) * .9)
+        ax = abs(p.x); nz = noise.noise(Vector((p.x * .06, p.y * .06, 9)))
+        g = mix(srgb('#7fa64e'), srgb('#9cbf5c'), .5 + .5 * nz)
+        g = mix(g, srgb('#d9cfa8'), sstep(.45, .6, noise.noise(Vector((p.x * .03, p.y * .03, 3)))) * .5)
+        road = mix(srgb('#e3d3ac'), srgb('#d2bc90'), .5 + .5 * noise.noise(Vector((p.x * .3, p.y * .1, 5))))
+        road = mix(road, srgb('#7a6142'), sstep(4.4, 5.0, ax) * .8)
+        c = mix(road, g, sstep(5.0, 5.6, ax))
+        if p.x > 0:
+            d = abs(p.x - RX)
+            c = mix(srgb('#2f8f86'), c, sstep(4.6, 5.6, d))
+            c = mix(c, srgb('#cbbd98'), (1 - sstep(5.6, 7.0, d)) * sstep(4.6, 5.6, d))
+        return c
     P.col = gc; return [P]
 
 # ======================= v3 (calidad): formas redondeadas con textura, sin facetas ni conos apilados =======================
@@ -338,7 +352,7 @@ def ground_h(x, y):
         d = abs(x - lago_cx(y)) - lago_hw(y)
         und *= sstep(1.0, 5.0, d)
     s0 = 38 if x > 0 else 20
-    far = sstep(s0, s0 + 42, ax) * (2.0 + 1.2 * math.sin(y * per + ax * .05 + (2 if x > 0 else 0)) + .6 * math.sin(y * per * 2 - ax * .09))
+    far = sstep(s0, s0 + 42, ax) * .3 * (2.0 + 1.2 * math.sin(y * per + ax * .05 + (2 if x > 0 else 0)) + .6 * math.sin(y * per * 2 - ax * .09))
     h = bank + und + far
     if x > 0: h -= .6 * (1 - sstep(-.5, 2.5, d))
     return h
@@ -661,7 +675,6 @@ def tex_mat(name):
     return m
 MATS = {k: tex_mat(k) for k in TEX}
 MATK = {n: 'roca_t' for n in ('pared_1', 'pared_2', 'pared_3', 'volcan', 'roca_1', 'roca_2', 'roca_3', 'roca_laja', 'roca_toba', 'obst_tronco', 'obst_roca', 'obst_tocon')}
-MATK['vega'] = 'suelo'
 MATK.update({n: 'follaje' for n in ('pino_1', 'arbol_1', 'arbol_2', 'arbusto', 'junco')})
 UVL = {'vega': 8, 'pared_1': 18, 'pared_2': 18, 'pared_3': 18, 'volcan': 22, 'obst_tronco': 2.4, 'pino_1': 3.4, 'arbol_1': 3.4, 'arbol_2': 3.4}
 mat = bpy.data.materials.new('hornitos2'); mat.use_nodes = True
