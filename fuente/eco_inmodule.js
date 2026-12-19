@@ -8,7 +8,7 @@
  const _er=endRun;endRun=function(){if(!ended){coinsN=Math.round(coinsN*window.drDifMul("mulMonedas"));const p=SV.petSel;const g=p==="m5"?1:p==="m13"?2:p==="m15"?3:0;if(g){runGold+=g}}return _er()};
  /* revivir cada vez más caro en la misma carrera */
  let rv=0;window.drReviveNext=()=>{const a=E().revivir||[100];return a[Math.min(rv,a.length-1)]};
- window.drReviveUsed=()=>{rv++;try{DR_REVIVE_COST=window.drReviveNext()}catch(e){}};
+ window.drReviveUsed=()=>{rv++;try{window.drRexCatch&&window.drRexCatch.clear()}catch(e){}try{DR_REVIVE_COST=window.drReviveNext()}catch(e){}};
  /* usos nuevos: huevos sobrantes, huellas y garras (informe de balance) */
  const HU=3,GA=7;const usable=i=>{const f=(SV.fosFound||[])[i]|0,u=(SV.fosUsed=SV.fosUsed||{})[i]|0;return f-u};const spend=(i,n)=>{SV.fosUsed=SV.fosUsed||{};SV.fosUsed[i]=(SV.fosUsed[i]|0)+n};
  window.drStartPerks=()=>{try{
