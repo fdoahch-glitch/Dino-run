@@ -160,15 +160,6 @@ function idleBones(n,m){const L=[],add=(nm,ax,amp,f,ph)=>{const b=m.getObjectByN
  else if(n==="chile"){add("Spine01","x",.03,2.2);add("Spine02","x",.035,2.2,.4);add("Head","y",.22,.6);add("Head","x",.07,1.1,1);add("L_Upperarm","z",.05,1.4);add("R_Upperarm","z",.05,1.4,2);add("Waist","z",.02,1.1)}
  else{for(let i=0;i<5;i++)add("tripo::Tail_"+i,"y",.12+.03*i,2.2,-i*.7);add("tripo::Spine_1","x",.025,2.0);add("tripo::Spine_2","x",.03,2.0,.5);add("tripo::Head_0","y",.18,.6);add("tripo::Head_1","x",.08,1.2,1);add("tripo::Head_2","y",.1,.6,.4)}
  return L}
-/* 3D 2.0: logo DinoRun modelado en Blender (heroes/logo3d.glb) y Alan sobre el dinosaurio */
-const logoG=new T.Group;sceneC.add(logoG);logoG.visible=false;let logoW=1,v2=false,v2prev=null;
-/* el logo ORIGINAL (ui_ref/sign) con volumen: capas apiladas con borde oscuro + capa frontal brillante; se mueve en 3D */
-{const u=window.drRefURL&&window.drRefURL("sign");if(u){new T.TextureLoader().load(u,tx=>{tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=8;const ar=tx.image.height/tx.image.width,N=16,st=.0042;
- for(let i=N;i>=0;i--){const f=i===0,k=i/N,m=new T.MeshBasicMaterial({map:tx,transparent:true,alphaTest:f?.08:.5,toneMapped:false,depthWrite:true,color:f?0xffffff:new T.Color().setRGB(.34-.2*k,.2-.12*k,.08-.05*k)});
-  const p=new T.Mesh(new T.PlaneGeometry(1,ar),m);p.position.z=-i*st;p.frustumCulled=false;logoG.add(p)}
- /* destello que cruza el letrero */
- const sh=new T.Mesh(new T.PlaneGeometry(1,ar),new T.ShaderMaterial({transparent:true,depthWrite:false,toneMapped:false,uniforms:{t:{value:0},m:{value:tx}},vertexShader:"varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",fragmentShader:"uniform sampler2D m;uniform float t;varying vec2 v;void main(){float a=texture2D(m,v).a;float d=abs(v.x*.8+v.y*.25-t);float g=smoothstep(.09,0.,d)*.6;gl_FragColor=vec4(vec3(1.,.97,.8),g*a);}"}));
- sh.position.z=.004;sh.frustumCulled=false;logoG.add(sh);logoG.userData.sh=sh;logoW=1;logoG.userData.ok=1;logoG.visible=v2})}}
 let cur="alan",mode="idle",tRun=0,runCb=null,runHero="alan";
 try{const sv=localStorage.getItem("drHomeHero");if(sv&&HEROES[sv])cur=sv}catch(e){}
 function showCur(){for(const k in H)H[k].g.visible=false;const n=(mode==="run")?"alan":cur;const o=loadHero(n);o.g.visible=o.ready}
@@ -186,7 +177,6 @@ function heroUpdate(dt,t){const n=(mode==="run")?"alan":cur,o=H[n];if(!o||!o.rea
  if(o.bn&&mode==="idle"){const rw=o.rw||0;for(const q of o.bn){const sw=q.base+q.amp*Math.sin(t*q.f+q.ph);q.b.rotation[q.ax]=rw>0.001?q.b.rotation[q.ax]*rw+sw*(1-rw):sw}}
  if(o.holder){const br=1+Math.sin(t*2.1)*.006;o.holder.scale.set(1,br,1);
   if(n!=="alan"){o.holder.position.y=Math.sin(t*1.7)*.012;o.holder.rotation.z=Math.sin(t*1.1)*.018}}}
-function setV2(on){on=!!on;if(on===v2)return;v2=on;logoG.visible=on&&!!logoG.userData.ok;if(on){v2prev=cur;cur="raptor";loadHero(cur)}else if(v2prev){cur=v2prev;v2prev=null}showCur()}
 function setHero(n){if(!HEROES[n])return;cur=n;try{localStorage.setItem("drHomeHero",n)}catch(e){}loadHero(n);showCur()}
 function next(){const ks=Object.keys(HEROES);setHero(ks[(ks.indexOf(cur)+1)%ks.length]);return cur}
 /* "Jugar": solo Alan se da vuelta y corre hacia adelante en diagonal; al terminar se llama cb (empieza la carrera) */
@@ -209,7 +199,6 @@ function update(t,dt,W,H_){U.uT.value=t;const H$=H_;
  let px=-U.uSway.value.x*1.0*W/sx+(d.dx||0)*s,py=-U.uSway.value.y*1.0*H$/sy,sc=1,ry=d.ry+Math.sin(t*.25)*.1,hop=0;
  if(mode!=="run"&&n==="alan"&&o&&o.rw)ry+=Math.PI*.82*o.rw;
  if(mode==="run"){const p=Math.min(1,tRun/RUNT),e=p*p*(1.5-.5*p);px+=330*s*e;py-=130*s*e;sc=1+.4*e;ry=d.ry*(1-Math.min(1,tRun/.22))+1.3*Math.min(1,tRun/.22)}
- if(v2&&logoG.visible){const lw=540*s*(W<H$*.62?1.04:1);logoG.scale.setScalar(lw/logoW);logoG.position.set(ox+378*s,H$-292*s,10);const e1=mode==="run"?Math.min(1,tRun/.4):0;logoG.rotation.set(-.06+Math.sin(t*.7)*.04,Math.sin(t*.5)*.32,Math.sin(t*.43)*.012);logoG.position.y+=Math.sin(t*1.2)*5*s+e1*160*s;logoG.position.z=10;if(logoG.userData.sh)logoG.userData.sh.material.uniforms.t.value=((t*.35)%1.8)-.3}
  alan.scale.setScalar(k*sc);alan.position.set(ox+372*s+px,H$-990*s+py,0);alan.rotation.y=ry;
  const sh=sc*(n==="alan"?1:1.35);shadow.scale.set(150*s*sh,48*s*sh,1);shadow.position.set(ox+372*s+px,H$-992*s+py,-1);
  PU.uPx.value=3*(window.devicePixelRatio||1);MU.uS.value=s*(window.devicePixelRatio||1);DU.uS.value=s*(window.devicePixelRatio||1)}
@@ -222,5 +211,5 @@ function mkEnv(R){envOK=true;try{const pm=new T.PMREMGenerator(R),sc=new T.Scene
 function render(R,W,H_){if(!envOK)mkEnv(R);const ac=R.autoClear;R.autoClear=false;R.clear();R.render(sceneA,camN);R.clearDepth();
  const tm=R.toneMapping;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.0;R.render(sceneC,camPx);R.toneMapping=tm;R.render(sceneB,camN);R.autoClear=ac}
 function dispose(){for(const d of disp){try{d.dispose()}catch(e){}}sceneC.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const m=o.material;for(const k in m)if(m[k]&&m[k].isTexture)m[k].dispose();m.dispose&&m.dispose()}})}
-return{update,render,dispose,ready:()=>1,heroReady:()=>{const o=H[(mode==="run")?"alan":cur];return!!(o&&o.ready)},alan,setHero,next,hero:()=>cur,heroName:()=>HEROES[cur].name,play,reset,setV2,running:()=>mode==="run",HEROES,dbg:{reHands:(P,s)=>{window.__hands=P;window.__hs=s;const o=H.raptor;addHands(o,o.m)},sceneA,sceneB,sceneC}};
+return{update,render,dispose,ready:()=>1,heroReady:()=>{const o=H[(mode==="run")?"alan":cur];return!!(o&&o.ready)},alan,setHero,next,hero:()=>cur,heroName:()=>HEROES[cur].name,play,reset,running:()=>mode==="run",HEROES,dbg:{reHands:(P,s)=>{window.__hands=P;window.__hs=s;const o=H.raptor;addHands(o,o.m)},sceneA,sceneB,sceneC}};
 };
