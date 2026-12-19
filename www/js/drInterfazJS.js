@@ -1,7 +1,6 @@
 
-/* ===== Interfaz de menús elegible (8-dic): Actual · 3D en vivo · CSS/SVG =====
-   - "Actual" (por defecto) no cambia nada.
-   - "CSS/SVG" y "3D en vivo" ponen sobre cada pantalla pintada una piel responsiva a pantalla completa.
+/* ===== Interfaz de menús 3D en vivo (única desde 19-dic; se quitaron Actual · 3D 2.0 · CSS/SVG) =====
+   - Pone sobre cada pantalla pintada una piel responsiva a pantalla completa.
      Los botones nuevos llaman a los botones originales (misma lógica del juego).
    - Paneles con contenido vivo (perfil, accesorios, piezas, mascotas, bitácora) se muestran como
      "ventana" escalada del panel original, para no perder sus marcas, candados y números.
@@ -9,9 +8,7 @@
 (function(){
 "use strict";
 const KEY="drUIStyle",$=id=>document.getElementById(id),Q=(r,s)=>r&&r.querySelector(s);
-let mode="3d";try{mode=localStorage.getItem(KEY)||"3d"}catch(e){}
-if(!/^(actual|css|3d|3d2)$/.test(mode))mode="actual";
-const isNew=()=>mode!=="actual",is3=()=>mode==="3d"||mode==="3d2";
+const mode="3d";try{localStorage.removeItem(KEY)}catch(e){}
 
 /* ---------- arte original como blob (evita repetir data: gigantes en CSS) ---------- */
 const BL=new Map();
@@ -27,7 +24,6 @@ function setCrop(d,src){const r=d.dataset.r.split(",").map(Number),u=blobURL(src
 
 /* ---------- estilos ---------- */
 const css=document.createElement("style");css.id="drUICSS";css.textContent=`
-body:not([data-ui]) .uiSkin{display:none!important}
 body[data-ui] #drStage{visibility:hidden!important}
 body[data-ui] #drHome>.drHBlur{display:none!important}
 body[data-ui] #drHome{background:#0d3a1a!important}
@@ -45,12 +41,11 @@ body[data-ui] #drLevelScreen.uiWinN>.uiSkin{z-index:5}
 .kWd{position:relative;display:block;height:19.4%;width:auto;max-width:100%;align-self:center;border-radius:calc(var(--u)*3.2);overflow:hidden;border:0;padding:0;background:none;cursor:pointer;filter:drop-shadow(0 calc(var(--u)*1) calc(var(--u)*1.6) #000a);touch-action:manipulation}
 .kWd:active{transform:scale(.98)}
 .kWd .uiCrop{border-radius:calc(var(--u)*3.2)}
-body:not([data-ui]) #drCompHub>.kLogo,body:not([data-ui]) .uiTopLogo{display:none!important}
 .uiSkin{position:absolute;inset:0;z-index:5;overflow:hidden;--u:min(1vw,.5dvh);font-family:'Trebuchet MS','Arial Rounded MT Bold','Roboto',system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .aScr>.uiSkin{z-index:1}
 .uiBg{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#2e8fe0,#9bdcff 55%,#5aa43a 56%,#2f6e22)}
 .uiBg>canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
-body:is([data-ui="3d"],[data-ui="3d2"]):not(.ui3dFail) .uiBg>.uiSvg{display:none}
+body[data-ui]:not(.ui3dFail) .uiBg>.uiSvg{display:none}
 .uiSvg{position:absolute;inset:0;width:100%;height:100%}
 .uiSvg svg{position:absolute;left:0;width:100%;display:block}
 .uiSvg .sky{top:0;height:100%}.uiSvg .front{bottom:0;height:38%}
@@ -115,13 +110,11 @@ body:is([data-ui="3d"],[data-ui="3d2"]):not(.ui3dFail) .uiBg>.uiSvg{display:none
 .uiBob{animation:uiBob 3.2s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.uiSmoke,.uiCloud,.uiFly,.uiFall,.uiSway,.uiLava,.uiBob{animation:none}}
 /* selector en el engranaje */
-#uiSelRow{margin-top:10px}#uiSelRow .r{display:flex;gap:6px}#uiSelRow button{flex:1;padding:9px 4px;border:2px solid #d5b56b;border-radius:10px;background:#31583a;color:#fffbe6;font-weight:800;font-size:13px}#uiSelRow button.on{background:linear-gradient(#ffb43a,#d25a06);border-color:#fff3b0}
-#uiSelRow h3{margin:0 0 6px}
 @media (orientation:landscape) and (min-aspect-ratio:4/3){.uiSkin{--u:min(.5vw,.36dvh)}.uiSvg .front{height:26%}}
 `;
 document.head.appendChild(css);
 
-/* ---------- fondo SVG (modo CSS/SVG) ---------- */
+/* ---------- fondo SVG (respaldo si el 3D no puede arrancar: body.ui3dFail) ---------- */
 /* ---------- arte de referencia (inicio "estilo 3D" que entregó el usuario, 9-dic) ---------- */
 const UR=window.DR_UIREF||{};const RW=756,RH=1344;
 const urU=k=>UR[k]?blobURL(UR[k]):"";window.drRefURL=urU;
@@ -147,9 +140,9 @@ const cssRef=document.createElement("style");cssRef.textContent=`
 @keyframes uiFallM{to{background-position:0 26px}}
 .uiFly2{position:absolute;width:.8%;aspect-ratio:1;border-radius:50%;background:#fffbc8;box-shadow:0 0 6px 3px #fff27a99;animation:uiFly2 6s ease-in-out infinite;text-decoration:none}
 @keyframes uiFly2{0%,100%{transform:translate(0,0);opacity:.2}30%{opacity:1}50%{transform:translate(180%,-260%)}75%{opacity:.9;transform:translate(-120%,-120%)}}
-body:is([data-ui="3d"],[data-ui="3d2"]):not(.ui3dFail) .uiRefBg>img{visibility:hidden}
-body:is([data-ui="3d"],[data-ui="3d2"]):not(.ui3dFail) .uiRefBg{background:none}
-body:is([data-ui="3d"],[data-ui="3d2"]):not(.ui3dFail) .uiRefBg .uiFall{display:none}
+body[data-ui]:not(.ui3dFail) .uiRefBg>img{visibility:hidden}
+body[data-ui]:not(.ui3dFail) .uiRefBg{background:none}
+body[data-ui]:not(.ui3dFail) .uiRefBg .uiFall{display:none}
 /* inicio armado con las piezas de la referencia */
 .uiHomeR{position:absolute;inset:0}
 .uiHomeR>*{position:absolute;box-sizing:border-box}
@@ -325,7 +318,6 @@ const cssAn=document.createElement("style");cssAn.id="drUIAnimCSS";cssAn.textCon
 .uiHsel span{font-size:.46em;max-width:96%;text-align:center;padding:0 .2em}
 .uiHsel.on{background:linear-gradient(#8fe04acc,#2c8216cc)}
 .uiHsel:active{transform:scale(.94)}
-body[data-ui="css"] .uiHsel{display:none}
 .kLogo{animation:lgFloat 4.6s ease-in-out infinite;position:relative}
 .kLogo:after{content:"";position:absolute;inset:0;-webkit-mask:var(--k-logo) center/contain no-repeat;mask:var(--k-logo) center/contain no-repeat;background:linear-gradient(100deg,#fff0 35%,#fffa 50%,#fff0 65%) -160% 0/60% 100% no-repeat;animation:kLgShine 5.8s ease-in-out 1s infinite}
 @keyframes kLgShine{0%,60%{background-position:-160% 0}90%,100%{background-position:260% 0}}
@@ -461,8 +453,6 @@ body[data-ui] #drQRow button.on{border-image-source:var(--k-btn-green);transform
 body[data-ui] #drQRow button:not(.on){filter:saturate(.8) brightness(.92)}
 body[data-ui] #drAdvRow button{border:0;border-style:solid;border-width:0;border-image-source:var(--k-btn-stone);border-image-slice:45% 15.6% fill;border-image-width:20px;border-image-repeat:stretch;background:none;color:#5a2a06;font:400 14px/1 DRLilita,sans-serif;padding:10px 6px 12px;flex:1}
 body[data-ui] #dr2Settings .dr2Actions button,body[data-ui] #dr2QualityTest{border:0;border-style:solid;border-width:0;border-image-source:var(--k-btn-green);border-image-slice:45% 15.6% fill;border-image-width:20px;border-image-repeat:stretch;background:none!important;color:#fff!important;font:400 14px/1 DRLilita,sans-serif;-webkit-text-stroke:.8px #0006;paint-order:stroke fill;padding:10px 8px 12px}
-body[data-ui] #uiSelRow .r button{border:0;border-style:solid;border-width:0;border-image-source:var(--k-btn-wood);border-image-slice:45% 15.6% fill;border-image-width:16px;border-image-repeat:stretch;background:none;color:#fff;font:400 13px/1 DRLilita,sans-serif;padding:8px 4px 10px}
-body[data-ui] #uiSelRow .r button.on{border-image-source:var(--k-btn-green)}
 
 /* Competir local (lobby/resultado): mismo kit que el resto */
 body[data-ui] #drL2Lobby,body[data-ui] #drL2Res{--u:min(1vw,.52dvh);font-family:DRBaloo,'Trebuchet MS',sans-serif;font-weight:800}
@@ -530,7 +520,6 @@ body[data-ui] #drLanN .l2c small{font-size:calc(var(--u)*3.3)!important}
 body[data-ui] #drLanN .l2c input{padding:calc(var(--u)*.8) calc(var(--u)*2)}
 body[data-ui] #drLanN .l2go{min-height:calc(var(--u)*13);font-size:calc(var(--u)*6.6)}
 
-body[data-ui="3d2"]:not(.ui3dFail) .uiLogo,body[data-ui="3d2"]:not(.ui3dFail) .uiHsel{display:none!important}
 /* ===== ronda 15-dic: todo dentro de los marcos de piedra ===== */
 body[data-ui] .kPanel:not(.bfCard){border-image-width:calc(var(--u)*19)!important}
 body[data-ui] .kPanel:not(.bfCard):before{inset:calc(var(--u)*4.4)!important}
@@ -690,7 +679,7 @@ function homeBuild(k){const H=$("drHome"),st=$("drStage"),go=d=>()=>clickO(st,'[
  spr("coins_b",go("coins"),"Monedas").appendChild(el("span","uiCoinV","0"));spr("music",go("music"),"Sonido");
  spr("gear",()=>{const g=$("dr2Gear");if(g)g.click()},"Configuración");
  spr("perfil",go("perfil"),"Mi Perfil");spr("tienda",go("tienda"),"Tienda");spr("mis",go("mis"),"Misiones").appendChild(el("span","uiBadge",""));spr("mundos",go("mundos"),"Mundos");spr("rank",go("rank"),"Ranking");
- let goingSolo=0;spr("solo",()=>{const D=U3.dio;if(D&&D.play&&U3.cur&&U3.cur.name==="home"&&is3()){if(goingSolo)return;goingSolo=1;const fire=()=>{if(!goingSolo)return;goingSolo=0;clickO(st,'[data-dr="solo"]')};if(!D.play(fire))goingSolo=0;else setTimeout(fire,2400)}else go("solo")()},"Jugar Solo");spr("hist",go("hist"),"Modo Historia");spr("comp",go("comp"),"Competir");
+ let goingSolo=0;spr("solo",()=>{const D=U3.dio;if(D&&D.play&&U3.cur&&U3.cur.name==="home"){if(goingSolo)return;goingSolo=1;const fire=()=>{if(!goingSolo)return;goingSolo=0;clickO(st,'[data-dr="solo"]')};if(!D.play(fire))goingSolo=0;else setTimeout(fire,2400)}else go("solo")()},"Jugar Solo");spr("hist",go("hist"),"Modo Historia");spr("comp",go("comp"),"Competir");
  const sm=(key,cls,fn)=>{const b=btn("uiSm "+cls,"",fn);L.appendChild(b);k.E[key]=b;return b};
  {const hs=btn("uiHsel","<i>🦖</i><span>Cambiar dino</span>",()=>{const D=U3.dio;if(!D||!D.next)return;D.next();const l=Q(hs,"span");l.textContent=D.heroName();hs.classList.add("on");clearTimeout(hs._t);hs._t=setTimeout(()=>{hs.classList.remove("on");l.textContent="Cambiar dino"},2200)},"Elegir qué dino se ve en el inicio");L.appendChild(hs);k.E.hsel=hs}
   sm("desb","y",()=>clickO($("drLockBox"),"button"));sm("anal","t",()=>{const b=$("drAnBtn");if(b)b.click()});sm("act","g",()=>{const b=$("drUpdBtn");if(b)b.click()});
@@ -754,13 +743,13 @@ function u3Build(){const T=window.THREE;if(!T)return false;if(U3.sc)return true;
  U3.pts=new T.Points(g,pm);U3.pts.frustumCulled=false;sc.add(U3.pts);return true}
 function u3Renderer(){const T=window.THREE;if(U3.R)return U3.R;try{const R=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});R.outputColorSpace=T.SRGBColorSpace;R.domElement.className="ui3dCanvas";R.domElement.setAttribute("aria-hidden","true");U3.R=R;return R}catch(e){console.warn("UI3D",e);return null}}
 function u3Dispose(){if(!U3.R)return;cancelAnimationFrame(U3.raf);U3.raf=0;try{U3.R.dispose();U3.R.forceContextLoss()}catch(e){}try{U3.R.domElement.remove()}catch(e){}U3.R=null}
-function u3Frame(){U3.raf=0;const k=U3.cur;if(!k||!U3.R||!is3())return;const T=window.THREE,R=U3.R,cv=R.domElement,slot=cv.parentNode;if(!slot)return;
+function u3Frame(){U3.raf=0;const k=U3.cur;if(!k||!U3.R)return;const T=window.THREE,R=U3.R,cv=R.domElement,slot=cv.parentNode;if(!slot)return;
  const W=slot.clientWidth,H=slot.clientHeight;if(!W||!H){U3.raf=requestAnimationFrame(u3Frame);return}
  const dpr=Math.min(window.devicePixelRatio||1,3);if(R.getPixelRatio()!==dpr)R.setPixelRatio(dpr);const sz=R.getSize(new T.Vector2());if(sz.x!==W||sz.y!==H)R.setSize(W,H,false);
  const dt=Math.min(U3.clk.getDelta(),.05),t=U3.clk.elapsedTime,u=U3.mat.uniforms;u.uT.value=t;const home=k.name==="home",sw=home?.0045:.002;
  /* inicio: tu imagen en capas con profundidad + vida 3D (diorama.js); el Alan pintado se oculta y se usa el GLB */
  if(home&&window.DR_DIO&&U3.dio!==false){if(!U3.dio){try{U3.dio=window.DR_DIO(T)}catch(e){console.warn("DIO",e);U3.dio=false}}
-  if(U3.dio){if(U3.dioReset){U3.dioReset=0;try{U3.dio.reset()}catch(e){}}try{U3.dio.setV2&&U3.dio.setV2(mode==="3d2")}catch(e){}const dd=Math.min(window.devicePixelRatio||1,2);if(R.getPixelRatio()!==dd){R.setPixelRatio(dd);R.setSize(W,H,false)}{const hr=U3.dio.heroReady&&U3.dio.heroReady();if(k.E&&k.E.alan){const v=hr?"hidden":"";if(k.E.alan.style.visibility!==v)k.E.alan.style.visibility=v}}
+  if(U3.dio){if(U3.dioReset){U3.dioReset=0;try{U3.dio.reset()}catch(e){}}const dd=Math.min(window.devicePixelRatio||1,2);if(R.getPixelRatio()!==dd){R.setPixelRatio(dd);R.setSize(W,H,false)}{const hr=U3.dio.heroReady&&U3.dio.heroReady();if(k.E&&k.E.alan){const v=hr?"hidden":"";if(k.E.alan.style.visibility!==v)k.E.alan.style.visibility=v}}
    U3.dio.update(t,dt,W,H);U3.dio.render(R,W,H);U3.raf=requestAnimationFrame(u3Frame);return}}
  if(k.E&&k.E.alan&&k.E.alan.style.visibility)k.E.alan.style.visibility="";R.toneMapping=T.NoToneMapping;
  /* cover: misma proporción que el arte; el inicio usa exactamente el encuadre de las piezas */
@@ -997,7 +986,6 @@ function fitWin(k){const H=k.host(),st=Q(H,k.stSel||".aStage"),w=k.winEl;if(!st|
  const tf="translate("+tx.toFixed(2)+"px,"+ty.toFixed(2)+"px) scale("+s.toFixed(5)+")",cp="inset("+y+"% "+(100-x-ww)+"% "+(100-y-hh)+"% "+x+"% round "+(2.2/s).toFixed(2)+"%)";
  if(k.feather){const mk2="linear-gradient(to bottom,transparent "+y+"%,#000 "+(y+3.5)+"%,#000 "+(y+hh-3.5)+"%,transparent "+(y+hh)+"%)";if(st.style.webkitMaskImage!==mk2){st.style.webkitMaskImage=mk2;st.style.maskImage=mk2}}
   if(st.style.transform!==tf)st.style.transform=tf;if(st.style.clipPath!==cp){st.style.clipPath=cp;st.style.webkitClipPath=cp}}
-function unWin(){for(const k of SK){if(!k.win)continue;const H=k.host(),st=H&&Q(H,k.stSel||".aStage");if(st){st.style.webkitMaskImage="";st.style.maskImage="";st.style.transform="";st.style.clipPath="";st.style.webkitClipPath=""}}}
 
 /* ---------- ciclo: construir pieles, sincronizar, mover la escena 3D ---------- */
 function ensure(k){if(k.s)return true;const H=k.host();if(!H)return false;try{k.build(k);k.s=Q(H,'.uiSkin[data-s="'+k.name+'"]')}catch(e){console.warn("UI skin",k.name,e);k.s=null;return false}return!!k.s}
@@ -1019,23 +1007,17 @@ function rkLayout(r){const st=Q(r,"#rkStage");if(!st)return;const u=parseFloat(s
   S(fr,"left",(40*u)+"px");S(fr,"top",(pTop-12*u)+"px");S(fr,"width",(760*u)+"px");S(fr,"height",(pH+24*u)+"px");
   S(Q(st,"#rkFoot"),"top",(pBot+10*u)+"px");S(Q(st,"#rkBack"),"top",(pBot+46*u)+"px");
   const b=headH,uu=Math.min(innerWidth*.01,innerHeight*.0052,b/33),cs="left:"+st.offsetLeft+"px;top:0px;width:"+st.offsetWidth+"px;height:"+b+"px;--u:"+uu.toFixed(3)+"px;padding-top:"+Math.max(0,Math.min(b*.06,8)).toFixed(1)+"px";if(hd.dataset.st!==cs){hd.dataset.st=cs;hd.style.cssText=cs}}
-function tick(){if(!isNew()){if(U3.R){u3Stop();u3Dispose()}return}
+function tick(){
  try{hubLogo()}catch(e){}
  const G=window.drGet&&window.drGet();let top=null;
  let homeV=false;for(const k of SK){if(!ensure(k))continue;let on=false;try{on=k.on()}catch(e){}if(k.name==="home")homeV=on;if(!on)continue;if(!top||k.z>=top.z)top=k;try{k.sync&&k.sync(k)}catch(e){}try{reserve(k)}catch(e){}if(k.win)fitWin(k)}
  document.body.classList.toggle("uiHomeVis",homeV);
- if(is3()&&top&&!top.no3d&&!(window.drF3Open&&window.drF3Open())&&!(G&&G.state==="play"&&!top)){U3.idle=0;if(U3.cur!==top||!U3.raf)u3Run(top)}
+ if(top&&!top.no3d&&!(window.drF3Open&&window.drF3Open())&&!(G&&G.state==="play"&&!top)){U3.idle=0;if(U3.cur!==top||!U3.raf)u3Run(top)}
  else if(U3.R){u3Stop();if(++U3.idle>8)u3Dispose()}}
 let iv=0;function startLoop(){if(iv)return;iv=setInterval(tick,250)}
-function setMode(m){mode=m;try{localStorage.setItem(KEY,m)}catch(e){}if(m==="actual"){delete document.body.dataset.ui;document.body.classList.remove("uiHomeVis");unWin();u3Stop();u3Dispose();if(iv){clearInterval(iv);iv=0}}else{document.body.dataset.ui=m;document.body.classList.remove("ui3dFail");U3.ok=U3.ok===false?null:U3.ok;startLoop();tick()}
- document.querySelectorAll("#uiSelRow button").forEach(b=>b.classList.toggle("on",b.dataset.m===m))}
-window.drSetUIStyle=setMode;window.drDioGet=()=>U3.dio;window.drBlobURL=blobURL;window.drUIStyle=()=>mode;
-addEventListener("resize",()=>{if(isNew())setTimeout(tick,60)});
-
-/* selector en ⚙ (visible sin abrir Avanzado) */
-const si=setInterval(()=>{const q=$("drQGroup");if(!q)return;clearInterval(si);if($("uiSelRow"))return;const g=el("div","");g.id="uiSelRow";
- g.innerHTML='<h3>🎨 Interfaz de menús</h3><div class="r"><button type="button" data-m="actual">Actual</button><button type="button" data-m="3d">3D en vivo</button><button type="button" data-m="3d2">3D 2.0</button><button type="button" data-m="css">CSS/SVG</button></div><span class="dr2Sub">Prueba las interfaces nuevas a pantalla completa. "Actual" deja todo como antes.</span>';
- g.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(b)setMode(b.dataset.m)});q.appendChild(g);setMode(mode)},400);
-if(isNew()){const w=setInterval(()=>{if(!document.body)return;clearInterval(w);setMode(mode)},100)}
+function setMode(){document.body.dataset.ui=mode;document.body.classList.remove("ui3dFail");U3.ok=U3.ok===false?null:U3.ok;startLoop();tick()}
+window.drDioGet=()=>U3.dio;window.drBlobURL=blobURL;window.drUIStyle=()=>mode;
+addEventListener("resize",()=>{setTimeout(tick,60)});
+{const w=setInterval(()=>{if(!document.body)return;clearInterval(w);setMode()},100)}
 })();
 
