@@ -211,5 +211,5 @@ function mkEnv(R){envOK=true;try{const pm=new T.PMREMGenerator(R),sc=new T.Scene
 function render(R,W,H_){if(!envOK)mkEnv(R);const ac=R.autoClear;R.autoClear=false;R.clear();R.render(sceneA,camN);R.clearDepth();
  const tm=R.toneMapping;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.0;R.render(sceneC,camPx);R.toneMapping=tm;R.render(sceneB,camN);R.autoClear=ac}
 function dispose(){for(const d of disp){try{d.dispose()}catch(e){}}sceneC.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const m=o.material;for(const k in m)if(m[k]&&m[k].isTexture)m[k].dispose();m.dispose&&m.dispose()}})}
-return{update,render,dispose,ready:()=>1,heroReady:()=>{const o=H[(mode==="run")?"alan":cur];return!!(o&&o.ready)},alan,setHero,next,hero:()=>cur,heroName:()=>HEROES[cur].name,play,reset,running:()=>mode==="run",HEROES,dbg:{reHands:(P,s)=>{window.__hands=P;window.__hs=s;const o=H.raptor;addHands(o,o.m)},sceneA,sceneB,sceneC}};
+return{update,render,dispose,ready:()=>!!(tBg.image&&tLay.image&&tMsk.image),heroReady:()=>{const o=H[(mode==="run")?"alan":cur];return!!(o&&o.ready)},alan,setHero,next,hero:()=>cur,heroName:()=>HEROES[cur].name,play,reset,running:()=>mode==="run",HEROES,dbg:{reHands:(P,s)=>{window.__hands=P;window.__hs=s;const o=H.raptor;addHands(o,o.m)},sceneA,sceneB,sceneC}};
 };
