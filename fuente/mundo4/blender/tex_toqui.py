@@ -47,7 +47,32 @@ def suelo(g, u, v):
     cu, su = ring(g, u, 8.0); cv, sv = ring(g, v, 8.0); P = g.comb(cu, su, cv)
     return suelo_col(g, P, w=sv)
 
-TEXTURAS = (('pista', 1024, 1536, pista), ('suelo', 512, 512, suelo))
+def roca_t(g, u, v):
+    """Detalle de roca (casi blanco: el color lo pone la luz de vértice): vetas de estrato, grano, picaduras y grietas. 8 × 8 m, se repite."""
+    cu, su = ring(g, u, 8.0); cv, sv = ring(g, v, 8.0); P = g.comb(cu, su, cv)
+    n1 = g.noise(P, .6, 4, .6, w=sv); n2 = g.noise(P, 3.4, 5, .6, w=sv); n3 = g.noise(P, 14.0, 3, .55, w=sv)
+    vv = g.math('MULTIPLY', v, 8.0)
+    st = g.math('SINE', g.math('ADD', g.math('MULTIPLY', vv, 5.0), g.math('MULTIPLY', n1, 7.0)))
+    c = g.mix(C('#f4eee4'), C('#dfd5c7'), g.ss(st, -.2, .7))
+    c = g.mix(c, C('#b3a595'), g.math('MULTIPLY', g.ss(n2, .52, .78), .55))
+    c = g.mix(c, C('#ffffff'), g.math('MULTIPLY', g.ss(n3, .58, .8), .5))
+    cr = g.voro(P, .7, 'DISTANCE_TO_EDGE', w=sv)
+    c = g.mix(c, C('#8e8070'), g.math('MULTIPLY', g.math('SUBTRACT', 1.0, g.ss(cr, 0, .035)), g.math('MULTIPLY', g.ss(n2, .35, .6), .85)))
+    pit = g.voro(P, 6.0, 'F1', w=sv)
+    return g.mix(c, C('#9b8d7e'), g.math('MULTIPLY', g.math('SUBTRACT', 1.0, g.ss(pit, .05, .1)), g.math('MULTIPLY', g.ss(n1, .5, .7), .6)))
+
+def follaje(g, u, v):
+    """Detalle de follaje (casi blanco, ligeramente verde): matas, agujas y huecos oscuros. 4 × 4 m, se repite."""
+    cu, su = ring(g, u, 4.0); cv, sv = ring(g, v, 4.0); P = g.comb(cu, su, cv)
+    n1 = g.noise(P, 1.2, 4, .6, w=sv); n2 = g.noise(P, 6.0, 4, .6, w=sv)
+    cl = g.voro(P, 4.0, 'F1', w=sv); cl2 = g.voro(P, 11.0, 'F1', w=sv)
+    c = g.mix(C('#e9efd8'), C('#ffffff'), g.ss(cl, .1, .4))
+    c = g.mix(c, C('#9aa985'), g.math('MULTIPLY', g.ss(cl, .32, .5), .75))                   # huecos entre matas
+    c = g.mix(c, C('#c5d3a3'), g.math('MULTIPLY', g.ss(n1, .4, .7), .5))
+    c = g.mix(c, C('#ffffff'), g.math('MULTIPLY', g.math('SUBTRACT', 1.0, g.ss(cl2, .05, .17)), .18))   # puntas claras
+    return g.mix(c, C('#a6b48c'), g.math('MULTIPLY', g.ss(n2, .55, .8), .45))
+
+TEXTURAS = (('pista', 1024, 1536, pista), ('suelo', 512, 512, suelo), ('roca_t', 512, 512, roca_t), ('follaje', 512, 512, follaje))
 def all_textures(out_dir, fast=False):
     os.makedirs(out_dir, exist_ok=True); r = {}
     for name, w, h, fn in TEXTURAS:
