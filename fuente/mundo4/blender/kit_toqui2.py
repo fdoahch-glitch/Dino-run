@@ -413,14 +413,14 @@ def moneda():
     R, T_ = .42, .2
     def gold(p, n, i):
         r = math.hypot(p.x, p.z) / R; ang = math.atan2(p.z, p.x)
-        face = mix(srgb('#f8b800'), srgb('#ffdc50'), sstep(-.3, .9, abs(n.y)))
-        ring = mix(srgb('#d08800'), srgb('#f6b000'), sstep(-.3, .9, abs(n.y)))
-        edge = mix(srgb('#8a5200'), srgb('#d89200'), .5 + .5 * math.sin(ang * 18))     # canto acanalado oscuro: separa la moneda del fondo
+        face = mix(srgb('#f0a800'), srgb('#ffd23a'), sstep(-.3, .9, abs(n.y)))
+        ring = mix(srgb('#e0a000'), srgb('#ffdc5a'), sstep(-.3, .9, abs(n.y)))
+        edge = mix(srgb('#b07c12'), srgb('#e2ac28'), .5 + .5 * math.sin(ang * 18))     # canto acanalado oscuro: separa la moneda del fondo
         c = mix(face, ring, sstep(.84, .9, r))
         return mix(c, edge, sstep(.55, .3, abs(n.y)) * sstep(.9, .96, r))
     def rimc(p, n, i): return srgb('#ffe9a0')
-    def groove(p, n, i): return srgb('#9a5800')
-    def dino(p, n, i): return srgb('#fff2b8')
+    def groove(p, n, i): return srgb('#b36a00')
+    def dino(p, n, i): return srgb('#fff0a6')
     def spike(p, n, i): return srgb('#9a4a10')
     def dark(p, n, i): return srgb('#4a2000')
     parts = []

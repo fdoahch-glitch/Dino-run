@@ -45,7 +45,7 @@ function mats(){
   pista:new T.MeshLambertMaterial({vertexColors:true,map:tx("pista"),color:c("pista")}),suelo:new T.MeshLambertMaterial({vertexColors:true,map:tx("suelo"),color:c("suelo")}),
   orilla:new T.MeshLambertMaterial({vertexColors:true,color:c("pista")}),
   agua:new T.MeshLambertMaterial({vertexColors:true,color:c("agua"),emissive:0x0c2a2a}),
-  coin:new T.MeshStandardMaterial({vertexColors:true,roughness:.32,metalness:.2,emissive:0x3a2400,fog:false,envMapIntensity:.55}),
+  coin:new T.MeshStandardMaterial({vertexColors:true,roughness:.3,metalness:.35,emissive:0xd89000,fog:false,envMapIntensity:1.1}),
   mtn:new T.MeshLambertMaterial({vertexColors:true,fog:false,color:c("mtn")}),vega:new T.MeshLambertMaterial({vertexColors:true,fog:false,color:c("vega")})}}
 function shadowTex(){const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d"),g=x.createRadialGradient(32,32,2,32,32,31);
  g.addColorStop(0,"rgba(40,36,30,.5)");g.addColorStop(.6,"rgba(40,36,30,.22)");g.addColorStop(1,"rgba(40,36,30,0)");x.fillStyle=g;x.fillRect(0,0,64,64);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
