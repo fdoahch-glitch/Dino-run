@@ -296,6 +296,14 @@ def _edjs():
 if EDITOR:
     rep('<title>','<title>Editor · ',1) if s.count('<title>')==1 else None
 s+='\n<script id="drFixesPCJS">\nwindow.DR_HAND="data:image/webp;base64,'+base64.b64encode(open('/tmp/dr/build/hand_anim.webp','rb').read()).decode()+'";\n'+open('/tmp/dr/build/fixes.js').read()+open('/tmp/dr/build/ajustes.js').read()+open('/tmp/dr/build/mejoras.js').read()+open('/tmp/dr/build/analizador.js').read()+open('/tmp/dr/build/lan.js').read()+_edjs()+'\n</script>\n'
+# 43e (19-dic) arranque directo al inicio 3D: la pantalla de carga (#drBoot) ya no se quita cuando el juego arma el menú
+#    antiguo, sino cuando interfaz.js dibujó el inicio 3D completo (drBootUI) o falló WebGL; respaldo: 20 s.
+rep("window.drBootDone=function(){var b=document.getElementById('drBoot');if(b)b.remove();clearTimeout(window.__drBootWd)};",
+ "window.drBootEnd=function(){var b=document.getElementById('drBoot');clearTimeout(window.__drBF);if(b&&!b.__end){b.__end=1;b.style.transition='opacity .3s';b.style.opacity='0';setTimeout(function(){b.remove()},320)}};"
+ "window.drBootDone=function(){window.__drBG=1;clearTimeout(window.__drBootWd);if(window.__drBUI)window.drBootEnd();else window.__drBF=setTimeout(window.drBootEnd,20000)};"
+ "window.drBootUI=function(){window.__drBUI=1;if(window.__drBG)window.drBootEnd()};")
+rep("function fail(t){failed=true;","function fail(t){if(window.__drBG)return;failed=true;")
+rep('<style>@keyframes drBootAnim{','<style>#drBoot{z-index:2147483600!important}@keyframes drBootAnim{')
 # 43 (8-dic) interfaz de menús a pantalla completa (interfaz.js). Desde 19-dic solo queda "3D en vivo" (sin selector en ⚙)
 import os as _os,json as _jj,mimetypes as _mt
 _UR={}
