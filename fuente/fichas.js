@@ -246,7 +246,7 @@ function close(){if(!root)return;root.classList.remove("on");if(raf){cancelAnima
 window.drF3Open=()=>false;
 const orig=window.drOpenFicha;
 window.drOpenFicha=function(fi){fi=+fi;if(!D[fi])return orig?orig(fi):false;
- const st=window.drUIStyle?window.drUIStyle():"actual";if(st==="actual"||!window.THREE)return orig?orig(fi):false;
+ if(!window.THREE)return orig?orig(fi):false;
  if(!ok(fi)){toast(fi);return true}
  build();root.classList.add("on");window.drF3Open=()=>true;mode="idle";show(fi);return true};
 const oc=window.drCloseFicha;window.drCloseFicha=function(){if(root&&root.classList.contains("on"))close();else if(oc)oc()};
