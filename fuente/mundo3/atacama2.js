@@ -27,7 +27,7 @@ const RULES=[
  {k:"roca_1",maxZ:205,minZ:120,n:6,x:[12,26],s:[2.2,3.2],sh:0,id:"grande"}];
 function mats(){
  const an=Math.min(8,(window.drR&&window.drR.capabilities.getMaxAnisotropy())||1);
- const tx=n=>{const m=KM[n],t=m&&m.map;if(t){t.anisotropy=an;t.wrapS=t.wrapT=T.RepeatWrapping;t.needsUpdate=true}return t||null};
+ const tx=(n,clamp)=>{const m=KM[n],t=m&&m.map;if(t){t.anisotropy=an;t.wrapS=t.wrapT=clamp?T.ClampToEdgeWrapping:T.RepeatWrapping;t.needsUpdate=true}return t||null};
  const S=o=>new T.MeshStandardMaterial(Object.assign({vertexColors:true,roughness:.8,metalness:0,envMapIntensity:.15},o));
  /* CAL = corrección por la luz y el post-proceso del juego (luz cálida + contraste + saturación se comen el azul).
     Calibrado midiendo píxeles contra el Mundo 2 clásico: así la arena sale crema-anaranjada y no amarilla. */
@@ -35,7 +35,10 @@ function mats(){
  return{prop:S({color:c("prop")}),leaf:S({side:T.DoubleSide,color:c("prop")}),
   arena:new T.MeshLambertMaterial({vertexColors:true,map:tx("arena"),color:c("arena")}),duna:new T.MeshLambertMaterial({vertexColors:true,map:tx("duna"),color:c("duna")}),
   coin:new T.MeshStandardMaterial({vertexColors:true,roughness:.3,metalness:.35,emissive:0xd89000,fog:false,envMapIntensity:1.1}),
-  mtn:new T.MeshLambertMaterial({vertexColors:true,fog:false,color:c("mtn")}),vega:new T.MeshLambertMaterial({vertexColors:true,fog:false,color:c("vega")})}}
+  mtn:new T.MeshLambertMaterial({vertexColors:true,fog:false,color:c("mtn")}),
+  /* cada cerro trae su dibujo nítido en textura (franjas, cárcavas, gorro de arena) */
+  cerro_1:new T.MeshLambertMaterial({vertexColors:true,fog:false,map:tx("cerro_1",1),color:c("mtn")}),cerro_2:new T.MeshLambertMaterial({vertexColors:true,fog:false,map:tx("cerro_2",1),color:c("mtn")}),
+  cerro_3:new T.MeshLambertMaterial({vertexColors:true,fog:false,map:tx("cerro_3",1),color:c("mtn")}),vega:new T.MeshLambertMaterial({vertexColors:true,fog:false,color:c("vega")})}}
 function shadowTex(){const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d"),g=x.createRadialGradient(32,32,2,32,32,31);
  g.addColorStop(0,"rgba(90,50,20,.5)");g.addColorStop(.6,"rgba(90,50,20,.22)");g.addColorStop(1,"rgba(90,50,20,0)");x.fillStyle=g;x.fillRect(0,0,64,64);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
 function load(){if(loading)return loading;const g=G();if(!g)return Promise.reject("sin juego");T=g.T;
@@ -55,7 +58,7 @@ function build(){const MT=mats();M3.mats=MT;root=new T.Group;root.name="drM3";ro
  /* cerros rayados con gorro de arena, quietos al fondo (como el mundo 2) y pradera verde al pie */
  const MP=[[-175,250,1.25,"cerro_3"],[-105,226,1.0,"cerro_1"],[-38,262,1.35,"cerro_2"],[30,238,1.15,"cerro_3"],[98,228,1.05,"cerro_2"],[165,252,1.3,"cerro_1"],[-240,214,1.0,"cerro_2"],[235,220,1.1,"cerro_3"]];
  const O0=new T.Object3D,byK={};for(const m of MP)(byK[m[3]]=byK[m[3]]||[]).push(m);
- for(const k in byK){const im=IM(K[k],MT.mtn,byK[k].length,true);byK[k].forEach(([x,z,s],i)=>{O0.position.set(x,-6,z);O0.scale.setScalar(s);O0.rotation.set(0,ru(-.3,.3),0);O0.updateMatrix();im.setMatrixAt(i,O0.matrix)})}
+ for(const k in byK){const im=IM(K[k],MT[k]&&MT[k].map?MT[k]:MT.mtn,byK[k].length,true);byK[k].forEach(([x,z,s],i)=>{O0.position.set(x,-6,z);O0.scale.setScalar(s);O0.rotation.set(0,ru(-.3,.3),0);O0.updateMatrix();im.setMatrixAt(i,O0.matrix)})}
  if(K.vega){const v=IM(K.vega,MT.vega,1,true);O0.position.set(0,.6,172);O0.scale.setScalar(1);O0.rotation.set(0,0,0);O0.updateMatrix();v.setMatrixAt(0,O0.matrix)}
  M3.ready=true}
 function spawn(r,o,z){const side=rnd()<.5?-1:1,x=side*(r.x[0]+(r.x[1]-r.x[0])*Math.pow(rnd(),1.5));o.x=x;o.z=z;o.s=ru(r.s[0],r.s[1]);o.ry=rnd()*TAU;o.fl=rnd()<.5?-1:1}
