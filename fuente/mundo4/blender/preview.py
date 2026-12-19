@@ -19,7 +19,6 @@ for n in ('pista_piedra', 'pista_costado', 'pista_deco', 'rio', 'orilla'):
 for k, n in enumerate(['meseta_1', 'meseta_3', 'meseta_2']):
     o = bpy.data.objects[n]; o.hide_render = False; o.location = ((k - 1) * 110, 230, -4)
 v = bpy.data.objects['volcan']; v.hide_render = False; v.location = (150, 300, -2)
-p = bpy.data.objects['pluma']; p.hide_render = False; p.location = (150, 300, 31)
 g = bpy.data.objects['vega']; g.hide_render = False; g.location = (0, 190, -1)
 cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co
 co.location = (0, -24, 6.5); co.rotation_euler = (math.radians(82), 0, 0); cam.lens = 24; cam.clip_end = 900

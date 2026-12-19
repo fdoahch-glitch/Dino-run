@@ -287,7 +287,7 @@ def suelo_deco():
         lane = rnd.choice((-3.0, 0.0, 3.0)); x = lane + rnd.uniform(-.7, .7); y = -TL / 2 + (k + rnd.uniform(0, .8)) * TL / 7
         parts += huella(x, y, rnd.uniform(-.35, .35) + math.pi * 0 , rnd.uniform(1.7, 2.3), hc)
     for s in (-1, 1):
-        for row, (x0, gap) in enumerate(((PW + .1, 1.9), (PW + 2.0, 2.5))):
+        for row, (x0, gap) in enumerate(((PW + .1, 2.6), (PW + 2.0, 3.4))):
             y = -TL / 2 + rnd.uniform(.3, 1.0)
             while y < TL / 2 - .5:
                 x = s * (x0 + rnd.uniform(-.2, .2)); parts += equiseto(x, y, rnd, n=5 if row == 0 else 6)
@@ -434,67 +434,79 @@ def moneda():
 
 
 # ======================= FONDO: MESETAS DE ESTRATOS, VOLCÁN LEJANO CON CENIZA, LLANURA =======================
-BANDS = [srgb(c) for c in ('#c98a4e', '#8c4a30', '#e2bf7c', '#6a626c', '#b8693a', '#efd4a0')]
+def facet(P):
+    """Separa cada cara en vértices propios: así cada faceta tiene un solo color plano (estilo del cerro aprobado de Aysén 2.0)."""
+    Q = Part(P.col, P.kind, P.uv)
+    for f in P.f:
+        k = len(Q.v); Q.v += [P.v[i].copy() for i in f]; Q.f.append(tuple(range(k, k + len(f))))
+    return Q
+
+def facetas(G, N, col):
+    """Malla de facetas planas (triángulos) a partir de una grilla de alturas G[i, j]."""
+    P = Part(col)
+    def tri(a, b, c):
+        k = len(P.v); P.v += [G[a].copy(), G[b].copy(), G[c].copy()]; P.f.append((k, k + 1, k + 2))
+    for j in range(N):
+        for i in range(N):
+            a, b, c, d = (i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)
+            if (i + j) % 2: tri(a, b, c); tri(a, c, d)
+            else: tri(a, b, d); tri(b, c, d)
+    return P
+
 def meseta(seed, R=60, H=44, nk=2):
-    """Meseta de estratos inclinados (arenisca y tobas): paredes empinadas, cima casi plana, bandas de colores."""
-    rnd = random.Random(seed); N = 72 if not FAST else 30
+    """Meseta de arenisca de facetas planas y limpias: caras claras color arena, caras en sombra lila grisáceo,
+    cima con matas oliva y pradera verde al pie (sin franjas)."""
+    rnd = random.Random(seed); N = 26 if not FAST else 18
     pk = [(0, 0, H)] + [(rnd.uniform(-.6, .6) * R, rnd.uniform(-.25, .25) * R, rnd.uniform(.6, .9) * H) for _ in range(nk - 1)]
     def h(x, y):
         v = 0
         for (px, py, ph) in pk:
             d = math.hypot(x - px, (y - py) * 1.25) / (R * .6); t = max(0, 1 - d); v = max(v, ph * sstep(0, .55, t) ** 1.05)
-        return v * (1 + .05 * noise.noise(Vector((x * .05, y * .05, seed)))) + .0
-    P = Part(None); idx = {}
+        j = noise.noise(Vector((x * .13, y * .13, seed + 4))) * 3.2 * min(1, v / (H * .2)) + noise.noise(Vector((x * .35, y * .35, seed + 9))) * 1.0
+        return v * (1 + .07 * noise.noise(Vector((x * .05, y * .05, seed)))) + j
+    G = {}
     for j in range(N + 1):
         for i in range(N + 1):
             x = (i / N - .5) * 2 * R; y = (j / N - .5) * 2 * R * .7
             edge = sstep(1, .82, max(abs(i / N - .5) * 2, abs(j / N - .5) * 2))
-            idx[i, j] = P.add_v((x, y, h(x, y) * edge - 3 * (1 - edge) + .05 * H * x / R * sstep(0, 1, h(x, y) / H)))
-    for j in range(N):
-        for i in range(N): P.f.append((idx[i, j], idx[i + 1, j], idx[i + 1, j + 1], idx[i, j + 1]))
+            G[i, j] = Vector((x, y, h(x, y) * edge - 3 * (1 - edge) + .05 * H * x / R * sstep(0, 1, h(x, y) / H)))
     def mc(p, n, i):
-        lit = max(0.0, n.dot(SUN))
-        w = p.z + 1.2 * noise.noise(Vector((p.x * .04, p.y * .04, seed + 3))) + .07 * p.x       # estratos inclinados
-        bh = 6.5; k = w / bh; f = k - math.floor(k); b0 = BANDS[int(math.floor(k)) % len(BANDS)]; b1 = BANDS[(int(math.floor(k)) + 1) % len(BANDS)]
-        c = mix(b0, b1, sstep(.9, .985, f))
-        c = mix(c, c * .7, sstep(.0, .05, f) * sstep(.12, .05, f))
-        c = c * (.8 + .32 * sstep(0, .9, lit)) * (.94 + .1 * hsh(p * .2, seed))
+        lit = max(0.0, n.dot(SUN)); jit = .92 + .16 * hsh(p * .4, seed)
+        tan = mix(srgb('#b98f5f'), srgb('#f5d9a6'), sstep(.15, .85, lit)) * jit
+        slate = mix(srgb('#625a78'), srgb('#a89eb6'), sstep(0, .5, lit))
+        c = mix(slate, tan, sstep(.2, .5, lit))
         top = sstep(.72, .9, n.z)
-        c = mix(c, mix(srgb('#a2945f'), srgb('#7f9456'), .5 + .5 * hsh(p * .25, seed + 2)) * (.85 + .25 * lit), top)    # cima con matas
-        foot = sstep(9.5, 5.5, p.z + 2.0 * noise.noise(Vector((p.x * .08, p.y * .08, 2))))
-        c = mix(c, mix(srgb('#c6b48c'), srgb('#a9a171'), lit), sstep(14, 4, p.z) * .55 * (1 - top))                     # pie de derrubio
-        return mix(c, mix(srgb('#66883a'), srgb('#8fae4c'), lit), foot)
-    P.col = mc; return [P]
+        c = mix(c, mix(srgb('#9a9d58'), srgb('#cbbd7c'), .5 + .5 * hsh(p * .25, seed + 2)) * (.85 + .25 * lit), top)
+        foot = sstep(9.5, 5.0, p.z + 2.0 * noise.noise(Vector((p.x * .08, p.y * .08, 2))))
+        return mix(c, mix(srgb('#5f8a38'), srgb('#93b650'), lit), foot)
+    return [facetas(G, N, mc)]
 
 def volcan(seed=7, R=70, H=34):
-    """Volcán lejano y bajo, de bandas de ceniza y roca gris parda con cráter (sin lava, sin nieve)."""
-    N = 40 if not FAST else 22; P = Part(None); idx = {}
+    """Volcán lejano y bajo, de facetas grises pardas con cráter y ceniza clara arriba (sin lava, sin nieve)."""
+    N = 22 if not FAST else 16; G = {}
     def h(x, y):
         r = math.hypot(x, y) / R
         if r >= 1: return 0.0
         v = H * (1 - r) ** 1.35
-        return v - H * .2 * max(0, 1 - r / .12) + H * .02 * noise.noise(Vector((x * .06, y * .06, seed)))
+        return v - H * .2 * max(0, 1 - r / .12) + H * .03 * noise.noise(Vector((x * .07, y * .07, seed)))
     for j in range(N + 1):
         for i in range(N + 1):
             x = (i / N - .5) * 2 * R; y = (j / N - .5) * 2 * R
-            idx[i, j] = P.add_v((x, y, h(x, y) - 2.0 * (1 if math.hypot(x, y) > R * .98 else 0)))
-    for j in range(N):
-        for i in range(N): P.f.append((idx[i, j], idx[i + 1, j], idx[i + 1, j + 1], idx[i, j + 1]))
+            G[i, j] = Vector((x, y, h(x, y) - 2.0 * (1 if math.hypot(x, y) > R * .98 else 0)))
     def vc(p, n, i):
         lit = max(0.0, n.dot(SUN)); r = math.hypot(p.x, p.y) / R
-        c = mix(srgb('#4c4650'), srgb('#756a6c'), .5 + .5 * math.sin(p.z * .9 + 2 * hsh(p * .1, seed)))
-        c = mix(c, srgb('#9b948c'), sstep(.35, .12, r) * .8)            # ceniza clara cerca de la boca
-        c = c * (.78 + .34 * sstep(0, .9, lit))
+        c = mix(srgb('#4a5058'), srgb('#8f9498'), sstep(0, .8, lit)) * (.92 + .16 * hsh(p * .1, seed))
+        c = mix(c, srgb('#c9c3c5'), sstep(.3, .12, r) * .8)
         return mix(c, mix(srgb('#56743a'), srgb('#7e9a4a'), lit), sstep(6, 1.5, p.z))
-    P.col = vc; return [P]
+    return [facetas(G, N, vc)]
 
 def pluma():
-    """Pluma de ceniza gris que sube del volcán y se inclina con el viento."""
+    """Pluma de ceniza: pocas nubes planas y claras que suben y se abren."""
     parts = []
-    for k in range(11):
-        t = k / 10; r = 2.0 + t ** 1.6 * 8.5
-        def pc(p, n, i, t=t): return mix(srgb('#a49ea6'), srgb('#e2dde2'), sstep(-.3, .9, n.z) * .7 + t * .3) * (.94 + .1 * hsh(p * .5, k))
-        parts.append(blob((t * 14 + .5 * math.sin(k * 3), 0, t * 24), (r, r * .95, r * .8), 1, pc, amp=.22, seed=k, freq=1.2))
+    for k in range(6):
+        t = k / 5; r = 2.4 + t ** 1.4 * 7.0
+        def pc(p, n, i, t=t): return mix(srgb('#aaa4ae'), srgb('#e9e4e9'), sstep(-.3, .9, n.z) * .75 + t * .25)
+        parts.append(facet(blob((t * 13, 0, t * 24), (r, r * .95, r * .75), 1, pc, amp=.18, seed=k, freq=1.2)))
     return parts
 
 def vega():
@@ -530,7 +542,6 @@ ASSETS = [
     ('meseta_2', lambda: meseta(2, 52, 36, 2), dict(dist=25, ground=False, rays=R_, sunmin=.75)),
     ('meseta_3', lambda: meseta(3, 72, 58, 3), dict(dist=25, ground=False, rays=R_, sunmin=.75)),
     ('volcan', volcan, dict(dist=25, ground=False, rays=(8 if FAST else 16), sunmin=.75)),
-    ('pluma', pluma, dict(dist=20, ground=False, rays=(6 if FAST else 12), sunmin=.85)),
     ('vega', vega, dict(dist=4, ground=False, rays=(6 if FAST else 12), sunmin=.8)),
     ('pino_1', lambda: pino(8.0, 4, 1.9, 1), dict(dist=2.5)), ('pino_2', lambda: pino(5.6, 3, 1.7, 2), dict(dist=2.5)),
     ('araucaria', lambda: araucaria(3), dict(dist=3.0)),
