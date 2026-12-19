@@ -49,7 +49,7 @@ Para saber qué objetos tiene la escena clásica, en la consola del juego recorr
 
 - Instala Blender como módulo de Python: `python3.11 -m venv /tmp/bv && /tmp/bv/bin/pip install bpy==5.0.1`.
 - Corre: `/tmp/bv/bin/python blender/kit_atacama2.py /tmp/m3` (unos 12 s; `--fast` para probar).
-  Sale `atacama2_kit.glb` (≈1,1 MB) y `atacama2_kit.blend`. Copia el `.glb` a `fuente/mundo3/`.
+  Sale `atacama2_kit.glb` (≈2 MB, con las 3 texturas de cerros) y `atacama2_kit.blend`. Copia el `.glb` a `fuente/mundo3/`.
 - Cada modelo es una función que devuelve piezas (`tube`, `blob`, `lathe`...) con una función de color
   por vértice. La luz se hornea en los colores de vértice (`bake`: oclusión ambiental + sombra del sol).
 - El nombre del objeto en Blender es el nombre que usa el juego (`K.roca_1`, `K.cerro_2`...).
