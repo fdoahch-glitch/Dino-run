@@ -141,7 +141,7 @@ function tex(T,i){if(TEX[i])return TEX[i];const c=icons()[i];if(!c)return null;c
 /* varios pterodáctilos: uno por cada meteorito que cae */
 const PTS=[];window.drPteros=PTS;
 function loadPtero(T,np){const el=$("drChi_ptero"),GL=window.GLTFLoaderLocal;if(!el||!GL)return Promise.reject("sin ptero");
- return new Promise((res,rej)=>{try{const bin=loadPtero.buf||(loadPtero.buf=Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0)).buffer);new GL().parse(bin,"",res,rej)}catch(e){rej(e)}}).then(gl=>{
+ return new Promise((res,rej)=>{try{const bin=loadPtero.buf||(loadPtero.buf=(window.drB64?window.drB64(el.textContent.trim()):Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0))).buffer);new GL().parse(bin,"",res,rej)}catch(e){rej(e)}}).then(gl=>{
   const m=gl.scene;m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false}});m.updateMatrixWorld(true);
   const bx=new T.Box3().setFromObject(m),sz=bx.getSize(new T.Vector3()),ctr=bx.getCenter(new T.Vector3());
   const wings=[];const inv=new T.Matrix4().copy(m.matrixWorld).invert(),v=new T.Vector3();
@@ -435,7 +435,7 @@ const EC=()=>(window.DR_CFG&&window.DR_CFG.economia)||{};
 const fmt=n=>(+n||0).toLocaleString("es-CL");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const save=()=>{try{window.drSave&&window.drSave()}catch(e){}};
-const WN=i=>{const a=window.drWN||["Bosque de Aysén","Desierto de Atacama","Valle del Toqui","Humedal de Hornitos","Llanura de Magallanes"];return String(a[i]||("Mundo "+(i+1))).replace(/\s*·\s*Mundo\s*\d+/,"")};
+const WN=i=>{const a=window.drWN||["Bosque de Aysén","Quebrada del Tolar","Valle del Toqui","Humedal de Hornitos","Llanura de Magallanes"];return String(a[i]||("Mundo "+(i+1))).replace(/\s*·\s*Mundo\s*\d+/,"")};
 const DIFN={easy:"Fácil",medium:"Medio",hard:"Difícil",extreme:"Extremo"};
 
 /* ---------- avisos ---------- */
@@ -871,7 +871,7 @@ const TRACK={log:"Tronco (obstáculo)",boulder:"Roca (obstáculo)",vine:"Enredad
 const SCEN={pino:"Pino",arbol:"Árbol",seco:"Árbol seco",arbusto1:"Arbusto 1",arbusto2:"Arbusto 2",tronco:"Tronco caído",tocon:"Tocón",tronco_sap:"Tronco con savia",roca1:"Roca 1",roca2:"Roca 2",roca3:"Roca 3",roca4:"Roca 4",Plant_1:"Planta 1",Plant_3:"Planta 3",Plant_4:"Planta 4"};
 const glbCache={};
 function parseGLB(id){if(glbCache[id])return glbCache[id];const d=AS().get(id),GL=window.GLTFLoaderLocal;if(!d||!GL)return Promise.reject(new Error("sin archivo"));
- glbCache[id]=new Promise((res,rej)=>{try{const bin=Uint8Array.from(atob(b64of(d)),c=>c.charCodeAt(0)).buffer;new GL().parse(bin,"",res,rej)}catch(e){rej(e)}});return glbCache[id]}
+ glbCache[id]=new Promise((res,rej)=>{try{const bin=(window.drB64?window.drB64(b64of(d)):Uint8Array.from(atob(b64of(d)),c=>c.charCodeAt(0))).buffer;new GL().parse(bin,"",res,rej)}catch(e){rej(e)}});return glbCache[id]}
 const mixers=new Set();
 function cloneScene(gl){const SU=window.DRADD&&window.DRADD.SkeletonUtils;let s=null;try{s=SU?SU.clone(gl.scene):gl.scene.clone(true)}catch(e){s=gl.scene.clone(true)}return s}
 function fitTo(obj,refBox,T,scale){obj.updateMatrixWorld(true);const b=new T.Box3().setFromObject(obj),sz=b.getSize(new T.Vector3()),rs=refBox.getSize(new T.Vector3());
