@@ -214,7 +214,7 @@ window.drWorldPaint=function(){var S=window.drSV,stg=document.getElementById("wS
  var T=document.getElementById("wPickT");if(pick){if(!T){T=document.createElement("div");T.id="wPickT";stg.appendChild(T)}T.textContent="Elige tu mundo favorito";}else if(T)T.remove();
  var WG=window.drWG||[],WN=window.drWN||[];
  hots.forEach(function(h){var i=+h.dataset.world,q=document.createElement("div");q.className="wQ";q.style.cssText=h.style.cssText;
-  if(i>=story){q.classList.add("lk");q.innerHTML="<i>🔒</i><b>Meta: "+(WG[i-1]||0).toLocaleString("es-CL")+" pts en Mundo "+i+"</b>"}
+  if(i>=story){q.classList.add("lk");q.innerHTML="<i>🔒</i><b>Meta: "+(WG[i-1]||0).toLocaleString("es-CL")+" pts en "+(WN[i-1]||"el mundo anterior")+"</b>"}
   else if(i===sel){q.classList.add("sel");q.innerHTML="<b>✓ ELEGIDO</b>"}
   h.insertAdjacentElement("afterend",q)})};
 setInterval(function(){var s=document.getElementById("drLevelScreen");if(s&&s.style.display==="flex")window.drWorldPaint()},500);

@@ -949,7 +949,8 @@ SK.push({name:"pausa",z:16,no3d:1,host:()=>$("pz"),on:()=>{const e=$("pz");retur
  sync(k){const m=((($("pzs")||{}).textContent)||"").match(/\d[\d.,]*/),v=m?m[0]:"0";if(k.v.textContent!==v)k.v.textContent=v}});
 
 /* MUNDOS: la lámina pintada de mundos (con sus candados) dentro del marco, con logo y letrero */
-const WORLDS2=[["Bosque de Aysén","Helechos y coníferas del Jurásico."],["Desierto de Atacama","Arenisca roja donde vivió un titán."],["Valle del Toqui","Volcanes, ceniza y un río jurásico."],["Humedal de Hornitos","Palmeras y helechos de Arackar."],["Llanura de Magallanes","Ríos de Stegouros y Gonkoken."]];
+/* 20-dic: mundos por AÑO DE HALLAZGO del fósil. Cada tarjeta lleva el dinosaurio y el lugar (no "Mundo N"). La imagen de la tarjeta sale de la casilla del escenario (drSLOT). */
+const WORLDS2=[["ARACKAR · 1993","Humedal de Hornitos","Jefe: Coloso de Lava."],["ATACAMATITÁN · 2001","Desierto de Atacama","Jefe: Pterodáctilo de Fuego."],["CHILESAURUS · 2004","Valle del Toqui","Jefe: Árbol Guardián."],["GONKOKEN · 2013","Loma Koken","Jefe: Golem de Agua."],["STEGOUROS · 2018","Cerro Guido","Jefe: Guardián de Roca."]];
 SK.push({name:"mundos",z:30,host:()=>$("drLevelScreen"),on:()=>{const e=$("drLevelScreen");return!!e&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0},
  build(k){const H=$("drLevelScreen");const{fg}=skinBase(H,"mundos");H.classList.add("uiWinN");
   const c=kCol(fg);c.append(kHdr(()=>{const b=$("drLevelBack");if(b)b.click()}),kPlq("Elige tu mundo"));
@@ -957,8 +958,8 @@ SK.push({name:"mundos",z:30,host:()=>$("drLevelScreen"),on:()=>{const e=$("drLev
  sync(k){const H=$("drLevelScreen"),st=$("wStage"),im=st&&Q(st,":scope>img");if(!im||!im.complete||!im.naturalWidth)return;const qs=st.querySelectorAll(".wQ");if(!qs.length)return;
   /* 19-dic: cada mundo usa solo su versión 2.0 hecha en Blender (Aysén, Atacama, Toqui, Hornitos, Magallanes): 5 tarjetas, sin duplicados ni selector.
      Los módulos drM2..drM6 están siempre activos y cada uno se enciende solo en su mundo (WIN). */
-  if(!k.items.length){qs.forEach((q,i)=>{const r=[parseFloat(q.style.left),parseFloat(q.style.top),parseFloat(q.style.width),parseFloat(q.style.height)],w=WORLDS2[i]||["Mundo "+(i+1),""];
-    const b=btn("kWd2 w"+(i+1),'<span class="wIc"></span><span class="wTx"><span class="wN">MUNDO '+(i+1)+'</span><span class="wT">'+w[0]+'</span><span class="wD">'+w[1]+'</span></span><span class="wGo"><svg viewBox="0 0 48 48"><path d="M12 6l30 18-30 18z" fill="#fff" stroke="#6b2a00" stroke-width="3" stroke-linejoin="round"/></svg></span>',()=>{const t=st.querySelector('.wHot[data-world="'+i+'"]')||st.querySelectorAll(".wQ")[i];if(t)t.click()},"Mundo "+(i+1)+": "+w[0]);
+  const SL=window.drSLOT||[0,1,2,3,4];if(!k.items.length){[0,1,2,3,4].forEach(i=>{const q=qs[SL[i]];if(!q)return;const r=[parseFloat(q.style.left),parseFloat(q.style.top),parseFloat(q.style.width),parseFloat(q.style.height)],w=WORLDS2[i]||["MUNDO "+(i+1),"",""];
+    const b=btn("kWd2 w"+(i+1),'<span class="wIc"></span><span class="wTx"><span class="wN">'+w[0]+'</span><span class="wT">'+w[1]+'</span><span class="wD">'+w[2]+'</span></span><span class="wGo"><svg viewBox="0 0 48 48"><path d="M12 6l30 18-30 18z" fill="#fff" stroke="#6b2a00" stroke-width="3" stroke-linejoin="round"/></svg></span>',()=>{const t=st.querySelector('.wHot[data-world="'+i+'"]')||st.querySelectorAll(".wQ")[i];if(t)t.click()},w[1]+" ("+w[0]+")");
     const cr=crop(im.src,[r[0]+r[2]*.047,r[1]+r[3]*.1,r[2]*.225,r[3]*.79],"kCr");b.querySelector(".wIc").appendChild(cr);k.L.appendChild(b);k.items.push(cr)})}
   k.items.forEach(x=>setCrop(x,im.src))}});
 

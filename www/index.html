@@ -2210,7 +2210,7 @@ window.drCatchInstall=function(C,X){
 <script id="drJefeFinalJS">
 /* ===== PROYECTO DE JEFES: JEFE FINAL DEL MUNDO 1 · "Pterodáctilo de Fuego" =====
    Modelo, esqueleto (25 huesos), piel y animaciones: Blender (fuente/jefes/blender_meshy/); el modelo base lo generó Meshy desde la imagen del usuario.
-   Orden del Mundo 1 (en una misma carrera, al llegar a los metros del jefe):
+   Orden de Atacama (en una misma carrera, al llegar a los metros del jefe):
      1) viene el pterodáctilo de los huesos (window.drPteroBoss, fixes.js, SIN cambios). Lo derrotas lanzándole 🦴.
      2) se sigue corriendo ~18 s y viene el segundo; se derrota igual.
      3) se sigue corriendo y viene el tercero.
@@ -2268,7 +2268,7 @@ function boneMesh(T){const g=new T.Group,m=new T.MeshLambertMaterial({color:0xff
 F.start=function(){if(F.on||pend)return;const G=window.drGet&&window.drGet();if(!G)return;cfg=CFG[dif()]||CFG.easy;hp=max=cfg.hp;t=0;stT=0;state="in";atkT=3.2;boneT=1.4;gT=7;hit=0;enojo=false;pend=true;mkBar();
  const B=window.drPteroBoss;if(B)B.on=true; /* así el resto del juego sabe que hay jefe (sin meteoritos ni T-Rex de frente) */
  load(G.T).then(m=>{pend=false;if(!m.g.parent)G.sc.add(m.g);m.g.visible=true;m.g.position.set(0,1.5,95);m.g.rotation.set(.08,0,0);m.g.scale.setScalar(1);back();F.on=true;if(M.A.Aleteo)M.A.Aleteo.timeScale=1;bar.style.display="block";setBar();
-  toast("🔥 ¡Llega el PTERODÁCTILO DE FUEGO, el jefe final del Mundo 1! Esquiva sus bolas de fuego y lánzale 🦴",3.2);last=performance.now();if(!raf)raf=requestAnimationFrame(loop)}).catch(e=>{pend=false;if(B)B.on=false;console.warn("jefe final",e)})};
+  toast("🔥 ¡Llega el PTERODÁCTILO DE FUEGO, el jefe final de Atacama! Esquiva sus bolas de fuego y lánzale 🦴",3.2);last=performance.now();if(!raf)raf=requestAnimationFrame(loop)}).catch(e=>{pend=false;if(B)B.on=false;console.warn("jefe final",e)})};
 F.stop=function(){const was=F.on||pend;leafOff();if(M&&M.A.Aleteo)M.A.Aleteo.timeScale=1;F.on=false;pend=false;if(M){M.g.visible=false;M.mix.stopAllAction();M.cur=null}for(const s of shots)if(s.m.parent)s.m.parent.remove(s.m);shots=[];for(const b of balls){b.m.visible=false;b.on=false}for(const p of puffs){p.s.visible=false;p.on=false}if(bar)bar.style.display="none";if(was&&window.drPteroBoss)window.drPteroBoss.on=false};
 /* prueba: hace que lance ya una bola de fuego a tu carril */
 F.disparo=function(){const G=window.drGet&&window.drGet(),A=window.drBossAPI;if(!F.on||!M||!G||!A)return false;play("Lanzar",.12);setTimeout(()=>fire(G,A,A.lane()),430);return true};
@@ -2323,8 +2323,8 @@ function step(dt,G,A){t+=dt;stT+=dt;const g=M.g;leafStep(dt);
 }
 function win(){state="dead";stT=0;leafOff();if(bar)bar.querySelector(".h").textContent="¡Derrotado!";for(const b of balls){b.on=false;b.m.visible=false}
  try{localStorage.setItem("drJefeFinalWins",String((+(localStorage.getItem("drJefeFinalWins")||0))+1))}catch(e){}
- try{window.drBossEsc&&window.drBossEsc()}catch(e){}toast("🏆 ¡Derrotaste al Pterodáctilo de Fuego, el jefe final del Mundo 1!",3)}
-/* ---------- orden del Mundo 1: 3 pterodáctilos con huesos y luego el gigante ---------- */
+ try{window.drBossEsc&&window.drBossEsc()}catch(e){}toast("🏆 ¡Derrotaste al Pterodáctilo de Fuego, el jefe final de Atacama!",3)}
+/* ---------- orden de Atacama: 3 pterodáctilos con huesos y luego el gigante ---------- */
 let seq=0,pendK=null,pendT=0;
 F.estado=()=>({seq,siguiente:pendK,falta:Math.round(pendT*10)/10});F.acelerar=t=>{pendT=Math.min(pendT,t)};
 const nth=["primer","segundo","tercer"];
@@ -2335,7 +2335,7 @@ const iv=setInterval(()=>{const B=window.drPteroBoss;if(!B||!window.drBossEsc||!
  B.stop=function(){if(F.on||pend){F.stop();return}return sp0.apply(this,arguments)};
  window.drReviveReset=function(){seq=0;pendK=null;return rr0.apply(this,arguments)};
  window.drBossEsc=function(){
-  if(!B.on)return false;
+  if(F.on||(window.drColoso&&window.drColoso.on)||(window.drGolemAgua&&window.drGolemAgua.on))return esc0.apply(this,arguments); /* ganó al gigante o al Coloso de Lava o al Golem de Agua: premio y siguiente mundo */
   if(!B.on)return false;
   seq++;
   if(seq<3){pendK="small";pendT=16+Math.random()*6;toast("🦴 ¡Derrotaste al "+nth[seq-1]+" pterodáctilo! Sigue corriendo: faltan "+(3-seq),2.8)}
@@ -2676,6 +2676,7 @@ const iv=setInterval(()=>{if(!window.drBossAPI||!window.drReviveReset||!window.d
  const pre=setInterval(()=>{const G=window.drGet&&window.drGet();if(!G||!window.GLTFLoaderLocal||G.WIN!==4||G.state!=="play")return;clearInterval(pre);
   mats(G.T);for(const k of["small","giant"])load(G.T,k).then(m=>{if(m!==M||!F.on)m.g.visible=false;if(!m.g.parent)G.sc.add(m.g);}).catch(()=>{})},1500)},400);
 })();
+
 </script>
 
 <script src="js/drColosoGLB.js"></script>
@@ -2859,6 +2860,7 @@ const iv=setInterval(()=>{const B=window.drPteroBoss;if(!B||!window.drBoneGot)re
  B.stop=function(){if(C.on||pend){C.stop();return}return sp0.apply(this,arguments)};
  const pre=setInterval(()=>{const G=window.drGet&&window.drGet();if(!G||!window.GLTFLoaderLocal||G.WIN!==MUNDO)return;clearInterval(pre);load(G.T).then(m=>{m.g.visible=false;if(!m.g.parent)G.sc.add(m.g)}).catch(()=>{})},2000)},400);
 })();
+
 </script>
 
 <script src="js/drGolemAguaGLB.js"></script>
@@ -3098,4 +3100,5 @@ const iv=setInterval(()=>{const B=window.drPteroBoss;if(!B||!window.drBoneGot)re
  B.stop=function(){if(C.on||pend){C.stop();return}return sp0.apply(this,arguments)};
  const pre=setInterval(()=>{const G=window.drGet&&window.drGet();if(!G||!window.GLTFLoaderLocal||G.WIN!==MUNDO)return;clearInterval(pre);load(G.T).then(m=>{for(const X of[m.big,m.mini]){X.g.visible=false;if(!X.g.parent)G.sc.add(X.g)}}).catch(()=>{})},2000)},400);
 })();
+
 </script>
