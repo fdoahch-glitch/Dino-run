@@ -527,7 +527,7 @@ function glbDino(fb,KEY){const fbD=fb(),g=new T.Group,holder=new T.Group;g.add(h
   }).catch(err=>{console.warn("GLB 3D",KEY,err);e.owner=null})}
  return D}
 
-function gonGLB(){const d=glbDino(GKD,[1.85,1.62,1.4],-.3);d.g.scale.setScalar(.85);return d}function chiGLB(){return glbDino(CHD,[2.6,1.95,1.35],-.6)}function braGLB(){const d=sauro({skin:9213857,belly:13620175,stripe:5660778,s:.68,nk:1.8,w:1.08});return d}let inMenu=true,ended=true,runGold=0,runFos=0,runCh=0,chal=null,PORT=[];const ico=i=>PORT[i]?'<img src="'+PORT[i]+'" style="width:100%;border-radius:8px;display:block">':"<b>\u{1F996}</b>";const _st=start;start=function(){_st();ended=false;runGold=runFos=runCh=0;try{window.drOnStart&&window.drOnStart()}catch(e){}};const _die=die;die=function(){_die();window.drDeathSnap={e:eggsN,c:coinsN,g:runGold,f:runFos,b:bonus,d:dist};showDefeatMenu()};const _col=collect;collect=function(o){const k=o.k||"egg";if(k==="gegg")runGold++;if(k==="fossil")runFos++;if(k==="bone"||k==="gbone"){try{window.drBoneGot&&window.drBoneGot(k==="gbone")}catch(e){}}_col(o)};/* ===== MECÁNICAS DE MASCOTAS Y FÓSILES (dentro del módulo del juego) =====
+function gonGLB(){const d=glbDino(GKD,[1.85,1.62,1.4],-.3);d.g.scale.setScalar(.85);return d}function chiGLB(){return glbDino(CHD,[2.6,1.95,1.35],-.6)}function braGLB(){const d=sauro({skin:9213857,belly:13620175,stripe:5660778,s:.68,nk:1.8,w:1.08});return d}let inMenu=true,ended=true,runGold=0,runFos=0,runCh=0,chal=null,PORT=[];const ico=i=>PORT[i]?'<img src="'+PORT[i]+'" style="width:100%;border-radius:8px;display:block">':"<b>\u{1F996}</b>";const _st=start;start=function(){_st();ended=false;runGold=runFos=runCh=0;try{window.drOnStart&&window.drOnStart()}catch(e){}};const _die=die;die=function(){_die();window.drDeathSnap={e:eggsN,c:coinsN,g:runGold,f:runFos,b:bonus,d:dist};showDefeatMenu()};const _col=collect;collect=function(o){const k=o.k||"egg";if(k==="gegg")runGold++;if(k==="fossil")runFos++;if(k==="bone"||k==="gbone"){try{window.drBoneGot&&window.drBoneGot(k==="gbone",o)}catch(e){}}_col(o)};/* ===== MECÁNICAS DE MASCOTAS Y FÓSILES (dentro del módulo del juego) =====
    - 12 mascotas de la Tienda con su poder real en la carrera.
    - Mascota equipada: SV.petSel (id de la tienda: m1…m15).
    - Avisos de fósiles nuevos de la bitácora al terminar una carrera. */
@@ -614,6 +614,9 @@ function gonGLB(){const d=glbDino(GKD,[1.85,1.62,1.4],-.3);d.g.scale.setScalar(.
  window.drBossEsc=()=>{if(!bossOn)return false;bossOn=false;bossWin=true;SV.jefes=SV.jefes||{};const first=!SV.jefes[POS()];const J=E().jefePremio||{monedas:150,oro:1,primeraMonedas:400,primeraOro:3};
   const c=first?(J.primeraMonedas||400):(J.monedas||150),g=first?(J.primeraOro||3):(J.oro||1);coinsN+=c;runGold+=g;SV.jefes[POS()]=(SV.jefes[POS()]|0)+1;
   try{toast("🏆 ¡Escapaste de "+JEFES[POS()]+"! +"+c+" monedas y +"+g+" 🌟",2.6)}catch(e){}beep(1400,.25);return true};
+ /* pelea final contra el T-Rex: se habilita al vencer a los 5 guardianes y mientras no se haya ganado (SV.rexFinal) */
+ window.drFinalListo=()=>{const j=SV.jefes||{};return !SV.rexFinal&&[0,1,2,3,4].every(i=>(j[i]|0)>0)};
+ window.drFinalWin=()=>{SV.rexFinal=1;coinsN+=1000;runGold+=5;save()};
  window.drBossEscBase=window.drBossEsc; /* el premio del jefe sin envolturas (lo usa el Árbol Guardián) */
  /* --- partículas por mundo (el Mundo 1 ya tiene polen) --- */
  const PN=160,pp=new Float32Array(PN*3),pv=new Float32Array(PN);
@@ -625,7 +628,7 @@ function gonGLB(){const d=glbDino(GKD,[1.85,1.62,1.4],-.3);d.g.scale.setScalar(.
  window.drFrameTick=dt=>{try{
   if(state!=="play")return;
   /* jefe */
-  if(!bossDone&&chSt===0&&dist>=bossDist()&&!(window.drL2&&window.drL2.on)){bossDone=true;bossOn=true;bossExt=false;bossSeen=false;if(window.drGolemAgua&&POS()===3){try{window.drGolemAgua.start()}catch(e){}return}if(window.drColoso&&POS()===0){try{window.drColoso.start()}catch(e){}return}if(POS()===1&&window.drPteroBoss){try{window.drPteroBoss.start()}catch(e){}return}if(POS()===2&&window.drArbolBoss){try{window.drArbolBoss.start()}catch(e){}return}if(POS()===4&&window.drGolemBoss){try{window.drGolemBoss.start()}catch(e){}return}chT=0;fc=true;try{toast("⚠️ ¡Se acerca "+JEFES[POS()]+"! ¡Escapa para ganar un gran premio!",2.6)}catch(e){}}
+  if(!bossDone&&chSt===0&&dist>=bossDist()&&!(window.drL2&&window.drL2.on)){bossDone=true;bossOn=true;bossExt=false;bossSeen=false;if(window.drTrexFinal&&window.drTrexFinal.listo()){try{window.drTrexFinal.start()}catch(e){}return}if(window.drGolemAgua&&POS()===3){try{window.drGolemAgua.start()}catch(e){}return}if(window.drColoso&&POS()===0){try{window.drColoso.start()}catch(e){}return}if(POS()===1&&window.drPteroBoss){try{window.drPteroBoss.start()}catch(e){}return}if(POS()===2&&window.drArbolBoss){try{window.drArbolBoss.start()}catch(e){}return}if(POS()===4&&window.drGolemBoss){try{window.drGolemBoss.start()}catch(e){}return}chT=0;fc=true;try{toast("⚠️ ¡Se acerca "+JEFES[POS()]+"! ¡Escapa para ganar un gran premio!",2.6)}catch(e){}}
   if(bossOn){if(chSt===2&&!bossExt){bossExt=true;chD*=1.7}if(chSt>0)bossSeen=true;else if(bossSeen){bossOn=false;try{toast("El jefe se escapó. ¡Inténtalo en la próxima carrera!",2)}catch(e){}}}
   /* partículas */
   const q=(localStorage.getItem("drQual")||"medio"),P=PCOL[WIN];
