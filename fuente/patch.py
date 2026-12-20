@@ -199,7 +199,7 @@ rep('<small>Meta: ${WG[i]} puntos</small>','<small>Meta: ${WG[i]} puntos y escap
 rep('window.drGet=()=>({T,sc,pools,state,paused,speed,spI,clock,WIN});','window.drGet=()=>({T,sc,pools,state,paused,speed,spI,clock,WIN});\nwindow.drToast=(m,d)=>toast(m,d);window.drBossAPI={put2:(...a)=>put2(...a),hurt:o=>hurt(o),px:()=>px,lane:()=>lane,dist:()=>dist,speed:()=>speed,py:()=>py};')
 rep('mkp("relic",3,','mkp("bone",8,()=>{const g=G();for(const s of[-1,1]){ball(.3,boneM,s*.62,0,.16,g);ball(.3,boneM,s*.62,0,-.16,g)}g.add(new T.Mesh(new T.CylinderGeometry(.14,.14,1.25,8).rotateZ(Math.PI/2),boneM));const h=new T.Mesh(new T.TorusGeometry(.85,.07,6,20).rotateX(Math.PI/2),new T.MeshBasicMaterial({color:0xffe45c,transparent:true,opacity:.7}));h.position.y=-.1;g.add(h);return g},0,0);mkp("gbone",3,()=>{const g=G(),gm=new T.MeshBasicMaterial({color:0xffc400});for(const s2 of[-1,1]){ball(.42,gm,s2*.85,0,.2,g);ball(.42,gm,s2*.85,0,-.2,g)}g.add(new T.Mesh(new T.CylinderGeometry(.2,.2,1.7,8).rotateZ(Math.PI/2),gm));const h=new T.Mesh(new T.TorusGeometry(1.1,.1,6,24).rotateX(Math.PI/2),new T.MeshBasicMaterial({color:0xff5a1a,transparent:true,opacity:.85}));h.position.y=-.1;g.add(h);return g},0,0);mkp("relic",3,')
 rep('if(k==="fossil")runFos++;_col(o)','if(k==="fossil")runFos++;if(k==="bone"||k==="gbone"){try{window.drBoneGot&&window.drBoneGot(k==="gbone")}catch(e){}}_col(o)')
-rep('if(dist>80&&raptorT<=0){','if(!(window.drPteroBoss&&window.drPteroBoss.on)&&!(window.drArbolBoss&&window.drArbolBoss.act)&&dist>80&&raptorT<=0){')
+rep('if(dist>80&&raptorT<=0){','if(!(window.drPteroBoss&&window.drPteroBoss.on)&&!(window.drArbolBoss&&window.drArbolBoss.act)&&!(window.drGolemBoss&&window.drGolemBoss.act)&&dist>80&&raptorT<=0){')
 # 32 huesos del jefe más notorios: más grandes, flotando más alto y fáciles de recoger
 rep('o.m.scale.setScalar((window.drK||1)*(k==="fossil"?1.9:k==="x2"?1.7:1));o.z=z;','o.m.scale.setScalar((window.drK||1)*(k==="fossil"?1.9:k==="x2"?1.7:k==="bone"?1.7:k==="gbone"?1.5:1));o.z=z;')
 rep('o.m.position.y=o.y+Math.sin(clock*3+o.z)*.07}else if(o.k==="raptor")','o.m.position.y=o.y+Math.sin(clock*3+o.z)*((o.k==="bone"||o.k==="gbone")?.32:.07)}else if(o.k==="raptor")')
@@ -388,5 +388,11 @@ s+=glb('drArbolGLB','/tmp/dr/build/jefes/arbol/arbol_jefe.glb')
 #    (20-dic) los 3 chicos son el ARBOLITO GUARDIÁN: modelo propio en miniatura (arbol_chico.glb, arbol_jefe.py ... chico).
 s+=glb('drArbolChicoGLB','/tmp/dr/build/jefes/arbol/arbol_chico.glb')
 s+='\n<script id="drArbolJS">\n'+open('/tmp/dr/build/jefes/arbol/arbol_boss.js').read()+'\n</script>\n'
+# 48d (20-dic) JEFE DE CERRO GUIDO (Magallanes, Stegouros) "Guardián de Roca": gólem del usuario (Meshy) aligerado, con sus huesos y
+#    animaciones + 6 nuevas hechas en Blender (jefes/golem/). 3 chicos y el gigante; columnas de roca y costillas fósiles;
+#    se vence con cristales de poder geológico. Lo activa mejoras_inmodule.js (WIN===4).
+s+=glb('drGolemGLB','/tmp/dr/build/jefes/golem/golem_jefe.glb')
+s+=glb('drGolemMiniGLB','/tmp/dr/build/jefes/golem/golem_mini.glb')
+s+='\n<script id="drGolemJS">\n'+open('/tmp/dr/build/jefes/golem/golem_boss.js').read()+'\n</script>\n'
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))
