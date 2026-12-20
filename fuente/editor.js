@@ -204,7 +204,7 @@ function save(){const all=Object.assign({},E().pantallas||{});const s=Object.ass
 
 /* --- pestaña Mundos --- */
 let mW=null,mAll=false;
-function rMund(){const G=window.drGet&&window.drGet();if(!G){main.textContent="El juego aún está cargando.";return}if(mW==null)mW=G.WIN|0;const WN=window.drWN||["Mundo 1","Mundo 2","Mundo 3","Mundo 4","Mundo 5"];
+function rMund(){const G=window.drGet&&window.drGet();if(!G){main.textContent="El juego aún está cargando.";return}if(mW==null)mW=G.WIN|0;const WN=window.drWNs||window.drWN||["Mundo 1","Mundo 2","Mundo 3","Mundo 4","Mundo 5"];
  const scope=mAll?"todos":mW,cfg=(E().mundos||{})[scope]||{},pi=cfg.pista||{},es=cfg.escenario||{};
  const names=[...new Set(scenMeshes(mW).map(m=>m.userData.drNm))];
  const row=(kind,k,lab,c)=>`<div class="row"><div class="th" data-th="${c?"glb|"+c.glb:kind+"|"+k}" title="${esc(lab)}"></div><div class="n">${esc(lab)}<small>${c?"GLB: "+esc((AS().info(c.glb)||{}).nombre||"propio")+" · tamaño ×"+(c.esc||1):"Original"}</small></div><button class="b" data-up="${kind}|${k}">⬆ Cambiar GLB</button>${c?`<button class="b s" data-sz="${kind}|${k}|-">−</button><button class="b s" data-sz="${kind}|${k}|+">+</button><button class="b r" data-rm="${kind}|${k}">↺</button>`:""}</div>`;

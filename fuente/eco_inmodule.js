@@ -30,7 +30,7 @@
  window.drSkins=()=>SKN.map((k,i)=>({i,n:k[0],c:k[1]||0,c2:k[2]||0,pr:k[4]||0,own:i===0||SV.skO.includes(i),on:SV.sk===i}));
 })();
 /* ===== GANCHOS PARA EL EDITOR VISUAL ===== */
-(()=>{window.drSetWorld=i=>{try{setWorld(i)}catch(e){console.warn(e)}};
+(()=>{window.drSetWorld=i=>{try{window.drGo(i)}catch(e){console.warn(e)}};
  window.drRefreshPet=()=>{try{refreshPet()}catch(e){}};
  window.drPetGLB=(id,b64)=>{let e=PETGLB[id];if(!e){if(!b64)return;e=PETGLB[id]=["cus_"+id,{h:.7}]}
   if(!e._orig)e._orig=window.DR_PETGLB[e[0]]||null;window.DR_PETGLB[e[0]]=b64||e._orig;if(!window.DR_PETGLB[e[0]])delete PETGLB[id];delete _pgC[e[0]];try{refreshPet()}catch(_){}};

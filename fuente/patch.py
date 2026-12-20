@@ -405,5 +405,37 @@ s+='\n<script id="drColosoJS">\n'+open('/tmp/dr/build/jefes/coloso_lava.js').rea
 s+=glb('drGolemAguaGLB','/tmp/dr/build/jefes/golem_agua/golem_agua.glb')
 s+=glb('drGolemAguaMiniGLB','/tmp/dr/build/jefes/golem_agua/golem_agua_mini.glb')
 s+='\n<script id="drGolemAguaJS">\n'+open('/tmp/dr/build/jefes/golem_agua/golem_agua.js').read()+'\n</script>\n'
+# 54 (20-dic) MUNDOS ORDENADOS POR AÑO DE HALLAZGO: 0 Hornitos (Arackar 1993), 1 Atacama (Atacamatitán 2001), 2 Toqui (Chilesaurus 2004),
+#    3 Loma Koken (Gonkoken 2013), 4 Cerro Guido (Stegouros 2018). El progreso (SV.story, SV.jefes, ranking, jefes, tarjetas) va por POSICIÓN
+#    (window.drPos); el escenario/colores/música siguen por "casilla" WIN (window.drSLOT[pos] = 3,1,2,4,4): Hornitos usa la casilla del
+#    Mundo 4, Loma Koken y Cerro Guido comparten la casilla de Magallanes 2.0. El Aysén 2.0 (casilla 0) ya no se usa. Ver mundos-orden.md.
+def rep2(old,new,count=1):
+    global s
+    n=s.count(old)
+    assert n==count,(old[:70],n)
+    s=s.replace(old,new)
+rep2('const WD=[{n:"Jungla','window.drSLOT=[3,1,2,4,4];window.drPos=0;function drGo(p){p=Math.max(0,Math.min(4,p|0));window.drPos=p;setWorld(window.drSLOT[p])}window.drGo=drGo;\nconst WD=[{n:"Jungla')
+# progreso guardado: migración del orden viejo (Aysén, Atacama, Toqui, Hornitos, Magallanes) al nuevo
+rep2('catch(e){return{}}})());const save=()=>','catch(e){return{}}})());(function(){if(SV.ord===2)return;try{const J=SV.jefes||{},o=SV.story|0,map={0:1,1:1,2:2,3:0,4:3},nj={};\n if(SV.ord!==1){const g=k=>J[k]|0;if(g(3))nj[0]=g(3);if(g(0)+g(1))nj[1]=g(0)+g(1);if(g(2))nj[2]=g(2);if(g(4))nj[3]=g(4);SV.jefes=nj;SV.story=o>=5?4:o>=3?3:o>=2?2:1;if(typeof SV.worldSel==="number")SV.worldSel=Math.min(map[SV.worldSel]!=null?map[SV.worldSel]:0,SV.story-1);if(Array.isArray(SV.rank))for(const r of SV.rank)if(r&&typeof r.w==="number")r.w=map[r.w]!=null?map[r.w]:0}\n }catch(e){}SV.ord=2})();const save=()=>')
+rep2('window.drWG=WG;window.drWN=WD.map(w=>w.n);','window.drWG=WG;window.drWNs=WD.map(w=>w.n);window.drWN=["Humedal de Hornitos","Desierto de Atacama","Valle del Toqui","Loma Koken","Cerro Guido"];')
+# arranque y entradas por posición
+rep2('setWorld(0);const CAMS=','drGo(0);const CAMS=')
+rep2('setWorld(Math.max(0,Math.min(WD.length-1,Number(world)||0)));','drGo(Number(world)||0);')
+rep2('b.addEventListener("click",()=>setWorld(i));ws.appendChild(b)','b.addEventListener("click",()=>drGo(i));ws.appendChild(b)')
+rep2('try{setWorld(i);pn.style.display="none"','try{drGo(i);pn.style.display="none"')
+rep2('e.stopImmediatePropagation();setWorld(i);window.drWorldPaint','e.stopImmediatePropagation();drGo(i);window.drWorldPaint')
+rep2('const i=Number(b.dataset.world);setWorld(i);drLevelScreen','const i=Number(b.dataset.world);drGo(i);drLevelScreen')
+rep2('>=SV.story)return false;setWorld(w);closeMenu()','>=SV.story)return false;drGo(w);closeMenu()')
+# nombres por posición
+rep2('" puntos en "+WD[i-1].n+"','" puntos en "+window.drWN[i-1]+"')
+rep2('Mundo elegido: "+WD[i].n+"','Mundo elegido: "+window.drWN[i]+"')
+rep2('${WD[r.w]?WD[r.w].n:""}','${window.drWN[r.w]||""}')
+rep2('wn=WD[WIN].n,','wn=window.drWN[window.drPos|0],')
+rep2('"\\xA1Mundo desbloqueado: "+WD[WIN+1].n+"!"','"\\xA1Mundo desbloqueado: "+window.drWN[window.drPos+1]+"!"')
+# progreso por posición
+rep2('if(s>=WG[WIN]&&WIN===SV.story-1&&SV.story<5&&(SV.jefes&&SV.jefes[WIN]>0)){','if(s>=WG[window.drPos]&&window.drPos===SV.story-1&&SV.story<5&&(SV.jefes&&SV.jefes[window.drPos]>0)){')
+rep2('SV.rank.push({s,w:WIN,','SV.rank.push({s,w:window.drPos,')
+rep2('worlds:()=>WD.map((w,i)=>({i,n:w.n,ok:i<(SV.story||1)})),','worlds:()=>window.drWN.map((n,i)=>({i,n,ok:i<(SV.story||1)})),')
+rep2('" pts en Mundo "+i+"','" pts en "+(WN[i-1]||"el mundo anterior")+"')
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))
