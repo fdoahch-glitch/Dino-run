@@ -6,6 +6,8 @@
    Igual que los otros mundos: 3 guardianes chicos seguidos (corriendo ~16-22 s entre ellos) y, ~7 s después, el gigante.
    Solo al vencer al gigante se da el premio del jefe y se desbloquea el siguiente mundo (drBossEscBase, mejoras_inmodule.js).
    Ataques (siempre queda al menos un carril libre):
+     · (solo los mini) llegan de lejos hechos BOLITA de roca rodando, se desenrollan y luego se vuelven a encoger y RUEDAN por
+       un carril hacia Alan: no se saltan, hay que cambiarse de carril. Después vuelven a entrar rodando desde lejos.
      · Golpear: golpea el suelo y brotan COLUMNAS DE ROCA en 1 carril (2 si está furioso). No se saltan: hay que cambiar de carril.
        Antes del golpe el carril se marca con una grieta brillante.
      · Lanzar: arranca una COSTILLA FÓSIL y la lanza; cae atravesada en un carril y hay que saltarla.
@@ -14,7 +16,7 @@
    El gigante, con la mitad de vida, se enfurece (grita, columnas en 2 carriles y 2 costillas).
    Al vencerlo se derrumba y se hace trizas: el Stegouros que tenía prisionero queda libre.
    Pruebas: localStorage drGolemSiempre="1" (empieza directo por el gigante), drGolemBoss.estado()/acelerar(t)/ver(anim)/
-   golpear()/lanzar()/cristal() (lanza un cristal como si lo hubieras tomado). */
+   golpear()/lanzar()/rodar()/cristal() (lanza un cristal como si lo hubieras tomado). */
 (function(){
 const siempre=()=>{try{return localStorage.getItem("drGolemSiempre")==="1"}catch(e){return false}};
 const dif=()=>{try{return localStorage.getItem("dr2Difficulty")||"easy"}catch(e){return"easy"}};
@@ -22,10 +24,10 @@ const tieneCristal=()=>{try{const s=window.drSV;return!!(s&&s.shopOwn&&s.shopOwn
 const CFG={
  small:{easy:{hp:4,gap:3.6,sway:.8,cry:2.0,vel:20},medium:{hp:6,gap:3.1,sway:1,cry:2.2,vel:23},hard:{hp:9,gap:2.6,sway:1.3,cry:2.4,vel:26},extreme:{hp:12,gap:2.2,sway:1.6,cry:2.6,vel:29}},
  giant:{easy:{hp:10,gap:3.0,sway:.7,cry:2.0,vel:22},medium:{hp:14,gap:2.6,sway:.9,cry:2.2,vel:25},hard:{hp:18,gap:2.2,sway:1.1,cry:2.4,vel:28},extreme:{hp:24,gap:1.8,sway:1.4,cry:2.6,vel:31}}};
-const LANES=[2.4,0,-2.4],SM={h:4.2,z:14},GI={h:9,z:21};
+const LANES=[2.4,0,-2.4],SM={h:3.4,z:14},GI={h:9,z:21};
 const F={on:false,act:false};window.drGolemBoss=F;
 let M=null,pend=false,kind="small",state="in",stT=0,t=0,hp=0,max=0,cfg=null,sz=SM,atkT=2,cryT=1,hit=0,enojo=false,last=0,raf=0,
-    shots=[],cols=[],ribs=[],crys=[],chips=[],cracks=[],slam=null,thr=null,handRib=null,bar=null,fillEl=null,titleEl=null,seq=0,pendK=null,pendT=0,R={};
+    shots=[],cols=[],ribs=[],crys=[],chips=[],cracks=[],slam=null,thr=null,handRib=null,bar=null,fillEl=null,titleEl=null,seq=0,pendK=null,pendT=0,R={},RC=1,zFrom=95,roll=null;
 const b64=id=>{const el=document.getElementById(id);if(!el)return null;return Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0)).buffer};
 const toast=(m,d)=>{try{(window.drToast||(()=>{}))(m,d)}catch(e){}};
 /* ---------- modelo + animaciones ---------- */
@@ -35,13 +37,13 @@ function load(T,k){k=k==="giant"?"giant":"small";if(MS[k])return Promise.resolve
   const m=gl.scene;let mano=null,mats=[];
   m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;if(o.material){o.material.side=T.FrontSide;mats.push(o.material)}}if(o.isBone&&o.name==="RightHand")mano=o});
   m.updateMatrixWorld(true);const bx=new T.Box3().setFromObject(m),ctr=bx.getCenter(new T.Vector3());
-  const g=new T.Group,piv=new T.Group;piv.add(m);m.position.set(-ctr.x,-bx.min.y,-ctr.z);g.add(piv);
+  const g=new T.Group,rol=new T.Group,piv=new T.Group;piv.add(m);m.position.set(-ctr.x,-bx.min.y,-ctr.z);rol.add(piv);g.add(rol); /* rol: gira todo el cuerpo cuando va hecho bolita */
   piv.rotation.y=Math.PI; /* el modelo mira a +z: se gira para mirar a Alan */
   const H=Math.max(bx.getSize(new T.Vector3()).y,.01);
   const mix=new T.AnimationMixer(m),A={};for(const c of gl.animations)A[c.name]=mix.clipAction(c);
   for(const k of["Lanzar","Gritar","Golpe","Golpear"])if(A[k]){A[k].setLoop(T.LoopOnce,1);A[k].clampWhenFinished=false}
-  if(A.Caer){A.Caer.setLoop(T.LoopOnce,1);A.Caer.clampWhenFinished=true}
-  return MS[k]={g,piv,H,mix,A,mano,mats,cur:null}})}
+  for(const k of["Caer","Bolita"])if(A[k]){A[k].setLoop(T.LoopOnce,1);A[k].clampWhenFinished=true}
+  return MS[k]={g,rol,piv,H,mix,A,mano,mats,cur:null}})}
 function play(n,fade){if(!M||!M.A[n])return;const a=M.A[n];if(M.cur===a&&n==="Correr")return;a.reset().setEffectiveWeight(1).play();if(M.cur&&M.cur!==a)M.cur.crossFadeTo(a,fade||.18,false);M.cur=a}
 function back(){if(!M)return;const a=M.A.Correr;a.reset().play();a.timeScale=kind==="giant"?.75:.9;if(M.cur&&M.cur!==a)M.cur.crossFadeTo(a,.22,false);M.cur=a}
 /* ---------- piezas: columna de roca, costilla fósil, cristal, esquirlas ---------- */
@@ -75,8 +77,8 @@ function mkBar(){if(bar)return;const css=document.createElement("style");css.tex
 const setBar=()=>{if(fillEl)fillEl.style.width=Math.max(0,hp/max*100)+"%"};
 /* ---------- empezar / terminar un combate ---------- */
 function fight(k){if(F.on||pend)return;const G=window.drGet&&window.drGet();if(!G)return;kind=k;sz=k==="giant"?GI:SM;cfg=CFG[k][dif()]||CFG[k].easy;hp=max=cfg.hp;t=0;stT=0;state="in";atkT=3.2;cryT=1.2;hit=0;enojo=false;thr=null;slam=null;pend=true;F.act=true;mkBar();mats(G.T);
- load(G.T,k).then(m=>{pend=false;if(!F.act)return;if(M&&M!==m){M.g.visible=false;M.mix.stopAllAction();M.cur=null}M=m;if(!m.g.parent)G.sc.add(m.g);m.g.visible=true;m.g.position.set(0,0,95);m.g.rotation.set(0,0,0);m.piv.scale.setScalar(sz.h/m.H);m.piv.position.y=0;
-  m.mix.stopAllAction();m.cur=null;back();F.on=true;
+ load(G.T,k).then(m=>{pend=false;if(!F.act)return;if(M&&M!==m){M.g.visible=false;M.mix.stopAllAction();M.cur=null}M=m;if(!m.g.parent)G.sc.add(m.g);m.g.visible=true;m.g.position.set(0,0,95);m.g.rotation.set(0,0,0);m.piv.scale.setScalar(sz.h/m.H);RC=sz.h*.25;m.rol.position.y=RC;m.piv.position.y=-RC;m.rol.rotation.set(0,0,0);
+  m.mix.stopAllAction();m.cur=null;if(k==="giant")back();else ball();zFrom=95;F.on=true;
   titleEl.textContent=k==="giant"?"🗿 Guardián de Roca · JEFE FINAL":"🗿 Guardián de Roca "+(seq+1)+" de 3";bar.style.display="block";setBar();bar.querySelector(".h").textContent="toma los 💎 cristales";
   toast(k==="giant"?"🗿 ¡Llega el GUARDIÁN DE ROCA GIGANTE de Cerro Guido! Tiene prisionero al Stegouros: quiébralo con 💎":"🗿 ¡Un guardián de roca te cierra el paso! Esquiva sus columnas, salta las costillas y toma los 💎",3.4);
   if(seq===0&&k!=="giant"||k==="giant"&&siempre())setTimeout(()=>F.on&&toast(tieneCristal()?"💎 Tu Cristal de Poder Geológico duplica el daño de cada cristal":"💎 Consigue el Cristal de Poder Geológico (piezas especiales) para hacer el doble de daño",3),3600);
@@ -87,6 +89,7 @@ F.stop=function(){endFight();F.act=false;seq=0;pendK=null};
 F.start=function(){if(F.act)return;seq=0;pendK=null;fight(siempre()?"giant":"small")};
 F.golpear=()=>{if(!F.on||state!=="fight")return false;startSlam(window.drBossAPI);return true};
 F.lanzar=()=>{if(!F.on||state!=="fight")return false;startThrow(window.drBossAPI);return true};
+F.rodar=()=>{if(!F.on||state!=="fight")return false;startRoll(window.drBossAPI);return true};
 F.cristal=()=>{const G=window.drGet&&window.drGet(),A=window.drBossAPI;if(!F.on||!G||!A)return false;throwCrystal(G,A);return true};
 F.ver=n=>{if(M)play(n,.1)};
 F.estado=()=>({seq,siguiente:pendK,falta:Math.round(pendT*10)/10,tipo:kind,estado:state,vida:hp,max,enojo,cristalTienda:tieneCristal(),anim:M&&M.cur?M.cur.getClip().name:null,columnas:cols.filter(c=>c.on).length,costillas:ribs.filter(c=>c.on).length,cristales:crys.filter(c=>c.on).length});
@@ -97,6 +100,8 @@ function pickLanes(A,n){/* n carriles (1 o 2), siempre deja uno libre; casi siem
  if(n>1){const rest=L.filter(x=>x!==first);out.push(rest[Math.floor(Math.random()*2)])}return out}
 function startSlam(A){const G=window.drGet();play("Golpear",.12);slam={t:0,lanes:pickLanes(A,enojo?2:1),done:false};
  for(const ln of slam.lanes){const c=pool(cracks,T=>{const m=new T.Mesh(R.crackGeo,R.grieta.clone());m.frustumCulled=false;return m},G,6);if(!c)continue;c.ln=ln;c.t=0;c.m.position.set(LANES[ln],.07,0)}}
+function ball(){if(!M||!M.A.Bolita)return;const a=M.A.Bolita;a.reset().play();a.time=a.getClip().duration-.01;if(M.cur&&M.cur!==a)M.cur.stop();M.cur=a}
+function startRoll(A){play("Bolita",.1);roll={ln:pickLanes(A,1)[0],z:0,hit:false};state="curl";stT=0}
 function startThrow(A){play("Lanzar",.12);thr={t:0,n:enojo&&Math.random()<.6?2:1}}
 function launchRib(G,A,ln){const r=pool(ribs,ribMesh,G,6);if(!r)return;const p=new G.T.Vector3();if(M.mano)M.mano.getWorldPosition(p);else p.set(M.g.position.x,sz.h*.6,M.g.position.z);
  r.fly=true;r.k=0;r.x0=p.x;r.y0=Math.max(1.5,p.y);r.z0=p.z;r.tx=LANES[ln];r.tz=Math.max(7,M.g.position.z-6);r.hit=false;r.m.position.copy(p);r.m.rotation.set(0,0,0)}
@@ -111,12 +116,24 @@ function loop(now){raf=0;if(!F.on)return;raf=requestAnimationFrame(loop);const d
  if(G.paused)return;
  M.mix.update(dt);step(dt,G,A)}
 function step(dt,G,A){t+=dt;stT+=dt;const g=M.g,T=G.T,sp=Math.max(8,+A.speed()||12);
- if(M.cur&&M.cur!==M.A.Correr&&M.cur!==M.A.Caer&&!M.cur.isRunning())back();
- if(state==="in"){const k=Math.min(1,stT/3),e=1-(1-k)*(1-k);g.position.set(Math.sin(t*cfg.sway)*2.4*e,0,95-(95-sz.z)*e);if(k>=1){state="fight";stT=0;play("Gritar",.15)}}
+ if(M.cur&&M.cur!==M.A.Correr&&M.cur!==M.A.Caer&&M.cur!==M.A.Bolita&&!M.cur.isRunning())back();
+ if(state==="in"){
+  if(kind==="giant"){const k=Math.min(1,stT/3),e=1-(1-k)*(1-k);g.position.set(Math.sin(t*cfg.sway)*2.4*e,0,95-(95-sz.z)*e);if(k>=1){state="fight";stT=0;play("Gritar",.15)}}
+  else{/* el mini llega de lejos hecho bolita, rodando hacia Alan, y se para delante para desenrollarse */
+   const D=zFrom-sz.z,TT=D/24+.6,k=Math.min(1,stT/TT),e=1-(1-k)*(1-k),z=zFrom-D*e;g.position.set(g.position.x+(Math.sin(t*cfg.sway)*2.4*e-g.position.x)*Math.min(1,dt*3),0,z);
+   const end=D/RC,off=Math.ceil(end/6.2832)*6.2832-end;M.rol.rotation.x=-((zFrom-z)/RC+off*e);
+   if(k>=1){M.rol.rotation.x=0;state="fight";stT=0;atkT=Math.max(atkT,1.6);play("Gritar",.25)}}}
+ else if(state==="curl"){/* se encoge en su sitio mientras se corre al carril que eligió */
+  g.position.x+=(LANES[roll.ln]-g.position.x)*Math.min(1,dt*5);if(stT>.65){state="roll";stT=0;roll.z=g.position.z}}
+ else if(state==="roll"){/* rueda por el carril hacia Alan: no se salta, hay que cambiarse de carril */
+  const v=cfg.vel*.55;roll.z-=v*dt;g.position.set(LANES[roll.ln],0,roll.z);M.rol.rotation.x-=v*dt/RC;
+  if(!roll.hit&&Math.abs(roll.z)<1.1&&Math.abs(LANES[roll.ln]-A.px())<1.3){roll.hit=true;try{A.hurt(null)}catch(e){}}
+  if(roll.z<-9){zFrom=70;g.position.set(LANES[roll.ln],0,zFrom);M.rol.rotation.x=0;state="in";stT=0}}
  else if(state==="fight"){
   if(!slam&&!thr)g.position.x+=(Math.sin(t*cfg.sway)*2.4-g.position.x)*Math.min(1,dt*3);g.position.z=sz.z+Math.sin(t*.8)*1.2;
   atkT-=dt;if(atkT<=0&&!thr&&!slam){atkT=cfg.gap*(enojo?.8:1);const r=Math.random();
-   if(r<.5)startSlam(A);else if(r<.88)startThrow(A);else play("Gritar",.15)}
+   if(kind!=="giant"){if(r<.7)startRoll(A);else if(r<.95)startThrow(A);else play("Gritar",.15)}
+   else if(r<.5)startSlam(A);else if(r<.88)startThrow(A);else play("Gritar",.15)}
   /* golpe al suelo: grieta brillante en el carril y, al tocar el suelo (0,75 s), brotan las columnas */
   if(slam){slam.t+=dt;for(const c of cracks){if(!c.on)continue;c.t+=dt;const o=Math.min(.85,c.t*1.6)*(slam.done?Math.max(0,1-(slam.t-.75)*3):1);c.m.material.opacity=o*(.7+.3*Math.sin(c.t*30));
      const z0=.5,z1=g.position.z-1.5;c.m.scale.set(1,1,Math.max(.1,z1-z0));c.m.position.z=(z0+z1)/2;if(slam.done&&slam.t>1.2){c.on=false;c.m.visible=false}}
@@ -130,7 +147,7 @@ function step(dt,G,A){t+=dt;stT+=dt;const g=M.g,T=G.T,sp=Math.max(8,+A.speed()||
    if(thr.t>=.83){const ln=pickLanes(A,1)[0];launchRib(G,A,ln);if(thr.n>1)launchRib(G,A,(ln+1+Math.floor(Math.random()*2))%3);thr=null;handRib.visible=false}}
   /* cristales en la pista */
   cryT-=dt;if(cryT<=0){cryT=cfg.cry*(.85+Math.random()*.3);const c=pool(crys,cryMesh,G,6);if(c){const busy=new Set(cols.filter(x=>x.on&&x.z>40).map(x=>x.ln));let ln=Math.floor(Math.random()*3);if(busy.has(ln))ln=(ln+1)%3;c.ln=ln;c.z=70;c.m.position.set(LANES[ln],1.1,70)}}
-  if(stT>(kind==="giant"?100:65)){state="flee";stT=0;try{window.drBossFail&&window.drBossFail()}catch(e){}toast("El Guardián de Roca se escapó. ¡Vuelve a intentarlo!",2.4)}}
+  if(t>(kind==="giant"?105:70)){state="flee";stT=0;try{window.drBossFail&&window.drBossFail()}catch(e){}toast("El Guardián de Roca se escapó. ¡Vuelve a intentarlo!",2.4)}}
  else if(state==="dead"){if(stT>1.7&&!M.rot){M.rot=1;shatter(G,true);g.visible=false}if(stT>3.4){endFight();if(!pendK)F.act=false}}
  else if(state==="flee"){g.rotation.y=Math.PI;g.position.z+=dt*14;if(stT>2.6)F.stop()}
  if(hit>0){hit-=dt;M.piv.scale.setScalar(sz.h/M.H*(1+.04*Math.sin(hit*40)))}
@@ -148,8 +165,8 @@ function step(dt,G,A){t+=dt;stT+=dt;const g=M.g,T=G.T,sp=Math.max(8,+A.speed()||
   if(state==="fight"&&Math.abs(c.z)<1.1&&Math.abs(LANES[c.ln]-px)<1.2){c.on=false;c.m.visible=false;throwCrystal(G,A);}
   else if(c.z<-6){c.on=false;c.m.visible=false}}
  /* cristales lanzados por Alan */
- for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.t+=dt/.55;const k=Math.min(1,s.t),tp=g.position,ty=sz.h*.62;s.m.position.set(s.x0+(tp.x-s.x0)*k,s.y0+(ty-s.y0)*k+Math.sin(k*Math.PI)*2.5,s.z0+(tp.z-s.z0)*k);s.m.rotation.y+=dt*16;
-  if(k>=1){if(s.m.parent)s.m.parent.remove(s.m);shots.splice(i,1);if(state==="fight"){hp-=s.d;hit=.45;setBar();shatter(G,false);if(!thr&&!slam)play("Golpe",.08);
+ for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.t+=dt/.55;const k=Math.min(1,s.t),tp=g.position,ty=(state==="fight"?.62:.3)*sz.h;s.m.position.set(s.x0+(tp.x-s.x0)*k,s.y0+(ty-s.y0)*k+Math.sin(k*Math.PI)*2.5,s.z0+(tp.z-s.z0)*k);s.m.rotation.y+=dt*16;
+  if(k>=1){if(s.m.parent)s.m.parent.remove(s.m);shots.splice(i,1);if(state!=="dead"&&state!=="flee"){hp-=s.d;hit=.45;setBar();shatter(G,false);if(!thr&&!slam)play("Golpe",.08);
    if(kind==="giant"&&!enojo&&hp<=max/2){enojo=true;setTimeout(()=>F.on&&state==="fight"&&play("Gritar",.15),500);toast("🗿 ¡Furioso! Ahora levanta columnas en DOS carriles: busca el libre",3)}
    if(hp<=0)win()}}}
  /* esquirlas */

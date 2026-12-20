@@ -1,6 +1,6 @@
 # Jefe de Cerro Guido (Magallanes): "Guardián de Roca". Modelo base subido por el usuario (stone-golem-rigged.glb, hecho con Meshy:
 # 300 mil triángulos, 24 huesos y 2 animaciones: walk y run). Este script lo aligera, conserva sus huesos y sus 2 animaciones
-# (renombradas Caminar y Correr) y le agrega Quieto, Gritar, Golpear (golpe al suelo), Lanzar, Golpe (recibe golpe) y Caer (derrumbe).
+# (renombradas Caminar y Correr) y le agrega Quieto, Gritar, Golpear (golpe al suelo), Lanzar, Golpe (recibe golpe), Caer (derrumbe) y Bolita (se hace roca para rodar).
 # Uso: python golem_jefe.py ENTRADA.glb SALIDA.glb [proporcion]   (bpy 5.1 en Python 3.13; proporcion por defecto 0.09 → ~27 mil triángulos)
 import bpy,math,sys,bmesh
 from mathutils import Vector as V, Matrix
@@ -27,15 +27,15 @@ BN=[b.name for b in arm.data.bones]
 BM={n:arm.data.bones[n].matrix_local.to_3x3().normalized() for n in BN}
 I3=Matrix.Identity(3)
 def R(axis,deg):return Matrix.Rotation(math.radians(deg),3,axis)
-def pose(f,rot,loc):
+def pose(f,rot,loc,hs=1):
     for n in BN:
         pb=arm.pose.bones[n];pb.rotation_mode='QUATERNION';M=rot.get(n,I3);Bm=BM[n]
         pb.rotation_quaternion=(Bm.inverted()@M@Bm).to_quaternion();pb.keyframe_insert('rotation_quaternion',frame=f)
         pb.location=(Bm.inverted()@(V(loc)*100)) if n=='Hips' else V((0,0,0));pb.keyframe_insert('location',frame=f)
-        pb.scale=(1,1,1);pb.keyframe_insert('scale',frame=f)
+        pb.scale=(hs,hs,hs) if n.endswith('Hand') else (1,1,1);pb.keyframe_insert('scale',frame=f)   # hs: encoge los puños (bolita)
 def put(rot,n,M):rot[n]=M@rot.get(n,I3)
 # lean>0 se inclina hacia delante; head>0 mira arriba; twist gira el torso; brazo=(abrir, adelante, codo); pierna=muslo adelante; rod=doblar rodilla
-def K(f,lean=0,head=0,twist=0,roll=0,armL=(0,0,0),armR=(0,0,0),legL=0,legR=0,rodL=0,rodR=0,loc=(0,0,0)):
+def K(f,lean=0,head=0,twist=0,roll=0,armL=(0,0,0),armR=(0,0,0),legL=0,legR=0,rodL=0,rodR=0,loc=(0,0,0),hs=1):
     rot={}
     put(rot,'Hips',R('X',lean*.3)@R('Y',roll*.5))
     for n in('Spine02','Spine01','Spine'):put(rot,n,R('X',lean*.23)@R('Z',twist/3)@R('Y',roll*.17))
@@ -45,7 +45,7 @@ def K(f,lean=0,head=0,twist=0,roll=0,armL=(0,0,0),armR=(0,0,0),legL=0,legR=0,rod
         put(rot,Sd+'Shoulder',R('Y',-s*up*.25));put(rot,Sd+'Arm',R('X',-fwd)@R('Y',-s*up*.75));put(rot,Sd+'ForeArm',R('X',-el))
     for Sd,lg,rd in(('Left',legL,rodL),('Right',legR,rodR)):
         put(rot,Sd+'UpLeg',R('X',-lg-lean*.3));put(rot,Sd+'Leg',R('X',rd));put(rot,Sd+'Foot',R('X',-rd*.5+lg*.3))
-    pose(f,rot,loc)
+    pose(f,rot,loc,hs)
 def new_action(name):
     if not arm.animation_data:arm.animation_data_create()
     a=bpy.data.actions.new(name);a.use_fake_user=True;arm.animation_data.action=a;return a
@@ -98,6 +98,11 @@ K(26,lean=20,head=-14,armL=(12,30,40),armR=(12,30,40),legL=80,legR=80,rodL=110,r
 K(32,lean=24,head=-10,armL=(12,40,30),armR=(12,40,30),legL=80,legR=80,rodL=115,rodR=115,loc=(0,0,-.88))
 K(42,lean=78,head=10,armL=(30,150,10),armR=(30,150,10),legL=30,legR=30,rodL=100,rodR=100,loc=(0,-.7,-.95))
 K(48,lean=84,head=14,armL=(32,160,6),armR=(32,160,6),legL=24,legR=24,rodL=95,rodR=95,loc=(0,-.85,-1.0))
+# Bolita: se encoge hasta hacerse una roca redonda (0,6 s, se queda en la última pose). Lo usan los guardianes mini antes de rodar hacia Alan.
+acts.append(new_action('Bolita'))
+K(0,lean=6,armL=(4,6,14),armR=(4,6,14),rodL=8,rodR=8,legL=4,legR=4,loc=(0,0,-.04))
+K(6,lean=40,head=-20,armL=(10,60,70),armR=(10,60,70),legL=60,legR=60,rodL=80,rodR=80,loc=(0,0,-.6),hs=.7)
+K(14,lean=82,head=-40,armL=(-10,95,120),armR=(-10,95,120),legL=95,legR=95,rodL=140,rodR=140,loc=(0,-.2,-1.05),hs=.25)
 arm.animation_data.action=None
 for tr in list(arm.animation_data.nla_tracks):arm.animation_data.nla_tracks.remove(tr)   # las pistas walk/run que crea el importador (si no, salen repetidas)
 for pb in arm.pose.bones:pb.rotation_quaternion=(1,0,0,0);pb.location=(0,0,0)
