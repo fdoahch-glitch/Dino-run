@@ -198,7 +198,7 @@ rep('<small>Meta: ${WG[i]} puntos</small>','<small>Meta: ${WG[i]} puntos y escap
 # 31 jefe del mundo 1 = pterodáctilo: huesos recogibles en la pista, API para fixes.js, sin T-Rex de frente en el mundo 1
 rep('window.drGet=()=>({T,sc,pools,state,paused,speed,spI,clock,WIN});','window.drGet=()=>({T,sc,pools,state,paused,speed,spI,clock,WIN});\nwindow.drToast=(m,d)=>toast(m,d);window.drBossAPI={put2:(...a)=>put2(...a),hurt:o=>hurt(o),px:()=>px,lane:()=>lane,dist:()=>dist,speed:()=>speed,py:()=>py};')
 rep('mkp("relic",3,','mkp("bone",8,()=>{const g=G();for(const s of[-1,1]){ball(.3,boneM,s*.62,0,.16,g);ball(.3,boneM,s*.62,0,-.16,g)}g.add(new T.Mesh(new T.CylinderGeometry(.14,.14,1.25,8).rotateZ(Math.PI/2),boneM));const h=new T.Mesh(new T.TorusGeometry(.85,.07,6,20).rotateX(Math.PI/2),new T.MeshBasicMaterial({color:0xffe45c,transparent:true,opacity:.7}));h.position.y=-.1;g.add(h);return g},0,0);mkp("gbone",3,()=>{const g=G(),gm=new T.MeshBasicMaterial({color:0xffc400});for(const s2 of[-1,1]){ball(.42,gm,s2*.85,0,.2,g);ball(.42,gm,s2*.85,0,-.2,g)}g.add(new T.Mesh(new T.CylinderGeometry(.2,.2,1.7,8).rotateZ(Math.PI/2),gm));const h=new T.Mesh(new T.TorusGeometry(1.1,.1,6,24).rotateX(Math.PI/2),new T.MeshBasicMaterial({color:0xff5a1a,transparent:true,opacity:.85}));h.position.y=-.1;g.add(h);return g},0,0);mkp("relic",3,')
-rep('if(k==="fossil")runFos++;_col(o)','if(k==="fossil")runFos++;if(k==="bone"||k==="gbone"){try{window.drBoneGot&&window.drBoneGot(k==="gbone")}catch(e){}}_col(o)')
+rep('if(k==="fossil")runFos++;_col(o)','if(k==="fossil")runFos++;if(k==="bone"||k==="gbone"){try{window.drBoneGot&&window.drBoneGot(k==="gbone",o)}catch(e){}}_col(o)')
 rep('if(dist>80&&raptorT<=0){','if(!(window.drPteroBoss&&window.drPteroBoss.on)&&!(window.drArbolBoss&&window.drArbolBoss.act)&&!(window.drGolemBoss&&window.drGolemBoss.act)&&dist>80&&raptorT<=0){')
 # 32 huesos del jefe más notorios: más grandes, flotando más alto y fáciles de recoger
 rep('o.m.scale.setScalar((window.drK||1)*(k==="fossil"?1.9:k==="x2"?1.7:1));o.z=z;','o.m.scale.setScalar((window.drK||1)*(k==="fossil"?1.9:k==="x2"?1.7:k==="bone"?1.7:k==="gbone"?1.5:1));o.z=z;')
@@ -405,6 +405,10 @@ s+='\n<script id="drColosoJS">\n'+open('/tmp/dr/build/jefes/coloso_lava.js').rea
 s+=glb('drGolemAguaGLB','/tmp/dr/build/jefes/golem_agua/golem_agua.glb')
 s+=glb('drGolemAguaMiniGLB','/tmp/dr/build/jefes/golem_agua/golem_agua_mini.glb')
 s+='\n<script id="drGolemAguaJS">\n'+open('/tmp/dr/build/jefes/golem_agua/golem_agua.js').read()+'\n</script>\n'
+# 57 (20-dic) PELEA FINAL contra el Tiranosaurio Rex (jefes/trex_final.js): tras vencer a los 5 guardianes. T-Rex gigante (modelo con mandíbula de
+#    trex.js) + crías de frente por un carril a la vez (siempre uno libre; al enfurecerse, más seguidas y de a 2), rocas del cielo; se vence con
+#    los objetos de todos los mundos (la pista los "viste": huevo de agua, arpón, roca, amonite, fuego, oro, cristal, hoja, meteorito).
+s+='\n<script id="drTrexFinalJS">\n'+open('/tmp/dr/build/jefes/trex_final.js').read()+'\n</script>\n'
 # 54 (20-dic) MUNDOS ORDENADOS POR AÑO DE HALLAZGO: 0 Hornitos (Arackar 1993), 1 Atacama (Atacamatitán 2001), 2 Toqui (Chilesaurus 2004),
 #    3 Loma Koken (Gonkoken 2013), 4 Cerro Guido (Stegouros 2018). El progreso (SV.story, SV.jefes, ranking, jefes, tarjetas) va por POSICIÓN
 #    (window.drPos); el escenario/colores/música siguen por "casilla" WIN (window.drSLOT[pos] = 3,1,2,4,4): Hornitos usa la casilla del
