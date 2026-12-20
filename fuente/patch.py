@@ -417,7 +417,7 @@ def rep2(old,new,count=1):
 rep2('const WD=[{n:"Jungla','window.drSLOT=[3,1,2,4,4];window.drPos=0;function drGo(p){p=Math.max(0,Math.min(4,p|0));window.drPos=p;setWorld(window.drSLOT[p])}window.drGo=drGo;\nconst WD=[{n:"Jungla')
 # progreso guardado: migración del orden viejo (Aysén, Atacama, Toqui, Hornitos, Magallanes) al nuevo
 rep2('catch(e){return{}}})());const save=()=>','catch(e){return{}}})());(function(){if(SV.ord===2)return;try{const J=SV.jefes||{},o=SV.story|0,map={0:1,1:1,2:2,3:0,4:3},nj={};\n if(SV.ord!==1){const g=k=>J[k]|0;if(g(3))nj[0]=g(3);if(g(0)+g(1))nj[1]=g(0)+g(1);if(g(2))nj[2]=g(2);if(g(4))nj[3]=g(4);SV.jefes=nj;SV.story=o>=5?4:o>=3?3:o>=2?2:1;if(typeof SV.worldSel==="number")SV.worldSel=Math.min(map[SV.worldSel]!=null?map[SV.worldSel]:0,SV.story-1);if(Array.isArray(SV.rank))for(const r of SV.rank)if(r&&typeof r.w==="number")r.w=map[r.w]!=null?map[r.w]:0}\n }catch(e){}SV.ord=2})();const save=()=>')
-rep2('window.drWG=WG;window.drWN=WD.map(w=>w.n);','window.drWG=WG;window.drWNs=WD.map(w=>w.n);window.drWN=["Humedal de Hornitos","Desierto de Atacama","Valle del Toqui","Loma Koken","Cerro Guido"];')
+rep2('window.drWG=WG;window.drWN=WD.map(w=>w.n);','window.drWG=WG;window.drWNs=WD.map(w=>w.n);window.drWN=["Humedal de Hornitos","Quebrada del Tolar","Valle del Toqui","Loma Koken","Cerro Guido"];')
 # arranque y entradas por posición
 rep2('setWorld(0);const CAMS=','drGo(0);const CAMS=')
 rep2('setWorld(Math.max(0,Math.min(WD.length-1,Number(world)||0)));','drGo(Number(world)||0);')
@@ -437,5 +437,29 @@ rep2('if(s>=WG[WIN]&&WIN===SV.story-1&&SV.story<5&&(SV.jefes&&SV.jefes[WIN]>0)){
 rep2('SV.rank.push({s,w:WIN,','SV.rank.push({s,w:window.drPos,')
 rep2('worlds:()=>WD.map((w,i)=>({i,n:w.n,ok:i<(SV.story||1)})),','worlds:()=>window.drWN.map((n,i)=>({i,n,ok:i<(SV.story||1)})),')
 rep2('" pts en Mundo "+i+"','" pts en "+(WN[i-1]||"el mundo anterior")+"')
+# 55 (20-dic) atacantes por mundo: el T-Rex que venía de frente (pool "raptor") ya no sale NUNCA (el usuario lo pidió quitar);
+#    meteoritos + pterodáctilo que tira cosas del cielo SOLO en Atacama (casilla WIN 1). Cada mundo conserva solo sus propios
+#    atacantes: los 3 guardianes pequeños de su jefe (coloso/ptero/arbolito/golem de agua/golem de roca).
+rep2('dist>80&&raptorT<=0){','false&&dist>80&&raptorT<=0){')
+rep2('if(dist>120&&meteorT<=0){meteorT=rnd(11,19);','if(WIN===1&&dist>120&&meteorT<=0){meteorT=rnd(11,19);')
+# 56 (20-dic) NITIDEZ Y RENDIMIENTO
+#  a) lienzo a resolución casi nativa (tope 2,0×) con la escena igual que antes a 1,5×: el último paso reconstruye 1,5×→nativo con
+#     Catmull-Rom de 5 muestras + nitidez en vez de dejar que el navegador estire el lienzo con bilineal. No sube el costo de la escena.
+#     Apagable: localStorage drNativo="0".
+rep2('const dr2DprCap=DRQPR[drQ0]||2;let dr2DisplayPR=Math.min(devicePixelRatio||1,dr2DprCap);window.drSetPR=v=>{dr2DisplayPR=Math.min(devicePixelRatio||1,v)};',
+ 'const dr2DprCap=DRQPR[drQ0]||2;const drNat=(()=>{try{return localStorage.getItem("drNativo")!=="0"}catch(e){return true}})();let dr2DisplayPR=Math.min(devicePixelRatio||1,drNat?2:dr2DprCap);window.drSetPR=v=>{pr=Math.min(devicePixelRatio||1,v);if(!drNat)dr2DisplayPR=pr};')
+rep2('let pr=dr2DisplayPR;window.dr2DeviceProfile=','let pr=Math.min(devicePixelRatio||1,dr2DprCap);window.dr2DeviceProfile=')
+rep2('DR2_RECON_NEW=`vec3 spatialReconstruct(vec2 uv){return texture(tDiffuse,uv).rgb;}`',
+ 'DR2_RECON_NEW=drNat?`vec3 spatialReconstruct(vec2 uv){vec2 pos=uv*uInputSize;vec2 c=floor(pos-.5)+.5;vec2 f=pos-c;vec2 w0=f*(-.5+f*(1.-.5*f));vec2 w1=1.+f*f*(-2.5+1.5*f);vec2 w2=f*(.5+f*(2.-1.5*f));vec2 w3=f*f*(-.5+.5*f);vec2 w12=w1+w2;vec2 t12=(c+w2/w12)*uTexel;vec2 t0=(c-1.)*uTexel;vec2 t3=(c+2.)*uTexel;vec3 r=texture(tDiffuse,vec2(t12.x,t0.y)).rgb*(w12.x*w0.y)+texture(tDiffuse,vec2(t0.x,t12.y)).rgb*(w0.x*w12.y)+texture(tDiffuse,t12).rgb*(w12.x*w12.y)+texture(tDiffuse,vec2(t3.x,t12.y)).rgb*(w3.x*w12.y)+texture(tDiffuse,vec2(t12.x,t3.y)).rgb*(w12.x*w3.y);float ws=w12.x*w0.y+w0.x*w12.y+w12.x*w12.y+w3.x*w12.y+w12.x*w3.y;return r/ws;}`:`vec3 spatialReconstruct(vec2 uv){return texture(tDiffuse,uv).rgb;}`')
+#  b) anisotropía 16 (la regla del proyecto; estaba en 8): suelo y paredes inclinados nítidos a distancia, casi sin costo
+rep2('maxA=Math.min(8,R.capabilities.getMaxAnisotropy())','maxA=Math.min(16,R.capabilities.getMaxAnisotropy())')
+_n=s.count('Math.min(8,(window.drR&&window.drR.capabilities.getMaxAnisotropy())||1)');assert _n==5,_n
+s=s.replace('Math.min(8,(window.drR&&window.drR.capabilities.getMaxAnisotropy())||1)','Math.min(16,(window.drR&&window.drR.capabilities.getMaxAnisotropy())||1)')
+#  c) TIRONES: Uint8Array.from(atob(x),callback) tardaba 220-290 ms por cada GLB grande (jefes, T-Rex, mundos) y congelaba el juego
+#     al cargarlos; un bucle simple lo hace en 15-27 ms (medido, mismo equipo). Todas las decodificaciones pasan por drB64.
+import re as _re3
+_pat=_re3.compile(r'Uint8Array\.from\(atob\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\),\s*(?:c=>c\.charCodeAt\(0\)|function\(c\)\{return c\.charCodeAt\(0\)\})\)')
+s,_nb=_pat.subn(lambda m:'(window.drB64?window.drB64('+m.group(1)+'):Uint8Array.from(atob('+m.group(1)+'),c=>c.charCodeAt(0)))',s)
+print('decodificaciones base64 aceleradas:',_nb);assert _nb>=15,_nb
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))

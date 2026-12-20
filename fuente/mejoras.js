@@ -7,7 +7,7 @@ const EC=()=>(window.DR_CFG&&window.DR_CFG.economia)||{};
 const fmt=n=>(+n||0).toLocaleString("es-CL");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const save=()=>{try{window.drSave&&window.drSave()}catch(e){}};
-const WN=i=>{const a=window.drWN||["Bosque de Aysén","Desierto de Atacama","Valle del Toqui","Humedal de Hornitos","Llanura de Magallanes"];return String(a[i]||("Mundo "+(i+1))).replace(/\s*·\s*Mundo\s*\d+/,"")};
+const WN=i=>{const a=window.drWN||["Bosque de Aysén","Quebrada del Tolar","Valle del Toqui","Humedal de Hornitos","Llanura de Magallanes"];return String(a[i]||("Mundo "+(i+1))).replace(/\s*·\s*Mundo\s*\d+/,"")};
 const DIFN={easy:"Fácil",medium:"Medio",hard:"Difícil",extreme:"Extremo"};
 
 /* ---------- avisos ---------- */

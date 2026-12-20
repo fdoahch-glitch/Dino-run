@@ -951,7 +951,7 @@ SK.push({name:"pausa",z:16,no3d:1,host:()=>$("pz"),on:()=>{const e=$("pz");retur
 
 /* MUNDOS: la lámina pintada de mundos (con sus candados) dentro del marco, con logo y letrero */
 /* 20-dic: mundos por AÑO DE HALLAZGO del fósil. Cada tarjeta lleva el dinosaurio y el lugar (no "Mundo N"). La imagen de la tarjeta sale de la casilla del escenario (drSLOT). */
-const WORLDS2=[["ARACKAR · 1993","Humedal de Hornitos","Jefe: Coloso de Lava."],["ATACAMATITÁN · 2001","Desierto de Atacama","Jefe: Pterodáctilo de Fuego."],["CHILESAURUS · 2004","Valle del Toqui","Jefe: Árbol Guardián."],["GONKOKEN · 2013","Loma Koken","Jefe: Golem de Agua."],["STEGOUROS · 2018","Cerro Guido","Jefe: Guardián de Roca."]];
+const WORLDS2=[["ARACKAR · 1993","Humedal de Hornitos","¿Qué guarda este lugar?"],["ATACAMATITÁN · 2001","Quebrada del Tolar","¿Qué guarda este lugar?"],["CHILESAURUS · 2004","Valle del Toqui","¿Qué guarda este lugar?"],["GONKOKEN · 2013","Loma Koken","¿Qué guarda este lugar?"],["STEGOUROS · 2018","Cerro Guido","¿Qué guarda este lugar?"]];
 SK.push({name:"mundos",z:30,host:()=>$("drLevelScreen"),on:()=>{const e=$("drLevelScreen");return!!e&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0},
  build(k){const H=$("drLevelScreen");const{fg}=skinBase(H,"mundos");H.classList.add("uiWinN");
   const c=kCol(fg);c.append(kHdr(()=>{const b=$("drLevelBack");if(b)b.click()}),kPlq("Elige tu mundo"));
@@ -961,8 +961,7 @@ SK.push({name:"mundos",z:30,host:()=>$("drLevelScreen"),on:()=>{const e=$("drLev
      Los módulos drM2..drM6 están siempre activos y cada uno se enciende solo en su mundo (WIN). */
   const SL=window.drSLOT||[0,1,2,3,4];if(!k.items.length){[0,1,2,3,4].forEach(i=>{const q=qs[SL[i]];if(!q)return;const r=[parseFloat(q.style.left),parseFloat(q.style.top),parseFloat(q.style.width),parseFloat(q.style.height)],w=WORLDS2[i]||["MUNDO "+(i+1),"",""];
     const b=btn("kWd2 w"+(i+1),'<span class="wIc"></span><span class="wTx"><span class="wN">'+w[0]+'</span><span class="wT">'+w[1]+'</span><span class="wD">'+w[2]+'</span></span><span class="wGo"><svg viewBox="0 0 48 48"><path d="M12 6l30 18-30 18z" fill="#fff" stroke="#6b2a00" stroke-width="3" stroke-linejoin="round"/></svg></span>',()=>{const t=st.querySelector('.wHot[data-world="'+i+'"]')||st.querySelectorAll(".wQ")[i];if(t)t.click()},w[1]+" ("+w[0]+")");
-    const cr=crop(im.src,[r[0]+r[2]*.047,r[1]+r[3]*.1,r[2]*.225,r[3]*.79],"kCr");b.querySelector(".wIc").appendChild(cr);k.L.appendChild(b);k.items.push(cr)})}
-  k.items.forEach(x=>setCrop(x,im.src))}});
+    const ic=document.createElement("img");ic.src=urU("wd"+i);ic.alt="";ic.draggable=false;ic.style.cssText="width:100%;height:100%;object-fit:cover;display:block";b.querySelector(".wIc").appendChild(ic);k.L.appendChild(b);k.items.push(ic)})}}});
 
 /* ---------- ventana: coloca el panel original dentro del hueco responsivo ---------- */
 function fitWin(k){const H=k.host(),st=Q(H,k.stSel||".aStage"),w=k.winEl;if(!st||!w)return;const[x,y,ww,hh]=k.win.rect;

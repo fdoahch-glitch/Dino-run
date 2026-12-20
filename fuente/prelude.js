@@ -17,3 +17,6 @@
   setTimeout(()=>{try{const b=atob(url.slice(url.indexOf(";base64,")+8)),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);L.parse(u.buffer,"",ok,er)}catch(e){if(er)er(e);else console.warn(e)}},0);return}
   return o.apply(this,arguments)};K.prototype._drData=1}catch(e){}}
  try{Object.defineProperty(window,"GLTFLoaderLocal",{configurable:true,enumerable:true,get(){return C},set(v){C=v;fix(v)}})}catch(e){}})();
+
+/* decodificación base64 → bytes rápida (el Uint8Array.from con función tarda 10× más en GLB grandes) */
+window.drB64=function(s){var b=atob(s),n=b.length,u=new Uint8Array(n);for(var i=0;i<n;i++)u[i]=b.charCodeAt(i);return u};
