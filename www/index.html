@@ -2675,6 +2675,9 @@ const iv=setInterval(()=>{if(!window.drBossAPI||!window.drReviveReset||!window.d
  /* precarga (sin tirón al aparecer): solo cuando se corre Cerro Guido / Magallanes */
  const pre=setInterval(()=>{const G=window.drGet&&window.drGet();if(!G||!window.GLTFLoaderLocal||G.WIN!==4||G.state!=="play")return;clearInterval(pre);
   mats(G.T);for(const k of["small","giant"])load(G.T,k).then(m=>{if(m!==M||!F.on)m.g.visible=false;if(!m.g.parent)G.sc.add(m.g);}).catch(()=>{})},1500)},400);
+})();
+</script>
+
 <script src="js/drColosoGLB.js"></script>
 <script src="js/drColosoMiniGLB.js"></script>
 <script id="drColosoJS">
@@ -2697,33 +2700,6 @@ const LANES=[2.4,0,-2.4],ZC=23,ZM=17; /* distancia a la que pelea el Coloso gran
 const C={on:false,mundo:MUNDO};window.drColoso=C;
 let M=null,U=null,pend=false,state="off",stT=0,t=0,hp=0,max=0,cfg=CFG.easy,ronda=0,atkT=0,egT=0,gT=0,hit=0,enojo=false,last=0,raf=0,d0=null,nAtk=0,forzar=false;
 let bombs=[],craters=[],warns=[],shots=[],fx=[],bar=null,fillEl=null,lava=1,lavaTo=1;
-<script src="js/drGolemAguaGLB.js"></script>
-<script src="js/drGolemAguaMiniGLB.js"></script>
-<script id="drGolemAguaJS">
-/* ===== JEFE DE LOMA KOKEN · "Golem de Agua" (gigante de marea del estuario, tiene prisionero a Gonkoken) =====
-   Modelo: frost-giant-light.glb que subió el usuario (400 mil triángulos, sin huesos). En Blender se volvió de agua: textura
-   azul mar/espuma, mazo de agua translúcido con un amonite adentro, amonites y conchas incrustados (fauna real de la Formación
-   Dorotea), gotas y un remolino en el mazo. Aligerado a ~58 mil triángulos, 20 huesos y 7 animaciones (fuente/jefes/golem_agua/blender/).
-   Clips: Quieto, Avanzar, Golpear (golpe al suelo a 0,7 s), Lanzar (suelta a 0,5 s), Golpe, Furia, Caer.
-   Pelea (solo Alan, siempre queda un carril libre):
-     1) 3 RONDAS: en cada una sale del estuario un GOLEM DE AGUA PEQUEÑO (mismo modelo, ~25 mil triángulos, más claro, ojos
-        grandes y cabeza grande: golem_agua_mini.glb). Lanza rocas de agua chicas que revientan en un chorro.
-     2) Luego sale el Golem grande: golpea el suelo con el mazo y manda una OLA por un carril (no se salta: cambia de carril),
-        lanza ROCAS DE AGUA que caen con aviso y revientan en un CHORRO, y AMONITES que ruedan por el carril (esos sí se saltan).
-     3) En la pista salen ARPONES DE HUESO TALLADO: al recogerlos Alan los lanza solo. Si tienes la pieza "Hueso de Dinosaurio
-        Tallado" (z9, piezas especiales) cada arpón hace el doble de daño. A media vida se enfurece: más rápido y dos olas.
-     4) Sin vida se desarma en agua y vuelve al estuario: premio del jefe y Gonkoken queda libre.
-   Pruebas: drGolemAgua.prueba(), drGolemAgua.saltarRondas(), drGolemAgua.estado(), drGolemAgua.golpe(n), drGolemAgua.ola(l),
-   drGolemAgua.roca(l), drGolemAgua.amonite(l), drGolemAgua.ver(clip). */
-(function(){
-const MUNDO=4; /* índice WIN de Loma Koken / Magallanes en el juego (si se reordenan los mundos, cambiar aquí) */
-const CFG={easy:{hp:10,gap:2.9,arp:1.9,mhp:3,mgap:3.2},medium:{hp:14,gap:2.5,arp:2.1,mhp:4,mgap:2.8},hard:{hp:18,gap:2.1,arp:2.3,mhp:5,mgap:2.4},extreme:{hp:24,gap:1.7,arp:2.5,mhp:6,mgap:2}};
-const dif=()=>{try{return localStorage.getItem("dr2Difficulty")||"easy"}catch(e){return"easy"}};
-const tieneHueso=()=>{try{const s=window.drSV;return!!(s&&s.shopOwn&&s.shopOwn.indexOf("z9")>=0)}catch(e){return false}};
-const LANES=[2.4,0,-2.4],ZC=24,ZM=16,EST_X=19; /* distancia del grande / de los pequeños; x del estuario (drM6 rcx ≈ 20,5) */
-const C={on:false,mundo:MUNDO};window.drGolemAgua=C;
-let M=null,U=null,pend=false,state="off",stT=0,t=0,hp=0,max=0,cfg=CFG.easy,ronda=0,atkT=0,arT=0,gT=0,hit=0,enojo=false,last=0,raf=0,d0=null,nAtk=0;
-let rocas=[],chorros=[],olas=[],amos=[],warns=[],shots=[],fx=[],bar=null,fillEl=null,brillo=1;
 const b64=id=>{const el=document.getElementById(id);if(!el)return null;return Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0)).buffer};
 function parse(id){const GL=window.GLTFLoaderLocal,bin=b64(id);if(!GL||!bin)return Promise.reject("sin "+id);return new Promise((r,j)=>{try{new GL().parse(bin,"",r,j)}catch(e){j(e)}})}
 function grad(stops,size){const cv=document.createElement("canvas");cv.width=cv.height=size||64;const c=cv.getContext("2d"),h=cv.width/2,g=c.createRadialGradient(h,h,0,h,h,h);for(const[p,col]of stops)g.addColorStop(p,col);c.fillStyle=g;c.fillRect(0,0,cv.width,cv.width);return cv}
@@ -2731,10 +2707,6 @@ function grad(stops,size){const cv=document.createElement("canvas");cv.width=cv.
 /* un actor = un Coloso con su mezclador de animaciones (h = alto en la pista) */
 function actor(T,gl,h,mini){
   const m=gl.scene,mats=[];m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;if(o.material){o.material.side=T.DoubleSide;mats.push(o.material)}}});m.updateMatrixWorld(true);
-function actor(T,gl,h,mini){
-  const m=gl.scene,mats=[],agua=[];m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;const mt=o.material;if(mt){mt.side=T.DoubleSide;mats.push(mt);if(!/Concha/.test(mt.name)&&mt.vertexColors){mt.vertexColors=false;mt.needsUpdate=true} /* el color por vértice es solo de las conchas */
-    
-    if(/Agua/.test(mt.name)){mt.transparent=true;mt.depthWrite=false;agua.push(mt);o.renderOrder=2}}}});m.updateMatrixWorld(true);
   const bx=new T.Box3().setFromObject(m),sz=bx.getSize(new T.Vector3()),ctr=bx.getCenter(new T.Vector3());
   const g=new T.Group,piv=new T.Group;piv.add(m);m.position.set(-ctr.x,-bx.min.y,-ctr.z);g.add(piv);g.visible=false;
   piv.scale.setScalar(h/Math.max(sz.y,.01));piv.rotation.y=Math.PI; /* mira hacia Alan */
@@ -2796,6 +2768,138 @@ function mojar(o,oro){if(!o||!M)return;const m=o.m,u=m.userData;if(u.clAgua)retu
 function secar(){try{const G=window.drGet();for(const k of["bone","gbone"])for(const o of(G.pools[k]||[])){const m=o.m,u=m.userData;if(!u.clAgua)continue;u.clAgua=false;
  if(u.clG){m.geometry=u.clG;m.material=u.clM;u.clG=u.clM=null}else{const e=m.getObjectByName("clHuevo");if(e)m.remove(e);(u.clVis||[]).forEach((v,i)=>{if(m.children[i])m.children[i].visible=v})}o.on=false;m.visible=false}}catch(e){}}
 function huevoMesh(T,oro){const g=new T.Group,e=new T.Mesh(M.eG,oro?M.eMG:M.eM),s=new T.Sprite(new T.SpriteMaterial({map:M.gotT,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));s.scale.setScalar(1.3);g.add(e,s);if(oro)g.scale.setScalar(1.5);return g}
+/* ---------- empezar / terminar ---------- */
+C.start=function(sinRondas){if(C.on||pend)return;const G=window.drGet&&window.drGet();if(!G)return;cfg=CFG[dif()]||CFG.easy;t=0;stT=0;hit=0;enojo=false;ronda=sinRondas?4:1;nAtk=0;d0=null;pend=true;mkBar();
+ const B=window.drPteroBoss;if(B)B.on=true; /* el resto del juego sabe que hay jefe (sin meteoritos ni T-Rex de frente) */
+ load(G.T).then(m=>{pend=false;for(const X of[m.big,m.mini]){if(!X.g.parent)G.sc.add(X.g);quieto(X)}C.on=true;bar.style.display="block";
+  if(sinRondas)entra(G);else{entraMini(G);toast("🌋 ¡Los guardianes del volcán de Hornitos! Apaga a los 3 Colosos pequeños con 💧 huevos de agua",3.4)}
+  last=performance.now();if(!raf)raf=requestAnimationFrame(loop)}).catch(e=>{pend=false;if(B)B.on=false;console.warn("coloso",e)})};
+function entraMini(G){U=M.mini;state="min";stT=0;hp=max=cfg.mhp;lava=lavaTo=1;nAtk=0;bar.classList.add("rd");const g=U.g;g.visible=true;g.position.set((ronda-2)*-1.6,0,80);g.rotation.set(0,0,0);setLava(1);play("Avanzar");
+ setBar("🌋 Coloso pequeño "+ronda+" de 3 · <span class=\"h\">recoge 💧 huevos de agua</span>",1)}
+function entra(G){U=M.big;state="in";stT=0;hp=max=cfg.hp;lava=lavaTo=1;nAtk=0;bar.classList.remove("rd");const g=U.g;g.visible=true;g.position.set(0,0,95);g.rotation.set(0,0,0);setLava(1);play("Avanzar");
+ setBar("🌋 Coloso de Lava · guardián de Hornitos · <span class=\"h\">recoge 💧 huevos de agua</span>",1);
+ toast("🌋 ¡Llega el COLOSO DE LAVA! Tiene prisionero a Arackar. Recoge 💧 huevos de agua para apagar su lava",3.4)}
+C.stop=function(){const was=C.on||pend;C.on=false;pend=false;state="off";U=null;if(M){quieto(M.big);quieto(M.mini)}
+ for(const s of shots)if(s.m.parent)s.m.parent.remove(s.m);shots=[];for(const a of[bombs,craters,warns])for(const x of a){x.on=false;x.m.visible=false}for(const f of fx){f.on=false;f.s.visible=false}
+ secar();if(bar)bar.style.display="none";if(was&&window.drPteroBoss)window.drPteroBoss.on=false};
+/* ---------- bucle ---------- */
+function loop(now){raf=0;if(!C.on)return;raf=requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;const G=window.drGet&&window.drGet(),A=window.drBossAPI;if(!G||!A||!M)return;
+ if(G.state!=="play"&&G.state!=="ready"){C.stop();return}
+ if(G.paused){d0=A.dist();return}
+ const d=A.dist();let ds=d0==null?0:d-d0;d0=d;if(!(ds>=0&&ds<8))ds=0;
+ if(U){U.mix.update(dt);if(U.mini){if(U.cabeza)U.cabeza.scale.setScalar(1.45);for(const p of U.punos)p.scale.setScalar(.8)}} /* pequeños: cabeza grande y puños chicos */
+ step(dt,ds,G,A)}
+const pelea=()=>state==="fight"||state==="mfight";
+function huevos(dt,A){egT-=dt;if(egT<=0){egT=cfg.egg;mojar(A.put2("bone",Math.floor(Math.random()*3),70,.9),false)}
+ gT-=dt;if(gT<=0){gT=11+Math.random()*4;mojar(A.put2("gbone",Math.floor(Math.random()*3),70,1),true)}}
+function lanza(G,n,tz0,sz,T){const g=U.g;for(let i=0;i<n;i++){const p=new G.T.Vector3();if(U.mano)U.mano.getWorldPosition(p);else p.set(g.position.x,U.h*.5,g.position.z);const tz=tz0+Math.random()*5,l=carril(tz,i===0);if(l>=0)bomba(G,p,l,tz,T,sz)}}
+function step(dt,ds,G,A){t+=dt;stT+=dt;if(!U)return;const g=U.g;
+ if(U.cur&&U.cur!==U.A.Respirar&&U.cur!==U.A.Avanzar&&U.cur!==U.A.Derrumbe&&!U.cur.isRunning())idle();
+ if(pelea()){lava+=(lavaTo-lava)*Math.min(1,dt*3);setLava(lava*(1+.12*Math.sin(t*5.3)+.06*Math.sin(t*13)))}
+ /* --- colosos pequeños (3 rondas) --- */
+ if(state==="min"){const k=Math.min(1,stT/2.6),e=1-(1-k)*(1-k);g.position.z=80-(80-ZM)*e;if(k>=1){state="mfight";stT=0;atkT=1.6;egT=.5;gT=99;play("Furia",.25)}}
+ else if(state==="mfight"){g.position.x=(ronda-2)*-1.6*Math.cos(t*.5)+Math.sin(t*.9)*1.1;g.position.z=ZM+Math.sin(t*.7)*.8;
+  atkT-=dt;if(atkT<=0){atkT=cfg.mgap;play("Lanzar",.12);setTimeout(()=>{if(C.on&&state==="mfight")lanza(G,1,10,.55,.8)},530)}
+  huevos(dt,A);
+  if(stT>45){state="flee";stT=0;try{window.drBossFail&&window.drBossFail()}catch(e){}toast("El Coloso pequeño volvió al volcán. ¡Vuelve a intentarlo!",2.6);g.rotation.y=Math.PI;play("Avanzar")}}
+ else if(state==="mdead"){lava=Math.max(0,lava-dt*.9);setLava(lava);if(stT<1.6&&Math.random()<dt*10)chispa(G,{x:g.position.x,y:1+Math.random()*2,z:g.position.z-.5},"vapor",1);
+  if(stT>2)g.position.y-=dt*(1+stT);
+  if(stT>3.2){quieto(U);if(ronda<3){state="pausa";stT=0}else{state="espera";stT=0;toast("🌋 ¡Apagaste a los 3 Colosos pequeños! El suelo tiembla...",2.8)}}}
+ else if(state==="pausa"){if(stT>5){ronda++;entraMini(G)}}
+ else if(state==="espera"){if(stT>3.2)entra(G)}
+ /* --- Coloso grande --- */
+ else if(state==="in"){const k=Math.min(1,stT/3.4),e=1-(1-k)*(1-k);g.position.set(0,0,95-(95-ZC)*e);if(k>=1){state="fight";stT=0;atkT=2.2;egT=.6;gT=8;play("Furia",.25)}}
+ else if(state==="fight"){
+  g.position.set(Math.sin(t*.45)*1.3,0,ZC+Math.sin(t*.6)*1.2);g.rotation.y=-Math.sin(t*.45)*.06;
+  atkT-=dt;if(atkT<=0){atkT=cfg.gap*(enojo?.72:1);nAtk++;
+   if(nAtk%3===0){play("Pisoton",.15);setTimeout(()=>{if(!C.on||state!=="fight")return;const n=enojo?2:1;for(let i=0;i<n;i++){const l=carril(ZC-3,i===0);if(l>=0)crater(G,l,ZC-3,9,1.7)}for(let i=0;i<4;i++)chispa(G,{x:g.position.x,y:.6,z:ZC-2},"lava",1)},500)}
+   else{play("Lanzar",.12);setTimeout(()=>{if(C.on&&state==="fight")lanza(G,enojo&&Math.random()<.6?2:1,13,1,.95)},530)}}
+  huevos(dt,A);
+  if(stT>100){state="flee";stT=0;try{window.drBossFail&&window.drBossFail()}catch(e){}toast("El Coloso de Lava volvió a su volcán. ¡Vuelve a intentarlo!",2.6);g.rotation.y=Math.PI;play("Avanzar")}}
+ else if(state==="dead"){lava=Math.max(0,lava-dt*.7);setLava(lava);if(stT<2&&Math.random()<dt*14)chispa(G,{x:g.position.x,y:2+Math.random()*3,z:g.position.z-1},"vapor",1);
+  if(stT>2.4)g.position.y-=dt*(1.5+stT);if(stT>4.2){C.stop()}}
+ else if(state==="flee"){g.position.z+=dt*(ds/Math.max(dt,1e-3)+9);if(stT>3)C.stop()}
+ if(hit>0){hit-=dt;g.position.x+=Math.sin(hit*50)*.08}
+ /* huevos lanzados */
+ for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.t+=dt/.6;const k=Math.min(1,s.t),tp=g.position,hy=U.h*.62;s.m.position.set(s.x0+(tp.x-s.x0)*k,s.y0+(tp.y+hy-s.y0)*k+Math.sin(k*Math.PI)*2.6,s.z0+(tp.z-1.2-s.z0)*k);s.m.rotation.z+=dt*9;
+  if(k>=1){if(s.m.parent)s.m.parent.remove(s.m);shots.splice(i,1);if(pelea()){hp-=s.d;hit=.4;lavaTo=.15+.85*Math.max(0,hp)/max;setBar(null,hp/max);play("Golpe",.08);
+   const p={x:tp.x,y:tp.y+hy,z:tp.z-1.5};chispa(G,p,"gota",8);chispa(G,p,"vapor",s.d>1?7:4);
+   if(state==="fight"&&!enojo&&hp<=max/2){enojo=true;setTimeout(()=>C.on&&state==="fight"&&play("Furia",.15),650);toast("🌋 ¡El Coloso se enfurece! Lanza más rápido y abre dos cráteres",3)}
+   if(hp<=0)(state==="mfight"?apagaMini:win)(G)}}}
+ /* bombas volcánicas */
+ for(const b of bombs){if(!b.on)continue;b.tz-=ds;b.k+=dt/b.T;const k=Math.min(1,b.k),m=b.m,tx=LANES[b.l];
+  m.position.set(b.x0+(tx-b.x0)*k,b.y0+(0.4-b.y0)*k+Math.sin(k*Math.PI)*(b.y0>20?4:5),b.z0+(b.tz-b.z0)*k);m.userData.r.rotation.x+=dt*5;m.userData.r.rotation.y+=dt*3;m.userData.s.material.opacity=.7+.3*Math.sin(t*27+b.tz);
+  if(b.w){b.w.m.position.set(tx,.2,b.tz);const s=(.5+.6*k)*b.sz;b.w.m.scale.set(s,1,s);b.w.m.material.opacity=.45+.4*Math.abs(Math.sin(t*9))}
+  if(k>=1){b.on=false;m.visible=false;if(b.w){b.w.on=false;b.w.m.visible=false;b.w=null}crater(G,b.l,b.tz,0,1,b.sz);chispa(G,{x:tx,y:.8,z:b.tz},"lava",5)}}
+ /* cráteres de lava (Alan no los puede saltar: hay que cambiar de carril) */
+ for(const c of craters){if(!c.on)continue;c.t+=dt;c.z-=ds+c.v*dt;const gr=Math.min(1,.2+c.t*4)*c.sz;c.m.scale.set(gr,1,gr*c.lg);c.m.position.set(LANES[c.l],.16,c.z);
+  if(!c.hit&&Math.abs(c.z)<.9*c.lg*c.sz&&A.lane()===c.l){c.hit=true;try{A.hurt(null)}catch(e){}}
+  if(c.z<-9){c.on=false;c.m.visible=false}}
+ for(const f of fx){if(!f.on)continue;f.t+=dt;const k=f.t/f.life;if(k>=1){f.on=false;f.s.visible=false;continue}
+  f.s.position.x+=f.v.x*dt;f.s.position.y+=f.v.y*dt;f.s.position.z+=f.v.z*dt-ds;if(f.tipo==="gota")f.v.y-=18*dt;
+  f.s.scale.setScalar(f.s0*(f.tipo==="vapor"?1+k*1.6:1-k*.5));f.s.material.opacity=(f.tipo==="vapor"?.75:1)*(1-k)}
+}
+function limpiaAtaques(){for(const b of bombs){b.on=false;b.m.visible=false}for(const w of warns){w.on=false;w.m.visible=false}secar()}
+function apagaMini(G){state="mdead";stT=0;limpiaAtaques();U.mix.stopAllAction();U.cur=null;play("Derrumbe",.1);setBar("🌋 Coloso pequeño "+ronda+" de 3 · <span class=\"h\">¡Apagado!</span>",0);
+ toast(ronda<3?"💧 ¡Apagaste al Coloso pequeño "+ronda+"! Sigue corriendo: faltan "+(3-ronda):"💧 ¡Apagaste al tercer Coloso pequeño!",2.6)}
+function win(G){state="dead";stT=0;limpiaAtaques();U.mix.stopAllAction();U.cur=null;play("Derrumbe",.1);setBar("🌋 Coloso de Lava · <span class=\"h\">¡Apagado!</span>",0);
+ try{localStorage.setItem("drColosoWins",String((+(localStorage.getItem("drColosoWins")||0))+1))}catch(e){}
+ try{window.drBossEsc&&window.drBossEsc()}catch(e){}setTimeout(()=>toast("💧 ¡Apagaste al Coloso de Lava! Arackar queda libre",3),2700)}
+/* ---------- pruebas ---------- */
+C.prueba=()=>{C.stop();C.start()};
+C.saltarRondas=()=>{if(!C.on)return C.start(true);if(["min","mfight","mdead","pausa","espera"].includes(state)){limpiaAtaques();quieto(M.mini);entra(window.drGet())}};
+C.estado=()=>({on:C.on,state,ronda,hp,max,enojo,lava:Math.round(lava*100)/100,crateres:craters.filter(c=>c.on).length,bombas:bombs.filter(b=>b.on).length});
+C.crater=(l,z)=>{const G=window.drGet();if(M&&G)crater(G,l==null?1:l,z||14,0,1)};
+C.golpe=n=>{for(let i=0;i<(n||1);i++)window.drBoneGot&&window.drBoneGot(false)};
+/* ---------- enganches: huevos recogidos, parar y precarga ---------- */
+const iv=setInterval(()=>{const B=window.drPteroBoss;if(!B||!window.drBoneGot)return;clearInterval(iv);
+ const bone0=window.drBoneGot,sp0=B.stop;
+ window.drBoneGot=function(strong){if(!C.on)return bone0.apply(this,arguments);if(!pelea())return;const G=window.drGet(),A=window.drBossAPI;if(!G||!A||!M)return;
+  const m=huevoMesh(G.T,strong);m.position.set(A.px(),1.4,0);G.sc.add(m);shots.push({m,t:0,x0:A.px(),y0:1.4,z0:0,d:strong?3:1})};
+ B.stop=function(){if(C.on||pend){C.stop();return}return sp0.apply(this,arguments)};
+ const pre=setInterval(()=>{const G=window.drGet&&window.drGet();if(!G||!window.GLTFLoaderLocal||G.WIN!==MUNDO)return;clearInterval(pre);load(G.T).then(m=>{m.g.visible=false;if(!m.g.parent)G.sc.add(m.g)}).catch(()=>{})},2000)},400);
+})();
+</script>
+
+<script src="js/drGolemAguaGLB.js"></script>
+<script src="js/drGolemAguaMiniGLB.js"></script>
+<script id="drGolemAguaJS">
+/* ===== JEFE DE LOMA KOKEN · "Golem de Agua" (gigante de marea del estuario, tiene prisionero a Gonkoken) =====
+   Modelo: frost-giant-light.glb que subió el usuario (400 mil triángulos, sin huesos). En Blender se volvió de agua: textura
+   azul mar/espuma, mazo de agua translúcido con un amonite adentro, amonites y conchas incrustados (fauna real de la Formación
+   Dorotea), gotas y un remolino en el mazo. Aligerado a ~58 mil triángulos, 20 huesos y 7 animaciones (fuente/jefes/golem_agua/blender/).
+   Clips: Quieto, Avanzar, Golpear (golpe al suelo a 0,7 s), Lanzar (suelta a 0,5 s), Golpe, Furia, Caer.
+   Pelea (solo Alan, siempre queda un carril libre):
+     1) 3 RONDAS: en cada una sale del estuario un GOLEM DE AGUA PEQUEÑO (mismo modelo, ~25 mil triángulos, más claro, ojos
+        grandes y cabeza grande: golem_agua_mini.glb). Lanza rocas de agua chicas que revientan en un chorro.
+     2) Luego sale el Golem grande: golpea el suelo con el mazo y manda una OLA por un carril (no se salta: cambia de carril),
+        lanza ROCAS DE AGUA que caen con aviso y revientan en un CHORRO, y AMONITES que ruedan por el carril (esos sí se saltan).
+     3) En la pista salen ARPONES DE HUESO TALLADO: al recogerlos Alan los lanza solo. Si tienes la pieza "Hueso de Dinosaurio
+        Tallado" (z9, piezas especiales) cada arpón hace el doble de daño. A media vida se enfurece: más rápido y dos olas.
+     4) Sin vida se desarma en agua y vuelve al estuario: premio del jefe y Gonkoken queda libre.
+   Pruebas: drGolemAgua.prueba(), drGolemAgua.saltarRondas(), drGolemAgua.estado(), drGolemAgua.golpe(n), drGolemAgua.ola(l),
+   drGolemAgua.roca(l), drGolemAgua.amonite(l), drGolemAgua.ver(clip). */
+(function(){
+const MUNDO=4; /* índice WIN de Loma Koken / Magallanes en el juego (si se reordenan los mundos, cambiar aquí) */
+const CFG={easy:{hp:10,gap:2.9,arp:1.9,mhp:3,mgap:3.2},medium:{hp:14,gap:2.5,arp:2.1,mhp:4,mgap:2.8},hard:{hp:18,gap:2.1,arp:2.3,mhp:5,mgap:2.4},extreme:{hp:24,gap:1.7,arp:2.5,mhp:6,mgap:2}};
+const dif=()=>{try{return localStorage.getItem("dr2Difficulty")||"easy"}catch(e){return"easy"}};
+const tieneHueso=()=>{try{const s=window.drSV;return!!(s&&s.shopOwn&&s.shopOwn.indexOf("z9")>=0)}catch(e){return false}};
+const LANES=[2.4,0,-2.4],ZC=24,ZM=16,EST_X=19; /* distancia del grande / de los pequeños; x del estuario (drM6 rcx ≈ 20,5) */
+const C={on:false,mundo:MUNDO};window.drGolemAgua=C;
+let M=null,U=null,pend=false,state="off",stT=0,t=0,hp=0,max=0,cfg=CFG.easy,ronda=0,atkT=0,arT=0,gT=0,hit=0,enojo=false,last=0,raf=0,d0=null,nAtk=0;
+let rocas=[],chorros=[],olas=[],amos=[],warns=[],shots=[],fx=[],bar=null,fillEl=null,brillo=1;
+const b64=id=>{const el=document.getElementById(id);if(!el)return null;return Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0)).buffer};
+function parse(id){const GL=window.GLTFLoaderLocal,bin=b64(id);if(!GL||!bin)return Promise.reject("sin "+id);return new Promise((r,j)=>{try{new GL().parse(bin,"",r,j)}catch(e){j(e)}})}
+function grad(stops,size){const cv=document.createElement("canvas");cv.width=cv.height=size||64;const c=cv.getContext("2d"),h=cv.width/2,g=c.createRadialGradient(h,h,0,h,h,h);for(const[p,col]of stops)g.addColorStop(p,col);c.fillStyle=g;c.fillRect(0,0,cv.width,cv.width);return cv}
+/* ---------- modelo, animaciones y piezas ---------- */
+function actor(T,gl,h,mini){
+  const m=gl.scene,mats=[],agua=[];m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;const mt=o.material;if(mt){mt.side=T.DoubleSide;mats.push(mt);if(!/Concha/.test(mt.name)&&mt.vertexColors){mt.vertexColors=false;mt.needsUpdate=true} /* el color por vértice es solo de las conchas */
+    
+    if(/Agua/.test(mt.name)){mt.transparent=true;mt.depthWrite=false;agua.push(mt);o.renderOrder=2}}}});m.updateMatrixWorld(true);
+  const bx=new T.Box3().setFromObject(m),sz=bx.getSize(new T.Vector3()),ctr=bx.getCenter(new T.Vector3());
+  const g=new T.Group,piv=new T.Group;piv.add(m);m.position.set(-ctr.x,-bx.min.y,-ctr.z);g.add(piv);g.visible=false;
+  piv.scale.setScalar(h/Math.max(sz.y,.01));piv.rotation.y=Math.PI; /* mira hacia Alan */
+  const mix=new T.AnimationMixer(m),A={};for(const c of gl.animations)A[c.name]=mix.clipAction(c);
   for(const k of["Golpear","Lanzar","Golpe","Furia","Caer"])if(A[k]){A[k].setLoop(T.LoopOnce,1);A[k].clampWhenFinished=k==="Caer"}
   let cabeza=null,punta=null;m.traverse(o=>{if(!o.isBone)return;if(o.name==="cabeza")cabeza=o;if(o.name==="mazo"){punta=new T.Object3D;punta.position.set(0,.97,0);o.add(punta)}});
   return{g,piv,mix,A,cabeza,punta,mats,agua,h,mini,cur:null,base:mats.map(x=>x.emissiveIntensity||1)}}
@@ -2879,16 +2983,6 @@ function arponMesh(T,oro){const g=new T.Group,e=new T.Mesh(M.arG,oro?M.arMO:M.ar
 C.start=function(sinRondas){if(C.on||pend)return;const G=window.drGet&&window.drGet();if(!G)return;cfg=CFG[dif()]||CFG.easy;t=0;stT=0;hit=0;enojo=false;ronda=sinRondas?4:1;nAtk=0;d0=null;pend=true;mkBar();
  const B=window.drPteroBoss;if(B)B.on=true; /* el resto del juego sabe que hay jefe (sin meteoritos ni T-Rex de frente) */
  load(G.T).then(m=>{pend=false;for(const X of[m.big,m.mini]){if(!X.g.parent)G.sc.add(X.g);quieto(X)}C.on=true;bar.style.display="block";
-  if(sinRondas)entra(G);else{entraMini(G);toast("🌋 ¡Los guardianes del volcán de Hornitos! Apaga a los 3 Colosos pequeños con 💧 huevos de agua",3.4)}
-  last=performance.now();if(!raf)raf=requestAnimationFrame(loop)}).catch(e=>{pend=false;if(B)B.on=false;console.warn("coloso",e)})};
-function entraMini(G){U=M.mini;state="min";stT=0;hp=max=cfg.mhp;lava=lavaTo=1;nAtk=0;bar.classList.add("rd");const g=U.g;g.visible=true;g.position.set((ronda-2)*-1.6,0,80);g.rotation.set(0,0,0);setLava(1);play("Avanzar");
- setBar("🌋 Coloso pequeño "+ronda+" de 3 · <span class=\"h\">recoge 💧 huevos de agua</span>",1)}
-function entra(G){U=M.big;state="in";stT=0;hp=max=cfg.hp;lava=lavaTo=1;nAtk=0;bar.classList.remove("rd");const g=U.g;g.visible=true;g.position.set(0,0,95);g.rotation.set(0,0,0);setLava(1);play("Avanzar");
- setBar("🌋 Coloso de Lava · guardián de Hornitos · <span class=\"h\">recoge 💧 huevos de agua</span>",1);
- toast("🌋 ¡Llega el COLOSO DE LAVA! Tiene prisionero a Arackar. Recoge 💧 huevos de agua para apagar su lava",3.4)}
-C.stop=function(){const was=C.on||pend;C.on=false;pend=false;state="off";U=null;if(M){quieto(M.big);quieto(M.mini)}
- for(const s of shots)if(s.m.parent)s.m.parent.remove(s.m);shots=[];for(const a of[bombs,craters,warns])for(const x of a){x.on=false;x.m.visible=false}for(const f of fx){f.on=false;f.s.visible=false}
- secar();if(bar)bar.style.display="none";if(was&&window.drPteroBoss)window.drPteroBoss.on=false};
   if(sinRondas)entra(G);else{entraMini(G);toast("🌊 ¡Los guardianes del estuario de Loma Koken! Vence a los 3 golems de agua pequeños con 🦴 arpones de hueso",3.4)}
   last=performance.now();if(!raf)raf=requestAnimationFrame(loop)}).catch(e=>{pend=false;if(B)B.on=false;console.warn("golem agua",e)})};
 function sale(X,x,z){const g=X.g;g.visible=true;g.position.set(x,-X.h*.85,z);g.rotation.set(0,-.5,0);setBrillo(1,X);X.piv.scale.y=X.piv.scale.x}
@@ -2906,77 +3000,6 @@ function loop(now){raf=0;if(!C.on)return;raf=requestAnimationFrame(loop);const d
  if(G.state!=="play"&&G.state!=="ready"){C.stop();return}
  if(G.paused){d0=A.dist();return}
  const d=A.dist();let ds=d0==null?0:d-d0;d0=d;if(!(ds>=0&&ds<8))ds=0;
- if(U){U.mix.update(dt);if(U.mini){if(U.cabeza)U.cabeza.scale.setScalar(1.45);for(const p of U.punos)p.scale.setScalar(.8)}} /* pequeños: cabeza grande y puños chicos */
- step(dt,ds,G,A)}
-const pelea=()=>state==="fight"||state==="mfight";
-function huevos(dt,A){egT-=dt;if(egT<=0){egT=cfg.egg;mojar(A.put2("bone",Math.floor(Math.random()*3),70,.9),false)}
- gT-=dt;if(gT<=0){gT=11+Math.random()*4;mojar(A.put2("gbone",Math.floor(Math.random()*3),70,1),true)}}
-function lanza(G,n,tz0,sz,T){const g=U.g;for(let i=0;i<n;i++){const p=new G.T.Vector3();if(U.mano)U.mano.getWorldPosition(p);else p.set(g.position.x,U.h*.5,g.position.z);const tz=tz0+Math.random()*5,l=carril(tz,i===0);if(l>=0)bomba(G,p,l,tz,T,sz)}}
-function step(dt,ds,G,A){t+=dt;stT+=dt;if(!U)return;const g=U.g;
- if(U.cur&&U.cur!==U.A.Respirar&&U.cur!==U.A.Avanzar&&U.cur!==U.A.Derrumbe&&!U.cur.isRunning())idle();
- if(pelea()){lava+=(lavaTo-lava)*Math.min(1,dt*3);setLava(lava*(1+.12*Math.sin(t*5.3)+.06*Math.sin(t*13)))}
- /* --- colosos pequeños (3 rondas) --- */
- if(state==="min"){const k=Math.min(1,stT/2.6),e=1-(1-k)*(1-k);g.position.z=80-(80-ZM)*e;if(k>=1){state="mfight";stT=0;atkT=1.6;egT=.5;gT=99;play("Furia",.25)}}
- else if(state==="mfight"){g.position.x=(ronda-2)*-1.6*Math.cos(t*.5)+Math.sin(t*.9)*1.1;g.position.z=ZM+Math.sin(t*.7)*.8;
-  atkT-=dt;if(atkT<=0){atkT=cfg.mgap;play("Lanzar",.12);setTimeout(()=>{if(C.on&&state==="mfight")lanza(G,1,10,.55,.8)},530)}
-  huevos(dt,A);
-  if(stT>45){state="flee";stT=0;try{window.drBossFail&&window.drBossFail()}catch(e){}toast("El Coloso pequeño volvió al volcán. ¡Vuelve a intentarlo!",2.6);g.rotation.y=Math.PI;play("Avanzar")}}
- else if(state==="mdead"){lava=Math.max(0,lava-dt*.9);setLava(lava);if(stT<1.6&&Math.random()<dt*10)chispa(G,{x:g.position.x,y:1+Math.random()*2,z:g.position.z-.5},"vapor",1);
-  if(stT>2)g.position.y-=dt*(1+stT);
-  if(stT>3.2){quieto(U);if(ronda<3){state="pausa";stT=0}else{state="espera";stT=0;toast("🌋 ¡Apagaste a los 3 Colosos pequeños! El suelo tiembla...",2.8)}}}
- else if(state==="pausa"){if(stT>5){ronda++;entraMini(G)}}
- else if(state==="espera"){if(stT>3.2)entra(G)}
- /* --- Coloso grande --- */
- else if(state==="in"){const k=Math.min(1,stT/3.4),e=1-(1-k)*(1-k);g.position.set(0,0,95-(95-ZC)*e);if(k>=1){state="fight";stT=0;atkT=2.2;egT=.6;gT=8;play("Furia",.25)}}
- else if(state==="fight"){
-  g.position.set(Math.sin(t*.45)*1.3,0,ZC+Math.sin(t*.6)*1.2);g.rotation.y=-Math.sin(t*.45)*.06;
-  atkT-=dt;if(atkT<=0){atkT=cfg.gap*(enojo?.72:1);nAtk++;
-   if(nAtk%3===0){play("Pisoton",.15);setTimeout(()=>{if(!C.on||state!=="fight")return;const n=enojo?2:1;for(let i=0;i<n;i++){const l=carril(ZC-3,i===0);if(l>=0)crater(G,l,ZC-3,9,1.7)}for(let i=0;i<4;i++)chispa(G,{x:g.position.x,y:.6,z:ZC-2},"lava",1)},500)}
-   else{play("Lanzar",.12);setTimeout(()=>{if(C.on&&state==="fight")lanza(G,enojo&&Math.random()<.6?2:1,13,1,.95)},530)}}
-  huevos(dt,A);
-  if(stT>100){state="flee";stT=0;try{window.drBossFail&&window.drBossFail()}catch(e){}toast("El Coloso de Lava volvió a su volcán. ¡Vuelve a intentarlo!",2.6);g.rotation.y=Math.PI;play("Avanzar")}}
- else if(state==="dead"){lava=Math.max(0,lava-dt*.7);setLava(lava);if(stT<2&&Math.random()<dt*14)chispa(G,{x:g.position.x,y:2+Math.random()*3,z:g.position.z-1},"vapor",1);
-  if(stT>2.4)g.position.y-=dt*(1.5+stT);if(stT>4.2){C.stop()}}
- else if(state==="flee"){g.position.z+=dt*(ds/Math.max(dt,1e-3)+9);if(stT>3)C.stop()}
- if(hit>0){hit-=dt;g.position.x+=Math.sin(hit*50)*.08}
- /* huevos lanzados */
- for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.t+=dt/.6;const k=Math.min(1,s.t),tp=g.position,hy=U.h*.62;s.m.position.set(s.x0+(tp.x-s.x0)*k,s.y0+(tp.y+hy-s.y0)*k+Math.sin(k*Math.PI)*2.6,s.z0+(tp.z-1.2-s.z0)*k);s.m.rotation.z+=dt*9;
-  if(k>=1){if(s.m.parent)s.m.parent.remove(s.m);shots.splice(i,1);if(pelea()){hp-=s.d;hit=.4;lavaTo=.15+.85*Math.max(0,hp)/max;setBar(null,hp/max);play("Golpe",.08);
-   const p={x:tp.x,y:tp.y+hy,z:tp.z-1.5};chispa(G,p,"gota",8);chispa(G,p,"vapor",s.d>1?7:4);
-   if(state==="fight"&&!enojo&&hp<=max/2){enojo=true;setTimeout(()=>C.on&&state==="fight"&&play("Furia",.15),650);toast("🌋 ¡El Coloso se enfurece! Lanza más rápido y abre dos cráteres",3)}
-   if(hp<=0)(state==="mfight"?apagaMini:win)(G)}}}
- /* bombas volcánicas */
- for(const b of bombs){if(!b.on)continue;b.tz-=ds;b.k+=dt/b.T;const k=Math.min(1,b.k),m=b.m,tx=LANES[b.l];
-  m.position.set(b.x0+(tx-b.x0)*k,b.y0+(0.4-b.y0)*k+Math.sin(k*Math.PI)*(b.y0>20?4:5),b.z0+(b.tz-b.z0)*k);m.userData.r.rotation.x+=dt*5;m.userData.r.rotation.y+=dt*3;m.userData.s.material.opacity=.7+.3*Math.sin(t*27+b.tz);
-  if(b.w){b.w.m.position.set(tx,.2,b.tz);const s=(.5+.6*k)*b.sz;b.w.m.scale.set(s,1,s);b.w.m.material.opacity=.45+.4*Math.abs(Math.sin(t*9))}
-  if(k>=1){b.on=false;m.visible=false;if(b.w){b.w.on=false;b.w.m.visible=false;b.w=null}crater(G,b.l,b.tz,0,1,b.sz);chispa(G,{x:tx,y:.8,z:b.tz},"lava",5)}}
- /* cráteres de lava (Alan no los puede saltar: hay que cambiar de carril) */
- for(const c of craters){if(!c.on)continue;c.t+=dt;c.z-=ds+c.v*dt;const gr=Math.min(1,.2+c.t*4)*c.sz;c.m.scale.set(gr,1,gr*c.lg);c.m.position.set(LANES[c.l],.16,c.z);
-  if(!c.hit&&Math.abs(c.z)<.9*c.lg*c.sz&&A.lane()===c.l){c.hit=true;try{A.hurt(null)}catch(e){}}
-  if(c.z<-9){c.on=false;c.m.visible=false}}
- for(const f of fx){if(!f.on)continue;f.t+=dt;const k=f.t/f.life;if(k>=1){f.on=false;f.s.visible=false;continue}
-  f.s.position.x+=f.v.x*dt;f.s.position.y+=f.v.y*dt;f.s.position.z+=f.v.z*dt-ds;if(f.tipo==="gota")f.v.y-=18*dt;
-  f.s.scale.setScalar(f.s0*(f.tipo==="vapor"?1+k*1.6:1-k*.5));f.s.material.opacity=(f.tipo==="vapor"?.75:1)*(1-k)}
-}
-function limpiaAtaques(){for(const b of bombs){b.on=false;b.m.visible=false}for(const w of warns){w.on=false;w.m.visible=false}secar()}
-function apagaMini(G){state="mdead";stT=0;limpiaAtaques();U.mix.stopAllAction();U.cur=null;play("Derrumbe",.1);setBar("🌋 Coloso pequeño "+ronda+" de 3 · <span class=\"h\">¡Apagado!</span>",0);
- toast(ronda<3?"💧 ¡Apagaste al Coloso pequeño "+ronda+"! Sigue corriendo: faltan "+(3-ronda):"💧 ¡Apagaste al tercer Coloso pequeño!",2.6)}
-function win(G){state="dead";stT=0;limpiaAtaques();U.mix.stopAllAction();U.cur=null;play("Derrumbe",.1);setBar("🌋 Coloso de Lava · <span class=\"h\">¡Apagado!</span>",0);
- try{localStorage.setItem("drColosoWins",String((+(localStorage.getItem("drColosoWins")||0))+1))}catch(e){}
- try{window.drBossEsc&&window.drBossEsc()}catch(e){}setTimeout(()=>toast("💧 ¡Apagaste al Coloso de Lava! Arackar queda libre",3),2700)}
-/* ---------- pruebas ---------- */
-C.prueba=()=>{C.stop();C.start()};
-C.saltarRondas=()=>{if(!C.on)return C.start(true);if(["min","mfight","mdead","pausa","espera"].includes(state)){limpiaAtaques();quieto(M.mini);entra(window.drGet())}};
-C.estado=()=>({on:C.on,state,ronda,hp,max,enojo,lava:Math.round(lava*100)/100,crateres:craters.filter(c=>c.on).length,bombas:bombs.filter(b=>b.on).length});
-C.crater=(l,z)=>{const G=window.drGet();if(M&&G)crater(G,l==null?1:l,z||14,0,1)};
-C.golpe=n=>{for(let i=0;i<(n||1);i++)window.drBoneGot&&window.drBoneGot(false)};
-/* ---------- enganches: huevos recogidos, parar y precarga ---------- */
-const iv=setInterval(()=>{const B=window.drPteroBoss;if(!B||!window.drBoneGot)return;clearInterval(iv);
- const bone0=window.drBoneGot,sp0=B.stop;
- window.drBoneGot=function(strong){if(!C.on)return bone0.apply(this,arguments);if(!pelea())return;const G=window.drGet(),A=window.drBossAPI;if(!G||!A||!M)return;
-  const m=huevoMesh(G.T,strong);m.position.set(A.px(),1.4,0);G.sc.add(m);shots.push({m,t:0,x0:A.px(),y0:1.4,z0:0,d:strong?3:1})};
- B.stop=function(){if(C.on||pend){C.stop();return}return sp0.apply(this,arguments)};
- const pre=setInterval(()=>{const G=window.drGet&&window.drGet();if(!G||!window.GLTFLoaderLocal||G.WIN!==MUNDO)return;clearInterval(pre);load(G.T).then(m=>{m.g.visible=false;if(!m.g.parent)G.sc.add(m.g)}).catch(()=>{})},2000)},400);
  if(U){U.mix.update(dt);if(U.mini&&U.cabeza)U.cabeza.scale.setScalar(1.5)} /* pequeños: cabeza grande */
  step(dt,ds,G,A)}
 const pelea=()=>state==="fight"||state==="mfight";
@@ -3075,5 +3098,4 @@ const iv=setInterval(()=>{const B=window.drPteroBoss;if(!B||!window.drBoneGot)re
  B.stop=function(){if(C.on||pend){C.stop();return}return sp0.apply(this,arguments)};
  const pre=setInterval(()=>{const G=window.drGet&&window.drGet();if(!G||!window.GLTFLoaderLocal||G.WIN!==MUNDO)return;clearInterval(pre);load(G.T).then(m=>{for(const X of[m.big,m.mini]){X.g.visible=false;if(!X.g.parent)G.sc.add(X.g)}}).catch(()=>{})},2000)},400);
 })();
-
 </script>
