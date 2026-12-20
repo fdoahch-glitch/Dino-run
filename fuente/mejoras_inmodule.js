@@ -16,7 +16,7 @@
  let shExtra=0,runHits=0;
  const _hurt=hurt;hurt=function(o){const L=lives,had=shield;_hurt(o);if(had&&!shield&&shExtra>0&&inv>0&&lives===L){shExtra--;shield=true;try{toast("🛡️ ¡Escudo reforzado! Le quedan "+(shExtra+1)+" golpes",1.4)}catch(e){}}if(lives<L)runHits++};
  /* --- jefe por mundo --- */
- const JEFES=["el Pterodáctilo del Bosque de Aysén","el Coloso del Desierto de Atacama","el Cazador del Valle del Toqui","la Bestia del Humedal de Hornitos","el Rey de la Llanura de Magallanes"];
+ const JEFES=["el Pterodáctilo del Bosque de Aysén","el Coloso del Desierto de Atacama","el Cazador del Valle del Toqui","el Coloso de Lava de Hornitos","el Rey de la Llanura de Magallanes"];
  window.drJefes=JEFES;window.drBossState=()=>({bossOn,bossDone,bossSeen,chSt,dist:Math.floor(dist),parts:parts.visible});
  let bossOn=false,bossDone=false,bossExt=false,bossSeen=false,bossWin=false;
  const bossDist=()=>{const a=E().jefeMetros||[1200,1400,1600,1800,2000];return a[WIN]||a[a.length-1]};
@@ -34,7 +34,7 @@
  window.drFrameTick=dt=>{try{
   if(state!=="play")return;
   /* jefe */
-  if(!bossDone&&chSt===0&&dist>=bossDist()&&!(window.drL2&&window.drL2.on)){bossDone=true;bossOn=true;bossExt=false;bossSeen=false;if(WIN===0&&window.drPteroBoss){try{window.drPteroBoss.start()}catch(e){}return}chT=0;fc=true;try{toast("⚠️ ¡Se acerca "+JEFES[WIN]+"! ¡Escapa para ganar un gran premio!",2.6)}catch(e){}}
+  if(!bossDone&&chSt===0&&dist>=bossDist()&&!(window.drL2&&window.drL2.on)){bossDone=true;bossOn=true;bossExt=false;bossSeen=false;if(window.drColoso&&WIN===window.drColoso.mundo){try{window.drColoso.start()}catch(e){}return}if(WIN===0&&window.drPteroBoss){try{window.drPteroBoss.start()}catch(e){}return}chT=0;fc=true;try{toast("⚠️ ¡Se acerca "+JEFES[WIN]+"! ¡Escapa para ganar un gran premio!",2.6)}catch(e){}}
   if(bossOn){if(chSt===2&&!bossExt){bossExt=true;chD*=1.7}if(chSt>0)bossSeen=true;else if(bossSeen){bossOn=false;try{toast("El jefe se escapó. ¡Inténtalo en la próxima carrera!",2)}catch(e){}}}
   /* partículas */
   const q=(localStorage.getItem("drQual")||"medio"),P=PCOL[WIN];
