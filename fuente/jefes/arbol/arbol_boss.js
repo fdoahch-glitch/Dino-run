@@ -1,5 +1,7 @@
 /* ===== JEFE DEL MUNDO 3 (Toqui) · "Árbol Guardián" =====
    Modelo del usuario (árbol con cara), aligerado y con 21 huesos + 8 animaciones hechos en Blender (fuente/jefes/arbol/arbol_jefe.py).
+   Los 3 chicos usan su propio modelo, el ARBOLITO GUARDIÁN (arbol_chico.glb, ~10 mil triángulos): el mismo árbol en miniatura,
+   con copa compacta, ojos grandes y cara amable (arbol_jefe.py ... chico + chico.py), mismos huesos y animaciones.
    Misma lógica que el Mundo 1: 3 árboles guardianes chicos seguidos (corriendo ~16-22 s entre ellos) y, ~7 s después, el árbol gigante.
    Solo al vencer al gigante se da el premio del jefe y se desbloquea el siguiente mundo (drBossEscBase, mejoras_inmodule.js).
    Cada árbol corre frente a Alan, salta, grita, abre y cierra la boca y le lanza ROCAS del Toqui 2.0 que hay que saltar.
@@ -11,15 +13,16 @@ const dif=()=>{try{return localStorage.getItem("dr2Difficulty")||"easy"}catch(e)
 const CFG={
  small:{easy:{hp:4,gap:3.4,vel:21,sway:.8,bone:2.0},medium:{hp:6,gap:2.9,vel:24,sway:1,bone:2.2},hard:{hp:9,gap:2.4,vel:27,sway:1.3,bone:2.4},extreme:{hp:12,gap:2.0,vel:30,sway:1.6,bone:2.6}},
  giant:{easy:{hp:10,gap:2.7,vel:23,sway:.7,bone:2.0},medium:{hp:14,gap:2.3,vel:26,sway:.9,bone:2.2},hard:{hp:18,gap:1.9,vel:29,sway:1.1,bone:2.4},extreme:{hp:24,gap:1.5,vel:32,sway:1.4,bone:2.6}}};
-const LANES=[2.4,0,-2.4],SM={h:5.2,z:15},GI={h:9.6,z:20};
+const LANES=[2.4,0,-2.4],SM={h:4.8,z:15,id:"drArbolChicoGLB"},GI={h:9.6,z:20,id:"drArbolGLB"};
 const F={on:false,act:false};window.drArbolBoss=F;
-let M=null,pend=false,kind="small",state="in",stT=0,t=0,hp=0,max=0,cfg=null,sz=SM,atkT=2,boneT=1,gT=6,hit=0,enojo=false,last=0,raf=0,
+let M=null,MS={},pend=false,kind="small",state="in",stT=0,t=0,hp=0,max=0,cfg=null,sz=SM,atkT=2,boneT=1,gT=6,hit=0,enojo=false,last=0,raf=0,
     shots=[],rocks=[],thr=null,hand=null,handRock=null,bar=null,fillEl=null,titleEl=null,seq=0,pendK=null,pendT=0,rockGeo=null,shake=0;
 const b64=id=>{const el=document.getElementById(id);if(!el)return null;return Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0)).buffer};
 const toast=(m,d)=>{try{(window.drToast||(()=>{}))(m,d)}catch(e){}};
 /* ---------- modelo + animaciones ---------- */
-function load(T){if(M)return Promise.resolve(M);if(load.p)return load.p;
- return load.p=new Promise((res,rej)=>{const GL=window.GLTFLoaderLocal,bin=b64("drArbolGLB");if(!GL||!bin)return rej("sin árbol");try{new GL().parse(bin,"",res,rej)}catch(e){rej(e)}}).then(gl=>{
+const LP={};
+function load(T,id){id=id||GI.id;if(MS[id])return Promise.resolve(MS[id]);if(LP[id])return LP[id];
+ return LP[id]=new Promise((res,rej)=>{const GL=window.GLTFLoaderLocal,bin=b64(id)||b64(GI.id);if(!GL||!bin)return rej("sin árbol");try{new GL().parse(bin,"",res,rej)}catch(e){rej(e)}}).then(gl=>{
   const m=gl.scene;let jaw=null,mano=null;
   m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;if(o.material)o.material.side=T.DoubleSide}if(o.isBone){if(o.name==="mandibula")jaw=o;if(/^mano\.?R$/.test(o.name))mano=o}});
   m.updateMatrixWorld(true);const bx=new T.Box3().setFromObject(m),ctr=bx.getCenter(new T.Vector3());
@@ -29,7 +32,7 @@ function load(T){if(M)return Promise.resolve(M);if(load.p)return load.p;
   const mix=new T.AnimationMixer(m),A={};for(const c of gl.animations)A[c.name]=mix.clipAction(c);
   for(const k of["Lanzar","Gritar","Golpe","Saltar","Boca"])if(A[k]){A[k].setLoop(T.LoopOnce,1);A[k].clampWhenFinished=false}
   if(A.Caer){A.Caer.setLoop(T.LoopOnce,1);A.Caer.clampWhenFinished=true}
-  M={g,piv,H,mix,A,jaw,mano,cur:null};return M})}
+  MS[id]={g,piv,H,mix,A,jaw,mano,cur:null};return MS[id]})}
 function play(n,fade){if(!M||!M.A[n])return;const a=M.A[n];if(M.cur===a&&n==="Correr")return;a.reset().setEffectiveWeight(1).play();if(M.cur&&M.cur!==a)M.cur.crossFadeTo(a,fade||.18,false);M.cur=a}
 function back(){if(!M)return;const a=M.A.Correr;a.reset().play();if(M.cur&&M.cur!==a)M.cur.crossFadeTo(a,.22,false);M.cur=a}
 /* ---------- rocas (las del Toqui 2.0) ---------- */
@@ -49,10 +52,10 @@ const setBar=()=>{if(fillEl)fillEl.style.width=Math.max(0,hp/max*100)+"%"};
 function boneMesh(T){const g=new T.Group,m=new T.MeshLambertMaterial({color:0xfff2d0,emissive:0x665533});for(const s of[-1,1])for(const z of[-.13,.13]){const b=new T.Mesh(new T.SphereGeometry(.24,10,8),m);b.position.set(s*.55,0,z);g.add(b)}g.add(new T.Mesh(new T.CylinderGeometry(.11,.11,1.1,8).rotateZ(Math.PI/2),m));return g}
 /* ---------- empezar / terminar un combate ---------- */
 function fight(k){if(F.on||pend)return;const G=window.drGet&&window.drGet();if(!G)return;kind=k;sz=k==="giant"?GI:SM;cfg=CFG[k][dif()]||CFG[k].easy;hp=max=cfg.hp;t=0;stT=0;state="in";atkT=3;boneT=1.4;gT=7;hit=0;enojo=false;thr=null;shake=0;pend=true;F.act=true;mkBar();
- load(G.T).then(m=>{pend=false;if(!F.act)return;if(!m.g.parent)G.sc.add(m.g);m.g.visible=true;m.g.position.set(0,0,95);m.g.rotation.set(0,0,0);m.piv.scale.setScalar(sz.h/m.H);m.g.scale.setScalar(1);
+ load(G.T,sz.id).then(m=>{pend=false;if(!F.act)return;if(M&&M!==m){M.g.visible=false;M.mix.stopAllAction();M.cur=null}M=m;if(!m.g.parent)G.sc.add(m.g);m.g.visible=true;m.g.position.set(0,0,95);m.g.rotation.set(0,0,0);m.piv.scale.setScalar(sz.h/m.H);m.g.scale.setScalar(1);
   m.mix.stopAllAction();m.cur=null;back();F.on=true;
-  titleEl.textContent=k==="giant"?"🌳 Árbol Guardián · JEFE FINAL":"🌳 Árbol Guardián "+(seq+1)+" de 3";bar.style.display="block";setBar();bar.querySelector(".h").textContent="¡salta las rocas!";
-  toast(k==="giant"?"🌳 ¡Llega el ÁRBOL GUARDIÁN GIGANTE, el jefe final del Toqui! Salta sus rocas y lánzale 🦴":"🌳 ¡Un árbol guardián te cierra el paso! Salta sus rocas y lánzale 🦴",3.2);
+  titleEl.textContent=k==="giant"?"🌳 Árbol Guardián · JEFE FINAL":"🌱 Arbolito guardián "+(seq+1)+" de 3";bar.style.display="block";setBar();bar.querySelector(".h").textContent="¡salta las rocas!";
+  toast(k==="giant"?"🌳 ¡Llega el ÁRBOL GUARDIÁN GIGANTE, el jefe final del Toqui! Salta sus rocas y lánzale 🦴":"🌱 ¡Un arbolito guardián te cierra el paso! Salta sus rocas y lánzale 🦴",3.2);
   last=performance.now();if(!raf)raf=requestAnimationFrame(loop)}).catch(e=>{pend=false;F.act=false;console.warn("árbol",e)})}
 function endFight(){F.on=false;pend=false;thr=null;if(handRock)handRock.visible=false;if(M){M.g.visible=false;M.mix.stopAllAction();M.cur=null}
  for(const s of shots)if(s.m.parent)s.m.parent.remove(s.m);shots=[];for(const r of rocks){r.on=false;r.m.visible=false}if(bar)bar.style.display="none"}
@@ -107,8 +110,8 @@ function win(){state="dead";stT=0;if(thr){thr=null;if(handRock)handRock.visible=
  if(bar)bar.querySelector(".h").textContent="¡Derrotado!";act("Caer",.1);
  if(kind==="giant"){try{localStorage.setItem("drArbolWins",String((+(localStorage.getItem("drArbolWins")||0))+1))}catch(e){}
   try{window.drBossEscBase&&window.drBossEscBase()}catch(e){}toast("🏆 ¡Derrotaste al Árbol Guardián, el jefe final del Toqui!",3);F.act=false;seq=0;pendK=null}
- else{seq++;if(seq<3){pendK="small";pendT=16+Math.random()*6;toast("🌳 ¡Derrotaste al "+["primer","segundo","tercer"][seq-1]+" árbol guardián! Sigue corriendo: faltan "+(3-seq),2.8)}
-  else{pendK="giant";pendT=7;toast("🌳 ¡Derrotaste a los 3 árboles guardianes! Se acerca el JEFE FINAL...",3)}}}
+ else{seq++;if(seq<3){pendK="small";pendT=16+Math.random()*6;toast("🌳 ¡Derrotaste al "+["primer","segundo","tercer"][seq-1]+" arbolito guardián! Sigue corriendo: faltan "+(3-seq),2.8)}
+  else{pendK="giant";pendT=7;toast("🌳 ¡Derrotaste a los 3 arbolitos guardianes! Se acerca el JEFE FINAL...",3)}}}
 /* ---------- enganches con el juego ---------- */
 const iv=setInterval(()=>{if(!window.drBossAPI||!window.drBoneGot||!window.drReviveReset||!window.drBossEscBase||!window.drGet)return;clearInterval(iv);
  const bone0=window.drBoneGot,rr0=window.drReviveReset;
@@ -119,5 +122,5 @@ const iv=setInterval(()=>{if(!window.drBossAPI||!window.drBoneGot||!window.drRev
   if(pendT<=0&&!F.on&&!pend){const k=pendK;pendK=null;fight(k)}},100);
  /* precarga (sin tirón al aparecer): solo cuando se corre el Mundo 3 */
  const pre=setInterval(()=>{const G=window.drGet&&window.drGet();if(!G||!window.GLTFLoaderLocal||G.WIN!==2||G.state!=="play")return;clearInterval(pre);
-  load(G.T).then(m=>{m.g.visible=false;if(!m.g.parent)G.sc.add(m.g);}).catch(()=>{})},1500)},400);
+  for(const id of[SM.id,GI.id])load(G.T,id).then(m=>{if(m!==M||!F.on)m.g.visible=false;if(!m.g.parent)G.sc.add(m.g);}).catch(()=>{})},1500)},400);
 })();

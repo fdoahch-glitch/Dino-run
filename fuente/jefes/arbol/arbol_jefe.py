@@ -1,9 +1,13 @@
 # Jefe del Mundo 3 (Toqui): "Árbol Guardián". Modelo base subido por el usuario (árbol jefe.glb, 800 mil triángulos, sin huesos).
 # Este script lo aligera, le pone esqueleto, pesos y animaciones, y exporta arbol_jefe.glb.
-# Uso: python arbol_jefe.py ENTRADA.glb SALIDA.glb   (bpy 5.1 en Python 3.13)
+# Uso: python arbol_jefe.py ENTRADA.glb SALIDA.glb [chico]   (bpy 5.1 en Python 3.13)
+# Con "chico" hace el ARBOLITO GUARDIÁN (los 3 atacantes antes del jefe): mismo árbol pero más liviano (~10 mil triángulos),
+# copa compacta con menos ramas abiertas, brazos y piernas más cortos, cabeza más grande, cejas amables, ojos grandes
+# y hojas de un verde más fresco. Mismos huesos y animaciones, así el juego lo mueve igual que al gigante.
 import bpy,math,sys
 from mathutils import Vector as V, Matrix
 src,dst=sys.argv[1],sys.argv[2]
+CHICO=len(sys.argv)>3 and sys.argv[3]=='chico'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene;sc.render.fps=30
 bpy.ops.import_scene.gltf(filepath=src)
@@ -12,11 +16,14 @@ bpy.context.view_layer.objects.active=ob
 # el GLB viene con los vértices separados en cada costura de UV: se unen primero (si no, el aligerado lo rompe en miles de trozos)
 import bmesh
 bm=bmesh.new();bm.from_mesh(ob.data);bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-5);bm.to_mesh(ob.data);bm.free()
-m=ob.modifiers.new('d','DECIMATE');m.ratio=0.035;m.use_collapse_triangulate=True
+alto=None
+if CHICO:   # copia de alta resolución: el arbolito hornea su detalle (mapa de normales) desde aquí
+    alto=ob.copy();alto.data=ob.data.copy();alto.name='Alto';sc.collection.objects.link(alto)
+m=ob.modifiers.new('d','DECIMATE');m.ratio=0.0125 if CHICO else 0.035;m.use_collapse_triangulate=True
 bpy.ops.object.modifier_apply(modifier='d')
 # texturas a 2048 como máximo (WebP al exportar)
 # --- boca: corta una ranura entre el bigote y la barba y pone una cavidad oscura detrás ---
-MX0,MX1,MZ,MC=0.0,0.32,2.37,0.16     # ancho de la boca (x), altura del labio (z), centro
+MX0,MX1,MZ,MC=(0.16,0.16,2.37,0.16) if CHICO else (0.0,0.32,2.37,0.16)     # ancho de la boca (x), altura del labio (z), centro. El chico va con la boca cerrada (más amable)
 import bmesh
 bm=bmesh.new();bm.from_mesh(ob.data)
 cut=[f for f in bm.faces if all(v.co.y<-0.18 for v in f.verts) and MX0<f.calc_center_median().x<MX1
@@ -113,6 +120,9 @@ def skin_rigid(o,bone):
     g=o.vertex_groups.new(name=bone);g.add([v.index for v in o.data.vertices],1.0,'REPLACE')
     o.parent=arm;mm=o.modifiers.new('Esqueleto','ARMATURE');mm.object=arm
 skin_rigid(cav,'cabeza');skin_rigid(ln,'mandibula')
+extra=[]
+if CHICO:
+    import chico;extra=chico.aplicar(bpy,ob,[cav,ln],arm,B,skin_rigid,alto)
 ob.parent=arm;md=ob.modifiers.new('Esqueleto','ARMATURE');md.object=arm
 BM={n:arm.data.bones[n].matrix_local.to_3x3() for n in B}
 def R(axis,deg):return Matrix.Rotation(math.radians(deg),3,axis)
@@ -195,6 +205,7 @@ for a in acts:
     tr=arm.animation_data.nla_tracks.new();tr.name=a.name;tr.strips.new(a.name,0,a);tr.mute=True
 bpy.ops.wm.save_as_mainfile(filepath=dst.replace('.glb','.blend'))
 bpy.ops.object.select_all(action='DESELECT');ob.select_set(True);arm.select_set(True);cav.select_set(True);ln.select_set(True)
+for o in extra:o.select_set(True)
 bpy.ops.export_scene.gltf(filepath=dst,export_format='GLB',use_selection=True,export_image_format='AUTO',
     export_animation_mode='NLA_TRACKS',export_skins=True,export_yup=True,export_apply=False,export_force_sampling=True,export_frame_step=1)
 print('ok',sum(len(p.vertices)-2 for p in ob.data.polygons))

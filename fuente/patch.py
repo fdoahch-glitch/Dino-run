@@ -385,6 +385,8 @@ s+='\n<script id="drJefeFinalJS">\n'+open('/tmp/dr/build/jefes/ptero_final.js').
 # 48c (20-dic) JEFE DEL MUNDO 3 (Toqui) "Árbol Guardián": modelo del usuario aligerado, con huesos y animaciones hechos en Blender (jefes/arbol/).
 #    3 árboles chicos seguidos y luego el gigante; lanzan rocas del Toqui 2.0. Lo activa mejoras_inmodule.js (WIN===2).
 s+=glb('drArbolGLB','/tmp/dr/build/jefes/arbol/arbol_jefe.glb')
+#    (20-dic) los 3 chicos son el ARBOLITO GUARDIÁN: modelo propio en miniatura (arbol_chico.glb, arbol_jefe.py ... chico).
+s+=glb('drArbolChicoGLB','/tmp/dr/build/jefes/arbol/arbol_chico.glb')
 s+='\n<script id="drArbolJS">\n'+open('/tmp/dr/build/jefes/arbol/arbol_boss.js').read()+'\n</script>\n'
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))
