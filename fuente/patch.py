@@ -394,5 +394,10 @@ s+='\n<script id="drArbolJS">\n'+open('/tmp/dr/build/jefes/arbol/arbol_boss.js')
 s+=glb('drGolemGLB','/tmp/dr/build/jefes/golem/golem_jefe.glb')
 s+=glb('drGolemMiniGLB','/tmp/dr/build/jefes/golem/golem_mini.glb')
 s+='\n<script id="drGolemJS">\n'+open('/tmp/dr/build/jefes/golem/golem_boss.js').read()+'\n</script>\n'
+# 52 (20-dic) JEFE DE HORNITOS "Coloso de Lava": modelo de la usuaria (magma-elemental.glb) aligerado, con huesos y animaciones en Blender
+#    (jefes/blender_coloso/). 3 rondas con un Coloso pequeño (coloso_mini.glb, mismo esqueleto) y luego el Coloso grande (bombas y cráteres por los carriles); se apaga con huevos de agua.
+s+=glb('drColosoGLB','/tmp/dr/build/jefes/coloso_lava.glb')
+s+=glb('drColosoMiniGLB','/tmp/dr/build/jefes/coloso_mini.glb')
+s+='\n<script id="drColosoJS">\n'+open('/tmp/dr/build/jefes/coloso_lava.js').read()+'\n</script>\n'
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))

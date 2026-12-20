@@ -125,7 +125,7 @@ const iv=setInterval(()=>{const B=window.drPteroBoss;if(!B||!window.drBossEsc||!
  B.stop=function(){if(F.on||pend){F.stop();return}return sp0.apply(this,arguments)};
  window.drReviveReset=function(){seq=0;pendK=null;return rr0.apply(this,arguments)};
  window.drBossEsc=function(){
-  if(F.on)return esc0.apply(this,arguments);          /* ganó al gigante: premio y siguiente mundo */
+  if(F.on||(window.drColoso&&window.drColoso.on))return esc0.apply(this,arguments); /* ganó al gigante o al Coloso de Lava (Hornitos): premio y siguiente mundo */
   if(!B.on)return false;
   seq++;
   if(seq<3){pendK="small";pendT=16+Math.random()*6;toast("🦴 ¡Derrotaste al "+nth[seq-1]+" pterodáctilo! Sigue corriendo: faltan "+(3-seq),2.8)}
