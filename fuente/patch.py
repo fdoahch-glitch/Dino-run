@@ -399,5 +399,11 @@ s+='\n<script id="drGolemJS">\n'+open('/tmp/dr/build/jefes/golem/golem_boss.js')
 s+=glb('drColosoGLB','/tmp/dr/build/jefes/coloso_lava.glb')
 s+=glb('drColosoMiniGLB','/tmp/dr/build/jefes/coloso_mini.glb')
 s+='\n<script id="drColosoJS">\n'+open('/tmp/dr/build/jefes/coloso_lava.js').read()+'\n</script>\n'
+# 53 (20-dic) JEFE DE LOMA KOKEN "Golem de Agua": gigante del usuario (frost-giant-light.glb) vuelto de agua en Blender, con huesos y
+#    animaciones (jefes/golem_agua/blender/). 3 rondas con un golem pequeño (golem_agua_mini.glb) y luego el grande: olas, rocas de agua
+#    que revientan en chorros y amonites que ruedan; siempre un carril libre. Se vence con arpones de hueso (pieza z9 = doble daño).
+s+=glb('drGolemAguaGLB','/tmp/dr/build/jefes/golem_agua/golem_agua.glb')
+s+=glb('drGolemAguaMiniGLB','/tmp/dr/build/jefes/golem_agua/golem_agua_mini.glb')
+s+='\n<script id="drGolemAguaJS">\n'+open('/tmp/dr/build/jefes/golem_agua/golem_agua.js').read()+'\n</script>\n'
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))

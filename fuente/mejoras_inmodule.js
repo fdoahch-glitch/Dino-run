@@ -35,7 +35,7 @@
  window.drFrameTick=dt=>{try{
   if(state!=="play")return;
   /* jefe */
-  if(!bossDone&&chSt===0&&dist>=bossDist()&&!(window.drL2&&window.drL2.on)){bossDone=true;bossOn=true;bossExt=false;bossSeen=false;if(window.drColoso&&WIN===window.drColoso.mundo){try{window.drColoso.start()}catch(e){}return}if(WIN===0&&window.drPteroBoss){try{window.drPteroBoss.start()}catch(e){}return}if(WIN===2&&window.drArbolBoss){try{window.drArbolBoss.start()}catch(e){}return}if(WIN===4&&window.drGolemBoss){try{window.drGolemBoss.start()}catch(e){}return}chT=0;fc=true;try{toast("⚠️ ¡Se acerca "+JEFES[WIN]+"! ¡Escapa para ganar un gran premio!",2.6)}catch(e){}}
+  if(!bossDone&&chSt===0&&dist>=bossDist()&&!(window.drL2&&window.drL2.on)){bossDone=true;bossOn=true;bossExt=false;bossSeen=false;if(window.drGolemAgua&&WIN===window.drGolemAgua.mundo&&(((SV.jefes&&SV.jefes[WIN])|0)%2===0)){try{window.drGolemAgua.start()}catch(e){}return}if(window.drColoso&&WIN===window.drColoso.mundo){try{window.drColoso.start()}catch(e){}return}if(WIN===0&&window.drPteroBoss){try{window.drPteroBoss.start()}catch(e){}return}if(WIN===2&&window.drArbolBoss){try{window.drArbolBoss.start()}catch(e){}return}if(WIN===4&&window.drGolemBoss){try{window.drGolemBoss.start()}catch(e){}return}chT=0;fc=true;try{toast("⚠️ ¡Se acerca "+JEFES[WIN]+"! ¡Escapa para ganar un gran premio!",2.6)}catch(e){}}
   if(bossOn){if(chSt===2&&!bossExt){bossExt=true;chD*=1.7}if(chSt>0)bossSeen=true;else if(bossSeen){bossOn=false;try{toast("El jefe se escapó. ¡Inténtalo en la próxima carrera!",2)}catch(e){}}}
   /* partículas */
   const q=(localStorage.getItem("drQual")||"medio"),P=PCOL[WIN];
