@@ -55,7 +55,7 @@ function shadowTex(){const c=document.createElement("canvas");c.width=c.height=6
 function load(){if(loading)return loading;const g=G();if(!g)return Promise.reject("sin juego");T=g.T;
  loading=new Promise((res,rej)=>{const el=document.getElementById("drMundo6Kit");if(!el||!window.GLTFLoaderLocal)return rej("sin kit");
   const bin=Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0)).buffer;new window.GLTFLoaderLocal().parse(bin,"",gl=>{K={};gl.scene.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingBox();K[o.name]=o.geometry;if(o.material&&o.material.map)KM[o.material.name]=o.material}});res(K)},rej)});
- return loading.then(()=>{build();return K})}
+ return loading.then(()=>{build();M6.K=K;return K})}
 const Z0=new Float32Array(16);/* matriz de escala 0: una instancia sin colocar no se ve en ningún lado */
 function IM(geo,mat,n,keep){const x=new T.InstancedMesh(geo,mat,n);x.frustumCulled=false;for(let i=0;i<n;i++)x.instanceMatrix.array.set(Z0,i*16);x.count=keep?n:0;x.userData.m6=1;if(keep)x.userData.keep=1;root.add(x);return x}
 function build(){const MT=mats();M6.mats=MT;root=new T.Group;root.name="drM6";root.userData.m6=1;M6.root=root;

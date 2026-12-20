@@ -199,7 +199,7 @@ rep('<small>Meta: ${WG[i]} puntos</small>','<small>Meta: ${WG[i]} puntos y escap
 rep('window.drGet=()=>({T,sc,pools,state,paused,speed,spI,clock,WIN});','window.drGet=()=>({T,sc,pools,state,paused,speed,spI,clock,WIN});\nwindow.drToast=(m,d)=>toast(m,d);window.drBossAPI={put2:(...a)=>put2(...a),hurt:o=>hurt(o),px:()=>px,lane:()=>lane,dist:()=>dist,speed:()=>speed,py:()=>py};')
 rep('mkp("relic",3,','mkp("bone",8,()=>{const g=G();for(const s of[-1,1]){ball(.3,boneM,s*.62,0,.16,g);ball(.3,boneM,s*.62,0,-.16,g)}g.add(new T.Mesh(new T.CylinderGeometry(.14,.14,1.25,8).rotateZ(Math.PI/2),boneM));const h=new T.Mesh(new T.TorusGeometry(.85,.07,6,20).rotateX(Math.PI/2),new T.MeshBasicMaterial({color:0xffe45c,transparent:true,opacity:.7}));h.position.y=-.1;g.add(h);return g},0,0);mkp("gbone",3,()=>{const g=G(),gm=new T.MeshBasicMaterial({color:0xffc400});for(const s2 of[-1,1]){ball(.42,gm,s2*.85,0,.2,g);ball(.42,gm,s2*.85,0,-.2,g)}g.add(new T.Mesh(new T.CylinderGeometry(.2,.2,1.7,8).rotateZ(Math.PI/2),gm));const h=new T.Mesh(new T.TorusGeometry(1.1,.1,6,24).rotateX(Math.PI/2),new T.MeshBasicMaterial({color:0xff5a1a,transparent:true,opacity:.85}));h.position.y=-.1;g.add(h);return g},0,0);mkp("relic",3,')
 rep('if(k==="fossil")runFos++;_col(o)','if(k==="fossil")runFos++;if(k==="bone"||k==="gbone"){try{window.drBoneGot&&window.drBoneGot(k==="gbone")}catch(e){}}_col(o)')
-rep('if(dist>80&&raptorT<=0){','if(!(window.drPteroBoss&&window.drPteroBoss.on)&&dist>80&&raptorT<=0){')
+rep('if(dist>80&&raptorT<=0){','if(!(window.drPteroBoss&&window.drPteroBoss.on)&&!(window.drArbolBoss&&window.drArbolBoss.act)&&!(window.drGolemBoss&&window.drGolemBoss.act)&&dist>80&&raptorT<=0){')
 # 32 huesos del jefe más notorios: más grandes, flotando más alto y fáciles de recoger
 rep('o.m.scale.setScalar((window.drK||1)*(k==="fossil"?1.9:k==="x2"?1.7:1));o.z=z;','o.m.scale.setScalar((window.drK||1)*(k==="fossil"?1.9:k==="x2"?1.7:k==="bone"?1.7:k==="gbone"?1.5:1));o.z=z;')
 rep('o.m.position.y=o.y+Math.sin(clock*3+o.z)*.07}else if(o.k==="raptor")','o.m.position.y=o.y+Math.sin(clock*3+o.z)*((o.k==="bone"||o.k==="gbone")?.32:.07)}else if(o.k==="raptor")')
@@ -382,5 +382,28 @@ s+='\n<script id="drTrexJS">\n'+open('/tmp/dr/build/trex/trex.js').read()+'\n</s
 s+=glb('drJefeFinalGLB','/tmp/dr/build/jefes/ptero_jefe_final.glb')
 s+=glb('drBolaFuegoGLB','/tmp/dr/build/jefes/bola_fuego.glb')
 s+='\n<script id="drJefeFinalJS">\n'+open('/tmp/dr/build/jefes/ptero_final.js').read()+'\n</script>\n'
+# 48c (20-dic) JEFE DEL MUNDO 3 (Toqui) "Árbol Guardián": modelo del usuario aligerado, con huesos y animaciones hechos en Blender (jefes/arbol/).
+#    3 árboles chicos seguidos y luego el gigante; lanzan rocas del Toqui 2.0. Lo activa mejoras_inmodule.js (WIN===2).
+s+=glb('drArbolGLB','/tmp/dr/build/jefes/arbol/arbol_jefe.glb')
+#    (20-dic) los 3 chicos son el ARBOLITO GUARDIÁN: modelo propio en miniatura (arbol_chico.glb, arbol_jefe.py ... chico).
+s+=glb('drArbolChicoGLB','/tmp/dr/build/jefes/arbol/arbol_chico.glb')
+s+='\n<script id="drArbolJS">\n'+open('/tmp/dr/build/jefes/arbol/arbol_boss.js').read()+'\n</script>\n'
+# 48d (20-dic) JEFE DE CERRO GUIDO (Magallanes, Stegouros) "Guardián de Roca": gólem del usuario (Meshy) aligerado, con sus huesos y
+#    animaciones + 6 nuevas hechas en Blender (jefes/golem/). 3 chicos y el gigante; columnas de roca y costillas fósiles;
+#    se vence con cristales de poder geológico. Lo activa mejoras_inmodule.js (WIN===4).
+s+=glb('drGolemGLB','/tmp/dr/build/jefes/golem/golem_jefe.glb')
+s+=glb('drGolemMiniGLB','/tmp/dr/build/jefes/golem/golem_mini.glb')
+s+='\n<script id="drGolemJS">\n'+open('/tmp/dr/build/jefes/golem/golem_boss.js').read()+'\n</script>\n'
+# 52 (20-dic) JEFE DE HORNITOS "Coloso de Lava": modelo de la usuaria (magma-elemental.glb) aligerado, con huesos y animaciones en Blender
+#    (jefes/blender_coloso/). 3 rondas con un Coloso pequeño (coloso_mini.glb, mismo esqueleto) y luego el Coloso grande (bombas y cráteres por los carriles); se apaga con huevos de agua.
+s+=glb('drColosoGLB','/tmp/dr/build/jefes/coloso_lava.glb')
+s+=glb('drColosoMiniGLB','/tmp/dr/build/jefes/coloso_mini.glb')
+s+='\n<script id="drColosoJS">\n'+open('/tmp/dr/build/jefes/coloso_lava.js').read()+'\n</script>\n'
+# 53 (20-dic) JEFE DE LOMA KOKEN "Golem de Agua": gigante del usuario (frost-giant-light.glb) vuelto de agua en Blender, con huesos y
+#    animaciones (jefes/golem_agua/blender/). 3 rondas con un golem pequeño (golem_agua_mini.glb) y luego el grande: olas, rocas de agua
+#    que revientan en chorros y amonites que ruedan; siempre un carril libre. Se vence con arpones de hueso (pieza z9 = doble daño).
+s+=glb('drGolemAguaGLB','/tmp/dr/build/jefes/golem_agua/golem_agua.glb')
+s+=glb('drGolemAguaMiniGLB','/tmp/dr/build/jefes/golem_agua/golem_agua_mini.glb')
+s+='\n<script id="drGolemAguaJS">\n'+open('/tmp/dr/build/jefes/golem_agua/golem_agua.js').read()+'\n</script>\n'
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))

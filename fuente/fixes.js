@@ -155,7 +155,7 @@ window.drGetPtero=getPtero;
 const _q=[0,0,0,0];
 function flap(T,P,tm){const ax=new T.Vector3(0,0,1),dq=new T.Quaternion(),pi=new T.Quaternion();
  for(const w of P.wings){const a=Math.sin(tm*9)*.75*w.side;dq.setFromAxisAngle(ax,a);pi.copy(w.pq).invert();w.b.quaternion.copy(pi).multiply(dq).multiply(w.pq).multiply(w.q0)}}
-window.drOnMeteor=function(o){if(window.drPteroBoss&&window.drPteroBoss.on)return;const G=window.drGet&&window.drGet();if(!G)return;getPtero(G.T).then(P=>{if(!P.g.parent)G.sc.add(P.g);P.o=o;P.t=0;P.on=true;P.amb=false;P.swoop=false;P.g.scale.setScalar(1);P.g.visible=true;P.rel=false;P.g.rotation.set(0,0,0);if(P.rock)P.rock.visible=false}).catch(()=>{})};
+window.drOnMeteor=function(o){if(window.drPteroBoss&&window.drPteroBoss.on||window.drArbolBoss&&window.drArbolBoss.act||window.drGolemBoss&&window.drGolemBoss.act)return;const G=window.drGet&&window.drGet();if(!G)return;getPtero(G.T).then(P=>{if(!P.g.parent)G.sc.add(P.g);P.o=o;P.t=0;P.on=true;P.amb=false;P.swoop=false;P.g.scale.setScalar(1);P.g.visible=true;P.rel=false;P.g.rotation.set(0,0,0);if(P.rock)P.rock.visible=false}).catch(()=>{})};
 let lastT=performance.now();
 function frame(){requestAnimationFrame(frame);const now=performance.now(),dt=Math.min(.1,(now-lastT)/1000);lastT=now;const G=window.drGet&&window.drGet();if(!G)return;const T=G.T;
  {const tt=document.getElementById("drTT");if(tt){const v=G.paused?"hidden":"";if(tt.style.visibility!==v)tt.style.visibility=v}}
