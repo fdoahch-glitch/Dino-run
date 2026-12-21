@@ -21,5 +21,14 @@
 /* decodificación base64 → bytes rápida (el Uint8Array.from con función tarda 10× más en GLB grandes) */
 window.drB64=function(s){var b=atob(s),n=b.length,u=new Uint8Array(n);for(var i=0;i<n;i++)u[i]=b.charCodeAt(i);return u};
 
-/* resolución interna elegida por el botón Analizar: 1,5 (base, nunca menos) o 1,75 si el teléfono la sostiene a 60 FPS */
-window.drPR1=(function(){try{return localStorage.getItem("drPR")==="1.75"?1.75:1.5}catch(e){return 1.5}})();
+/* resolución interna BASE de Bajo/Medio/Alto: fija en 1,5 (regla del dueño, 21-dic). Solo el nivel Extremo puede subirla (drExt.pr) */
+window.drPR1=1.5;
+
+/* Nivel EXTREMO (opcional, para teléfonos potentes): FPS 60/90/120, resolución 1,5-2,0, suavizado ×4/×8, sombras y nitidez nativa.
+   Se guarda en localStorage "drExt". Bajo/Medio/Alto ignoran todo esto (60 FPS, 1,5×). */
+window.drExt=(function(){var d={fps:60,pr:1.75,ms:4,sh:0,nat:0};try{var j=JSON.parse(localStorage.getItem("drExt")||"{}");
+ if(j.fps===90||j.fps===120)d.fps=j.fps;if(j.pr===1.5||j.pr===1.75||j.pr===2)d.pr=j.pr;if(j.ms===4||j.ms===8)d.ms=j.ms;d.sh=j.sh?1:0;d.nat=j.nat?1:0}catch(e){}return d})();
+window.drExtSave=function(){try{localStorage.setItem("drExt",JSON.stringify(window.drExt))}catch(e){}};
+window.drExtOn=(function(){try{return localStorage.getItem("drQual")==="extremo"}catch(e){return false}})();
+/* tope de cuadros por segundo que usa medidor.js: 60 salvo en Extremo */
+window.drFpsCap=window.drExtOn?window.drExt.fps:60;

@@ -22,7 +22,7 @@ rep('\n return D}\nfunction gonGLB(){','\n return D}\n'+alan+'\nfunction gonGLB(
 # 5 SP[0] = Alan
 rep('const SP=[{n:"Cl\\xE1sico",f:"Dino cl\\xE1sico",b:()=>buildDino(),pk:{}}','const SP=[{n:"Alan",f:"Alan, el explorador",b:()=>alanDino(()=>buildDino()),pk:{}}')
 # 6 meteor hook
-rep('if(o)o.alt=30}','if(o){o.alt=30;try{window.drOnMeteor&&window.drOnMeteor(o)}catch(e){}}}',2)
+rep('if(o)o.alt=30}','if(o){o.alt=30;try{window.drOnMeteor&&window.drOnMeteor(o)}catch(e){}}}')
 # 7 fossil collect hook
 rep('const _co=collect;collect=function(o){const k=o.k||"egg",p=pet(),m=x2>0?2:1;_co(o);','const _co=collect;collect=function(o){const k=o.k||"egg",p=pet(),m=x2>0?2:1;_co(o);if(k==="fossil"&&window.drOnFossil)try{window.drOnFossil(o)}catch(e){console.warn(e)}')
 # 8 start hook
@@ -53,11 +53,7 @@ rep('function setSp(i,quiet){','window.drSetSp=i=>setSp(i);function setSp(i,quie
 import json as _json
 EDITOR='--editor' in sys.argv
 if EDITOR: sys.argv.remove('--editor')
-_pack=''
-if len(sys.argv)>2:
-    _j=_json.load(open(sys.argv[2],encoding='utf-8'))
-    _pack='window.DR_CFG_PACK='+_json.dumps(_j.get('cambiosUsuario') or {})+';window.DR_LS_PACK='+_json.dumps({'id':_j.get('fecha','pack'),'claves':_j.get('claves') or {}})+';'+'window.DR_ASSETS_PACK='+_json.dumps(_j.get('assets') or {})+';'
-rep('<script id="drVisFix">','<script id="drCfgJS">'+_pack+open('/tmp/dr/build/cfg.js').read()+'</script>\n<script id="drVisFix">')
+rep('<script id="drVisFix">','<script id="drCfgJS">'+open('/tmp/dr/build/cfg.js').read()+'</script>\n<script id="drVisFix">')
 for _ in range(5): pass
 rep('PK.jump=12.5;PK.lives=3','',5)
 rep('SV.eggs=Math.max(SV.eggs,999)','SV.eggs=Math.max(SV.eggs,9999);SV.gold=Math.max(SV.gold|0,500)')
@@ -295,7 +291,7 @@ def _edjs():
     return e[:i]+'\n})();\n'
 if EDITOR:
     rep('<title>','<title>Editor · ',1) if s.count('<title>')==1 else None
-s+='\n<script id="drFixesPCJS">\nwindow.DR_HAND="data:image/webp;base64,'+base64.b64encode(open('/tmp/dr/build/hand_anim.webp','rb').read()).decode()+'";\n'+open('/tmp/dr/build/fixes.js').read()+open('/tmp/dr/build/ajustes.js').read()+open('/tmp/dr/build/mejoras.js').read()+open('/tmp/dr/build/analizador.js').read()+open('/tmp/dr/build/lan.js').read()+_edjs()+'\n</script>\n'
+s+='\n<script id="drFixesPCJS">\nwindow.DR_HAND="data:image/webp;base64,'+base64.b64encode(open('/tmp/dr/build/hand_anim.webp','rb').read()).decode()+'";\n'+open('/tmp/dr/build/fixes.js').read()+open('/tmp/dr/build/extremo.js').read()+open('/tmp/dr/build/ajustes.js').read()+(open('/tmp/dr/build/ajustes_editor.js').read() if EDITOR else '')+open('/tmp/dr/build/mejoras.js').read()+open('/tmp/dr/build/analizador.js').read()+open('/tmp/dr/build/lan.js').read()+_edjs()+'\n</script>\n'
 # 43e (19-dic) arranque directo al inicio 3D: la pantalla de carga (#drBoot) ya no se quita cuando el juego arma el menú
 #    antiguo, sino cuando interfaz.js dibujó el inicio 3D completo (drBootUI) o falló WebGL; respaldo: 20 s.
 rep("window.drBootDone=function(){var b=document.getElementById('drBoot');if(b)b.remove();clearTimeout(window.__drBootWd)};",
@@ -451,7 +447,7 @@ rep2('if(dist>120&&meteorT<=0){meteorT=rnd(11,19);','if(WIN===1&&dist>120&&meteo
 #     Catmull-Rom de 5 muestras + nitidez en vez de dejar que el navegador estire el lienzo con bilineal. No sube el costo de la escena.
 #     OPCIONAL (21-dic): apagado por defecto porque el lienzo a 2,0× costaba 53-56 FPS en Alto; se enciende con localStorage drNativo="1" (botón en Avanzado).
 rep2('const dr2DprCap=DRQPR[drQ0]||2;let dr2DisplayPR=Math.min(devicePixelRatio||1,dr2DprCap);window.drSetPR=v=>{dr2DisplayPR=Math.min(devicePixelRatio||1,v)};',
- 'const dr2DprCap=DRQPR[drQ0]||2;const drNat=(()=>{try{return localStorage.getItem("drNativo")==="1"}catch(e){return false}})();let dr2DisplayPR=Math.min(devicePixelRatio||1,drNat?2:dr2DprCap);window.drSetPR=v=>{pr=Math.min(devicePixelRatio||1,v);if(!drNat)dr2DisplayPR=pr};')
+ 'const dr2DprCap=DRQPR[drQ0]||2;const drNat=!!(window.drExtOn&&window.drExt.nat);let dr2DisplayPR=Math.min(devicePixelRatio||1,drNat?2:dr2DprCap);window.drSetPR=v=>{pr=Math.min(devicePixelRatio||1,v);if(!drNat)dr2DisplayPR=pr};')
 rep2('let pr=dr2DisplayPR;window.dr2DeviceProfile=','let pr=Math.min(devicePixelRatio||1,dr2DprCap);window.dr2DeviceProfile=')
 rep2('DR2_RECON_NEW=`vec3 spatialReconstruct(vec2 uv){return texture(tDiffuse,uv).rgb;}`',
  'DR2_RECON_NEW=drNat?`vec3 spatialReconstruct(vec2 uv){vec2 pos=uv*uInputSize;vec2 c=floor(pos-.5)+.5;vec2 f=pos-c;vec2 w0=f*(-.5+f*(1.-.5*f));vec2 w1=1.+f*f*(-2.5+1.5*f);vec2 w2=f*(.5+f*(2.-1.5*f));vec2 w3=f*f*(-.5+.5*f);vec2 w12=w1+w2;vec2 t12=(c+w2/w12)*uTexel;vec2 t0=(c-1.)*uTexel;vec2 t3=(c+2.)*uTexel;vec3 r=texture(tDiffuse,vec2(t12.x,t0.y)).rgb*(w12.x*w0.y)+texture(tDiffuse,vec2(t0.x,t12.y)).rgb*(w0.x*w12.y)+texture(tDiffuse,t12).rgb*(w12.x*w12.y)+texture(tDiffuse,vec2(t3.x,t12.y)).rgb*(w3.x*w12.y)+texture(tDiffuse,vec2(t12.x,t3.y)).rgb*(w12.x*w3.y);float ws=w12.x*w0.y+w0.x*w12.y+w12.x*w12.y+w3.x*w12.y+w12.x*w3.y;return r/ws;}`:`vec3 spatialReconstruct(vec2 uv){return texture(tDiffuse,uv).rgb;}`')
@@ -465,6 +461,16 @@ import re as _re3
 _pat=_re3.compile(r'Uint8Array\.from\(atob\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\),\s*(?:c=>c\.charCodeAt\(0\)|function\(c\)\{return c\.charCodeAt\(0\)\})\)')
 s,_nb=_pat.subn(lambda m:'(window.drB64?window.drB64('+m.group(1)+'):Uint8Array.from(atob('+m.group(1)+'),c=>c.charCodeAt(0)))',s)
 print('decodificaciones base64 aceleradas:',_nb);assert _nb>=15,_nb
+# 59 (21-dic) NIVEL EXTREMO + base fija en 1,5×: Bajo/Medio/Alto = 60 FPS y 1,5× siempre (solo suben MSAA/sombras/etc.).
+#  Extremo (opcional, no por defecto): FPS 60/90/120, resolución 1,5-2,0×, MSAA ×4/×8, sombras reales, nitidez nativa. Ver fuente/extremo.js
+rep2('const DRQPR={bajo:window.drPR1,medio:window.drPR1,alto:window.drPR1};','const DRQPR={bajo:window.drPR1,medio:window.drPR1,alto:window.drPR1,extremo:window.drExt.pr};')
+rep2('Math.min(drQ0==="alto"?4:2,dr2GL.getParameter(dr2GL.MAX_SAMPLES)||0)','Math.min(drQ0==="extremo"?window.drExt.ms:drQ0==="alto"?4:2,dr2GL.getParameter(dr2GL.MAX_SAMPLES)||0)')
+rep2('alto:{res:1,sh:true,an:true,dn:1,pr:window.drPR1,ms:4}};','alto:{res:1,sh:true,an:true,dn:1,pr:window.drPR1,ms:4},extremo:{res:1,an:true,dn:1,get sh(){return!!window.drExt.sh},get pr(){return window.drExt.pr},get ms(){return window.drExt.ms}}};')
+rep2('if(!init){try{localStorage.setItem("drQual",l)}catch(e){}}\n drQualMark()}','if(!init){try{localStorage.setItem("drQual",l)}catch(e){}}\n try{window.drExtAplicar&&window.drExtAplicar(l)}catch(e){}\n drQualMark()}')
+rep2('<button type="button" data-drq="alto">Alto</button></div>','<button type="button" data-drq="alto">Alto</button><button type="button" data-drq="extremo">Extremo</button></div>')
+rep2('function dr2SetShadows(on){on=false;','function dr2SetShadows(on){on=!!(on&&window.drQualName==="extremo"&&window.drExt.sh);')
+rep2('dr2DeviceTier==="medio"?1024:1536;const shadowSize','dr2DeviceTier==="medio"?1024:(window.drQualName==="extremo"?2048:1536);const shadowSize')
+rep2('dr2MaxSamples=dr2GL.getParameter(dr2GL.MAX_SAMPLES)||0;','dr2MaxSamples=dr2GL.getParameter(dr2GL.MAX_SAMPLES)||0;window.drMaxSamples=dr2MaxSamples;')
 # 58 (21-dic) ESTRUCTURA UNIFORME DE JEFES + ELEMENTOS MÁS GRANDES + FÁCIL MÁS FÁCIL
 #  a) vanguardia (jefes/vanguardia.js): atacantes de frente, mini del jefe hechos bolita, antes de los 3 mini jefes y del jefe real.
 s+='\n<script id="drVanguardiaJS">\n'+open('/tmp/dr/build/jefes/vanguardia.js').read()+'\n</script>\n'

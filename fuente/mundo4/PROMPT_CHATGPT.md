@@ -99,7 +99,7 @@ cp fuente/original/Elgrandinorun_pista_HD.html /tmp/dr/src/
 cp fuente/original/Alan_Principal_liviano.glb /tmp/dr/glb/f_alan_principal.glb
 cp fuente/original/Pterodactilo_liviano.glb /tmp/dr/glb/f_ptero.glb
 rm -rf /tmp/dr/build && cp -r fuente /tmp/dr/build
-(cd /tmp/dr && python3 build/patch.py /tmp/dr/out.html build/ajustes_usuario.json)   # ~40 s, termina en "ok"
+(cd /tmp/dr && python3 build/patch.py /tmp/dr/out.html)   # ~40 s, termina en "ok"
 
 # Jugar y sacar capturas (WORLD=2 es el Mundo 3)
 NODE_PATH=$(npm root -g) LS='{"drM2":"0","drM3":"0","drM4":"1"}' WORLD=2 N=6 DT=2500 OUT=/tmp/t4 node fuente/mundo3/pruebas/jugar.js

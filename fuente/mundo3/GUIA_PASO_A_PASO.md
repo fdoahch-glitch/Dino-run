@@ -113,7 +113,7 @@ cp Elgrandinorun_pista_HD.html /tmp/dr/src/          # original (archivos del pr
 cp modelos-optimizados/Alan_Principal_liviano.glb /tmp/dr/glb/f_alan_principal.glb
 cp modelos-optimizados/Pterodactilo_liviano.glb /tmp/dr/glb/f_ptero.glb
 rm -rf /tmp/dr/build && cp -r fuente /tmp/dr/build
-cd /tmp/dr && python3 build/patch.py /tmp/dr/out.html build/ajustes_usuario.json
+cd /tmp/dr && python3 build/patch.py /tmp/dr/out.html
 LS='{"drM2":"0","drM3":"1"}' WORLD=1 N=6 DT=2500 OUT=/tmp/a node fuente/mundo3/pruebas/jugar.js
 ```
 

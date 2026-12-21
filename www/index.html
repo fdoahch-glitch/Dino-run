@@ -18,8 +18,7 @@
 -->
 <html lang="es"><head><meta charset="utf-8">
 <script id="drCfgJS">/* ===== CONFIGURACIÓN GLOBAL DEL JUEGO (DR_CFG) =====
-   Valores por defecto. Lo que se cambia en el ⚙ o en el Editor se guarda encima (localStorage "drCfgUser")
-   y sale completo en el archivo de "Guardar ajustes". Al empaquetar, ese archivo reemplaza estos valores. */
+   Valores por defecto. Lo que se cambia en la tienda o en el Editor se guarda encima (localStorage "drCfgUser"). */
 (function(){
 const D={
  version:1,
@@ -54,9 +53,7 @@ const D={
 };
 function merge(a,b){if(!b||typeof b!=="object")return a;for(const k in b){const v=b[k];if(v&&typeof v==="object"&&!Array.isArray(v)&&a[k]&&typeof a[k]==="object"&&!Array.isArray(a[k]))merge(a[k],v);else a[k]=v}return a}
 const C=JSON.parse(JSON.stringify(D));
-/* 1) configuración empaquetada (archivo subido y aplicado al construir) */
-if(window.DR_CFG_PACK)merge(C,window.DR_CFG_PACK);
-/* 2) cambios locales hechos en el ⚙ o el Editor */
+/* cambios locales hechos en la tienda o el Editor */
 let U={};try{U=JSON.parse(localStorage.getItem("drCfgUser")||"{}")||{}}catch(e){}
 merge(C,U);
 window.DR_CFG=C;window.DR_CFG_DEF=D;window.drCfgMerge=merge;
@@ -65,14 +62,10 @@ window.drCfgSet=function(path,val){/* path "economia.powerUp" */const ks=path.sp
 window.drCfgUser=()=>U;
 window.drCfgReset=function(){U={};try{localStorage.removeItem("drCfgUser")}catch(e){}};
 })();
-/* ===== Ajustes empaquetados: se copian una vez al navegador del jugador ===== */
-(function(){try{const P=window.DR_LS_PACK;if(!P||!P.id)return;if(localStorage.getItem("drPackVer")===P.id)return;
- for(const k in P.claves){const v=P.claves[k];localStorage.setItem(k,typeof v==="string"?v:JSON.stringify(v))}
- localStorage.setItem("drPackVer",P.id)}catch(e){}})();
 /* (detección de tarjeta gráfica de PC quitada: el juego es solo para móvil) */
 try{if(localStorage.getItem("drQualAuto")==="1"){localStorage.removeItem("drQual");localStorage.removeItem("drQualAuto")}}catch(e){}
 /* ===== Archivos del editor (imágenes y GLB) en IndexedDB ===== */
-(function(){const cache={},PK=window.DR_ASSETS_PACK||{};for(const k in PK)cache[k]=PK[k];
+(function(){const cache={};
  let db=null;const open=()=>new Promise(res=>{try{const r=indexedDB.open("drEditor",1);r.onupgradeneeded=()=>r.result.createObjectStore("a");r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
  const ready=open().then(d=>new Promise(res=>{if(!d)return res();try{const tx=d.transaction("a","readonly"),st=tx.objectStore("a"),rq=st.openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){cache[c.key]=c.value;c.continue()}else res()};rq.onerror=()=>res()}catch(e){res()}}));
  window.drEdAssets={cache,ready,get:id=>cache[id]?cache[id].data:null,info:id=>cache[id]||null,
@@ -104,8 +97,17 @@ try{if(localStorage.getItem("drQualAuto")==="1"){localStorage.removeItem("drQual
 /* decodificación base64 → bytes rápida (el Uint8Array.from con función tarda 10× más en GLB grandes) */
 window.drB64=function(s){var b=atob(s),n=b.length,u=new Uint8Array(n);for(var i=0;i<n;i++)u[i]=b.charCodeAt(i);return u};
 
-/* resolución interna elegida por el botón Analizar: 1,5 (base, nunca menos) o 1,75 si el teléfono la sostiene a 60 FPS */
-window.drPR1=(function(){try{return localStorage.getItem("drPR")==="1.75"?1.75:1.5}catch(e){return 1.5}})();
+/* resolución interna BASE de Bajo/Medio/Alto: fija en 1,5 (regla del dueño, 21-dic). Solo el nivel Extremo puede subirla (drExt.pr) */
+window.drPR1=1.5;
+
+/* Nivel EXTREMO (opcional, para teléfonos potentes): FPS 60/90/120, resolución 1,5-2,0, suavizado ×4/×8, sombras y nitidez nativa.
+   Se guarda en localStorage "drExt". Bajo/Medio/Alto ignoran todo esto (60 FPS, 1,5×). */
+window.drExt=(function(){var d={fps:60,pr:1.75,ms:4,sh:0,nat:0};try{var j=JSON.parse(localStorage.getItem("drExt")||"{}");
+ if(j.fps===90||j.fps===120)d.fps=j.fps;if(j.pr===1.5||j.pr===1.75||j.pr===2)d.pr=j.pr;if(j.ms===4||j.ms===8)d.ms=j.ms;d.sh=j.sh?1:0;d.nat=j.nat?1:0}catch(e){}return d})();
+window.drExtSave=function(){try{localStorage.setItem("drExt",JSON.stringify(window.drExt))}catch(e){}};
+window.drExtOn=(function(){try{return localStorage.getItem("drQual")==="extremo"}catch(e){return false}})();
+/* tope de cuadros por segundo que usa medidor.js: 60 salvo en Extremo */
+window.drFpsCap=window.drExtOn?window.drExt.fps:60;
 </script>
 <script id="drMedidor">/* ---------- MEDIDOR GLOBAL (lo usa el botón 📊) ----------
    Se instala antes que el juego. Solo mide; no cambia nada del juego.
@@ -127,10 +129,10 @@ const nm=new WeakMap;
 function nombre(f,pre){if(!f)return pre+"?";let n=nm.get(f);if(n)return n;n=f.name;if(!n){try{n=String(f).slice(0,70).replace(/\s+/g," ")}catch(e){n="anónima"}}n=pre+n;nm.set(f,n);return n}
 /* ---- bucles de animación ---- */
 const rAF0=window.requestAnimationFrame.bind(window);
-/* tope fijo de 60 FPS: en pantallas de 90/120 Hz se saltan cuadros de forma pareja (la app Android además pide 60 Hz) */
-const CAP=1000/60;let capT=-1,capTs=-1,capOk=true;
-let capLast=-1;/* pantalla de 60 Hz o menos (intervalo ≥12,5 ms): nunca se salta un cuadro */
-function capDecide(ts){if(ts===capTs)return capOk;capTs=ts;const dt=capLast<0?99:ts-capLast;capLast=ts;if(dt>=12.5||capT<0||ts-capT>CAP*2){capT=ts;capOk=true;return true}if(ts>=capT+CAP-4){capT+=CAP;capOk=true}else capOk=false;return capOk}
+/* tope fijo de 60 FPS (Bajo/Medio/Alto); el nivel Extremo puede subirlo a 90/120 (window.drFpsCap). En pantallas de más Hz se saltan cuadros de forma pareja (la app Android además pide 60 Hz salvo en Extremo) */
+let CAP=1000/60,capT=-1,capTs=-1,capOk=true;
+let capLast=-1;/* pantalla igual o más lenta que el tope (intervalo ≥75 % del tope): nunca se salta un cuadro */
+function capDecide(ts){CAP=1000/(window.drFpsCap||60);if(ts===capTs)return capOk;capTs=ts;const dt=capLast<0?99:ts-capLast;capLast=ts;if(dt>=CAP*.75||capT<0||ts-capT>CAP*2){capT=ts;capOk=true;return true}if(ts>=capT+CAP-Math.min(4,CAP*.25)){capT+=CAP;capOk=true}else capOk=false;return capOk}
 /* medidor en pantalla: Hz reales de la pantalla (sin tope), cuadros que pasan el tope, bloqueos del hilo principal */
 const HZ={raw:0,app:0,lt:0,n:0,t:0,f0:0,l0:0,hist:[]};window.drHz=HZ;
 (function tick(ts){HZ.n++;if(!HZ.t)HZ.t=ts;if(ts-HZ.t>=1000){HZ.raw=Math.round(HZ.n*1000/(ts-HZ.t));HZ.app=Math.round((M.frameN-HZ.f0)*1000/(ts-HZ.t));HZ.f0=M.frameN;HZ.n=0;HZ.t=ts;HZ.hist.push([HZ.raw,HZ.app,HZ.lt-HZ.l0]);HZ.l0=HZ.lt;if(HZ.hist.length>600)HZ.hist.shift()}rAF0(tick)})(0);
@@ -218,7 +220,7 @@ M.resumen=function(){for(const f of M.frz){if(f._r)continue;f._r=1;f.chrome=M.lo
 window.DR_MODO_PRUEBA = (function(){try{return localStorage.getItem("drModo")!=="real"}catch(e){return true}})();
 (function(){const real=!window.DR_MODO_PRUEBA;function init(){try{
  document.body.classList.toggle("drReal",real);
- const st=document.createElement("style");st.textContent="body.drReal #drTestBtn,body.drReal #drTestPanel{display:none!important}#drLockBox{position:fixed;left:10px;bottom:44px;z-index:2147483100;display:flex;gap:6px;align-items:center}#drLockBox button{border:2px solid #fff6;border-radius:16px;background:#203b2def;color:#fffbe6;font:800 12px system-ui,sans-serif;padding:7px 11px;box-shadow:0 3px 10px #0007;touch-action:manipulation}#drLockBox button.r{background:#5a2a1aef;border-color:#ffb4a066}";document.head.appendChild(st);
+ const st=document.createElement("style");st.textContent="#drLockBox{position:fixed;left:10px;bottom:44px;z-index:2147483100;display:flex;gap:6px;align-items:center}#drLockBox button{border:2px solid #fff6;border-radius:16px;background:#203b2def;color:#fffbe6;font:800 12px system-ui,sans-serif;padding:7px 11px;box-shadow:0 3px 10px #0007;touch-action:manipulation}#drLockBox button.r{background:#5a2a1aef;border-color:#ffb4a066}";document.head.appendChild(st);
  const box=document.createElement("div");box.id="drLockBox";
  const b=document.createElement("button");b.type="button";b.textContent=real?"\u{1F513} Desbloquear juego":"\u{1F512} Bloquear juego";
  b.addEventListener("click",()=>{const msg=real?"Desbloquear juego (modo prueba):\n• Todos los mundos, dinosaurios, fichas, mascotas y accesorios desbloqueados\n• 9.999 monedas, 99 fósiles y 999 huevos\n\nTu progreso real NO se borra. El juego se recargará.":"Bloquear juego (versión para publicar):\n• Todo bloqueado: solo el primer mundo y los dinosaurios iniciales\n• Monedas, huevos y fósiles se ganan jugando\n\nEl modo prueba queda guardado aparte. El juego se recargará.";if(!confirm(msg))return;try{localStorage.setItem("drModo",real?"prueba":"real")}catch(e){}location.reload()});
@@ -577,7 +579,7 @@ body .l2p3{display:flex;gap:8px}body .l2p3 .l2b{flex:1 1 0;min-width:0;padding:8
 <button id="dr2Gear" type="button" aria-label="Configuración gráfica" title="Configuración gráfica">⚙</button>
 <section id="dr2Settings" hidden aria-label="Configuración avanzada del juego">
  <div class="dr2Head"><h2>⚙ Configuración gráfica</h2><button class="dr2Close" id="dr2Close" type="button" aria-label="Cerrar configuración">✕</button></div>
- <div class="dr2Group" id="drQGroup"><h3>Calidad visual</h3><div id="drQRow" style="display:flex;gap:8px;margin:6px 0 4px"><button type="button" data-drq="bajo">Bajo</button><button type="button" data-drq="medio">Medio</button><button type="button" data-drq="alto">Alto</button></div><span class="dr2Sub" id="drQSub">Siempre 60 FPS y resolución base 1,5×. Alto: sombras y suavizado ×4. Medio: suavizado ×2. Bajo: más liviano.</span><div id="drAdvRow" style="display:flex;gap:8px;margin-top:10px"><button type="button" id="drAdvBtn">🔧 Avanzado</button><button type="button" id="drUpdBtn2" hidden>⟳ Actualización</button></div></div>
+ <div class="dr2Group" id="drQGroup"><h3>Calidad visual</h3><div id="drQRow" style="display:flex;gap:8px;margin:6px 0 4px"><button type="button" data-drq="bajo">Bajo</button><button type="button" data-drq="medio">Medio</button><button type="button" data-drq="alto">Alto</button><button type="button" data-drq="extremo">Extremo</button></div><span class="dr2Sub" id="drQSub">Siempre 60 FPS y resolución base 1,5×. Alto: sombras y suavizado ×4. Medio: suavizado ×2. Bajo: más liviano.</span><div id="drAdvRow" style="display:flex;gap:8px;margin-top:10px"><button type="button" id="drAdvBtn">🔧 Avanzado</button><button type="button" id="drUpdBtn2" hidden>⟳ Actualización</button></div></div>
  <div class="dr2Group"><h3>Calidad y rendimiento</h3>
   <button id="dr2QualityTest" type="button" style="width:100%;padding:11px 14px;margin:4px 0 10px;border:2px solid #f0c34a;border-radius:10px;background:linear-gradient(135deg,#285c22,#438b2c);color:#fff;font-weight:800;font-size:14px">▶ Probar calidades gráficas</button>
   <label class="dr2Row"><span class="dr2Label">Reconstrucción espacial (Dino Super Resolution)<span class="dr2Sub">Modo nativo o reconstrucción desde menor resolución</span></span><select id="dr2Resolution"><option value="1" selected>Nativo · 100%</option><option value="0.9">DSR · 90%</option><option value="0.77">DSR · 77%</option><option value="0.67">DSR · 67%</option><option value="0.59">DSR · 59%</option></select></label>
@@ -599,7 +601,7 @@ body .l2p3{display:flex;gap:8px}body .l2p3 .l2b{flex:1 1 0;min-width:0;padding:8
   <label class="dr2Row"><span class="dr2Label">Modo malla (wireframe)<span class="dr2Sub">Diagnóstico de geometrías</span></span><input id="dr2Wireframe" type="checkbox"></label>
   <label class="dr2Row"><span class="dr2Label">Reducir vibración de cámara</span><input id="dr2Shake" type="checkbox"></label>
  </div>
- <div class="dr2Actions"><button id="dr2Default" type="button">Restaurar</button><button id="dr2Save" type="button">Guardar ajustes</button></div>
+ 
  <div class="dr2Group"><h3>Motor y componentes</h3><p class="dr2Note">Three.js r186 + WebGL 2 está integrado en este único HTML. El núcleo del motor y los recursos del juego no necesitan carpetas externas ni CDN.</p><p id="dr2DownloadStatus" class="dr2Note" role="status">Modo autónomo: motor y recursos integrados; el juego no usa internet.</p></div>
  <p class="dr2Note" id="dr2Status" role="status">Los cambios se aplican en tiempo real. </p>
 </section>
