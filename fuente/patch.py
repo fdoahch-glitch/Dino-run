@@ -221,11 +221,11 @@ rep('setInterval(function(){if(raf||!navigator.getGamepads)return;','setInterval
 # 37 calidad a 60 FPS (informe aprobado 7-dic): Bajo 1,5 · Medio 1,75 · Alto 2,0, sin resolución automática, MSAA 4×, anisotropía máxima,
 #    árboles lejanos a 80 m, engranaje con Avanzado + Exportar, Actualización (app Android)
 rep('const dr2DprCap=dr2DeviceTier==="entrada"?1:dr2DeviceTier==="medio"?1.25:1.5;const dr2DisplayPR=Math.min(devicePixelRatio||1,dr2DprCap);',
- 'const drQ0=(()=>{try{return localStorage.getItem("drQual")||"alto"}catch(e){return"alto"}})();const DRQPR={bajo:1.5,medio:1.5,alto:1.5};const dr2DprCap=DRQPR[drQ0]||2;let dr2DisplayPR=Math.min(devicePixelRatio||1,dr2DprCap);window.drSetPR=v=>{dr2DisplayPR=Math.min(devicePixelRatio||1,v)};')
+ 'const drQ0=(()=>{try{return localStorage.getItem("drQual")||"alto"}catch(e){return"alto"}})();const DRQPR={bajo:window.drPR1,medio:window.drPR1,alto:window.drPR1};const dr2DprCap=DRQPR[drQ0]||2;let dr2DisplayPR=Math.min(devicePixelRatio||1,dr2DprCap);window.drSetPR=v=>{dr2DisplayPR=Math.min(devicePixelRatio||1,v)};')
 rep('const dr2MSAA=(()=>{try{return dr2DeviceTier==="entrada"?0:Math.min(2,dr2GL.getParameter(dr2GL.MAX_SAMPLES)||0)}catch(e){return 0}})();',
  'const dr2MSAA=(()=>{try{return Math.min(drQ0==="alto"?4:2,dr2GL.getParameter(dr2GL.MAX_SAMPLES)||0)}catch(e){return 0}})();')
 rep('const DRQ={bajo:{res:.67,sh:false,an:false,dn:.5},medio:{res:.9,sh:false,an:true,dn:.8},alto:{res:1,sh:true,an:true,dn:1}};',
- 'const DRQ={bajo:{res:1,sh:false,an:true,dn:.7,pr:1.5,ms:2},medio:{res:1,sh:false,an:true,dn:.85,pr:1.5,ms:2},alto:{res:1,sh:true,an:true,dn:1,pr:1.5,ms:4}};')
+ 'const DRQ={bajo:{res:1,sh:false,an:true,dn:.7,pr:window.drPR1,ms:2},medio:{res:1,sh:false,an:true,dn:.85,pr:window.drPR1,ms:2},alto:{res:1,sh:true,an:true,dn:1,pr:window.drPR1,ms:4}};')
 rep('dr2Cfg={...dr2Cfg,resolution:q.res,dynamic:l==="alto",shadows:q.sh,aniso:q.an};',
  'try{window.drSetPR&&window.drSetPR(q.pr);const ms=Math.min(q.ms,dr2MaxSamples||0);if(dr2UpscaleTarget&&dr2UpscaleTarget.samples!==ms){dr2UpscaleTarget.samples=ms;dr2UpscaleTarget.dispose()}}catch(e){}dr2Cfg={...dr2Cfg,resolution:1,minResolution:1,renderScale:1,dynamic:false,shadows:q.sh,aniso:true};')
 rep('function dr2Apply(resetResolution=true){','function dr2Apply(resetResolution=true){dr2Cfg.dynamic=false;dr2Cfg.resolution=1;dr2Cfg.minResolution=1;')

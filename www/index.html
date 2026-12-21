@@ -103,6 +103,9 @@ try{if(localStorage.getItem("drQualAuto")==="1"){localStorage.removeItem("drQual
 
 /* decodificación base64 → bytes rápida (el Uint8Array.from con función tarda 10× más en GLB grandes) */
 window.drB64=function(s){var b=atob(s),n=b.length,u=new Uint8Array(n);for(var i=0;i<n;i++)u[i]=b.charCodeAt(i);return u};
+
+/* resolución interna elegida por el botón Analizar: 1,5 (base, nunca menos) o 1,75 si el teléfono la sostiene a 60 FPS */
+window.drPR1=(function(){try{return localStorage.getItem("drPR")==="1.75"?1.75:1.5}catch(e){return 1.5}})();
 </script>
 <script id="drMedidor">/* ---------- MEDIDOR GLOBAL (lo usa el botón 📊) ----------
    Se instala antes que el juego. Solo mide; no cambia nada del juego.
