@@ -2236,7 +2236,7 @@ function load(T){if(M)return Promise.resolve(M);if(load.p)return load.p;
   const m=gl.scene;m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;if(o.material){o.material.side=T.DoubleSide}}});m.updateMatrixWorld(true);
   const bx=new T.Box3().setFromObject(m),sz=bx.getSize(new T.Vector3()),ctr=bx.getCenter(new T.Vector3());
   const g=new T.Group,piv=new T.Group;piv.add(m);m.position.set(-ctr.x,-bx.min.y,-ctr.z);g.add(piv);
-  piv.scale.setScalar(7/Math.max(sz.x,.01));piv.rotation.y=Math.PI;
+  piv.scale.setScalar(10.5/Math.max(sz.x,.01));piv.rotation.y=Math.PI;
   const mix=new T.AnimationMixer(m),A={};for(const c of gl.animations)A[c.name]=mix.clipAction(c);
   for(const k of["Lanzar","Rugido","Golpe"])if(A[k]){A[k].setLoop(T.LoopOnce,1);A[k].clampWhenFinished=false}
   let jaw=null;m.traverse(o=>{if(o.isBone&&o.name==="mandibula")jaw=o});
@@ -2298,8 +2298,8 @@ function loop(now){raf=0;if(!F.on)return;raf=requestAnimationFrame(loop);const d
  M.mix.update(dt);step(dt,G,A)}
 function step(dt,G,A){t+=dt;stT+=dt;const g=M.g;leafStep(dt);
  if(M.cur&&M.cur!==M.A.Aleteo&&!M.cur.isRunning())back();
- if(state==="in"){const k=Math.min(1,stT/2.6),e=1-(1-k)*(1-k);g.position.set(Math.sin(t*cfg.sway)*2.4,1.5+Math.sin(t*5)*.2,95-(95-22)*e);if(k>=1){state="fight";stT=0;play("Rugido")}}
- else if(state==="fight"){const k=.5+.5*Math.sin(t*.85-1.2),yy=1.5+k*k*(3-2*k)*3.6+Math.sin(t*4.2)*.12;g.position.set(Math.sin(t*cfg.sway)*2.4+Math.sin(t*cfg.sway*2.3)*.4,yy,22+Math.sin(t*.8)*2);g.rotation.set(.08+Math.cos(t*.85-1.2)*.12,0,Math.sin(t*cfg.sway)*.1);
+ if(state==="in"){const k=Math.min(1,stT/2.6),e=1-(1-k)*(1-k);g.position.set(Math.sin(t*cfg.sway)*2.4,1.5+Math.sin(t*5)*.2,95-(95-27)*e);if(k>=1){state="fight";stT=0;play("Rugido")}}
+ else if(state==="fight"){const k=.5+.5*Math.sin(t*.85-1.2),yy=1.5+k*k*(3-2*k)*3.6+Math.sin(t*4.2)*.12;g.position.set(Math.sin(t*cfg.sway)*2.4+Math.sin(t*cfg.sway*2.3)*.4,yy,27+Math.sin(t*.8)*2);g.rotation.set(.08+Math.cos(t*.85-1.2)*.12,0,Math.sin(t*cfg.sway)*.1);
   atkT-=dt;if(atkT<=0){atkT=cfg.gap*(enojo?.75:1);play("Lanzar",.12);const ln=Math.random()<.65?A.lane():Math.floor(Math.random()*3);
    setTimeout(()=>{if(F.on&&state==="fight"){fire(G,A,ln);if(enojo&&Math.random()<.6){let l2=(ln+1+Math.floor(Math.random()*2))%3;fire(G,A,l2)}}},430)}
   boneT-=dt;if(boneT<=0){boneT=cfg.bone;A.put2("bone",Math.floor(Math.random()*3),70,.9)}
@@ -2344,7 +2344,7 @@ const iv=setInterval(()=>{const B=window.drPteroBoss;if(!B||!window.drBossEsc||!
   if(seq<3){pendK="small";pendT=16+Math.random()*6;toast("🦴 ¡Derrotaste al "+nth[seq-1]+" pterodáctilo! Sigue corriendo: faltan "+(3-seq),2.8)}
   else{pendK="giant";pendT=7;toast("🔥 ¡Derrotaste a los 3 pterodáctilos! Se acerca el JEFE SUPREMO...",3)}
   return true};
- window.drBoneGot=function(strong){if(!F.on)return bone0.apply(this,arguments);if(state!=="fight")return;const G=window.drGet(),A=window.drBossAPI;if(!G||!A)return;const m=boneMesh(G.T);m.position.set(A.px(),1.4,0);G.sc.add(m);if(strong)m.scale.setScalar(1.8);shots.push({m,t:0,x0:A.px(),y0:1.4,z0:0,d:strong?3:1})};
+ window.drBoneGot=function(strong){if(!F.on)return bone0.apply(this,arguments);if(state!=="fight")return;const G=window.drGet(),A=window.drBossAPI;if(!G||!A)return;const m=boneMesh(G.T);m.position.set(A.px(),1.4,0);G.sc.add(m);m.scale.setScalar(strong?3.2:2.2);shots.push({m,t:0,x0:A.px(),y0:1.4,z0:0,d:strong?3:1})};
  /* cuenta atrás hasta el siguiente pterodáctilo (solo corre mientras se juega, sin pausa) */
  setInterval(()=>{if(!pendK)return;const G=window.drGet&&window.drGet();if(!G||G.state!=="play"||G.paused)return;pendT-=.1;
   if(pendT<=0&&!B.on&&!F.on&&!pend){const k=pendK;pendK=null;try{if(k==="giant")F.start();else{st0.call(B);marcar()}}catch(e){console.warn(e)}}},100);
@@ -2372,7 +2372,7 @@ const dif=()=>{try{return localStorage.getItem("dr2Difficulty")||"easy"}catch(e)
 const CFG={
  small:{easy:{hp:4,gap:3.4,vel:21,sway:.8,bone:2.0},medium:{hp:6,gap:2.9,vel:24,sway:1,bone:2.2},hard:{hp:9,gap:2.4,vel:27,sway:1.3,bone:2.4},extreme:{hp:12,gap:2.0,vel:30,sway:1.6,bone:2.6}},
  giant:{easy:{hp:10,gap:2.7,vel:23,sway:.7,bone:2.0},medium:{hp:14,gap:2.3,vel:26,sway:.9,bone:2.2},hard:{hp:18,gap:1.9,vel:29,sway:1.1,bone:2.4},extreme:{hp:24,gap:1.5,vel:32,sway:1.4,bone:2.6}}};
-const LANES=[2.4,0,-2.4],SM={h:4.8,z:15,id:"drArbolChicoGLB"},GI={h:9.6,z:20,id:"drArbolGLB"};
+const LANES=[2.4,0,-2.4],SM={h:4.8,z:15,id:"drArbolChicoGLB"},GI={h:14.4,z:25,id:"drArbolGLB"};
 const F={on:false,act:false};window.drArbolBoss=F;
 let M=null,MS={},pend=false,kind="small",state="in",stT=0,t=0,hp=0,max=0,cfg=null,sz=SM,atkT=2,boneT=1,gT=6,hit=0,enojo=false,last=0,raf=0,
     shots=[],rocks=[],thr=null,hand=null,handRock=null,bar=null,fillEl=null,titleEl=null,seq=0,pendK=null,pendT=0,rockGeo=null,shake=0;
@@ -2474,7 +2474,7 @@ function win(){state="dead";stT=0;if(thr){thr=null;if(handRock)handRock.visible=
 /* ---------- enganches con el juego ---------- */
 const iv=setInterval(()=>{if(!window.drBossAPI||!window.drBoneGot||!window.drReviveReset||!window.drBossEscBase||!window.drGet)return;clearInterval(iv);
  const bone0=window.drBoneGot,rr0=window.drReviveReset;
- window.drBoneGot=function(strong){if(!F.act)return bone0.apply(this,arguments);if(!F.on||state!=="fight")return;const G=window.drGet(),A=window.drBossAPI;if(!G||!A||!M)return;const m=boneMesh(G.T);m.position.set(A.px(),1.4,0);G.sc.add(m);if(strong)m.scale.setScalar(1.8);shots.push({m,t:0,x0:A.px(),y0:1.4,z0:0,d:strong?3:1})};
+ window.drBoneGot=function(strong){if(!F.act)return bone0.apply(this,arguments);if(!F.on||state!=="fight")return;const G=window.drGet(),A=window.drBossAPI;if(!G||!A||!M)return;const m=boneMesh(G.T);m.position.set(A.px(),1.4,0);G.sc.add(m);m.scale.setScalar(strong?3.2:2.2);shots.push({m,t:0,x0:A.px(),y0:1.4,z0:0,d:strong?3:1})};
  window.drReviveReset=function(){F.stop();return rr0.apply(this,arguments)};
  /* cuenta atrás hasta el siguiente árbol (solo corre mientras se juega, sin pausa) */
  setInterval(()=>{if(!pendK)return;const G=window.drGet&&window.drGet();if(!G||G.state!=="play"||G.paused)return;pendT-=.1;
@@ -2515,7 +2515,7 @@ const tieneCristal=()=>{try{const s=window.drSV;return!!(s&&s.shopOwn&&s.shopOwn
 const CFG={
  small:{easy:{hp:4,gap:3.6,sway:.8,cry:2.0,vel:20},medium:{hp:6,gap:3.1,sway:1,cry:2.2,vel:23},hard:{hp:9,gap:2.6,sway:1.3,cry:2.4,vel:26},extreme:{hp:12,gap:2.2,sway:1.6,cry:2.6,vel:29}},
  giant:{easy:{hp:10,gap:3.0,sway:.7,cry:2.0,vel:22},medium:{hp:14,gap:2.6,sway:.9,cry:2.2,vel:25},hard:{hp:18,gap:2.2,sway:1.1,cry:2.4,vel:28},extreme:{hp:24,gap:1.8,sway:1.4,cry:2.6,vel:31}}};
-const LANES=[2.4,0,-2.4],SM={h:3.4,z:14},GI={h:9,z:21};
+const LANES=[2.4,0,-2.4],SM={h:3.4,z:14},GI={h:13.5,z:26};
 const F={on:false,act:false};window.drGolemBoss=F;
 let M=null,pend=false,kind="small",state="in",stT=0,t=0,hp=0,max=0,cfg=null,sz=SM,atkT=2,cryT=1,hit=0,enojo=false,last=0,raf=0,
     shots=[],cols=[],ribs=[],crys=[],chips=[],cracks=[],slam=null,thr=null,handRib=null,bar=null,fillEl=null,titleEl=null,seq=0,pendK=null,pendT=0,R={},RC=1,zFrom=95,roll=null;
@@ -2560,7 +2560,7 @@ function colMesh(T){const g=new T.Group,m=new T.Mesh(R.colGeo,R.roca);m.scale.se
  const d=new T.Mesh(R.dustGeo,R.polvo.clone());d.position.y=.06;g.add(d);g.userData.dust=d;g.traverse(o=>{o.frustumCulled=false});return g}
 function ribMesh(T){const g=new T.Group;for(const z of[-.32,0,.32]){const r=new T.Mesh(R.ribGeo,R.hueso);r.position.z=z;r.scale.setScalar(z?0.88:1);g.add(r)}
  const sp=new T.Mesh(new T.CylinderGeometry(.11,.11,.9,6).rotateX(Math.PI/2),R.hueso);sp.position.set(-1.12,.05,0);g.add(sp);g.scale.setScalar(1.3);g.traverse(o=>{o.frustumCulled=false});return g}
-function cryMesh(T){const g=new T.Group,c=new T.Mesh(R.cryGeo,R.cristal),h=new T.Mesh(R.haloGeo,R.halo);h.position.y=-.55;g.add(c,h);g.traverse(o=>{o.frustumCulled=false});return g}
+function cryMesh(T){const g=new T.Group,c=new T.Mesh(R.cryGeo,R.cristal),h=new T.Mesh(R.haloGeo,R.halo);h.position.y=-.55;g.add(c,h);g.traverse(o=>{o.frustumCulled=false});g.scale.setScalar(1.8);return g}
 function pool(arr,mk,G,n){let r=arr.find(x=>!x.on);if(!r){if(arr.length>=n)return null;r={m:mk(G.T),on:false};G.sc.add(r.m);arr.push(r)}r.on=true;r.m.visible=true;return r}
 /* ---------- barra ---------- */
 function mkBar(){if(bar)return;const css=document.createElement("style");css.textContent="#drGBar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 92px);transform:translateX(-50%);z-index:60;width:min(72vw,300px);pointer-events:none;font:900 12px 'Trebuchet MS',sans-serif;color:#dffcf8;text-shadow:0 1px 2px #000;text-align:center;display:none}#drGBar .bk{height:18px;border:2px solid #2f3437;border-radius:10px;background:#1b2022cc;overflow:hidden;margin-top:2px;box-shadow:0 0 10px #46e0d088}#drGBar .bf{height:100%;background:linear-gradient(90deg,#9ffff3,#4fd8c8 45%,#a9a293);transition:width .25s}";document.head.appendChild(css);
@@ -2700,7 +2700,7 @@ const iv=setInterval(()=>{if(!window.drBossAPI||!window.drReviveReset||!window.d
 const MUNDO=3; /* índice WIN de Hornitos en el juego (si se reordenan los mundos, cambiar aquí) */
 const CFG={easy:{hp:10,gap:2.9,egg:1.9,mhp:3,mgap:3.2},medium:{hp:14,gap:2.5,egg:2.1,mhp:4,mgap:2.8},hard:{hp:18,gap:2.1,egg:2.3,mhp:5,mgap:2.4},extreme:{hp:24,gap:1.7,egg:2.5,mhp:6,mgap:2}};
 const dif=()=>{try{return localStorage.getItem("dr2Difficulty")||"easy"}catch(e){return"easy"}};
-const LANES=[2.4,0,-2.4],ZC=23,ZM=17; /* distancia a la que pelea el Coloso grande / los pequeños */
+const LANES=[2.4,0,-2.4],ZC=28,ZM=17; /* distancia a la que pelea el Coloso grande / los pequeños */
 const C={on:false,mundo:MUNDO};window.drColoso=C;
 let M=null,U=null,pend=false,state="off",stT=0,t=0,hp=0,max=0,cfg=CFG.easy,ronda=0,atkT=0,egT=0,gT=0,hit=0,enojo=false,last=0,raf=0,d0=null,nAtk=0,forzar=false;
 let bombs=[],craters=[],warns=[],shots=[],fx=[],bar=null,fillEl=null,lava=1,lavaTo=1;
@@ -2721,7 +2721,7 @@ function actor(T,gl,h,mini){
   return{g,mix,A,mano,cabeza,punos,mats,h,mini,cur:null,base:mats.map(x=>x.emissiveIntensity||1)}}
 function load(T){if(M)return Promise.resolve(M);if(load.p)return load.p;
  return load.p=Promise.all([parse("drColosoGLB"),parse("drColosoMiniGLB")]).then(([gl,gm])=>{
-  const big=actor(T,gl,8.4,false),mini=actor(T,gm,3.4,true);
+  const big=actor(T,gl,12.6,false),mini=actor(T,gm,3.4,true);
   const tx=c=>{const x=new T.CanvasTexture(c);if(T.SRGBColorSpace)x.colorSpace=T.SRGBColorSpace;return x};
   const glowT=tx(grad([[0,"rgba(255,240,170,1)"],[.35,"rgba(255,130,30,.75)"],[1,"rgba(255,60,0,0)"]]));
   const vapT=tx(grad([[0,"rgba(255,255,255,.9)"],[.5,"rgba(235,242,250,.45)"],[1,"rgba(220,230,240,0)"]]));
@@ -2771,7 +2771,7 @@ function mojar(o,oro){if(!o||!M)return;const m=o.m,u=m.userData;if(u.clAgua)retu
  else{u.clVis=m.children.map(c=>c.visible);for(const c of m.children)c.visible=false;const e=new (window.drGet().T.Mesh)(M.eG,oro?M.eMG:M.eM);e.name="clHuevo";if(oro)e.scale.setScalar(1.25);m.add(e)}}
 function secar(){try{const G=window.drGet();for(const k of["bone","gbone"])for(const o of(G.pools[k]||[])){const m=o.m,u=m.userData;if(!u.clAgua)continue;u.clAgua=false;
  if(u.clG){m.geometry=u.clG;m.material=u.clM;u.clG=u.clM=null}else{const e=m.getObjectByName("clHuevo");if(e)m.remove(e);(u.clVis||[]).forEach((v,i)=>{if(m.children[i])m.children[i].visible=v})}o.on=false;m.visible=false}}catch(e){}}
-function huevoMesh(T,oro){const g=new T.Group,e=new T.Mesh(M.eG,oro?M.eMG:M.eM),s=new T.Sprite(new T.SpriteMaterial({map:M.gotT,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));s.scale.setScalar(1.3);g.add(e,s);if(oro)g.scale.setScalar(1.5);return g}
+function huevoMesh(T,oro){const g=new T.Group,e=new T.Mesh(M.eG,oro?M.eMG:M.eM),s=new T.Sprite(new T.SpriteMaterial({map:M.gotT,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));s.scale.setScalar(1.3);g.add(e,s);g.scale.setScalar(oro?2.8:2);return g}
 /* ---------- empezar / terminar ---------- */
 C.start=function(sinRondas){if(C.on||pend)return;const G=window.drGet&&window.drGet();if(!G)return;cfg=CFG[dif()]||CFG.easy;t=0;stT=0;hit=0;enojo=false;ronda=sinRondas?4:1;nAtk=0;d0=null;pend=true;mkBar();
  const B=window.drPteroBoss;if(B)B.on=true; /* el resto del juego sabe que hay jefe (sin meteoritos ni T-Rex de frente) */
@@ -2889,7 +2889,7 @@ const MUNDO=4; /* índice WIN de Loma Koken / Magallanes en el juego (si se reor
 const CFG={easy:{hp:10,gap:2.9,arp:1.9,mhp:3,mgap:3.2},medium:{hp:14,gap:2.5,arp:2.1,mhp:4,mgap:2.8},hard:{hp:18,gap:2.1,arp:2.3,mhp:5,mgap:2.4},extreme:{hp:24,gap:1.7,arp:2.5,mhp:6,mgap:2}};
 const dif=()=>{try{return localStorage.getItem("dr2Difficulty")||"easy"}catch(e){return"easy"}};
 const tieneHueso=()=>{try{const s=window.drSV;return!!(s&&s.shopOwn&&s.shopOwn.indexOf("z9")>=0)}catch(e){return false}};
-const LANES=[2.4,0,-2.4],ZC=24,ZM=16,EST_X=19; /* distancia del grande / de los pequeños; x del estuario (drM6 rcx ≈ 20,5) */
+const LANES=[2.4,0,-2.4],ZC=29,ZM=16,EST_X=19; /* distancia del grande / de los pequeños; x del estuario (drM6 rcx ≈ 20,5) */
 const C={on:false,mundo:MUNDO};window.drGolemAgua=C;
 let M=null,U=null,pend=false,state="off",stT=0,t=0,hp=0,max=0,cfg=CFG.easy,ronda=0,atkT=0,arT=0,gT=0,hit=0,enojo=false,last=0,raf=0,d0=null,nAtk=0;
 let rocas=[],chorros=[],olas=[],amos=[],warns=[],shots=[],fx=[],bar=null,fillEl=null,brillo=1;
@@ -2935,7 +2935,7 @@ function arponGeo(T){const parts=[],add=(g,x,y,z,rx,rz)=>{if(rx)g.rotateX(rx);if
  const g=new T.BufferGeometry;g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setAttribute("normal",new T.Float32BufferAttribute(nor,3));g.setAttribute("color",new T.Float32BufferAttribute(col,3));g.setIndex(idx);return g}
 function load(T){if(M)return Promise.resolve(M);if(load.p)return load.p;
  return load.p=Promise.all([parse("drGolemAguaGLB"),parse("drGolemAguaMiniGLB")]).then(([gl,gm])=>{
-  const big=actor(T,gl,9.2,false),mini=actor(T,gm,3.7,true);
+  const big=actor(T,gl,13.8,false),mini=actor(T,gm,3.7,true);
   const tx=c=>{const x=new T.CanvasTexture(c);if(T.SRGBColorSpace)x.colorSpace=T.SRGBColorSpace;return x};
   const glowT=tx(grad([[0,"rgba(235,252,255,1)"],[.35,"rgba(110,210,255,.75)"],[1,"rgba(30,120,255,0)"]]));
   const espT=tx(grad([[0,"rgba(255,255,255,.95)"],[.5,"rgba(225,245,255,.5)"],[1,"rgba(210,235,250,0)"]]));
@@ -2983,7 +2983,7 @@ function arponar(o,oro){if(!o||!M)return;const m=o.m,u=m.userData;if(u.gaArp)ret
  else{u.gaVis=m.children.map(c=>c.visible);for(const c of m.children)c.visible=false;const e=new (window.drGet().T.Mesh)(M.arG,oro?M.arMO:M.arM);e.name="gaArpon";e.rotation.z=.5;if(oro)e.scale.setScalar(1.3);m.add(e)}}
 function desarponar(){try{const G=window.drGet();for(const k of["bone","gbone"])for(const o of(G.pools[k]||[])){const m=o.m,u=m.userData;if(!u.gaArp)continue;u.gaArp=false;
  if(u.gaG){m.geometry=u.gaG;m.material=u.gaM;m.rotation.z=u.gaR||0;u.gaG=u.gaM=null}else{const e=m.getObjectByName("gaArpon");if(e)m.remove(e);(u.gaVis||[]).forEach((v,i)=>{if(m.children[i])m.children[i].visible=v})}o.on=false;m.visible=false}}catch(e){}}
-function arponMesh(T,oro){const g=new T.Group,e=new T.Mesh(M.arG,oro?M.arMO:M.arM);e.rotation.x=-Math.PI/2;g.add(e);if(oro)g.scale.setScalar(1.4);return g}
+function arponMesh(T,oro){const g=new T.Group,e=new T.Mesh(M.arG,oro?M.arMO:M.arM);e.rotation.x=-Math.PI/2;g.add(e);g.scale.setScalar(oro?2.8:2);return g}
 /* ---------- empezar / terminar ---------- */
 C.start=function(sinRondas){if(C.on||pend)return;const G=window.drGet&&window.drGet();if(!G)return;cfg=CFG[dif()]||CFG.easy;t=0;stT=0;hit=0;enojo=false;ronda=sinRondas?4:1;nAtk=0;d0=null;pend=true;mkBar();
  const B=window.drPteroBoss;if(B)B.on=true; /* el resto del juego sabe que hay jefe (sin meteoritos ni T-Rex de frente) */
@@ -3267,6 +3267,94 @@ const iv=setInterval(()=>{const B=window.drPteroBoss;if(!B||!window.drBoneGot)re
   const tipo=(o&&o.m&&o.m.userData&&o.m.userData.fnTipo)||(strong?"oro":"agua"),T0=TIPOS[tipo]||TIPOS.agua;
   const m=M.mk[tipo]();m.position.set(A.px(),1.4,0);G.sc.add(m);shots.push({m,t:0,x0:A.px(),y0:1.4,z0:0,d:T0.d,tipo})};
  B.stop=function(){if(F.on||pend){F.stop();return}return sp0.apply(this,arguments)}},400);
+})();
+
+</script>
+
+<script id="drVanguardiaJS">
+/* ===== VANGUARDIA DEL JEFE (todos los mundos) =====
+   Estructura uniforme de cada mundo (21-dic, pedido del usuario):
+     1) VANGUARDIA: atacantes de frente = versiones en miniatura del jefe de ese mundo, hechos BOLITA, que ruedan por los carriles
+        hacia Alan (este archivo). Se esquivan cambiando de carril o saltando; siempre queda un carril libre. No se vencen: se esquivan.
+     2) Los 3 mini jefes del mundo (cada uno se vence con el elemento de ese mundo).
+     3) El jefe real, bastante más grande que los mini.
+   Este módulo corre ANTES de todo eso: mejoras_inmodule.js llama a drVanguardia.run(posición, arranca) y, cuando pasa el último atacante,
+   se llama a "arranca" (el start del jefe de siempre). Reusa las mallas de los modelos pequeños que ya van en el juego (sin modelos nuevos).
+   Pruebas: drVanguardia.prueba() (empieza ya, al terminar solo avisa), drVanguardia.estado(). */
+(function(){
+const LANES=[2.4,0,-2.4];
+/* por posición de mundo: modelo pequeño, diámetro de la bolita, color del aura y textos */
+const W={
+ 0:{id:"drColosoMiniGLB",d:2.5,glow:"255,150,40",n:"Colosos de lava pequeños",e:"🌋"},
+ 1:{id:"drJefeFinalGLB",d:2.7,glow:"255,120,30",n:"pterodáctilos de fuego pequeños",e:"🔥"},
+ 2:{id:"drArbolChicoGLB",d:2.5,glow:"120,220,90",n:"arbolitos guardianes",e:"🌳"},
+ 3:{id:"drGolemAguaMiniGLB",d:2.5,glow:"80,180,255",n:"golems de agua pequeños",e:"💧"},
+ 4:{id:"drGolemMiniGLB",d:2.5,glow:"255,220,150",n:"guardianes de roca pequeños",e:"🪨"}};
+const CFG={easy:{n:6,gap:1.9,vz:12},medium:{n:8,gap:1.6,vz:15},hard:{n:10,gap:1.3,vz:18},extreme:{n:12,gap:1.05,vz:21}};
+const dif=()=>{try{return localStorage.getItem("dr2Difficulty")||"easy"}catch(e){return"easy"}};
+const V={on:false};window.drVanguardia=V;
+const TPL={};let pool=[],glowT=null,bar=null,fillEl=null,txtEl=null,pend=false,state="off",stT=0,t=0,last=0,raf=0,d0=null,cfg=CFG.easy,w=null,cb=null,pos=0,nSp=0,spT=0,hits=0,B=null;
+const b64=id=>{const el=document.getElementById(id);if(!el)return null;return(window.drB64?window.drB64(el.textContent.trim()):Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0))).buffer};
+function parse(id){const GL=window.GLTFLoaderLocal,bin=b64(id);if(!GL||!bin)return Promise.reject("sin "+id);return new Promise((r,j)=>{try{new GL().parse(bin,"",r,j)}catch(e){j(e)}})}
+const toast=(m,d)=>{try{(window.drToast||(()=>{}))(m,d)}catch(e){}};
+/* plantilla: las mallas del modelo en su pose de reposo (sin esqueleto, sin animar), centradas y escaladas al diámetro de la bolita */
+function plantilla(T,pos){const c=W[pos];if(!c)return Promise.reject("sin mundo");if(TPL[c.id])return Promise.resolve(TPL[c.id]);if(plantilla.p&&plantilla.p[c.id])return plantilla.p[c.id];
+ plantilla.p=plantilla.p||{};
+ return plantilla.p[c.id]=parse(c.id).then(gl=>{const m=gl.scene;m.updateMatrixWorld(true);const bx=new T.Box3().setFromObject(m),sz=bx.getSize(new T.Vector3()),ctr=bx.getCenter(new T.Vector3());
+  const parts=[];m.traverse(o=>{if(o.isMesh){const mt=o.material;if(mt){mt.side=T.DoubleSide}parts.push({g:o.geometry,m:mt,mx:o.matrixWorld.clone()})}});
+  const s=c.d/Math.max(sz.x,sz.y,sz.z,.01);TPL[c.id]={parts,ctr,s};return TPL[c.id]})}
+function glowTex(T){if(glowT)return glowT;const cv=document.createElement("canvas");cv.width=cv.height=64;const x=cv.getContext("2d"),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,"rgba(255,255,255,.55)");g.addColorStop(.45,"rgba(255,255,255,.22)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,64,64);glowT=new T.CanvasTexture(cv);if(T.SRGBColorSpace)glowT.colorSpace=T.SRGBColorSpace;return glowT}
+function mkBall(T,tp,c){const g=new T.Group,rol=new T.Group,piv=new T.Group;
+ for(const p of tp.parts){const me=new T.Mesh(p.g,p.m);me.matrixAutoUpdate=false;me.matrix.copy(p.mx);me.frustumCulled=false;me.castShadow=false;piv.add(me)}
+ piv.position.set(-tp.ctr.x,-tp.ctr.y,-tp.ctr.z);const sc=new T.Group;sc.add(piv);sc.scale.setScalar(tp.s);rol.add(sc);g.add(rol);
+ const sp=new T.Sprite(new T.SpriteMaterial({map:glowTex(T),color:new T.Color("rgb("+c.glow+")"),transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false}));sp.scale.setScalar(c.d*1.9);sp.frustumCulled=false;g.add(sp);
+ g.visible=false;return{g,rol,sp,tp,on:false,l:1,z:0,hit:false,ph:0}}
+/* ---------- barra ---------- */
+function mkBar(){if(bar)return;const css=document.createElement("style");css.textContent="#drVgBar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 92px);transform:translateX(-50%);z-index:60;width:min(72vw,300px);pointer-events:none;font:900 12px 'Trebuchet MS',sans-serif;color:#fff0c8;text-shadow:0 1px 2px #000;text-align:center;display:none}#drVgBar .bk{height:14px;border:2px solid #3a2a10;border-radius:10px;background:#1a1208cc;overflow:hidden;margin-top:2px}#drVgBar .bf{height:100%;background:linear-gradient(90deg,#ffe27a,#ff9a3a);transition:width .25s}";document.head.appendChild(css);
+ bar=document.createElement("div");bar.id="drVgBar";bar.innerHTML='<div class="tt"></div><div class="bk"><div class="bf"></div></div>';document.body.appendChild(bar);fillEl=bar.querySelector(".bf");txtEl=bar.querySelector(".tt")}
+const setBar=()=>{if(!bar)return;const left=Math.max(0,cfg.n-nSp)+pool.filter(b=>b.on).length;txtEl.innerHTML=w.e+" Vanguardia · esquiva a los "+w.n+" <span style=\"opacity:.85\">("+left+")</span>";fillEl.style.width=Math.max(0,Math.min(1,1-left/cfg.n))*100+"%"};
+/* ---------- empezar / terminar ---------- */
+V.run=function(p,fn){if(V.on||pend)return true;if(window.drVanguardiaOff)return false;const c=W[p];const G=window.drGet&&window.drGet();if(!c||!G||!window.GLTFLoaderLocal||!document.getElementById(c.id))return false;
+ w=c;pos=p;cb=fn;cfg=CFG[dif()]||CFG.easy;pend=true;B=window.drPteroBoss;if(B)B.on=true; /* el resto del juego sabe que hay jefe (sin meteoritos ni T-Rex de frente) */
+ mkBar();plantilla(G.T,p).then(tp=>{pend=false;while(pool.length<4){const b=mkBall(G.T,tp,c);G.sc.add(b.g);pool.push(b)}
+  for(const b of pool){b.on=false;b.g.visible=false;b.sp.material.color.set("rgb("+c.glow+")");/* partes del mundo actual */ rehacer(b,tp,G.T)}
+  V.on=true;state="run";stT=0;t=0;nSp=0;spT=1.4;hits=0;d0=null;bar.style.display="block";setBar();
+  toast(c.e+" ¡Atacantes de frente! Los "+c.n+" llegan rodando hechos bolita. ¡Cambia de carril o salta!",3.2);
+  last=performance.now();if(!raf)raf=requestAnimationFrame(loop)}).catch(e=>{pend=false;console.warn("vanguardia",e);fin(true)});
+ return true};
+/* cambia las mallas de una bolita si el mundo cambió (las bolitas se reciclan entre carreras) */
+function rehacer(b,tp,T){if(b.tp===tp)return;b.tp=tp;const sc=b.rol.children[0],piv=sc.children[0];while(piv.children.length)piv.remove(piv.children[0]);
+ for(const p of tp.parts){const me=new T.Mesh(p.g,p.m);me.matrixAutoUpdate=false;me.matrix.copy(p.mx);me.frustumCulled=false;me.castShadow=false;piv.add(me)}
+ piv.position.set(-tp.ctr.x,-tp.ctr.y,-tp.ctr.z);sc.scale.setScalar(tp.s)}
+function limpia(){for(const b of pool){b.on=false;b.g.visible=false}if(bar)bar.style.display="none";V.on=false;state="off"}
+function fin(sinCb){const f=cb;cb=null;const was=V.on||pend;limpia();pend=false;if(B)B.on=false;if(sinCb&&f){try{f()}catch(e){console.warn(e)}}return was}
+V.stop=function(){cb=null;return fin(false)};
+/* ---------- bucle ---------- */
+function loop(now){raf=0;if(!V.on)return;raf=requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;const G=window.drGet&&window.drGet(),A=window.drBossAPI;if(!G||!A)return;
+ if(G.state!=="play"&&G.state!=="ready"){V.stop();return}
+ if(G.paused){d0=A.dist();return}
+ const d=A.dist();let ds=d0==null?0:d-d0;d0=d;if(!(ds>=0&&ds<8))ds=0;step(dt,ds,G,A)}
+/* carril de la siguiente bolita: nunca más de 2 carriles ocupados a la vez en la zona de choque (siempre uno libre) */
+function carril(A){const oc=new Set;for(const b of pool)if(b.on&&b.z>-3&&b.z<60)oc.add(b.l);const libres=[0,1,2].filter(l=>{const s=new Set(oc);s.add(l);return s.size<3});if(!libres.length)return -1;
+ const me=A.lane();if(libres.includes(me)&&Math.random()<.5)return me;return libres[Math.floor(Math.random()*libres.length)]}
+function step(dt,ds,G,A){t+=dt;stT+=dt;
+ if(state==="run"){spT-=dt;if(nSp<cfg.n&&spT<=0){const l=carril(A);if(l>=0){const b=pool.find(x=>!x.on);if(b){nSp++;spT=cfg.gap*(.85+Math.random()*.3);b.on=true;b.l=l;b.z=78;b.hit=false;b.ph=Math.random()*6;b.g.visible=true;b.g.position.set(LANES[l],1.15,78);setBar()}else spT=.3}else spT=.4}
+  if(nSp>=cfg.n&&!pool.some(b=>b.on)){state="fin";stT=0;toast(w.e+" ¡Esquivaste a la vanguardia! Ahora vienen los guardianes...",2.6)}}
+ else if(state==="fin"){if(stT>2.4){const f=cb;cb=null;limpia();if(B)B.on=false;try{f&&f()}catch(e){console.warn(e)}return}}
+ const px=A.px(),py=A.py?A.py():0;
+ for(const b of pool){if(!b.on)continue;b.z-=ds+cfg.vz*dt;const g=b.g;g.position.set(LANES[b.l],1.15+Math.abs(Math.sin((t+b.ph)*5))*.18,b.z);
+  b.rol.rotation.x-=dt*(5+cfg.vz*.12); /* rueda hacia Alan */b.sp.material.opacity=.8+.2*Math.sin((t+b.ph)*17);
+  if(!b.hit&&Math.abs(b.z)<1.1&&Math.abs(LANES[b.l]-px)<1.15&&py<1.35){b.hit=true;hits++;try{A.hurt(null)}catch(e){}}
+  if(b.z<-6){b.on=false;g.visible=false;setBar()}}}
+/* ---------- pruebas ---------- */
+V.prueba=()=>{V.stop();const G=window.drGet&&window.drGet();return V.run(window.drPos|0,()=>toast("Fin de la vanguardia (prueba)",2))};
+V.estado=()=>({on:V.on,pend,state,lanzados:nSp,de:cfg.n,activas:pool.filter(b=>b.on).map(b=>({l:b.l,z:Math.round(b.z)})),golpes:hits});
+/* ---------- enganches ---------- */
+const iv=setInterval(()=>{const R=window.drReviveReset;if(!R||!window.drPteroBoss)return;clearInterval(iv);
+ window.drReviveReset=function(){try{V.stop()}catch(e){}return R.apply(this,arguments)};
+ /* precarga de la plantilla del mundo en que estás (sin tirón al aparecer) */
+ const pre=setInterval(()=>{const G=window.drGet&&window.drGet();if(!G||!window.GLTFLoaderLocal)return;const p=window.drPos|0,c=W[p];if(!c||TPL[c.id]||!document.getElementById(c.id))return;
+  plantilla(G.T,p).catch(()=>{})},2500)},500);
 })();
 
 </script>

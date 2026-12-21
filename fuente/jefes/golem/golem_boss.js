@@ -24,7 +24,7 @@ const tieneCristal=()=>{try{const s=window.drSV;return!!(s&&s.shopOwn&&s.shopOwn
 const CFG={
  small:{easy:{hp:4,gap:3.6,sway:.8,cry:2.0,vel:20},medium:{hp:6,gap:3.1,sway:1,cry:2.2,vel:23},hard:{hp:9,gap:2.6,sway:1.3,cry:2.4,vel:26},extreme:{hp:12,gap:2.2,sway:1.6,cry:2.6,vel:29}},
  giant:{easy:{hp:10,gap:3.0,sway:.7,cry:2.0,vel:22},medium:{hp:14,gap:2.6,sway:.9,cry:2.2,vel:25},hard:{hp:18,gap:2.2,sway:1.1,cry:2.4,vel:28},extreme:{hp:24,gap:1.8,sway:1.4,cry:2.6,vel:31}}};
-const LANES=[2.4,0,-2.4],SM={h:3.4,z:14},GI={h:9,z:21};
+const LANES=[2.4,0,-2.4],SM={h:3.4,z:14},GI={h:13.5,z:26};
 const F={on:false,act:false};window.drGolemBoss=F;
 let M=null,pend=false,kind="small",state="in",stT=0,t=0,hp=0,max=0,cfg=null,sz=SM,atkT=2,cryT=1,hit=0,enojo=false,last=0,raf=0,
     shots=[],cols=[],ribs=[],crys=[],chips=[],cracks=[],slam=null,thr=null,handRib=null,bar=null,fillEl=null,titleEl=null,seq=0,pendK=null,pendT=0,R={},RC=1,zFrom=95,roll=null;
@@ -69,7 +69,7 @@ function colMesh(T){const g=new T.Group,m=new T.Mesh(R.colGeo,R.roca);m.scale.se
  const d=new T.Mesh(R.dustGeo,R.polvo.clone());d.position.y=.06;g.add(d);g.userData.dust=d;g.traverse(o=>{o.frustumCulled=false});return g}
 function ribMesh(T){const g=new T.Group;for(const z of[-.32,0,.32]){const r=new T.Mesh(R.ribGeo,R.hueso);r.position.z=z;r.scale.setScalar(z?0.88:1);g.add(r)}
  const sp=new T.Mesh(new T.CylinderGeometry(.11,.11,.9,6).rotateX(Math.PI/2),R.hueso);sp.position.set(-1.12,.05,0);g.add(sp);g.scale.setScalar(1.3);g.traverse(o=>{o.frustumCulled=false});return g}
-function cryMesh(T){const g=new T.Group,c=new T.Mesh(R.cryGeo,R.cristal),h=new T.Mesh(R.haloGeo,R.halo);h.position.y=-.55;g.add(c,h);g.traverse(o=>{o.frustumCulled=false});return g}
+function cryMesh(T){const g=new T.Group,c=new T.Mesh(R.cryGeo,R.cristal),h=new T.Mesh(R.haloGeo,R.halo);h.position.y=-.55;g.add(c,h);g.traverse(o=>{o.frustumCulled=false});g.scale.setScalar(1.8);return g}
 function pool(arr,mk,G,n){let r=arr.find(x=>!x.on);if(!r){if(arr.length>=n)return null;r={m:mk(G.T),on:false};G.sc.add(r.m);arr.push(r)}r.on=true;r.m.visible=true;return r}
 /* ---------- barra ---------- */
 function mkBar(){if(bar)return;const css=document.createElement("style");css.textContent="#drGBar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 92px);transform:translateX(-50%);z-index:60;width:min(72vw,300px);pointer-events:none;font:900 12px 'Trebuchet MS',sans-serif;color:#dffcf8;text-shadow:0 1px 2px #000;text-align:center;display:none}#drGBar .bk{height:18px;border:2px solid #2f3437;border-radius:10px;background:#1b2022cc;overflow:hidden;margin-top:2px;box-shadow:0 0 10px #46e0d088}#drGBar .bf{height:100%;background:linear-gradient(90deg,#9ffff3,#4fd8c8 45%,#a9a293);transition:width .25s}";document.head.appendChild(css);

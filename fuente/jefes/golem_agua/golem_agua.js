@@ -18,7 +18,7 @@ const MUNDO=4; /* índice WIN de Loma Koken / Magallanes en el juego (si se reor
 const CFG={easy:{hp:10,gap:2.9,arp:1.9,mhp:3,mgap:3.2},medium:{hp:14,gap:2.5,arp:2.1,mhp:4,mgap:2.8},hard:{hp:18,gap:2.1,arp:2.3,mhp:5,mgap:2.4},extreme:{hp:24,gap:1.7,arp:2.5,mhp:6,mgap:2}};
 const dif=()=>{try{return localStorage.getItem("dr2Difficulty")||"easy"}catch(e){return"easy"}};
 const tieneHueso=()=>{try{const s=window.drSV;return!!(s&&s.shopOwn&&s.shopOwn.indexOf("z9")>=0)}catch(e){return false}};
-const LANES=[2.4,0,-2.4],ZC=24,ZM=16,EST_X=19; /* distancia del grande / de los pequeños; x del estuario (drM6 rcx ≈ 20,5) */
+const LANES=[2.4,0,-2.4],ZC=29,ZM=16,EST_X=19; /* distancia del grande / de los pequeños; x del estuario (drM6 rcx ≈ 20,5) */
 const C={on:false,mundo:MUNDO};window.drGolemAgua=C;
 let M=null,U=null,pend=false,state="off",stT=0,t=0,hp=0,max=0,cfg=CFG.easy,ronda=0,atkT=0,arT=0,gT=0,hit=0,enojo=false,last=0,raf=0,d0=null,nAtk=0;
 let rocas=[],chorros=[],olas=[],amos=[],warns=[],shots=[],fx=[],bar=null,fillEl=null,brillo=1;
@@ -64,7 +64,7 @@ function arponGeo(T){const parts=[],add=(g,x,y,z,rx,rz)=>{if(rx)g.rotateX(rx);if
  const g=new T.BufferGeometry;g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setAttribute("normal",new T.Float32BufferAttribute(nor,3));g.setAttribute("color",new T.Float32BufferAttribute(col,3));g.setIndex(idx);return g}
 function load(T){if(M)return Promise.resolve(M);if(load.p)return load.p;
  return load.p=Promise.all([parse("drGolemAguaGLB"),parse("drGolemAguaMiniGLB")]).then(([gl,gm])=>{
-  const big=actor(T,gl,9.2,false),mini=actor(T,gm,3.7,true);
+  const big=actor(T,gl,13.8,false),mini=actor(T,gm,3.7,true);
   const tx=c=>{const x=new T.CanvasTexture(c);if(T.SRGBColorSpace)x.colorSpace=T.SRGBColorSpace;return x};
   const glowT=tx(grad([[0,"rgba(235,252,255,1)"],[.35,"rgba(110,210,255,.75)"],[1,"rgba(30,120,255,0)"]]));
   const espT=tx(grad([[0,"rgba(255,255,255,.95)"],[.5,"rgba(225,245,255,.5)"],[1,"rgba(210,235,250,0)"]]));
@@ -112,7 +112,7 @@ function arponar(o,oro){if(!o||!M)return;const m=o.m,u=m.userData;if(u.gaArp)ret
  else{u.gaVis=m.children.map(c=>c.visible);for(const c of m.children)c.visible=false;const e=new (window.drGet().T.Mesh)(M.arG,oro?M.arMO:M.arM);e.name="gaArpon";e.rotation.z=.5;if(oro)e.scale.setScalar(1.3);m.add(e)}}
 function desarponar(){try{const G=window.drGet();for(const k of["bone","gbone"])for(const o of(G.pools[k]||[])){const m=o.m,u=m.userData;if(!u.gaArp)continue;u.gaArp=false;
  if(u.gaG){m.geometry=u.gaG;m.material=u.gaM;m.rotation.z=u.gaR||0;u.gaG=u.gaM=null}else{const e=m.getObjectByName("gaArpon");if(e)m.remove(e);(u.gaVis||[]).forEach((v,i)=>{if(m.children[i])m.children[i].visible=v})}o.on=false;m.visible=false}}catch(e){}}
-function arponMesh(T,oro){const g=new T.Group,e=new T.Mesh(M.arG,oro?M.arMO:M.arM);e.rotation.x=-Math.PI/2;g.add(e);if(oro)g.scale.setScalar(1.4);return g}
+function arponMesh(T,oro){const g=new T.Group,e=new T.Mesh(M.arG,oro?M.arMO:M.arM);e.rotation.x=-Math.PI/2;g.add(e);g.scale.setScalar(oro?2.8:2);return g}
 /* ---------- empezar / terminar ---------- */
 C.start=function(sinRondas){if(C.on||pend)return;const G=window.drGet&&window.drGet();if(!G)return;cfg=CFG[dif()]||CFG.easy;t=0;stT=0;hit=0;enojo=false;ronda=sinRondas?4:1;nAtk=0;d0=null;pend=true;mkBar();
  const B=window.drPteroBoss;if(B)B.on=true; /* el resto del juego sabe que hay jefe (sin meteoritos ni T-Rex de frente) */

@@ -196,7 +196,7 @@ rep('if(s>=WG[WIN]&&WIN===SV.story-1&&SV.story<5){','if(s>=WG[WIN]&&WIN===SV.sto
 rep('para abrir este mundo",2.6)','para abrir este mundo y escapa de su jefe",2.6)')
 rep('<small>Meta: ${WG[i]} puntos</small>','<small>Meta: ${WG[i]} puntos y escapar del jefe</small>')
 # 31 jefe del mundo 1 = pterodáctilo: huesos recogibles en la pista, API para fixes.js, sin T-Rex de frente en el mundo 1
-rep('window.drGet=()=>({T,sc,pools,state,paused,speed,spI,clock,WIN});','window.drGet=()=>({T,sc,pools,state,paused,speed,spI,clock,WIN});\nwindow.drToast=(m,d)=>toast(m,d);window.drBossAPI={put2:(...a)=>put2(...a),hurt:o=>hurt(o),px:()=>px,lane:()=>lane,dist:()=>dist,speed:()=>speed,py:()=>py};')
+rep('window.drGet=()=>({T,sc,pools,state,paused,speed,spI,clock,WIN});','window.drGet=()=>({T,sc,pools,state,paused,speed,spI,clock,WIN});\nwindow.drToast=(m,d)=>toast(m,d);window.drBossAPI={put2:(...a)=>{const o=put2(...a);if(o&&(a[0]==="bone"||a[0]==="gbone")&&o.m)o.m.scale.multiplyScalar(window.drPickK||1.8);return o},hurt:o=>hurt(o),px:()=>px,lane:()=>lane,dist:()=>dist,speed:()=>speed,py:()=>py};')
 rep('mkp("relic",3,','mkp("bone",8,()=>{const g=G();for(const s of[-1,1]){ball(.3,boneM,s*.62,0,.16,g);ball(.3,boneM,s*.62,0,-.16,g)}g.add(new T.Mesh(new T.CylinderGeometry(.14,.14,1.25,8).rotateZ(Math.PI/2),boneM));const h=new T.Mesh(new T.TorusGeometry(.85,.07,6,20).rotateX(Math.PI/2),new T.MeshBasicMaterial({color:0xffe45c,transparent:true,opacity:.7}));h.position.y=-.1;g.add(h);return g},0,0);mkp("gbone",3,()=>{const g=G(),gm=new T.MeshBasicMaterial({color:0xffc400});for(const s2 of[-1,1]){ball(.42,gm,s2*.85,0,.2,g);ball(.42,gm,s2*.85,0,-.2,g)}g.add(new T.Mesh(new T.CylinderGeometry(.2,.2,1.7,8).rotateZ(Math.PI/2),gm));const h=new T.Mesh(new T.TorusGeometry(1.1,.1,6,24).rotateX(Math.PI/2),new T.MeshBasicMaterial({color:0xff5a1a,transparent:true,opacity:.85}));h.position.y=-.1;g.add(h);return g},0,0);mkp("relic",3,')
 rep('if(k==="fossil")runFos++;_col(o)','if(k==="fossil")runFos++;if(k==="bone"||k==="gbone"){try{window.drBoneGot&&window.drBoneGot(k==="gbone",o)}catch(e){}}_col(o)')
 rep('if(dist>80&&raptorT<=0){','if(!(window.drPteroBoss&&window.drPteroBoss.on)&&!(window.drArbolBoss&&window.drArbolBoss.act)&&!(window.drGolemBoss&&window.drGolemBoss.act)&&dist>80&&raptorT<=0){')
@@ -465,5 +465,11 @@ import re as _re3
 _pat=_re3.compile(r'Uint8Array\.from\(atob\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\),\s*(?:c=>c\.charCodeAt\(0\)|function\(c\)\{return c\.charCodeAt\(0\)\})\)')
 s,_nb=_pat.subn(lambda m:'(window.drB64?window.drB64('+m.group(1)+'):Uint8Array.from(atob('+m.group(1)+'),c=>c.charCodeAt(0)))',s)
 print('decodificaciones base64 aceleradas:',_nb);assert _nb>=15,_nb
+# 58 (21-dic) ESTRUCTURA UNIFORME DE JEFES + ELEMENTOS MÁS GRANDES + FÁCIL MÁS FÁCIL
+#  a) vanguardia (jefes/vanguardia.js): atacantes de frente, mini del jefe hechos bolita, antes de los 3 mini jefes y del jefe real.
+s+='\n<script id="drVanguardiaJS">\n'+open('/tmp/dr/build/jefes/vanguardia.js').read()+'\n</script>\n'
+#  b) en Fácil, durante el encuentro con el jefe, las filas de obstáculos salen más separadas (mejoras_inmodule.js: drBossRelax)
+rep2('cur+=(Math.max(15,speed*.85)+rnd(0,6))*drDifficultySpacing','cur+=(Math.max(15,speed*.85)+rnd(0,6))*drDifficultySpacing*(window.drBossRelax?window.drBossRelax():1)')
+#  c) los objetos que Alan recoge para atacar (huevos de agua, arpones, huesos, cristales...) salen 1,8x más grandes en la pista (drBossAPI.put2)
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))

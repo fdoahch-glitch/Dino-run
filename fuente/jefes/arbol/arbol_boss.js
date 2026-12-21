@@ -13,7 +13,7 @@ const dif=()=>{try{return localStorage.getItem("dr2Difficulty")||"easy"}catch(e)
 const CFG={
  small:{easy:{hp:4,gap:3.4,vel:21,sway:.8,bone:2.0},medium:{hp:6,gap:2.9,vel:24,sway:1,bone:2.2},hard:{hp:9,gap:2.4,vel:27,sway:1.3,bone:2.4},extreme:{hp:12,gap:2.0,vel:30,sway:1.6,bone:2.6}},
  giant:{easy:{hp:10,gap:2.7,vel:23,sway:.7,bone:2.0},medium:{hp:14,gap:2.3,vel:26,sway:.9,bone:2.2},hard:{hp:18,gap:1.9,vel:29,sway:1.1,bone:2.4},extreme:{hp:24,gap:1.5,vel:32,sway:1.4,bone:2.6}}};
-const LANES=[2.4,0,-2.4],SM={h:4.8,z:15,id:"drArbolChicoGLB"},GI={h:9.6,z:20,id:"drArbolGLB"};
+const LANES=[2.4,0,-2.4],SM={h:4.8,z:15,id:"drArbolChicoGLB"},GI={h:14.4,z:25,id:"drArbolGLB"};
 const F={on:false,act:false};window.drArbolBoss=F;
 let M=null,MS={},pend=false,kind="small",state="in",stT=0,t=0,hp=0,max=0,cfg=null,sz=SM,atkT=2,boneT=1,gT=6,hit=0,enojo=false,last=0,raf=0,
     shots=[],rocks=[],thr=null,hand=null,handRock=null,bar=null,fillEl=null,titleEl=null,seq=0,pendK=null,pendT=0,rockGeo=null,shake=0;
@@ -115,7 +115,7 @@ function win(){state="dead";stT=0;if(thr){thr=null;if(handRock)handRock.visible=
 /* ---------- enganches con el juego ---------- */
 const iv=setInterval(()=>{if(!window.drBossAPI||!window.drBoneGot||!window.drReviveReset||!window.drBossEscBase||!window.drGet)return;clearInterval(iv);
  const bone0=window.drBoneGot,rr0=window.drReviveReset;
- window.drBoneGot=function(strong){if(!F.act)return bone0.apply(this,arguments);if(!F.on||state!=="fight")return;const G=window.drGet(),A=window.drBossAPI;if(!G||!A||!M)return;const m=boneMesh(G.T);m.position.set(A.px(),1.4,0);G.sc.add(m);if(strong)m.scale.setScalar(1.8);shots.push({m,t:0,x0:A.px(),y0:1.4,z0:0,d:strong?3:1})};
+ window.drBoneGot=function(strong){if(!F.act)return bone0.apply(this,arguments);if(!F.on||state!=="fight")return;const G=window.drGet(),A=window.drBossAPI;if(!G||!A||!M)return;const m=boneMesh(G.T);m.position.set(A.px(),1.4,0);G.sc.add(m);m.scale.setScalar(strong?3.2:2.2);shots.push({m,t:0,x0:A.px(),y0:1.4,z0:0,d:strong?3:1})};
  window.drReviveReset=function(){F.stop();return rr0.apply(this,arguments)};
  /* cuenta atrás hasta el siguiente árbol (solo corre mientras se juega, sin pausa) */
  setInterval(()=>{if(!pendK)return;const G=window.drGet&&window.drGet();if(!G||G.state!=="play"||G.paused)return;pendT-=.1;
