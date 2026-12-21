@@ -302,23 +302,20 @@ B.step=function(dt,G){const A=window.drBossAPI;if(!A)return;
 window.drGuardarArchivo=function(nombre,texto,mime){mime=mime||"text/plain";
  try{if(window.DinoAndroid&&DinoAndroid.guardarArchivo){DinoAndroid.guardarArchivo(nombre,texto,mime);return}}catch(e){}
  const bl=new Blob([texto],{type:mime}),u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=nombre;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},4000)};
-/* ===== v37: engranaje con Avanzado, Exportar ajustes y pruebas (🧪) dentro ===== */
+/* ===== engranaje con Avanzado, nitidez nativa y analizador de FPS ===== */
 (function(){const css=document.createElement("style");css.textContent=
  "#dr2Settings:not(.drAdv)>div:not(.dr2Head):not(#drQGroup),#dr2Settings:not(.drAdv)>.dr2Group:not(#drQGroup),#dr2Settings:not(.drAdv)>.dr2Actions,#dr2Settings:not(.drAdv)>p.dr2Note{display:none!important}"+
  "#drAdvRow button{flex:1;padding:9px 10px;border:2px solid #d5b56b;border-radius:10px;background:#31583a;color:#fffbe6;font-weight:800;font-size:14px}#dr2Settings.drAdv #drAdvBtn{background:#6a4a12}"+
- "#dr2Settings label.dr2Row:has(#dr2Dynamic),#dr2Settings label.dr2Row:has(#dr2MinResolution),#dr2Settings label.dr2Row:has(#dr2FPSLimit),#dr2Settings label.dr2Row:has(#dr2MobileUnlock),#dr2Settings label.dr2Row:has(#dr2Resolution){display:none!important}"+
- "#drTestBtn{display:none!important}#dr2Settings #drTestPanel{position:static!important;display:block!important;width:auto!important;max-height:none!important;box-shadow:none!important;margin:0!important;border-radius:12px!important}"+
- "#drExpRow button{width:100%;padding:11px;border:2px solid #f0c34a;border-radius:10px;background:linear-gradient(135deg,#285c22,#438b2c);color:#fff;font-weight:800;font-size:14px}";
+ "#dr2Settings label.dr2Row:has(#dr2Dynamic),#dr2Settings label.dr2Row:has(#dr2MinResolution),#dr2Settings label.dr2Row:has(#dr2FPSLimit),#dr2Settings label.dr2Row:has(#dr2MobileUnlock),#dr2Settings label.dr2Row:has(#dr2Resolution){display:none!important}";
  document.head.appendChild(css);
  const t=setInterval(()=>{const S=document.getElementById("dr2Settings"),B=document.getElementById("drAdvBtn");if(!S||!B)return;clearInterval(t);
   B.addEventListener("click",()=>{S.classList.toggle("drAdv");B.textContent=S.classList.contains("drAdv")?"🔧 Ocultar avanzado":"🔧 Avanzado"});
-  const g=document.createElement("div");g.className="dr2Group";g.id="drExpRow";g.innerHTML='<h3>Ajustes del juego</h3><span class="dr2Sub">Límite fijo: 60 FPS. Exporta el archivo con todos los ajustes para aplicarlo al empaquetar.</span><button type="button" id="drExpBtn">⬇ Exportar ajustes</button>';
   /* 21-dic: nitidez nativa (lienzo hasta 2,0× + Catmull-Rom). Opcional: cuesta GPU extra y en algunos teléfonos baja de 60 FPS */
   const nv=document.createElement("div");nv.className="dr2Group";nv.id="drNatRow";const nOn=(()=>{try{return localStorage.getItem("drNativo")==="1"}catch(e){return false}})();
   nv.innerHTML='<h3>Nitidez nativa (opcional)</h3><span class="dr2Sub">Dibuja el lienzo a la resolución real de la pantalla (hasta 2×). Más nítido, pero usa más GPU: si notas tirones o menos de 60 FPS, déjalo apagado. Reinicia el juego al cambiar.</span><button type="button" id="drNatBtn"></button>';
   const nb=nv.querySelector("#drNatBtn");nb.style.cssText="width:100%;padding:11px;border:2px solid #d5b56b;border-radius:10px;background:#31583a;color:#fffbe6;font-weight:800;font-size:14px";nb.textContent=nOn?"Nitidez nativa: ENCENDIDA (tocar para apagar)":"Nitidez nativa: apagada (tocar para encender)";
   nb.addEventListener("click",()=>{try{localStorage.setItem("drNativo",nOn?"0":"1")}catch(e){}location.reload()});
-  const q=document.getElementById("drQGroup");q.after(g);g.after(nv);
+  const q=document.getElementById("drQGroup");q.after(nv);
   /* 21-dic: botón ANALIZAR (visible en el engranaje): con una carrera en marcha prueba 1,75× unos 12 s; si sostiene 60 FPS la deja, si no vuelve a 1,5× (base, nunca menos). Se recuerda en localStorage drPR */
   {const ab=document.createElement("button");ab.type="button";ab.id="drAnalizarBtn";ab.textContent="🔍 Analizar mi teléfono";ab.style.cssText="width:100%;margin-top:8px;padding:11px;border:2px solid #f0c34a;border-radius:10px;background:linear-gradient(135deg,#285c22,#438b2c);color:#fff;font-weight:800;font-size:14px";
    const info=document.createElement("span");info.className="dr2Sub";info.id="drAnalizarInfo";info.textContent="Resolución actual: "+(window.drPR1||1.5)+"×. Empieza una carrera y el juego prueba si tu teléfono sostiene 1,75× a 60 FPS; si no, queda en 1,5×.";
@@ -340,39 +337,7 @@ window.drGuardarArchivo=function(nombre,texto,mime){mime=mime||"text/plain";
     }catch(e){try{window.drQualApply(orig,true)}catch(_){}res=e.message==="sin carrera"?"🔍 No empezaste una carrera. Vuelve a pulsar Analizar.":"🔍 No se pudo analizar: "+e.message}
     window.drDiagOn=false;say(res);info.textContent=res+" (actual "+(window.drPR1||1.5)+"×)";await wait(6000);hud.style.display="none";busy2=false;ab.disabled=false})}
 
-  g.querySelector("#drExpBtn").addEventListener("click",()=>{try{const j=window.drAjustes?window.drAjustes():{};const d=new Date(),f="dinorun-ajustes-"+d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"-"+String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0")+".json";window.drGuardarArchivo(f,JSON.stringify(j,null,1),"application/json")}catch(e){console.warn(e)}});
-  /* 🔬 diagnóstico: prueba 6 combinaciones durante ~30 s y dice qué limita los FPS en ESTE teléfono */
-  const dg=document.createElement("div");dg.className="dr2Group";dg.id="drDiagRow";dg.innerHTML='<h3>Diagnóstico de FPS</h3><span class="dr2Sub">Con una carrera en marcha: cierra este menú y, mientras juegas, prueba 5 combinaciones (~1,5 min) y luego deja todo como estaba. Guarda un archivo para enviarlo.</span><button type="button" id="drDiagBtn">🔬 Diagnóstico de FPS</button><pre id="drDiagOut" style="white-space:pre-wrap;font-size:11px;color:#fff;margin:6px 0 0"></pre>';g.after(dg);
-  const bt=dg.querySelector("#drDiagBtn"),out=dg.querySelector("#drDiagOut");let busy=false;
-  bt.addEventListener("click",async()=>{if(busy)return;const G0=window.drGet&&window.drGet();if(!G0||!window.drDQ||!window.dr2GetPerfStats){out.textContent="No disponible.";return}
-   busy=true;bt.disabled=true;
-   /* cerrar el engranaje y medir mientras se juega (el juego no dibuja si un menú tapa la pantalla) */
-   try{const gear=document.getElementById("dr2Gear"),pn=document.getElementById("dr2Settings");if(pn&&!pn.hidden&&gear)gear.click()}catch(e){}
-   if(!window.__drPC){window.__drPC=window.drPerfCovered;window.drPerfCovered=function(p){return window.drDiagOn?false:(window.__drPC?window.__drPC(p):false)}}
-   let hud=document.getElementById("drDiagHud");if(!hud){hud=document.createElement("div");hud.id="drDiagHud";hud.style.cssText="position:fixed;left:50%;top:max(70px,env(safe-area-inset-top));transform:translateX(-50%);z-index:99999;background:#000c;color:#ffe9a8;font:800 13px/1.35 sans-serif;padding:8px 12px;border:2px solid #f0c34a;border-radius:12px;max-width:92vw;text-align:center;pointer-events:none;white-space:pre-line";document.body.appendChild(hud)}
-   const say=t=>{hud.textContent=t;hud.style.display="block"};
-   const wait=ms=>new Promise(r=>setTimeout(r,ms));
-   const orig=window.drQualName||"alto",D=window.drDQ,base=D[orig]||D.alto,fx=window.drFx,post0=fx.post,rows=[];
-   const jugando=()=>{const G=window.drGet();return G.state==="play"&&!document.body.classList.contains("drHomeOn")};
-   try{
-    for(let i=5;i>0;i--){say("🔬 Diagnóstico de FPS\nJuega normal (mejor contra el jefe). Empieza en "+i+" s");await wait(1000)}
-    if(!jugando()){say("🔬 No hay carrera en marcha.\nEmpieza una carrera y vuelve a pulsar el botón.");await wait(5000);throw new Error("sin carrera")}
-    window.drDiagOn=true;
-    const medir=async(n)=>{await wait(2000);const v=[];for(let i=0;i<12;i++){say("🔬 "+n+" ("+(i+1)+"/12)");await wait(500);v.push(window.dr2GetPerfStats().fps)}const a=Math.round(v.reduce((p,c)=>p+c,0)/v.length);return a+" FPS (mín "+Math.min(...v)+")"};
-    const fase=async(n,pr,ms,post)=>{D.diag={...base,pr,ms};fx.post=post;window.drQualApply("diag",true);rows.push(n+": "+await medir(n))};
-    await fase("A actual ("+orig+" "+base.pr+"×, MSAA "+base.ms+", post sí)",base.pr,base.ms,true);
-    await fase("B sin postproceso (bloom)",base.pr,base.ms,false);
-    await fase("C sin suavizado MSAA",base.pr,0,true);
-    await fase("D resolución 1,0×",1,base.ms,true);
-    await fase("E resolución 1,0× + sin MSAA + sin post",1,0,false);
-   }catch(e){if(e.message!=="sin carrera")rows.push("error: "+e)}
-   window.drDiagOn=false;fx.post=post0;try{window.drQualApply(orig,true)}catch(e){}
-   if(rows.length){const st=window.drHz?(" · pantalla "+drHz.raw+" Hz · bloqueos "+drHz.lt):"";let ver="";try{ver=window.DinoAndroid?DinoAndroid.version():"navegador"}catch(e){}
-    const txt="DIAGNÓSTICO DE FPS · DINO RUN\n"+new Date().toLocaleString("es-CL")+"\n"+ver+st+"\nDispositivo: "+navigator.userAgent+"\nPantalla: "+innerWidth+"x"+innerHeight+" @"+devicePixelRatio+"\nMundo "+((window.drGet().WIN|0)+1)+(window.drBossAPI&&window.drBossAPI.dist?" · "+Math.round(window.drBossAPI.dist())+" m":"")+"\n\n"+rows.join("\n")+"\n";
-    let r="";try{r=window.drGuardarArchivo("diagnostico-fps-"+Date.now()+".txt",txt,"text/plain")||""}catch(e){}
-    say("✅ Diagnóstico listo\n"+rows.join("\n")+"\n"+r);out.textContent=rows.join("\n")+"\n"+r;await wait(20000)}
-   hud.style.display="none";busy=false;bt.disabled=false});
-  const mv=setInterval(()=>{const P=document.getElementById("drTestPanel");if(!P)return;clearInterval(mv);P.classList.add("dr2Group");g.after(P)},300);setTimeout(()=>clearInterval(mv),20000)},300)})();
+},300)})();
 /* ===== v37: en la pausa se ocultan HUD, botones y contadores ===== */
 (function(){let on=false,hid=[];setInterval(()=>{const pz=document.getElementById("pz");const want=!!pz&&!pz.hidden&&!pz.classList.contains("cd");if(want===on)return;on=want;
  if(on){hid=[];for(const e of document.body.children){if(e===pz||e.id==="dr2Settings")continue;const cs=getComputedStyle(e);if(cs.position==="fixed"&&cs.visibility!=="hidden"&&(+cs.zIndex||0)>=15){e.style.setProperty("visibility","hidden","important");hid.push(e)}}const f=document.getElementById("dr2Fps");if(f&&!hid.includes(f)){f.style.setProperty("visibility","hidden","important");hid.push(f)}}

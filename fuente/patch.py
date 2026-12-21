@@ -22,7 +22,7 @@ rep('\n return D}\nfunction gonGLB(){','\n return D}\n'+alan+'\nfunction gonGLB(
 # 5 SP[0] = Alan
 rep('const SP=[{n:"Cl\\xE1sico",f:"Dino cl\\xE1sico",b:()=>buildDino(),pk:{}}','const SP=[{n:"Alan",f:"Alan, el explorador",b:()=>alanDino(()=>buildDino()),pk:{}}')
 # 6 meteor hook
-rep('if(o)o.alt=30}','if(o){o.alt=30;try{window.drOnMeteor&&window.drOnMeteor(o)}catch(e){}}}',2)
+rep('if(o)o.alt=30}','if(o){o.alt=30;try{window.drOnMeteor&&window.drOnMeteor(o)}catch(e){}}}')
 # 7 fossil collect hook
 rep('const _co=collect;collect=function(o){const k=o.k||"egg",p=pet(),m=x2>0?2:1;_co(o);','const _co=collect;collect=function(o){const k=o.k||"egg",p=pet(),m=x2>0?2:1;_co(o);if(k==="fossil"&&window.drOnFossil)try{window.drOnFossil(o)}catch(e){console.warn(e)}')
 # 8 start hook
@@ -53,11 +53,7 @@ rep('function setSp(i,quiet){','window.drSetSp=i=>setSp(i);function setSp(i,quie
 import json as _json
 EDITOR='--editor' in sys.argv
 if EDITOR: sys.argv.remove('--editor')
-_pack=''
-if len(sys.argv)>2:
-    _j=_json.load(open(sys.argv[2],encoding='utf-8'))
-    _pack='window.DR_CFG_PACK='+_json.dumps(_j.get('cambiosUsuario') or {})+';window.DR_LS_PACK='+_json.dumps({'id':_j.get('fecha','pack'),'claves':_j.get('claves') or {}})+';'+'window.DR_ASSETS_PACK='+_json.dumps(_j.get('assets') or {})+';'
-rep('<script id="drVisFix">','<script id="drCfgJS">'+_pack+open('/tmp/dr/build/cfg.js').read()+'</script>\n<script id="drVisFix">')
+rep('<script id="drVisFix">','<script id="drCfgJS">'+open('/tmp/dr/build/cfg.js').read()+'</script>\n<script id="drVisFix">')
 for _ in range(5): pass
 rep('PK.jump=12.5;PK.lives=3','',5)
 rep('SV.eggs=Math.max(SV.eggs,999)','SV.eggs=Math.max(SV.eggs,9999);SV.gold=Math.max(SV.gold|0,500)')
@@ -295,7 +291,7 @@ def _edjs():
     return e[:i]+'\n})();\n'
 if EDITOR:
     rep('<title>','<title>Editor · ',1) if s.count('<title>')==1 else None
-s+='\n<script id="drFixesPCJS">\nwindow.DR_HAND="data:image/webp;base64,'+base64.b64encode(open('/tmp/dr/build/hand_anim.webp','rb').read()).decode()+'";\n'+open('/tmp/dr/build/fixes.js').read()+open('/tmp/dr/build/ajustes.js').read()+open('/tmp/dr/build/mejoras.js').read()+open('/tmp/dr/build/analizador.js').read()+open('/tmp/dr/build/lan.js').read()+_edjs()+'\n</script>\n'
+s+='\n<script id="drFixesPCJS">\nwindow.DR_HAND="data:image/webp;base64,'+base64.b64encode(open('/tmp/dr/build/hand_anim.webp','rb').read()).decode()+'";\n'+open('/tmp/dr/build/fixes.js').read()+open('/tmp/dr/build/ajustes.js').read()+(open('/tmp/dr/build/ajustes_editor.js').read() if EDITOR else '')+open('/tmp/dr/build/mejoras.js').read()+open('/tmp/dr/build/analizador.js').read()+open('/tmp/dr/build/lan.js').read()+_edjs()+'\n</script>\n'
 # 43e (19-dic) arranque directo al inicio 3D: la pantalla de carga (#drBoot) ya no se quita cuando el juego arma el menú
 #    antiguo, sino cuando interfaz.js dibujó el inicio 3D completo (drBootUI) o falló WebGL; respaldo: 20 s.
 rep("window.drBootDone=function(){var b=document.getElementById('drBoot');if(b)b.remove();clearTimeout(window.__drBootWd)};",
