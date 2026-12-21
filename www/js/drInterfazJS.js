@@ -26,7 +26,10 @@ function setCrop(d,src){const r=d.dataset.r.split(",").map(Number),u=blobURL(src
 const css=document.createElement("style");css.id="drUICSS";css.textContent=`
 body[data-ui] #drStage{visibility:hidden!important}
 body[data-ui] #drHome>.drHBlur{display:none!important}
-body[data-ui] #drHome{background:#0d3a1a!important}
+body[data-ui] #drHome{background:#1d1408 var(--bgHome) 50% 50%/cover no-repeat!important}
+body[data-ui] .uiBg{background:#1d1408 var(--bgm) 50% 30%/cover no-repeat}
+body[data-ui] .uiSkin[data-s="home"]>.uiBg{background:#1d1408 var(--bgHome) 50% 50%/cover no-repeat}
+body[data-ui] #drShop,body[data-ui] #drMis,body[data-ui] #drComp,body[data-ui] #drRed,body[data-ui] #drLevelScreen,body[data-ui] .aScr{background:#1d1408 var(--bgm) 50% 30%/cover no-repeat!important}
 body[data-ui] #drComp>img,body[data-ui] #drComp>.drCH,body[data-ui] #drRed>img,body[data-ui] #drRed>.drCH{visibility:hidden!important}
 body[data-ui] .aScr>.aBlur,body[data-ui] .aFill{display:none!important}
 body[data-ui] .aScr.uiFull>.aStage{visibility:hidden!important}
@@ -181,6 +184,9 @@ document.documentElement.style.setProperty("--uiSignImg",UR.sign_b?"url("+urU("s
 const UK=window.DR_UIKIT||{};const ukU=k=>UK[k]?blobURL(UK[k]):"";
 (function(){const R=document.documentElement.style;
  for(const k of["k_frame","k_inner","k_plaque","k_round_back","k_tile","k_card","k_check","k_lock","k_btn_wood","k_btn_green","k_btn_blue","k_btn_orange","k_btn_purple","k_btn_red","k_btn_stone","bgm"])if(UK[k])R.setProperty("--"+k.replace(/_/g,"-"),"url("+ukU(k)+")");
+ if(UR.bg3)R.setProperty("--bgHome","url("+urU("bg3")+")");
+ /* precarga: los fondos se decodifican una sola vez al arrancar y quedan en memoria, así ninguna pantalla se abre sobre un fondo vacío */
+ window.__drKeep=[];for(const u of[ukU("bgm"),urU("bg3")])if(u){const im=new Image();im.decoding="async";im.src=u;try{im.decode&&im.decode().catch(()=>{})}catch(e){}window.__drKeep.push(im)}
  R.setProperty("--k-logo",UR.sign?"url("+urU("sign")+")":"none");
  if(UK.f_lilita){const st=document.createElement("style");st.textContent="@font-face{font-family:DRLilita;font-weight:400;src:url("+ukU("f_lilita")+");size-adjust:86%}";document.head.appendChild(st)}
  if(window.FontFace&&document.fonts)for(const f of[["DRBaloo","f_baloo8","800"],["DRBaloo","f_baloo6","600"]])if(UK[f[1]]){try{new FontFace(f[0],"url("+ukU(f[1])+")",{weight:f[2]}).load().then(x=>document.fonts.add(x)).catch(()=>{})}catch(e){}}})();
@@ -741,7 +747,7 @@ function u3Build(){const T=window.THREE;if(!T)return false;if(U3.sc)return true;
   vertexShader:"attribute float ph;uniform float uT,uPx;varying float vA;void main(){vec3 q=position;q.x+=sin(uT*.35+ph)*.06;q.y+=sin(uT*.27+ph*1.7)*.05;vA=.45+.55*sin(uT*1.6+ph*3.);gl_Position=vec4(q.xy,0.,1.);gl_PointSize=uPx*(1.+.6*sin(ph));}",
   fragmentShader:"varying float vA;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,0.,d);gl_FragColor=vec4(vec3(1.,.95,.55)*a*vA,a*vA);}"});
  U3.pts=new T.Points(g,pm);U3.pts.frustumCulled=false;sc.add(U3.pts);return true}
-function u3Renderer(){const T=window.THREE;if(U3.R)return U3.R;try{const R=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});R.outputColorSpace=T.SRGBColorSpace;R.domElement.className="ui3dCanvas";R.domElement.setAttribute("aria-hidden","true");U3.R=R;return R}catch(e){console.warn("UI3D",e);return null}}
+function u3Renderer(){const T=window.THREE;if(U3.R)return U3.R;try{const R=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});R.outputColorSpace=T.SRGBColorSpace;R.domElement.className="ui3dCanvas";R.domElement.style.opacity="0";R.domElement.setAttribute("aria-hidden","true");U3.R=R;return R}catch(e){console.warn("UI3D",e);return null}}
 function u3Dispose(){if(!U3.R)return;cancelAnimationFrame(U3.raf);U3.raf=0;try{U3.R.dispose();U3.R.forceContextLoss()}catch(e){}try{U3.R.domElement.remove()}catch(e){}U3.R=null}
 function u3Frame(){U3.raf=0;const k=U3.cur;if(!k||!U3.R)return;const T=window.THREE,R=U3.R,cv=R.domElement,slot=cv.parentNode;if(!slot)return;
  const W=slot.clientWidth,H=slot.clientHeight;if(!W||!H){U3.raf=requestAnimationFrame(u3Frame);return}
@@ -750,7 +756,7 @@ function u3Frame(){U3.raf=0;const k=U3.cur;if(!k||!U3.R)return;const T=window.TH
  /* inicio: tu imagen en capas con profundidad + vida 3D (diorama.js); el Alan pintado se oculta y se usa el GLB */
  if(home&&window.DR_DIO&&U3.dio!==false){if(!U3.dio){try{U3.dio=window.DR_DIO(T)}catch(e){console.warn("DIO",e);U3.dio=false}}
   if(U3.dio){if(U3.dioReset){U3.dioReset=0;try{U3.dio.reset()}catch(e){}}const dd=Math.min(window.devicePixelRatio||1,2);if(R.getPixelRatio()!==dd){R.setPixelRatio(dd);R.setSize(W,H,false)}{const hr=U3.dio.heroReady&&U3.dio.heroReady();if(k.E&&k.E.alan){const v=hr?"hidden":"";if(k.E.alan.style.visibility!==v)k.E.alan.style.visibility=v}}
-   U3.dio.update(t,dt,W,H);U3.dio.render(R,W,H);U3.raf=requestAnimationFrame(u3Frame);
+   U3.dio.update(t,dt,W,H);U3.dio.render(R,W,H);U3.raf=requestAnimationFrame(u3Frame);if(!U3.vis&&U3.dio.ready()){U3.vis=1;cv.style.opacity=""}
    /* arranque: la pantalla de carga se va recién cuando el inicio 3D ya se dibujó completo (paisaje + Alan) */
    if(!window.__drBUI&&k.name==="home"&&U3.dio.ready()&&U3.dio.heroReady&&U3.dio.heroReady()&&(U3.bootN=(U3.bootN||0)+1)>3&&window.drBootUI)window.drBootUI();return}}
  if(k.E&&k.E.alan&&k.E.alan.style.visibility)k.E.alan.style.visibility="";R.toneMapping=T.NoToneMapping;
@@ -762,10 +768,11 @@ function u3Frame(){U3.raf=0;const k=U3.cur;if(!k||!U3.R)return;const T=window.TH
  U3.pts.material.uniforms.uT.value=t;U3.pts.material.uniforms.uPx.value=3*dpr;U3.pts.visible=home;
  /* Alan se mueve con el suelo (capa cercana) para que la profundidad se note */
  if(home&&k.E&&k.geo){const px=-u.uSway.value.x*1.15/sx*W,py=u.uSway.value.y*1.15/sy*H;k.E.alan.style.translate=px.toFixed(2)+"px "+py.toFixed(2)+"px";const fx=Q(k.s,".uiFx");if(fx)fx.style.translate=(px*.8).toFixed(2)+"px "+(py*.8).toFixed(2)+"px"}
- R.render(U3.sc,U3.cam);U3.raf=requestAnimationFrame(u3Frame)}
+ if(!u.uMap.value.image){U3.raf=requestAnimationFrame(u3Frame);return}
+ R.render(U3.sc,U3.cam);if(!U3.vis){U3.vis=1;cv.style.opacity=""}U3.raf=requestAnimationFrame(u3Frame)}
 function u3Run(k){if(U3.ok===false)return false;if(!u3Build()){U3.ok=false;document.body.classList.add("ui3dFail");window.drBootUI&&window.drBootUI();return false}const R=u3Renderer();if(!R){U3.ok=false;document.body.classList.add("ui3dFail");window.drBootUI&&window.drBootUI();return false}U3.ok=true;
- const slot=Q(k.s,".uiBg");if(R.domElement.parentNode!==slot)slot.insertBefore(R.domElement,slot.firstChild);U3.cur=k;if(!U3.raf){U3.clk.getDelta();U3.raf=requestAnimationFrame(u3Frame)}return true}
-function u3Stop(){U3.dioReset=1;if(U3.raf){cancelAnimationFrame(U3.raf);U3.raf=0}if(U3.cur&&U3.cur.E&&U3.cur.E.alan){U3.cur.E.alan.style.translate="";U3.cur.E.alan.style.visibility=""}U3.cur=null}
+ const slot=Q(k.s,".uiBg");if(R.domElement.parentNode!==slot){R.domElement.style.opacity="0";U3.vis=0;slot.insertBefore(R.domElement,slot.firstChild)}U3.cur=k;if(!U3.raf){U3.clk.getDelta();U3.raf=requestAnimationFrame(u3Frame)}return true}
+function u3Stop(){U3.dioReset=1;if(U3.raf){cancelAnimationFrame(U3.raf);U3.raf=0}if(U3.cur&&U3.cur.E&&U3.cur.E.alan){U3.cur.E.alan.style.translate="";const D=U3.dio;if(!(D&&D.heroReady&&D.heroReady()))U3.cur.E.alan.style.visibility=""}U3.cur=null}
 
 /* ---------- utilidades de pieles ---------- */
 const vis=e=>!!e&&e.isConnected&&getComputedStyle(e).display!=="none";
@@ -999,8 +1006,9 @@ function tick(){
  let homeV=false;for(const k of SK){if(!ensure(k))continue;let on=false;try{on=k.on()}catch(e){}if(k.name==="home")homeV=on;if(!on)continue;if(!top||k.z>=top.z)top=k;try{k.sync&&k.sync(k)}catch(e){}try{reserve(k)}catch(e){}if(k.win)fitWin(k)}
  document.body.classList.toggle("uiHomeVis",homeV);
  if(top&&!top.no3d&&!(window.drF3Open&&window.drF3Open())&&!(G&&G.state==="play"&&!top)){U3.idle=0;if(U3.cur!==top||!U3.raf)u3Run(top)}
- else if(U3.R){u3Stop();if(++U3.idle>8)u3Dispose()}}
-let iv=0;function startLoop(){if(iv)return;iv=setInterval(tick,250)}
+ else if(U3.R){u3Stop();if(G&&G.state==="play"&&++U3.idle>8)u3Dispose()}}
+/* el lienzo 3D vive mientras haya menús (así volver al inicio, tienda o mundos es inmediato); solo se libera al correr. Ciclo rápido en menús, lento en carrera */
+let iv=0;function startLoop(){if(iv)return;const lp=()=>{iv=setTimeout(()=>{try{tick()}catch(e){}lp()},(window.drGet&&(window.drGet()||{}).state==="play")?250:70)};lp()}
 function setMode(){document.body.dataset.ui=mode;document.body.classList.remove("ui3dFail");U3.ok=U3.ok===false?null:U3.ok;startLoop();tick()}
 window.drDioGet=()=>U3.dio;window.drBlobURL=blobURL;window.drUIStyle=()=>mode;
 addEventListener("resize",()=>{setTimeout(tick,60)});
