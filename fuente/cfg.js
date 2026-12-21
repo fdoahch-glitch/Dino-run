@@ -1,6 +1,5 @@
 /* ===== CONFIGURACIÓN GLOBAL DEL JUEGO (DR_CFG) =====
-   Valores por defecto. Lo que se cambia en el ⚙ o en el Editor se guarda encima (localStorage "drCfgUser")
-   y sale completo en el archivo de "Guardar ajustes". Al empaquetar, ese archivo reemplaza estos valores. */
+   Valores por defecto. Lo que se cambia en la tienda o en el Editor se guarda encima (localStorage "drCfgUser"). */
 (function(){
 const D={
  version:1,
@@ -35,9 +34,7 @@ const D={
 };
 function merge(a,b){if(!b||typeof b!=="object")return a;for(const k in b){const v=b[k];if(v&&typeof v==="object"&&!Array.isArray(v)&&a[k]&&typeof a[k]==="object"&&!Array.isArray(a[k]))merge(a[k],v);else a[k]=v}return a}
 const C=JSON.parse(JSON.stringify(D));
-/* 1) configuración empaquetada (archivo subido y aplicado al construir) */
-if(window.DR_CFG_PACK)merge(C,window.DR_CFG_PACK);
-/* 2) cambios locales hechos en el ⚙ o el Editor */
+/* cambios locales hechos en la tienda o el Editor */
 let U={};try{U=JSON.parse(localStorage.getItem("drCfgUser")||"{}")||{}}catch(e){}
 merge(C,U);
 window.DR_CFG=C;window.DR_CFG_DEF=D;window.drCfgMerge=merge;
@@ -46,14 +43,10 @@ window.drCfgSet=function(path,val){/* path "economia.powerUp" */const ks=path.sp
 window.drCfgUser=()=>U;
 window.drCfgReset=function(){U={};try{localStorage.removeItem("drCfgUser")}catch(e){}};
 })();
-/* ===== Ajustes empaquetados: se copian una vez al navegador del jugador ===== */
-(function(){try{const P=window.DR_LS_PACK;if(!P||!P.id)return;if(localStorage.getItem("drPackVer")===P.id)return;
- for(const k in P.claves){const v=P.claves[k];localStorage.setItem(k,typeof v==="string"?v:JSON.stringify(v))}
- localStorage.setItem("drPackVer",P.id)}catch(e){}})();
 /* (detección de tarjeta gráfica de PC quitada: el juego es solo para móvil) */
 try{if(localStorage.getItem("drQualAuto")==="1"){localStorage.removeItem("drQual");localStorage.removeItem("drQualAuto")}}catch(e){}
 /* ===== Archivos del editor (imágenes y GLB) en IndexedDB ===== */
-(function(){const cache={},PK=window.DR_ASSETS_PACK||{};for(const k in PK)cache[k]=PK[k];
+(function(){const cache={};
  let db=null;const open=()=>new Promise(res=>{try{const r=indexedDB.open("drEditor",1);r.onupgradeneeded=()=>r.result.createObjectStore("a");r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
  const ready=open().then(d=>new Promise(res=>{if(!d)return res();try{const tx=d.transaction("a","readonly"),st=tx.objectStore("a"),rq=st.openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){cache[c.key]=c.value;c.continue()}else res()};rq.onerror=()=>res()}catch(e){res()}}));
  window.drEdAssets={cache,ready,get:id=>cache[id]?cache[id].data:null,info:id=>cache[id]||null,

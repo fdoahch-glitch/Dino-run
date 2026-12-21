@@ -203,17 +203,17 @@ function save(){const all=Object.assign({},E().pantallas||{});const s=Object.ass
  if(Object.keys(clean).length)s[vr]=clean;else delete s[vr];all[cur.k]=s;setE("pantallas",all);applyScreens()}
 
 /* --- pestaña Mundos --- */
-let mW=null,mAll=false;
-function rMund(){const G=window.drGet&&window.drGet();if(!G){main.textContent="El juego aún está cargando.";return}if(mW==null)mW=G.WIN|0;const WN=window.drWNs||window.drWN||["Mundo 1","Mundo 2","Mundo 3","Mundo 4","Mundo 5"];
+let mW=null,mP=null,mAll=false;
+function rMund(){const G=window.drGet&&window.drGet();if(!G){main.textContent="El juego aún está cargando.";return}const SL=window.drSLOT||[0,1,2,3,4],WN=window.drWN||["Mundo 1","Mundo 2","Mundo 3","Mundo 4","Mundo 5"];if(mP==null)mP=window.drPos|0;mW=SL[mP];
  const scope=mAll?"todos":mW,cfg=(E().mundos||{})[scope]||{},pi=cfg.pista||{},es=cfg.escenario||{};
  const names=[...new Set(scenMeshes(mW).map(m=>m.userData.drNm))];
  const row=(kind,k,lab,c)=>`<div class="row"><div class="th" data-th="${c?"glb|"+c.glb:kind+"|"+k}" title="${esc(lab)}"></div><div class="n">${esc(lab)}<small>${c?"GLB: "+esc((AS().info(c.glb)||{}).nombre||"propio")+" · tamaño ×"+(c.esc||1):"Original"}</small></div><button class="b" data-up="${kind}|${k}">⬆ Cambiar GLB</button>${c?`<button class="b s" data-sz="${kind}|${k}|-">−</button><button class="b s" data-sz="${kind}|${k}|+">+</button><button class="b r" data-rm="${kind}|${k}">↺</button>`:""}</div>`;
- main.innerHTML=`<div class="row" style="background:#e7cf9c"><div class="n">Mundo</div>${WN.map((n,i)=>`<button class="b ${i===mW&&!mAll?"":"s"}" data-w="${i}">${i+1}. ${esc(n)}</button>`).join("")}<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-all ${mAll?"checked":""}> Aplicar a todos los mundos</label></div>
+ main.innerHTML=`<div class="row" style="background:#e7cf9c"><div class="n">Mundo</div>${WN.map((n,i)=>`<button class="b ${i===mP&&!mAll?"":"s"}" data-w="${i}">${i+1}. ${esc(n)}</button>`).join("")}<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-all ${mAll?"checked":""}> Aplicar a todos los mundos</label></div>
  <p class="h">Sube un archivo <b>.glb</b> para reemplazar un objeto. Se ajusta solo al tamaño del original. Si el GLB trae animación, se reproduce.</p>
  <h3>Objetos de la pista</h3><div class="grid2">${Object.keys(G.pools).filter(k=>TRACK[k]).map(k=>row("pista",k,TRACK[k],pi[k])).join("")}</div>
- <h3>Escenario ${mAll?"(todos los mundos)":"de "+esc(WN[mW]||"")}</h3><div class="grid2">${(names.length?names:Object.keys(SCEN)).map(n=>row("escenario",n,SCEN[n]||n,es[n])).join("")}</div>`;
+ <h3>Escenario ${mAll?"(todos los mundos)":"de "+esc(WN[mP]||"")}${!mAll&&SL.indexOf(mW)!==SL.lastIndexOf(mW)?" <small>(Loma Koken y Cerro Guido comparten escenario: lo que cambies vale para los dos)</small>":""}</h3><div class="grid2">${(names.length?names:Object.keys(SCEN)).map(n=>row("escenario",n,SCEN[n]||n,es[n])).join("")}</div>`;
  fillThumbs();
- main.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{mW=+b.dataset.w;mAll=false;window.drSetWorld&&window.drSetWorld(mW);setTimeout(rMund,600)});
+ main.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{mP=+b.dataset.w;mW=SL[mP];mAll=false;window.drSetWorld&&window.drSetWorld(mP);setTimeout(rMund,600)});
  main.querySelector("[data-all]").onchange=e=>{mAll=e.target.checked;rMund()};
  const upd=(kind,k,f)=>{const all=JSON.parse(JSON.stringify(E().mundos||{}));all[scope]=all[scope]||{};all[scope][kind]=all[scope][kind]||{};f(all[scope][kind]);setE("mundos",all);lastW=-1;setTimeout(rMund,300)};
  main.querySelectorAll("[data-up]").forEach(b=>b.onclick=async()=>{const [kind,k]=b.dataset.up.split("|");const id=await uploadAsset(".glb,model/gltf-binary","glb");if(id)upd(kind,k,o=>{o[k]={glb:id,esc:1}})});

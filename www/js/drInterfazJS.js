@@ -630,7 +630,7 @@ body[data-ui] #dr2Settings :is(label,span,small,p,li,em,b,i,div,td,th){color:#3a
 body[data-ui] #dr2Settings :is(h3,h4,summary,legend){color:#9a3f06!important;text-shadow:none!important}
 body[data-ui] #dr2Settings .dr2Head{position:sticky;top:-18px;z-index:6;background:#e8d6a8!important;border-radius:12px;box-shadow:0 3px 8px #0005;margin:-10px -8px 8px!important;padding:8px 10px!important}
 body[data-ui] #dr2Settings .dr2Head h2{color:#9be84f!important;text-shadow:0 2px 0 #1f3a08!important}
-body[data-ui] #drTestPanel,body[data-ui] #dr2Settings .dr2Group{background:#fff6dccc!important;border:2px solid #b8812f88!important;color:#3a1c06!important}
+body[data-ui] #dr2Settings .dr2Group{background:#fff6dccc!important;border:2px solid #b8812f88!important;color:#3a1c06!important}
 body[data-ui] #dr2Settings .dr2Actions{display:grid!important;grid-template-columns:1fr 1fr;gap:10px 8px!important}
 body[data-ui] #dr2Settings .dr2Actions button,body[data-ui] #dr2QualityTest{width:100%!important;min-height:52px!important;height:auto!important;padding:10px 8px 12px!important;border-image-width:22px!important;font:400 16px/1.05 DRLilita,sans-serif!important;color:#fff!important;-webkit-text-stroke:3px #0b2a05!important;paint-order:stroke fill;text-shadow:0 2px 0 #0b2a05!important;white-space:normal;filter:drop-shadow(0 3px 3px #0008)}
 body[data-ui] #dr2Settings .dr2Actions button *{color:#fff!important;-webkit-text-stroke:0}

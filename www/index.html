@@ -18,8 +18,7 @@
 -->
 <html lang="es"><head><meta charset="utf-8">
 <script id="drCfgJS">/* ===== CONFIGURACIÓN GLOBAL DEL JUEGO (DR_CFG) =====
-   Valores por defecto. Lo que se cambia en el ⚙ o en el Editor se guarda encima (localStorage "drCfgUser")
-   y sale completo en el archivo de "Guardar ajustes". Al empaquetar, ese archivo reemplaza estos valores. */
+   Valores por defecto. Lo que se cambia en la tienda o en el Editor se guarda encima (localStorage "drCfgUser"). */
 (function(){
 const D={
  version:1,
@@ -54,9 +53,7 @@ const D={
 };
 function merge(a,b){if(!b||typeof b!=="object")return a;for(const k in b){const v=b[k];if(v&&typeof v==="object"&&!Array.isArray(v)&&a[k]&&typeof a[k]==="object"&&!Array.isArray(a[k]))merge(a[k],v);else a[k]=v}return a}
 const C=JSON.parse(JSON.stringify(D));
-/* 1) configuración empaquetada (archivo subido y aplicado al construir) */
-if(window.DR_CFG_PACK)merge(C,window.DR_CFG_PACK);
-/* 2) cambios locales hechos en el ⚙ o el Editor */
+/* cambios locales hechos en la tienda o el Editor */
 let U={};try{U=JSON.parse(localStorage.getItem("drCfgUser")||"{}")||{}}catch(e){}
 merge(C,U);
 window.DR_CFG=C;window.DR_CFG_DEF=D;window.drCfgMerge=merge;
@@ -65,14 +62,10 @@ window.drCfgSet=function(path,val){/* path "economia.powerUp" */const ks=path.sp
 window.drCfgUser=()=>U;
 window.drCfgReset=function(){U={};try{localStorage.removeItem("drCfgUser")}catch(e){}};
 })();
-/* ===== Ajustes empaquetados: se copian una vez al navegador del jugador ===== */
-(function(){try{const P=window.DR_LS_PACK;if(!P||!P.id)return;if(localStorage.getItem("drPackVer")===P.id)return;
- for(const k in P.claves){const v=P.claves[k];localStorage.setItem(k,typeof v==="string"?v:JSON.stringify(v))}
- localStorage.setItem("drPackVer",P.id)}catch(e){}})();
 /* (detección de tarjeta gráfica de PC quitada: el juego es solo para móvil) */
 try{if(localStorage.getItem("drQualAuto")==="1"){localStorage.removeItem("drQual");localStorage.removeItem("drQualAuto")}}catch(e){}
 /* ===== Archivos del editor (imágenes y GLB) en IndexedDB ===== */
-(function(){const cache={},PK=window.DR_ASSETS_PACK||{};for(const k in PK)cache[k]=PK[k];
+(function(){const cache={};
  let db=null;const open=()=>new Promise(res=>{try{const r=indexedDB.open("drEditor",1);r.onupgradeneeded=()=>r.result.createObjectStore("a");r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
  const ready=open().then(d=>new Promise(res=>{if(!d)return res();try{const tx=d.transaction("a","readonly"),st=tx.objectStore("a"),rq=st.openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){cache[c.key]=c.value;c.continue()}else res()};rq.onerror=()=>res()}catch(e){res()}}));
  window.drEdAssets={cache,ready,get:id=>cache[id]?cache[id].data:null,info:id=>cache[id]||null,
@@ -227,7 +220,7 @@ M.resumen=function(){for(const f of M.frz){if(f._r)continue;f._r=1;f.chrome=M.lo
 window.DR_MODO_PRUEBA = (function(){try{return localStorage.getItem("drModo")!=="real"}catch(e){return true}})();
 (function(){const real=!window.DR_MODO_PRUEBA;function init(){try{
  document.body.classList.toggle("drReal",real);
- const st=document.createElement("style");st.textContent="body.drReal #drTestBtn,body.drReal #drTestPanel{display:none!important}#drLockBox{position:fixed;left:10px;bottom:44px;z-index:2147483100;display:flex;gap:6px;align-items:center}#drLockBox button{border:2px solid #fff6;border-radius:16px;background:#203b2def;color:#fffbe6;font:800 12px system-ui,sans-serif;padding:7px 11px;box-shadow:0 3px 10px #0007;touch-action:manipulation}#drLockBox button.r{background:#5a2a1aef;border-color:#ffb4a066}";document.head.appendChild(st);
+ const st=document.createElement("style");st.textContent="#drLockBox{position:fixed;left:10px;bottom:44px;z-index:2147483100;display:flex;gap:6px;align-items:center}#drLockBox button{border:2px solid #fff6;border-radius:16px;background:#203b2def;color:#fffbe6;font:800 12px system-ui,sans-serif;padding:7px 11px;box-shadow:0 3px 10px #0007;touch-action:manipulation}#drLockBox button.r{background:#5a2a1aef;border-color:#ffb4a066}";document.head.appendChild(st);
  const box=document.createElement("div");box.id="drLockBox";
  const b=document.createElement("button");b.type="button";b.textContent=real?"\u{1F513} Desbloquear juego":"\u{1F512} Bloquear juego";
  b.addEventListener("click",()=>{const msg=real?"Desbloquear juego (modo prueba):\n• Todos los mundos, dinosaurios, fichas, mascotas y accesorios desbloqueados\n• 9.999 monedas, 99 fósiles y 999 huevos\n\nTu progreso real NO se borra. El juego se recargará.":"Bloquear juego (versión para publicar):\n• Todo bloqueado: solo el primer mundo y los dinosaurios iniciales\n• Monedas, huevos y fósiles se ganan jugando\n\nEl modo prueba queda guardado aparte. El juego se recargará.";if(!confirm(msg))return;try{localStorage.setItem("drModo",real?"prueba":"real")}catch(e){}location.reload()});
@@ -608,7 +601,7 @@ body .l2p3{display:flex;gap:8px}body .l2p3 .l2b{flex:1 1 0;min-width:0;padding:8
   <label class="dr2Row"><span class="dr2Label">Modo malla (wireframe)<span class="dr2Sub">Diagnóstico de geometrías</span></span><input id="dr2Wireframe" type="checkbox"></label>
   <label class="dr2Row"><span class="dr2Label">Reducir vibración de cámara</span><input id="dr2Shake" type="checkbox"></label>
  </div>
- <div class="dr2Actions"><button id="dr2Default" type="button">Restaurar</button><button id="dr2Save" type="button">Guardar ajustes</button></div>
+ 
  <div class="dr2Group"><h3>Motor y componentes</h3><p class="dr2Note">Three.js r186 + WebGL 2 está integrado en este único HTML. El núcleo del motor y los recursos del juego no necesitan carpetas externas ni CDN.</p><p id="dr2DownloadStatus" class="dr2Note" role="status">Modo autónomo: motor y recursos integrados; el juego no usa internet.</p></div>
  <p class="dr2Note" id="dr2Status" role="status">Los cambios se aplican en tiempo real. </p>
 </section>
