@@ -18,10 +18,10 @@ const nm=new WeakMap;
 function nombre(f,pre){if(!f)return pre+"?";let n=nm.get(f);if(n)return n;n=f.name;if(!n){try{n=String(f).slice(0,70).replace(/\s+/g," ")}catch(e){n="anónima"}}n=pre+n;nm.set(f,n);return n}
 /* ---- bucles de animación ---- */
 const rAF0=window.requestAnimationFrame.bind(window);
-/* tope fijo de 60 FPS: en pantallas de 90/120 Hz se saltan cuadros de forma pareja (la app Android además pide 60 Hz) */
-const CAP=1000/60;let capT=-1,capTs=-1,capOk=true;
-let capLast=-1;/* pantalla de 60 Hz o menos (intervalo ≥12,5 ms): nunca se salta un cuadro */
-function capDecide(ts){if(ts===capTs)return capOk;capTs=ts;const dt=capLast<0?99:ts-capLast;capLast=ts;if(dt>=12.5||capT<0||ts-capT>CAP*2){capT=ts;capOk=true;return true}if(ts>=capT+CAP-4){capT+=CAP;capOk=true}else capOk=false;return capOk}
+/* tope fijo de 60 FPS (Bajo/Medio/Alto); el nivel Extremo puede subirlo a 90/120 (window.drFpsCap). En pantallas de más Hz se saltan cuadros de forma pareja (la app Android además pide 60 Hz salvo en Extremo) */
+let CAP=1000/60,capT=-1,capTs=-1,capOk=true;
+let capLast=-1;/* pantalla igual o más lenta que el tope (intervalo ≥75 % del tope): nunca se salta un cuadro */
+function capDecide(ts){CAP=1000/(window.drFpsCap||60);if(ts===capTs)return capOk;capTs=ts;const dt=capLast<0?99:ts-capLast;capLast=ts;if(dt>=CAP*.75||capT<0||ts-capT>CAP*2){capT=ts;capOk=true;return true}if(ts>=capT+CAP-Math.min(4,CAP*.25)){capT+=CAP;capOk=true}else capOk=false;return capOk}
 /* medidor en pantalla: Hz reales de la pantalla (sin tope), cuadros que pasan el tope, bloqueos del hilo principal */
 const HZ={raw:0,app:0,lt:0,n:0,t:0,f0:0,l0:0,hist:[]};window.drHz=HZ;
 (function tick(ts){HZ.n++;if(!HZ.t)HZ.t=ts;if(ts-HZ.t>=1000){HZ.raw=Math.round(HZ.n*1000/(ts-HZ.t));HZ.app=Math.round((M.frameN-HZ.f0)*1000/(ts-HZ.t));HZ.f0=M.frameN;HZ.n=0;HZ.t=ts;HZ.hist.push([HZ.raw,HZ.app,HZ.lt-HZ.l0]);HZ.l0=HZ.lt;if(HZ.hist.length>600)HZ.hist.shift()}rAF0(tick)})(0);

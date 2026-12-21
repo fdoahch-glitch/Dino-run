@@ -180,21 +180,39 @@ public class Juego extends Activity {
         catch (Exception e) { return "?"; }
     }
 
+    /** Hz que pide el juego: 60 siempre, salvo el nivel Extremo (90/120 si la pantalla los tiene). */
+    int hzObjetivo = 60;
+
     void pedir60Hz() {
         try {
             Display d = getWindowManager().getDefaultDisplay();
             Display.Mode act = d.getMode(), mejor = null;
             for (Display.Mode m : d.getSupportedModes()) {
-                if (m.getPhysicalWidth() == act.getPhysicalWidth() && m.getPhysicalHeight() == act.getPhysicalHeight()
-                        && Math.abs(m.getRefreshRate() - 60f) < 1.5f) mejor = m;
+                if (m.getPhysicalWidth() != act.getPhysicalWidth() || m.getPhysicalHeight() != act.getPhysicalHeight()) continue;
+                // el modo más cercano al pedido; si hay empate de distancia gana el de más Hz
+                if (mejor == null || Math.abs(m.getRefreshRate() - hzObjetivo) < Math.abs(mejor.getRefreshRate() - hzObjetivo) - 0.01f) mejor = m;
             }
-            if (mejor != null) {
+            if (mejor != null && Math.abs(mejor.getRefreshRate() - hzObjetivo) < 1.5f) {
                 WindowManager.LayoutParams lp = getWindow().getAttributes();
                 lp.preferredDisplayModeId = mejor.getModeId();
                 lp.preferredRefreshRate = mejor.getRefreshRate();
                 getWindow().setAttributes(lp);
             }
         } catch (Exception ignored) { }
+    }
+
+    /** Hz que la pantalla ofrece con la resolución actual, por ejemplo "60,90,120". */
+    String hzSoportados() {
+        try {
+            Display d = getWindowManager().getDefaultDisplay();
+            Display.Mode act = d.getMode();
+            java.util.TreeSet<Integer> hz = new java.util.TreeSet<>();
+            for (Display.Mode m : d.getSupportedModes())
+                if (m.getPhysicalWidth() == act.getPhysicalWidth() && m.getPhysicalHeight() == act.getPhysicalHeight()) hz.add(Math.round(m.getRefreshRate()));
+            StringBuilder sb = new StringBuilder();
+            for (int h : hz) { if (sb.length() > 0) sb.append(','); sb.append(h); }
+            return sb.length() > 0 ? sb.toString() : "60";
+        } catch (Exception e) { return "60"; }
     }
 
     @SuppressWarnings("deprecation")
@@ -351,6 +369,9 @@ public class Juego extends Activity {
     }
 
     class Puente {
+        /** Nivel Extremo: pide 60, 90 o 120 Hz a la pantalla (se vuelve a 60 al salir de Extremo). */
+        @JavascriptInterface public void pedirHz(int hz) { hzObjetivo = (hz == 90 || hz == 120) ? hz : 60; ui.post(() -> pedir60Hz()); }
+        @JavascriptInterface public String hzSoportados() { return Juego.this.hzSoportados(); }
         @JavascriptInterface public void buscarActualizacion() { Juego.this.buscarActualizacion(); }
         @JavascriptInterface public String version() { return "app " + BuildConfig.VERSION_CODE + " · juego " + versionJuego() + " · pantalla " + hzPantalla() + " Hz · sostenido " + (sostenido ? "sí" : "no") + " · modo juego sí"; }
         /* ---- juego en red local (misma Wi-Fi) ---- */

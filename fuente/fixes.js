@@ -312,33 +312,9 @@ window.drGuardarArchivo=function(nombre,texto,mime){mime=mime||"text/plain";
  document.head.appendChild(css);
  const t=setInterval(()=>{const S=document.getElementById("dr2Settings"),B=document.getElementById("drAdvBtn");if(!S||!B)return;clearInterval(t);
   B.addEventListener("click",()=>{S.classList.toggle("drAdv");B.textContent=S.classList.contains("drAdv")?"🔧 Ocultar avanzado":"🔧 Avanzado"});
-  const g=document.createElement("div");g.className="dr2Group";g.id="drExpRow";g.innerHTML='<h3>Ajustes del juego</h3><span class="dr2Sub">Límite fijo: 60 FPS. Exporta el archivo con todos los ajustes para aplicarlo al empaquetar.</span><button type="button" id="drExpBtn">⬇ Exportar ajustes</button>';
-  /* 21-dic: nitidez nativa (lienzo hasta 2,0× + Catmull-Rom). Opcional: cuesta GPU extra y en algunos teléfonos baja de 60 FPS */
-  const nv=document.createElement("div");nv.className="dr2Group";nv.id="drNatRow";const nOn=(()=>{try{return localStorage.getItem("drNativo")==="1"}catch(e){return false}})();
-  nv.innerHTML='<h3>Nitidez nativa (opcional)</h3><span class="dr2Sub">Dibuja el lienzo a la resolución real de la pantalla (hasta 2×). Más nítido, pero usa más GPU: si notas tirones o menos de 60 FPS, déjalo apagado. Reinicia el juego al cambiar.</span><button type="button" id="drNatBtn"></button>';
-  const nb=nv.querySelector("#drNatBtn");nb.style.cssText="width:100%;padding:11px;border:2px solid #d5b56b;border-radius:10px;background:#31583a;color:#fffbe6;font-weight:800;font-size:14px";nb.textContent=nOn?"Nitidez nativa: ENCENDIDA (tocar para apagar)":"Nitidez nativa: apagada (tocar para encender)";
-  nb.addEventListener("click",()=>{try{localStorage.setItem("drNativo",nOn?"0":"1")}catch(e){}location.reload()});
-  const q=document.getElementById("drQGroup");q.after(g);g.after(nv);
-  /* 21-dic: botón ANALIZAR (visible en el engranaje): con una carrera en marcha prueba 1,75× unos 12 s; si sostiene 60 FPS la deja, si no vuelve a 1,5× (base, nunca menos). Se recuerda en localStorage drPR */
-  {const ab=document.createElement("button");ab.type="button";ab.id="drAnalizarBtn";ab.textContent="🔍 Analizar mi teléfono";ab.style.cssText="width:100%;margin-top:8px;padding:11px;border:2px solid #f0c34a;border-radius:10px;background:linear-gradient(135deg,#285c22,#438b2c);color:#fff;font-weight:800;font-size:14px";
-   const info=document.createElement("span");info.className="dr2Sub";info.id="drAnalizarInfo";info.textContent="Resolución actual: "+(window.drPR1||1.5)+"×. Empieza una carrera y el juego prueba si tu teléfono sostiene 1,75× a 60 FPS; si no, queda en 1,5×.";
-   q.append(ab,info);let busy2=false;
-   ab.addEventListener("click",async()=>{if(busy2)return;busy2=true;ab.disabled=true;
-    const wait=ms=>new Promise(r=>setTimeout(r,ms));let hud=document.getElementById("drDiagHud");if(!hud){hud=document.createElement("div");hud.id="drDiagHud";hud.style.cssText="position:fixed;left:50%;top:max(70px,env(safe-area-inset-top));transform:translateX(-50%);z-index:99999;background:#000c;color:#ffe9a8;font:800 13px/1.35 sans-serif;padding:8px 12px;border:2px solid #f0c34a;border-radius:12px;max-width:92vw;text-align:center;pointer-events:none;white-space:pre-line";document.body.appendChild(hud)}
-    const say=t=>{hud.textContent=t;hud.style.display="block"};const jugando=()=>{const G=window.drGet&&window.drGet();return G&&G.state==="play"&&!document.body.classList.contains("drHomeOn")};
-    const orig=window.drQualName||"alto",D=window.drDQ;let res="";
-    try{const gear=document.getElementById("dr2Gear"),pn=document.getElementById("dr2Settings");if(pn&&!pn.hidden&&gear)gear.click()}catch(e){}
-    if(!window.__drPC){window.__drPC=window.drPerfCovered;window.drPerfCovered=function(p){return window.drDiagOn?false:(window.__drPC?window.__drPC(p):false)}}
-    try{if(!D||!window.dr2GetPerfStats||!window.drQualApply)throw new Error("no disponible");
-     for(let i=0;i<60&&!jugando();i++){say("🔍 Analizar\nEmpieza una carrera y juega normal ("+(60-i)+" s)");await wait(1000)}
-     if(!jugando())throw new Error("sin carrera");
-     window.drDiagOn=true;const base=D[orig]||D.alto,v=[];D[orig]={...base,pr:1.75};window.drQualApply(orig,true);
-     await wait(3000);for(let i=0;i<16;i++){say("🔍 Probando 1,75× ("+(i+1)+"/16)\nJuega normal");await wait(750);v.push(window.dr2GetPerfStats().fps)}
-     const avg=v.reduce((p,c)=>p+c,0)/v.length,mn=Math.min(...v),ok=avg>=58&&mn>=52,pr=ok?1.75:1.5;
-     D[orig]={...base,pr};window.drPR1=pr;try{localStorage.setItem("drPR",String(pr))}catch(e){}window.drQualApply(orig,true);
-     res=ok?"✅ Tu teléfono sostiene 1,75× ("+Math.round(avg)+" FPS). Resolución: 1,75×.":"✅ Para tu teléfono lo mejor es 1,5× ("+Math.round(avg)+" FPS a 1,75×). Resolución: 1,5×.";
-    }catch(e){try{window.drQualApply(orig,true)}catch(_){}res=e.message==="sin carrera"?"🔍 No empezaste una carrera. Vuelve a pulsar Analizar.":"🔍 No se pudo analizar: "+e.message}
-    window.drDiagOn=false;say(res);info.textContent=res+" (actual "+(window.drPR1||1.5)+"×)";await wait(6000);hud.style.display="none";busy2=false;ab.disabled=false})}
+  const g=document.createElement("div");g.className="dr2Group";g.id="drExpRow";g.innerHTML='<h3>Ajustes del juego</h3><span class="dr2Sub">Límite: 60 FPS (Extremo puede subirlo). Exporta el archivo con todos los ajustes para aplicarlo al empaquetar.</span><button type="button" id="drExpBtn">⬇ Exportar ajustes</button>';
+  const q=document.getElementById("drQGroup");q.after(g);
+  /* 21-dic: nitidez nativa y Analizar pasaron al nivel Extremo (extremo.js); Bajo/Medio/Alto quedan fijos en 1,5× */
 
   g.querySelector("#drExpBtn").addEventListener("click",()=>{try{const j=window.drAjustes?window.drAjustes():{};const d=new Date(),f="dinorun-ajustes-"+d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"-"+String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0")+".json";window.drGuardarArchivo(f,JSON.stringify(j,null,1),"application/json")}catch(e){console.warn(e)}});
   /* 🔬 diagnóstico: prueba 6 combinaciones durante ~30 s y dice qué limita los FPS en ESTE teléfono */
