@@ -196,7 +196,7 @@ rep('if(s>=WG[WIN]&&WIN===SV.story-1&&SV.story<5){','if(s>=WG[WIN]&&WIN===SV.sto
 rep('para abrir este mundo",2.6)','para abrir este mundo y escapa de su jefe",2.6)')
 rep('<small>Meta: ${WG[i]} puntos</small>','<small>Meta: ${WG[i]} puntos y escapar del jefe</small>')
 # 31 jefe del mundo 1 = pterodáctilo: huesos recogibles en la pista, API para fixes.js, sin T-Rex de frente en el mundo 1
-rep('window.drGet=()=>({T,sc,pools,state,paused,speed,spI,clock,WIN});','window.drGet=()=>({T,sc,pools,state,paused,speed,spI,clock,WIN});\nwindow.drToast=(m,d)=>toast(m,d);window.drBossAPI={put2:(...a)=>put2(...a),hurt:o=>hurt(o),px:()=>px,lane:()=>lane,dist:()=>dist,speed:()=>speed,py:()=>py};')
+rep('window.drGet=()=>({T,sc,pools,state,paused,speed,spI,clock,WIN});','window.drGet=()=>({T,sc,pools,state,paused,speed,spI,clock,WIN});\nwindow.drToast=(m,d)=>toast(m,d);window.drBossAPI={put2:(...a)=>{const o=put2(...a);if(o&&(a[0]==="bone"||a[0]==="gbone")&&o.m)o.m.scale.multiplyScalar(window.drPickK||1.8);return o},hurt:o=>hurt(o),px:()=>px,lane:()=>lane,dist:()=>dist,speed:()=>speed,py:()=>py};')
 rep('mkp("relic",3,','mkp("bone",8,()=>{const g=G();for(const s of[-1,1]){ball(.3,boneM,s*.62,0,.16,g);ball(.3,boneM,s*.62,0,-.16,g)}g.add(new T.Mesh(new T.CylinderGeometry(.14,.14,1.25,8).rotateZ(Math.PI/2),boneM));const h=new T.Mesh(new T.TorusGeometry(.85,.07,6,20).rotateX(Math.PI/2),new T.MeshBasicMaterial({color:0xffe45c,transparent:true,opacity:.7}));h.position.y=-.1;g.add(h);return g},0,0);mkp("gbone",3,()=>{const g=G(),gm=new T.MeshBasicMaterial({color:0xffc400});for(const s2 of[-1,1]){ball(.42,gm,s2*.85,0,.2,g);ball(.42,gm,s2*.85,0,-.2,g)}g.add(new T.Mesh(new T.CylinderGeometry(.2,.2,1.7,8).rotateZ(Math.PI/2),gm));const h=new T.Mesh(new T.TorusGeometry(1.1,.1,6,24).rotateX(Math.PI/2),new T.MeshBasicMaterial({color:0xff5a1a,transparent:true,opacity:.85}));h.position.y=-.1;g.add(h);return g},0,0);mkp("relic",3,')
 rep('if(k==="fossil")runFos++;_col(o)','if(k==="fossil")runFos++;if(k==="bone"||k==="gbone"){try{window.drBoneGot&&window.drBoneGot(k==="gbone",o)}catch(e){}}_col(o)')
 rep('if(dist>80&&raptorT<=0){','if(!(window.drPteroBoss&&window.drPteroBoss.on)&&!(window.drArbolBoss&&window.drArbolBoss.act)&&!(window.drGolemBoss&&window.drGolemBoss.act)&&dist>80&&raptorT<=0){')
@@ -221,11 +221,11 @@ rep('setInterval(function(){if(raf||!navigator.getGamepads)return;','setInterval
 # 37 calidad a 60 FPS (informe aprobado 7-dic): Bajo 1,5 · Medio 1,75 · Alto 2,0, sin resolución automática, MSAA 4×, anisotropía máxima,
 #    árboles lejanos a 80 m, engranaje con Avanzado + Exportar, Actualización (app Android)
 rep('const dr2DprCap=dr2DeviceTier==="entrada"?1:dr2DeviceTier==="medio"?1.25:1.5;const dr2DisplayPR=Math.min(devicePixelRatio||1,dr2DprCap);',
- 'const drQ0=(()=>{try{return localStorage.getItem("drQual")||"alto"}catch(e){return"alto"}})();const DRQPR={bajo:1.5,medio:1.5,alto:1.5};const dr2DprCap=DRQPR[drQ0]||2;let dr2DisplayPR=Math.min(devicePixelRatio||1,dr2DprCap);window.drSetPR=v=>{dr2DisplayPR=Math.min(devicePixelRatio||1,v)};')
+ 'const drQ0=(()=>{try{return localStorage.getItem("drQual")||"alto"}catch(e){return"alto"}})();const DRQPR={bajo:window.drPR1,medio:window.drPR1,alto:window.drPR1};const dr2DprCap=DRQPR[drQ0]||2;let dr2DisplayPR=Math.min(devicePixelRatio||1,dr2DprCap);window.drSetPR=v=>{dr2DisplayPR=Math.min(devicePixelRatio||1,v)};')
 rep('const dr2MSAA=(()=>{try{return dr2DeviceTier==="entrada"?0:Math.min(2,dr2GL.getParameter(dr2GL.MAX_SAMPLES)||0)}catch(e){return 0}})();',
  'const dr2MSAA=(()=>{try{return Math.min(drQ0==="alto"?4:2,dr2GL.getParameter(dr2GL.MAX_SAMPLES)||0)}catch(e){return 0}})();')
 rep('const DRQ={bajo:{res:.67,sh:false,an:false,dn:.5},medio:{res:.9,sh:false,an:true,dn:.8},alto:{res:1,sh:true,an:true,dn:1}};',
- 'const DRQ={bajo:{res:1,sh:false,an:true,dn:.7,pr:1.5,ms:2},medio:{res:1,sh:false,an:true,dn:.85,pr:1.5,ms:2},alto:{res:1,sh:true,an:true,dn:1,pr:1.5,ms:4}};')
+ 'const DRQ={bajo:{res:1,sh:false,an:true,dn:.7,pr:window.drPR1,ms:2},medio:{res:1,sh:false,an:true,dn:.85,pr:window.drPR1,ms:2},alto:{res:1,sh:true,an:true,dn:1,pr:window.drPR1,ms:4}};')
 rep('dr2Cfg={...dr2Cfg,resolution:q.res,dynamic:l==="alto",shadows:q.sh,aniso:q.an};',
  'try{window.drSetPR&&window.drSetPR(q.pr);const ms=Math.min(q.ms,dr2MaxSamples||0);if(dr2UpscaleTarget&&dr2UpscaleTarget.samples!==ms){dr2UpscaleTarget.samples=ms;dr2UpscaleTarget.dispose()}}catch(e){}dr2Cfg={...dr2Cfg,resolution:1,minResolution:1,renderScale:1,dynamic:false,shadows:q.sh,aniso:true};')
 rep('function dr2Apply(resetResolution=true){','function dr2Apply(resetResolution=true){dr2Cfg.dynamic=false;dr2Cfg.resolution=1;dr2Cfg.minResolution=1;')
@@ -449,9 +449,9 @@ rep2('if(dist>120&&meteorT<=0){meteorT=rnd(11,19);','if(WIN===1&&dist>120&&meteo
 # 56 (20-dic) NITIDEZ Y RENDIMIENTO
 #  a) lienzo a resolución casi nativa (tope 2,0×) con la escena igual que antes a 1,5×: el último paso reconstruye 1,5×→nativo con
 #     Catmull-Rom de 5 muestras + nitidez en vez de dejar que el navegador estire el lienzo con bilineal. No sube el costo de la escena.
-#     Apagable: localStorage drNativo="0".
+#     OPCIONAL (21-dic): apagado por defecto porque el lienzo a 2,0× costaba 53-56 FPS en Alto; se enciende con localStorage drNativo="1" (botón en Avanzado).
 rep2('const dr2DprCap=DRQPR[drQ0]||2;let dr2DisplayPR=Math.min(devicePixelRatio||1,dr2DprCap);window.drSetPR=v=>{dr2DisplayPR=Math.min(devicePixelRatio||1,v)};',
- 'const dr2DprCap=DRQPR[drQ0]||2;const drNat=(()=>{try{return localStorage.getItem("drNativo")!=="0"}catch(e){return true}})();let dr2DisplayPR=Math.min(devicePixelRatio||1,drNat?2:dr2DprCap);window.drSetPR=v=>{pr=Math.min(devicePixelRatio||1,v);if(!drNat)dr2DisplayPR=pr};')
+ 'const dr2DprCap=DRQPR[drQ0]||2;const drNat=(()=>{try{return localStorage.getItem("drNativo")==="1"}catch(e){return false}})();let dr2DisplayPR=Math.min(devicePixelRatio||1,drNat?2:dr2DprCap);window.drSetPR=v=>{pr=Math.min(devicePixelRatio||1,v);if(!drNat)dr2DisplayPR=pr};')
 rep2('let pr=dr2DisplayPR;window.dr2DeviceProfile=','let pr=Math.min(devicePixelRatio||1,dr2DprCap);window.dr2DeviceProfile=')
 rep2('DR2_RECON_NEW=`vec3 spatialReconstruct(vec2 uv){return texture(tDiffuse,uv).rgb;}`',
  'DR2_RECON_NEW=drNat?`vec3 spatialReconstruct(vec2 uv){vec2 pos=uv*uInputSize;vec2 c=floor(pos-.5)+.5;vec2 f=pos-c;vec2 w0=f*(-.5+f*(1.-.5*f));vec2 w1=1.+f*f*(-2.5+1.5*f);vec2 w2=f*(.5+f*(2.-1.5*f));vec2 w3=f*f*(-.5+.5*f);vec2 w12=w1+w2;vec2 t12=(c+w2/w12)*uTexel;vec2 t0=(c-1.)*uTexel;vec2 t3=(c+2.)*uTexel;vec3 r=texture(tDiffuse,vec2(t12.x,t0.y)).rgb*(w12.x*w0.y)+texture(tDiffuse,vec2(t0.x,t12.y)).rgb*(w0.x*w12.y)+texture(tDiffuse,t12).rgb*(w12.x*w12.y)+texture(tDiffuse,vec2(t3.x,t12.y)).rgb*(w3.x*w12.y)+texture(tDiffuse,vec2(t12.x,t3.y)).rgb*(w12.x*w3.y);float ws=w12.x*w0.y+w0.x*w12.y+w12.x*w12.y+w3.x*w12.y+w12.x*w3.y;return r/ws;}`:`vec3 spatialReconstruct(vec2 uv){return texture(tDiffuse,uv).rgb;}`')
@@ -465,5 +465,11 @@ import re as _re3
 _pat=_re3.compile(r'Uint8Array\.from\(atob\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\),\s*(?:c=>c\.charCodeAt\(0\)|function\(c\)\{return c\.charCodeAt\(0\)\})\)')
 s,_nb=_pat.subn(lambda m:'(window.drB64?window.drB64('+m.group(1)+'):Uint8Array.from(atob('+m.group(1)+'),c=>c.charCodeAt(0)))',s)
 print('decodificaciones base64 aceleradas:',_nb);assert _nb>=15,_nb
+# 58 (21-dic) ESTRUCTURA UNIFORME DE JEFES + ELEMENTOS MÁS GRANDES + FÁCIL MÁS FÁCIL
+#  a) vanguardia (jefes/vanguardia.js): atacantes de frente, mini del jefe hechos bolita, antes de los 3 mini jefes y del jefe real.
+s+='\n<script id="drVanguardiaJS">\n'+open('/tmp/dr/build/jefes/vanguardia.js').read()+'\n</script>\n'
+#  b) en Fácil, durante el encuentro con el jefe, las filas de obstáculos salen más separadas (mejoras_inmodule.js: drBossRelax)
+rep2('cur+=(Math.max(15,speed*.85)+rnd(0,6))*drDifficultySpacing','cur+=(Math.max(15,speed*.85)+rnd(0,6))*drDifficultySpacing*(window.drBossRelax?window.drBossRelax():1)')
+#  c) los objetos que Alan recoge para atacar (huevos de agua, arpones, huesos, cristales...) salen 1,8x más grandes en la pista (drBossAPI.put2)
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))

@@ -23,7 +23,7 @@ function load(T){if(M)return Promise.resolve(M);if(load.p)return load.p;
   const m=gl.scene;m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;if(o.material){o.material.side=T.DoubleSide}}});m.updateMatrixWorld(true);
   const bx=new T.Box3().setFromObject(m),sz=bx.getSize(new T.Vector3()),ctr=bx.getCenter(new T.Vector3());
   const g=new T.Group,piv=new T.Group;piv.add(m);m.position.set(-ctr.x,-bx.min.y,-ctr.z);g.add(piv);
-  piv.scale.setScalar(7/Math.max(sz.x,.01));piv.rotation.y=Math.PI;
+  piv.scale.setScalar(10.5/Math.max(sz.x,.01));piv.rotation.y=Math.PI;
   const mix=new T.AnimationMixer(m),A={};for(const c of gl.animations)A[c.name]=mix.clipAction(c);
   for(const k of["Lanzar","Rugido","Golpe"])if(A[k]){A[k].setLoop(T.LoopOnce,1);A[k].clampWhenFinished=false}
   let jaw=null;m.traverse(o=>{if(o.isBone&&o.name==="mandibula")jaw=o});
@@ -85,8 +85,8 @@ function loop(now){raf=0;if(!F.on)return;raf=requestAnimationFrame(loop);const d
  M.mix.update(dt);step(dt,G,A)}
 function step(dt,G,A){t+=dt;stT+=dt;const g=M.g;leafStep(dt);
  if(M.cur&&M.cur!==M.A.Aleteo&&!M.cur.isRunning())back();
- if(state==="in"){const k=Math.min(1,stT/2.6),e=1-(1-k)*(1-k);g.position.set(Math.sin(t*cfg.sway)*2.4,1.5+Math.sin(t*5)*.2,95-(95-22)*e);if(k>=1){state="fight";stT=0;play("Rugido")}}
- else if(state==="fight"){const k=.5+.5*Math.sin(t*.85-1.2),yy=1.5+k*k*(3-2*k)*3.6+Math.sin(t*4.2)*.12;g.position.set(Math.sin(t*cfg.sway)*2.4+Math.sin(t*cfg.sway*2.3)*.4,yy,22+Math.sin(t*.8)*2);g.rotation.set(.08+Math.cos(t*.85-1.2)*.12,0,Math.sin(t*cfg.sway)*.1);
+ if(state==="in"){const k=Math.min(1,stT/2.6),e=1-(1-k)*(1-k);g.position.set(Math.sin(t*cfg.sway)*2.4,1.5+Math.sin(t*5)*.2,95-(95-27)*e);if(k>=1){state="fight";stT=0;play("Rugido")}}
+ else if(state==="fight"){const k=.5+.5*Math.sin(t*.85-1.2),yy=1.5+k*k*(3-2*k)*3.6+Math.sin(t*4.2)*.12;g.position.set(Math.sin(t*cfg.sway)*2.4+Math.sin(t*cfg.sway*2.3)*.4,yy,27+Math.sin(t*.8)*2);g.rotation.set(.08+Math.cos(t*.85-1.2)*.12,0,Math.sin(t*cfg.sway)*.1);
   atkT-=dt;if(atkT<=0){atkT=cfg.gap*(enojo?.75:1);play("Lanzar",.12);const ln=Math.random()<.65?A.lane():Math.floor(Math.random()*3);
    setTimeout(()=>{if(F.on&&state==="fight"){fire(G,A,ln);if(enojo&&Math.random()<.6){let l2=(ln+1+Math.floor(Math.random()*2))%3;fire(G,A,l2)}}},430)}
   boneT-=dt;if(boneT<=0){boneT=cfg.bone;A.put2("bone",Math.floor(Math.random()*3),70,.9)}
@@ -131,7 +131,7 @@ const iv=setInterval(()=>{const B=window.drPteroBoss;if(!B||!window.drBossEsc||!
   if(seq<3){pendK="small";pendT=16+Math.random()*6;toast("🦴 ¡Derrotaste al "+nth[seq-1]+" pterodáctilo! Sigue corriendo: faltan "+(3-seq),2.8)}
   else{pendK="giant";pendT=7;toast("🔥 ¡Derrotaste a los 3 pterodáctilos! Se acerca el JEFE SUPREMO...",3)}
   return true};
- window.drBoneGot=function(strong){if(!F.on)return bone0.apply(this,arguments);if(state!=="fight")return;const G=window.drGet(),A=window.drBossAPI;if(!G||!A)return;const m=boneMesh(G.T);m.position.set(A.px(),1.4,0);G.sc.add(m);if(strong)m.scale.setScalar(1.8);shots.push({m,t:0,x0:A.px(),y0:1.4,z0:0,d:strong?3:1})};
+ window.drBoneGot=function(strong){if(!F.on)return bone0.apply(this,arguments);if(state!=="fight")return;const G=window.drGet(),A=window.drBossAPI;if(!G||!A)return;const m=boneMesh(G.T);m.position.set(A.px(),1.4,0);G.sc.add(m);m.scale.setScalar(strong?3.2:2.2);shots.push({m,t:0,x0:A.px(),y0:1.4,z0:0,d:strong?3:1})};
  /* cuenta atrás hasta el siguiente pterodáctilo (solo corre mientras se juega, sin pausa) */
  setInterval(()=>{if(!pendK)return;const G=window.drGet&&window.drGet();if(!G||G.state!=="play"||G.paused)return;pendT-=.1;
   if(pendT<=0&&!B.on&&!F.on&&!pend){const k=pendK;pendK=null;try{if(k==="giant")F.start();else{st0.call(B);marcar()}}catch(e){console.warn(e)}}},100);

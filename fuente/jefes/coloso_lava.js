@@ -13,7 +13,7 @@
 const MUNDO=3; /* índice WIN de Hornitos en el juego (si se reordenan los mundos, cambiar aquí) */
 const CFG={easy:{hp:10,gap:2.9,egg:1.9,mhp:3,mgap:3.2},medium:{hp:14,gap:2.5,egg:2.1,mhp:4,mgap:2.8},hard:{hp:18,gap:2.1,egg:2.3,mhp:5,mgap:2.4},extreme:{hp:24,gap:1.7,egg:2.5,mhp:6,mgap:2}};
 const dif=()=>{try{return localStorage.getItem("dr2Difficulty")||"easy"}catch(e){return"easy"}};
-const LANES=[2.4,0,-2.4],ZC=23,ZM=17; /* distancia a la que pelea el Coloso grande / los pequeños */
+const LANES=[2.4,0,-2.4],ZC=28,ZM=17; /* distancia a la que pelea el Coloso grande / los pequeños */
 const C={on:false,mundo:MUNDO};window.drColoso=C;
 let M=null,U=null,pend=false,state="off",stT=0,t=0,hp=0,max=0,cfg=CFG.easy,ronda=0,atkT=0,egT=0,gT=0,hit=0,enojo=false,last=0,raf=0,d0=null,nAtk=0,forzar=false;
 let bombs=[],craters=[],warns=[],shots=[],fx=[],bar=null,fillEl=null,lava=1,lavaTo=1;
@@ -34,7 +34,7 @@ function actor(T,gl,h,mini){
   return{g,mix,A,mano,cabeza,punos,mats,h,mini,cur:null,base:mats.map(x=>x.emissiveIntensity||1)}}
 function load(T){if(M)return Promise.resolve(M);if(load.p)return load.p;
  return load.p=Promise.all([parse("drColosoGLB"),parse("drColosoMiniGLB")]).then(([gl,gm])=>{
-  const big=actor(T,gl,8.4,false),mini=actor(T,gm,3.4,true);
+  const big=actor(T,gl,12.6,false),mini=actor(T,gm,3.4,true);
   const tx=c=>{const x=new T.CanvasTexture(c);if(T.SRGBColorSpace)x.colorSpace=T.SRGBColorSpace;return x};
   const glowT=tx(grad([[0,"rgba(255,240,170,1)"],[.35,"rgba(255,130,30,.75)"],[1,"rgba(255,60,0,0)"]]));
   const vapT=tx(grad([[0,"rgba(255,255,255,.9)"],[.5,"rgba(235,242,250,.45)"],[1,"rgba(220,230,240,0)"]]));
@@ -84,7 +84,7 @@ function mojar(o,oro){if(!o||!M)return;const m=o.m,u=m.userData;if(u.clAgua)retu
  else{u.clVis=m.children.map(c=>c.visible);for(const c of m.children)c.visible=false;const e=new (window.drGet().T.Mesh)(M.eG,oro?M.eMG:M.eM);e.name="clHuevo";if(oro)e.scale.setScalar(1.25);m.add(e)}}
 function secar(){try{const G=window.drGet();for(const k of["bone","gbone"])for(const o of(G.pools[k]||[])){const m=o.m,u=m.userData;if(!u.clAgua)continue;u.clAgua=false;
  if(u.clG){m.geometry=u.clG;m.material=u.clM;u.clG=u.clM=null}else{const e=m.getObjectByName("clHuevo");if(e)m.remove(e);(u.clVis||[]).forEach((v,i)=>{if(m.children[i])m.children[i].visible=v})}o.on=false;m.visible=false}}catch(e){}}
-function huevoMesh(T,oro){const g=new T.Group,e=new T.Mesh(M.eG,oro?M.eMG:M.eM),s=new T.Sprite(new T.SpriteMaterial({map:M.gotT,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));s.scale.setScalar(1.3);g.add(e,s);if(oro)g.scale.setScalar(1.5);return g}
+function huevoMesh(T,oro){const g=new T.Group,e=new T.Mesh(M.eG,oro?M.eMG:M.eM),s=new T.Sprite(new T.SpriteMaterial({map:M.gotT,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));s.scale.setScalar(1.3);g.add(e,s);g.scale.setScalar(oro?2.8:2);return g}
 /* ---------- empezar / terminar ---------- */
 C.start=function(sinRondas){if(C.on||pend)return;const G=window.drGet&&window.drGet();if(!G)return;cfg=CFG[dif()]||CFG.easy;t=0;stT=0;hit=0;enojo=false;ronda=sinRondas?4:1;nAtk=0;d0=null;pend=true;mkBar();
  const B=window.drPteroBoss;if(B)B.on=true; /* el resto del juego sabe que hay jefe (sin meteoritos ni T-Rex de frente) */

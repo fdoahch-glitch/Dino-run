@@ -25,3 +25,12 @@ Las rutas de trabajo están en /tmp/ptb (cámbialas si hace falta).
 2. Tras el tercero, tras ~7 s aparece el Pterodáctilo de Fuego (jefe supremo). Solo al vencerlo se da el premio y se desbloquea el Mundo 2.
 3. Sube y baja, lanza bolas de fuego; al enfurecerse (mitad de vida) aletea fuerte, vuela un viento de hojas y lanza dos bolas.
 Pruebas: `drJefeFinalSiempre="1"` (solo el gigante), `drJefeFinal.disparo()`, `.estado()`, `.acelerar(t)`.
+
+## Estructura uniforme de jefes (21-dic, todos los mundos)
+1. **Vanguardia** (`vanguardia.js`, `window.drVanguardia`): atacantes de frente = el modelo pequeño del jefe de ese mundo hecho bolita (pose de reposo, sin esqueleto, con aura de color) que rueda por los carriles. Se esquivan cambiando de carril o saltando; siempre queda un carril libre. Fácil 6, Medio 8, Difícil 10, Extremo 12. Lo lanza `mejoras_inmodule.js` (`drVanguardia.run(pos, arranca)`) y al terminar llama al start de siempre del jefe.
+2. Los 3 mini jefes de cada mundo (sin cambios).
+3. El jefe real, ~1,5× más grande que antes y un poco más lejos para que quepa en pantalla.
+- Objetos que se recogen para atacar (huevos de agua, arpones, huesos, cristales): 1,8× en la pista (`drBossAPI.put2` en patch.py) y 2-3× al lanzarlos.
+- Fácil: durante todo el encuentro con el jefe, filas de obstáculos 2,4× más separadas (`drBossRelax`, patch.py paso 58b).
+- El T-Rex que persigue no sale mientras dura el encuentro con los jefes.
+- Pruebas: `drVanguardia.prueba()`, `drVanguardia.estado()`, `drVanguardiaOff=true` la apaga.
