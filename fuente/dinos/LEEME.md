@@ -13,5 +13,5 @@ Idle, Neck_Look, Run, Duck (agachado corriendo) y Jump (despegue y encogido).
 ## Alan montado en el Chilesaurio (22-dic)
 `n_chile_alan.glb` = Chilesaurio + Alan protagonista en UN solo GLB (texturas de cada uno intactas). Alan va sentado cerca del cuello,
 con las piernas por fuera del lomo y los brazos hacia el cuello; cuelga del hueso `Spine1`, así que sigue Idle/Run/Duck/Jump del dino.
-Al agacharse (`Duck`) Alan se inclina. Se regenera con `herramientas/montura/` (place.html mide choques con el cuerpo en 9 poses;
+Al agacharse (`Duck`) Alan se inclina. Lleva silla de cuero (rollo trasero y pomo), cabezada y riendas como el Alan del dinosaurio azul (`heroes/raptor.glb`, que es un solo modelo fusionado y no se puede reutilizar tal cual); las riendas son un tubo con piel de 2 huesos (mano en `Spine1` -> anillo en `Head`). Se regenera con `herramientas/montura/` (place.html mide choques con el cuerpo en 9 poses;
 dump.cjs guarda `pose.json`; bake.cjs une los dos GLB con @gltf-transform). Corredor del juego: clave `tripoM`.

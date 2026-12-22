@@ -62,5 +62,14 @@ window.show=(c,t,view)=>{setDino(c,t);followRig();const v={side:[3.6,1.0,0],'3q'
 window.poseDump=(P)=>{window.evalP(P);bindRigNow();const q={};alanRoot.traverse(o=>{if(o.isBone||o.isObject3D)q[o.name]=o.quaternion.toArray()});
  const P2={...P,lean:P.lean+(P.duckLean??28)};sit(P2);const d={};for(const n of["Spine01","Spine02","Head"])d[n]=B(n).quaternion.toArray();sit(P);
  return{q,duck:d,rel:rel.toArray(),parent:parent.name}};
+window.anchors=(P)=>{window.evalP(P);setDino('Idle',0);followRig();const sp=parent,hd=dino.getObjectByName('Head'),nk2=dino.getObjectByName('Neck2');
+ const iS=new T.Matrix4().copy(sp.matrixWorld).invert(),iH=new T.Matrix4().copy(hd.matrixWorld).invert();
+ const pv=new T.Vector3;B('Pelvis').getWorldPosition(pv);const seat=pv.clone().add(new T.Vector3(0,-.04*P.S,-.01));
+ const hL=new T.Vector3,hR=new T.Vector3;B('L_Hand').getWorldPosition(hL);B('R_Hand').getWorldPosition(hR);
+ rig.visible=false;const g=skinGrid();rig.visible=true;const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9],v=new T.Vector3,hp=new T.Vector3;hd.getWorldPosition(hp);
+ for(let i=0;i<nV;i++){v.set(g.P[i*3],g.P[i*3+1],g.P[i*3+2]);if(v.distanceTo(hp)<.3){v.applyMatrix4(iH);for(let k=0;k<3;k++){const a=[v.x,v.y,v.z][k];mn[k]=Math.min(mn[k],a);mx[k]=Math.max(mx[k],a)}}}
+ const f=m=>(p)=>p.clone().applyMatrix4(m).toArray();
+ const dq=new T.Quaternion;hd.getWorldQuaternion(dq);const sq=new T.Quaternion;sp.getWorldQuaternion(sq);
+ return{seatS:f(iS)(seat),handLS:f(iS)(hL),handRS:f(iS)(hR),headMin:mn,headMax:mx,headPos:hp.toArray(),headQ:dq.toArray(),spineQ:sq.toArray(),nk2:f(iH)(nk2.getWorldPosition(new T.Vector3()))}};
 function bindRigNow(){/* rel ya quedó fijado por evalP */}
 </script>
