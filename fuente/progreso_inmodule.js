@@ -1,0 +1,64 @@
+
+/* ===== PROGRESIÓN POR HITOS (22-dic, informe aprobado) — dentro del módulo del juego =====
+   - Cada mundo guarda sus metros (SV.wm) y sus fósiles (SV.wf). La dificultad NO los multiplica.
+   - Mundo siguiente = vencer al jefe + metros en el mundo.  Dinosaurio = jefe + más metros + fósiles del mundo.
+   - Extremo no acelera nada: tiene premios propios (medalla ☠️ por mundo en SV.medX).
+   - Los chequeos antiguos por huevos (DU) quedan en 0 (libre) o un número imposible (bloqueado). */
+(()=>{const E=()=>window.DR_CFG.economia,PRUEBA=!!window.DR_MODO_PRUEBA;
+ const DINO=[2,1,4,5,3];/* dino que se rescata en cada mundo (posición) → índice SP */
+ const PODER=["🔥 Escudo de fuego","🪽 Alas de pterodáctilo","🥚 Tormenta de huevos","⏳ Tiempo lento","🪨 Súper salto de roca"];
+ const JEFE=["Coloso de Lava","Pterodáctilo de Fuego","Árbol Guardián","Golem de Agua","Guardián de Roca"];
+ const ND=["Alan","Atacamatitán","Arackar","Stegouros","Chilesaurus","Gonkoken"];
+ const n5=a=>[0,1,2,3,4].map(i=>Math.max(0,+((a||[])[i])||0));
+ const REQ=()=>{const r=E().rescate||{};return{mundo:E().mundoMetros||[5000,8000,12000,16000],m:r.metros||[15000,25000,35000,45000,60000],f:r.fosiles||[10,14,18,22,26]}};
+ /* --- migración de partidas anteriores: nadie pierde lo que ya tenía --- */
+ SV.jefes=SV.jefes||{};SV.wm=n5(SV.wm);SV.wf=n5(SV.wf);SV.medX=SV.medX||{};SV.tut=SV.tut||{};
+ if(!SV.dinos||typeof SV.dinos!=="object"){SV.dinos={};if(!PRUEBA)[0,150,500,1200,2500,4000].forEach((v,i)=>{if(i&&(SV.eggs|0)>=v)SV.dinos[i]=1})}
+ const libre=i=>i===0||(i<6&&(PRUEBA||!!SV.dinos[i]));
+ window.drDinoLibre=libre;
+ const pinta=()=>{for(let i=0;i<DU.length;i++)DU[i]=libre(i)?0:1e9};pinta();
+ const _ss=window.drEcoSync;window.drEcoSync=()=>{_ss&&_ss();pinta()};
+ const jefeOK=p=>(SV.jefes[p]|0)>0,posDe=i=>DINO.indexOf(i),fmt=n=>Math.floor(n).toLocaleString("es-CL");
+ window.drMundoReq=p=>({jefe:jefeOK(p),m:SV.wm[p],need:p<4?(REQ().mundo[p]||0):0});
+ const mundoListo=p=>{const q=window.drMundoReq(p);return p<4&&q.jefe&&q.m>=q.need};
+ /* capítulos del Viaje de Alan: todo lo que las pantallas necesitan saber de cada mundo */
+ window.drCapitulo=p=>{const r=REQ(),d=DINO[p];return{p,mundo:window.drWN[p],jefe:JEFE[p],jefeOK:jefeOK(p),jefeM:(E().jefeMetros||[])[p]||0,abierto:p<(SV.story|0),m:SV.wm[p],mMundo:p<4?r.mundo[p]:0,
+  dino:d,dinoN:ND[d],dinoOK:libre(d),mDino:r.m[p],f:SV.wf[p],fDino:r.f[p],poder:PODER[p],extremo:!!SV.medX[p]}};
+ window.drDinoPct=i=>{const p=posDe(i);if(p<0)return 0;if(libre(i))return 1;const c=window.drCapitulo(p);return Math.min(.99,((c.jefeOK?1:0)+Math.min(1,c.m/c.mDino)+Math.min(1,c.f/c.fDino))/3)};
+ window.drDinoReq=i=>{const p=posDe(i);if(p<0)return"Todavía no está disponible";const c=window.drCapitulo(p),f=[];if(!c.jefeOK)f.push("vence al "+c.jefe);if(c.m<c.mDino)f.push("corre "+fmt(c.mDino-c.m)+" m más");if(c.f<c.fDino)f.push("junta "+(c.fDino-c.f)+" fósiles");return"Para rescatarlo en "+c.mundo+": "+(f.join(", ")||"termina una carrera")};
+ window.drMundoTxt=(i,corto)=>{const p=i-1;if(p<0)return"";const q=window.drMundoReq(p),f=[];if(!q.jefe)f.push("vence al "+JEFE[p]);if(q.m<q.need)f.push("corre "+fmt(q.need-q.m)+" m más");const t=f.join(" y ")||"termina una carrera";return corto?t.charAt(0).toUpperCase()+t.slice(1):"En "+window.drWN[p]+": "+t};
+ /* fichas: la ficha científica de los 5 dinos llega con su rescate (antes: minutos jugados y fósiles sueltos) */
+ const _fo=window.drFichaOK;window.drFichaOK=i=>i>=1&&i<=5?libre(i):_fo(i);
+ const _fw=window.drFichaWait;window.drFichaWait=i=>i>=1&&i<=5?0:_fw(i);
+ /* próximas metas del mundo actual, de la más cercana a la más lejana */
+ window.drMetas=p=>{const c=window.drCapitulo(p),out=[];
+  if(!c.jefeOK)out.push({k:"jefe",ic:"⚔️",t:"Vence al "+c.jefe,s:"Aparece a los "+fmt(c.jefeM)+" m",v:Math.min(c.jefeM,Math.floor(dist)),n:c.jefeM});
+  if(p<4&&SV.story-1===p)out.push({k:"mundo",ic:"🗺️",t:"Abre "+window.drWN[p+1],s:c.m>=c.mMundo?"Solo falta vencer al jefe":"Metros en este mundo",v:Math.min(c.m,c.mMundo),n:c.mMundo});
+  if(!c.dinoOK){out.push({k:"dino",ic:"🦖",t:"Rescata al "+c.dinoN,s:"Metros en este mundo",v:Math.min(c.m,c.mDino),n:c.mDino});if(c.f<c.fDino)out.push({k:"fos",ic:"🦴",t:"Fósiles para el "+c.dinoN,s:"Fósiles de este mundo",v:c.f,n:c.fDino})}
+  if(c.jefeOK&&!c.extremo)out.push({k:"ext",ic:"☠️",t:"Medalla Extrema",s:"Vence al "+c.jefe+" en Extremo",v:0,n:1});
+  return out};
+ /* --- celebraciones pendientes (las muestra progreso_ui.js) --- */
+ const COLA=window.drCola=[];const celebra=o=>COLA.push(o);
+ /* ¿es una carrera normal de un jugador? (competir en red, en el mismo teléfono o 2 jugadores no dan progreso ni poderes) */
+ window.drCarreraSolo=()=>{try{if(window.drL2&&window.drL2.on)return false;const X=window.drNetX;return!(X&&X.DRN&&X.DRN.active)}catch(e){return true}};
+ let cm=0,cf=0,jIni={},desb=[];/* metros/fósiles ya abonados en esta carrera */
+ const _rr=window.drReviveReset;window.drReviveReset=function(){_rr&&_rr();cm=cf=0;desb=[];window.drRunRes=null;jIni=Object.assign({},SV.jefes)};
+ /* se abona al caer (y al salir por la pausa); si revive, después solo se suma lo nuevo */
+ function abona(){if(ended||!window.drCarreraSolo())return;const p=window.drPos|0,m=Math.floor(dist);
+  SV.wm[p]+=Math.max(0,m-cm);cm=Math.max(cm,m);SV.wf[p]+=Math.max(0,runFos-cf);cf=Math.max(cf,runFos);
+  if((SV.jefes[p]|0)>(jIni[p]|0)&&window.drDifNow()==="extreme"&&!SV.medX[p]){SV.medX[p]=1;runGold+=10;desb.push("Medalla Extrema");celebra({k:"medalla",p,t:"¡Medalla Extrema!",s:JEFE[p]+" vencido en Extremo",l:"+10 huevos dorados. Es un premio que solo existe en esta dificultad."})}
+  if(!PRUEBA&&p===SV.story-1&&mundoListo(p)){SV.story++;desb.push(window.drWN[p+1]);celebra({k:"mundo",p:p+1,t:"¡Nuevo mundo!",s:window.drWN[p+1],l:"Alan encontró el camino. Allí espera el "+JEFE[p+1]+"."})}
+  const c=window.drCapitulo(p),d=c.dino;if(!libre(d)&&c.jefeOK&&c.m>=c.mDino&&c.f>=c.fDino){SV.dinos[d]=1;pinta();desb.push(ND[d]);celebra({k:"dino",p,d,t:"¡Dinosaurio rescatado!",s:ND[d],l:"Ya puedes correr con él y leer su ficha científica."})}
+  if(window.drDiario){const D=SV.diario&&SV.diario.d===window.drDiario.d?SV.diario:{d:window.drDiario.d,best:0,ok:0};if(m>D.best)D.best=m;if(!D.ok&&m>=1000){D.ok=1;coinsN+=150;runGold+=1;desb.push("Reto diario")}SV.diario=D}
+  save();
+  window.drRunRes={p,m,h:eggsN,c:Math.round(coinsN*(window.drDifMul?window.drDifMul("mulMonedas"):1)),g:runGold,f:runFos,metas:window.drMetas(p),desb:desb.slice(),diario:window.drDiario?SV.diario:null}}
+ const _die=die;die=function(){try{abona()}catch(e){console.warn(e)}return _die.apply(this,arguments)};
+ const _er=endRun;endRun=function(){try{abona()}catch(e){console.warn(e)}return _er.apply(this,arguments)};
+ /* nido: cada 200 huevos juntados = 1 huevo dorado (los huevos ya no abren dinosaurios) */
+ const _sp=window.drStartPerks;window.drStartPerks=()=>{_sp&&_sp();if(PRUEBA)return;const k=Math.floor((SV.eggs|0)/200);if(k>0){SV.eggs-=k*200;SV.gold=(SV.gold|0)+k;save();toast("🪺 El nido te dio "+k+(k>1?" huevos dorados":" huevo dorado"),2.4)}};
+ /* reto diario: misma pista para todas las carreras del día (la semilla la usa poderes_inmodule.js) */
+ window.drHoy=()=>{const d=new Date;return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()};
+ window.drDiarioIr=()=>{const h=window.drHoy();SV.worldSel=h%Math.max(1,Math.min(5,SV.story|0));save();window.drDiario={d:h};return window.drPlaySaved()};
+ setInterval(()=>{if(window.drDiario&&document.body.classList.contains("drHomeOn")&&state!=="play")window.drDiario=null},1500);
+ window.drCapituloIr=p=>{if(p>=(SV.story|0))return false;window.drDiario=null;SV.worldSel=p;save();try{if(spI!==0)setSp(0,true)}catch(e){}return window.drPlaySaved()};
+})();

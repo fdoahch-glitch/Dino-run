@@ -9,7 +9,7 @@
  const M=()=>E().mejoras||{};
  window.drUpgLv=k=>((SV.upg||{})[k]|0);
  window.drUpgMul=k=>1+(+((M().pasos||{})[k])||.2)*window.drUpgLv(k);
- window.drUpgCost=k=>{const c=M().costos||[300,800,1800,3500,6000],l=window.drUpgLv(k);return l>=c.length?null:c[l]};
+ window.drUpgCost=k=>{const c=(M().costosPor||{})[k]||M().costos||[300,800,1800,3500,6000],l=window.drUpgLv(k);return l>=c.length?null:c[l]};
  window.drUpgBuy=k=>{const c=window.drUpgCost(k);if(c==null)return"max";if((SV.coins|0)<c)return"falta";SV.coins-=c;SV.upg=SV.upg||{};SV.upg[k]=(SV.upg[k]|0)+1;save();return"ok"};
  const _col=collect;collect=function(o){const k=o&&o.k;_col(o);try{if(k==="magnet")mag=12*window.drUpgMul("iman");else if(k==="x2")x2=12*window.drUpgMul("x2");else if(k==="dj")dj=30*window.drUpgMul("salto");else if(k==="shield"&&window.drUpgLv("escudo")>0)shExtra=window.drUpgLv("escudo")}catch(e){}};
  /* escudo mejorado: aguanta golpes extra según el nivel */
@@ -23,12 +23,12 @@
  window.drJefes=JEFES;window.drBossState=()=>({bossOn,bossDone,bossSeen,chSt,dist:Math.floor(dist),parts:parts.visible});
  let bossOn=false,bossDone=false,bossExt=false,bossSeen=false,bossWin=false;
  const bossDist=()=>{const a=E().jefeMetros||[1200,1400,1600,1800,2000];return a[POS()]||a[a.length-1]};
- window.drBossFail=()=>{bossOn=false};
+ window.drBossFail=()=>{bossOn=false};window.drBossOn=()=>bossOn;
  /* 21-dic: en dificultad Fácil, mientras dura el encuentro con los jefes (atacantes, mini jefes y gigante) salen menos obstáculos en la pista: más espacio entre filas */
  window.drBossRelax=()=>bossOn&&dif()==="easy"?2.4:1;
  window.drBossEsc=()=>{if(!bossOn)return false;bossOn=false;bossWin=true;SV.jefes=SV.jefes||{};const first=!SV.jefes[POS()];const J=E().jefePremio||{monedas:150,oro:1,primeraMonedas:400,primeraOro:3};
   const c=first?(J.primeraMonedas||400):(J.monedas||150),g=first?(J.primeraOro||3):(J.oro||1);coinsN+=c;runGold+=g;SV.jefes[POS()]=(SV.jefes[POS()]|0)+1;
-  try{toast("🏆 ¡Escapaste de "+JEFES[POS()]+"! +"+c+" monedas y +"+g+" 🌟",2.6)}catch(e){}beep(1400,.25);return true};
+  try{toast("🏆 ¡Venciste a "+JEFES[POS()]+"! +"+c+" monedas y +"+g+" 🌟",2.6)}catch(e){}beep(1400,.25);return true};
  /* pelea final contra el T-Rex: se habilita al vencer a los 5 guardianes y mientras no se haya ganado (SV.rexFinal) */
  window.drFinalListo=()=>{const j=SV.jefes||{};return !SV.rexFinal&&[0,1,2,3,4].every(i=>(j[i]|0)>0)};
  window.drFinalWin=()=>{SV.rexFinal=1;coinsN+=1000;runGold+=5;save()};

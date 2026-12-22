@@ -22,7 +22,7 @@ const TPL=[
  {t:"eggs",f:w=>40+10*w,tx:(v,w)=>"Recoge "+v+" huevos en una carrera en "+WN(w),ok:(R,v)=>R.h>=v},
  {t:"nohit",f:w=>500+100*w,tx:(v,w)=>"Llega a "+fmt(v)+" m sin perder ninguna vida en "+WN(w),ok:(R,v)=>R.m>=v&&R.hits===0},
  {t:"esc",f:w=>2,tx:(v,w)=>"Escapa "+v+" veces del depredador en una carrera en "+WN(w),ok:(R,v)=>R.esc>=v},
- {t:"jefe",f:w=>1,tx:(v,w)=>"Escapa del jefe de "+WN(w),ok:R=>!!R.jefe}];
+ {t:"jefe",f:w=>1,tx:(v,w)=>"Vence al jefe de "+WN(w),ok:R=>!!R.jefe}];
 window.drRetos=function(){const S=SV(),wk=week(),r=rng(wk),pick=[],used={};while(pick.length<3){const i=Math.floor(r()*TPL.length);if(used[i])continue;used[i]=1;pick.push(i)}
  const top=Math.max(0,Math.min(4,(S.story|0)-1));
  if(!S.sem||S.sem.wk!==wk){S.sem={wk,done:[],bono:0}}
@@ -43,7 +43,10 @@ const LOG=[
  ["e1","Escurridizo","Escapa 10 veces del depredador",()=>tot().esc>=10,3,""],
  ["e2","Imposible de atrapar","Escapa 100 veces del depredador",()=>tot().esc>=100,10,"Imposible de atrapar"],
  ["h1","Cuidador de nidos","Recoge 1.000 huevos en total",()=>tot().h>=1e3,5,""],
- ["j1","Domador de jefes","Escapa del jefe de los 5 mundos",()=>Object.keys(SV().jefes||{}).length>=5,15,"Domador de jefes"],
+ ["j1","Domador de jefes","Vence al jefe de los 5 mundos",()=>Object.keys(SV().jefes||{}).length>=5,15,"Domador de jefes"],
+ ["x1","Desafío extremo","Vence a un jefe en Extremo",()=>Object.keys(SV().medX||{}).length>=1,5,""],
+ ["x5","Leyenda extrema","Vence a los 5 jefes en Extremo",()=>Object.keys(SV().medX||{}).length>=5,40,"Leyenda extrema"],
+ ["d1","Rescatista","Rescata a los 5 dinosaurios chilenos",()=>Object.keys(SV().dinos||{}).length>=5,20,"Rescatista"],
  ["u1","Bien equipado","Lleva una mejora al nivel máximo",()=>["iman","x2","salto","suerte","escudo"].some(k=>window.drUpgCost&&window.drUpgCost(k)==null),5,""],
  ["c1","Paleontólogo","Completa la bitácora de fósiles",()=>!!(SV().premios||{}).bitacora,5,"Paleontólogo"],
  ["c2","Coleccionista","Completa la colección de piezas especiales",()=>!!(SV().premios||{}).piezas,5,"Coleccionista"],
@@ -86,7 +89,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 /* botón "ver 3 mascotas más" quitado: esas mascotas salieron de la tienda */
 
 /* ---------- panel 🏆 Progreso ---------- */
-const UPG=[["iman","🧲","Imán","Dura más tiempo"],["x2","2️⃣","Puntos dobles","Dura más tiempo"],["salto","🦘","Doble salto","Dura más tiempo"],["escudo","🛡️","Escudo","Aguanta un golpe más por nivel"],["suerte","🍀","Suerte","Salen más power-ups"]];
+const UPG=[["iman","🧲","Imán","Dura más tiempo"],["x2","✨","Todo ×2","Dura más tiempo"],["salto","🦘","Doble salto","Dura más tiempo"],["escudo","🛡️","Escudo","Aguanta un golpe más por nivel"],["suerte","🍀","Suerte","Salen más poderes"],["alas","🪽","Alas de pterodáctilo","Vuela más tiempo",()=>window.drPoderTiene&&window.drPoderTiene(1)],["poder","🔥","Poderes de los guardianes","Duran más tiempo",()=>window.drPoderTiene&&[0,2,3,4].some(window.drPoderTiene)]];
 const btn=document.createElement("button");btn.id="drMejBtn";btn.type="button";btn.title="Progreso: mejoras, retos y logros";btn.setAttribute("aria-label","Progreso: mejoras, retos y logros");btn.textContent="🏆";document.body.appendChild(btn);
 const P=document.createElement("div");P.id="drMej";P.innerHTML=`<div class="mc"><header><b>🏆 Progreso</b><span class="wal"></span><button class="x" aria-label="Cerrar">✕</button></header><nav></nav><main></main></div>`;document.body.appendChild(P);
 let tab="mej";const ALLT=[["mej","⚡ Mejoras"],["ret","📅 Retos"],["log","🏅 Logros"],["col","📚 Colecciones"]];let TABS=ALLT;
@@ -95,13 +98,13 @@ window.drProgreso=function(keys,title){TABS=ALLT.filter(t=>keys.indexOf(t[0])>=0
 const nav=P.querySelector("nav"),main=P.querySelector("main");
 function wal(){const S=SV();P.querySelector(".wal").innerHTML=`🪙 ${fmt(S.coins)} · 🌟 ${fmt(S.gold)}`}
 function draw(){nav.style.display=TABS.length>1?"":"none";nav.innerHTML=TABS.map(t=>`<button data-t="${t[0]}" class="${t[0]===tab?"on":""}">${t[1]}</button>`).join("");wal();const S=SV();
- if(tab==="mej"){const pa=(EC().mejoras||{}).pasos||{};main.innerHTML=`<p class="h">Mejoras permanentes. Se compran con monedas y duran para siempre.</p>`+UPG.map(u=>{const lv=window.drUpgLv?window.drUpgLv(u[0]):0,c=window.drUpgCost?window.drUpgCost(u[0]):null,mx=((EC().mejoras||{}).max||{})[u[0]]||((EC().mejoras||{}).costos||[1,1,1,1,1]).length;
-  const ef=u[0]==="escudo"?(lv?"+"+lv+" golpes":"normal"):"+"+Math.round((+pa[u[0]]||.2)*lv*100)+" %";
+ if(tab==="mej"){const pa=(EC().mejoras||{}).pasos||{};main.innerHTML=`<p class="h">Mejoras permanentes. Se compran con monedas y duran para siempre.</p>`+UPG.filter(u=>!u[4]||u[4]()).map(u=>{const lv=window.drUpgLv?window.drUpgLv(u[0]):0,c=window.drUpgCost?window.drUpgCost(u[0]):null,mx=((EC().mejoras||{}).max||{})[u[0]]||((EC().mejoras||{}).costos||[1,1,1,1,1]).length;
+  const ef=u[0]==="escudo"?(lv?"+"+lv+" golpes":"normal"):"+"+Math.round((+pa[u[0]]||.2)*lv*100)+"\u00a0%";
   return `<div class="row"><div class="ic">${u[1]}</div><div class="n"><b>${u[2]}</b><small>${u[3]} · ahora ${ef}</small><div class="lv">${Array.from({length:mx},(_,i)=>`<i class="${i<lv?"on":""}"></i>`).join("")}</div></div>${c==null?`<span class="ok">Máximo</span>`:`<button data-u="${u[0]}" ${(S.coins|0)<c?"class=\"off\"":""}>${fmt(c)} 🪙</button>`}</div>`}).join("")+`<p class="msg"></p>`;
   main.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{const r=window.drUpgBuy(b.dataset.u);const m=main.querySelector(".msg");if(r==="ok"){draw();main.querySelector(".msg").textContent="✓ ¡Mejora comprada!";const l=window.drLogrosCheck();if(l.length)window.drAviso(l)}else m.textContent=r==="falta"?"Te faltan monedas.":"Ya está al máximo."})}
  else if(tab==="ret"){const L=window.drRetos(),P2=EC().retos||{},d=new Date(),dl=7-((Math.floor(Date.now()/864e5-4))%7);
   main.innerHTML=`<p class="h">Tres retos nuevos cada semana. Cada uno da ${fmt(P2.monedas)} 🪙 y ${P2.oro|0} 🌟, y los tres juntos ${P2.bonoOro|0} 🌟 más. Quedan ${dl} día${dl===1?"":"s"}.</p>`+L.map(x=>`<div class="row ${x.done?"dn":""}"><div class="ic">${x.done?"✅":"📅"}</div><div class="n"><b>${esc(x.tx)}</b><small>${esc(WN(x.w))}</small></div>${x.done?`<span class="ok">Cumplido</span>`:""}</div>`).join("")+
-  `<h4>Jefes de cada mundo</h4><p class="h">Al llegar lejos en una carrera aparece el jefe del mundo. Si escapas de él ganas un gran premio.</p>`+[0,1,2,3,4].map(w=>{const n=((S.jefes||{})[w])|0,J=(window.drJefes||[])[w]||"";return `<div class="row ${n?"dn":""}"><div class="ic">${n?"🏆":"⚠️"}</div><div class="n"><b>${esc(J.charAt(0).toUpperCase()+J.slice(1))}</b><small>${esc(WN(w))} · a los ${fmt(((EC().jefeMetros||[])[w])||0)} m</small></div><span class="ok">${n?"Vencido ×"+n:""}</span></div>`}).join("")}
+  `<h4>Jefes de cada mundo</h4><p class="h">Al llegar lejos en una carrera aparece el jefe del mundo. Al vencerlo ganas un gran premio y su poder.</p>`+[0,1,2,3,4].map(w=>{const n=((S.jefes||{})[w])|0,J=(window.drJefes||[])[w]||"";return `<div class="row ${n?"dn":""}"><div class="ic">${n?"🏆":"⚠️"}</div><div class="n"><b>${esc(J.charAt(0).toUpperCase()+J.slice(1))}</b><small>${esc(WN(w))} · a los ${fmt(((EC().jefeMetros||[])[w])||0)} m</small></div><span class="ok">${n?"Vencido ×"+n:""}</span></div>`}).join("")}
  else if(tab==="log"){S.logros=S.logros||{};const tits=LOG.filter(l=>l[5]&&S.logros[l[0]]).map(l=>l[5]);
   main.innerHTML=`<div class="row"><div class="n"><b>Tu título</b><small>Se muestra en el ranking</small></div><select class="tit"><option value="">Sin título</option>${tits.map(t=>`<option ${S.titulo===t?"selected":""}>${esc(t)}</option>`).join("")}</select></div>`+
   LOG.map(l=>{const ok=!!S.logros[l[0]];return `<div class="row ${ok?"dn":""}"><div class="ic">${ok?"🏅":"🔒"}</div><div class="n"><b>${esc(l[1])}</b><small>${esc(l[2])}${l[5]?" · Título «"+esc(l[5])+"»":""}</small></div><span class="ok">+${l[4]} 🌟</span></div>`}).join("")+

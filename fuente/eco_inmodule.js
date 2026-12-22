@@ -1,7 +1,7 @@
 /* ===== ECONOMÍA BALANCEADA (lee window.DR_CFG.economia) ===== */
 (()=>{const E=()=>window.DR_CFG.economia;
  const dif=()=>{try{return localStorage.getItem("dr2Difficulty")||"easy"}catch(e){return"easy"}};
- const sync=()=>{const e=E();(e.dinoHuevos||[]).forEach((v,i)=>{if(i<DU.length)DU[i]=+v||0});(e.mundoPuntaje||[]).forEach((v,i)=>{if(i<WG.length)WG[i]=+v||0});(e.aspectosOro||[]).forEach((v,i)=>{if(SKN[i]&&i>0)SKN[i][4]=+v||0})};
+ const sync=()=>{const e=E();(e.aspectosOro||[]).forEach((v,i)=>{if(SKN[i]&&i>0)SKN[i][4]=+v||0})};
  sync();window.drEcoSync=sync;
  window.drDifMul=k=>{const t=E()[k]||{};return +t[dif()]||1};
  /* monedas según dificultad (al terminar la carrera) */
@@ -12,8 +12,6 @@
  /* usos nuevos: huevos sobrantes, huellas y garras (informe de balance) */
  const HU=3,GA=7;const usable=i=>{const f=(SV.fosFound||[])[i]|0,u=(SV.fosUsed=SV.fosUsed||{})[i]|0;return f-u};const spend=(i,n)=>{SV.fosUsed=SV.fosUsed||{};SV.fosUsed[i]=(SV.fosUsed[i]|0)+n};
  window.drStartPerks=()=>{try{
-  /* Nido: cada 300 huevos sobrantes (los dinos ya desbloqueados) = 1 huevo dorado */
-  const max=Math.max.apply(null,DU.filter(x=>x<99999));if((SV.eggs|0)>=max+300){const k=Math.floor(((SV.eggs|0)-max)/300);SV.eggs-=k*300;SV.gold=(SV.gold|0)+k;try{toast("🪺 El nido te dio "+k+" huevo"+(k>1?"s":"")+" dorado"+(k>1?"s":""))}catch(e){}}
   /* 5 huellas = 1 vida de reserva (máx. 1 por carrera) */
   if(usable(HU)>=5&&lives<5){spend(HU,5);lives++;try{toast("👣 5 huellas = 1 vida de reserva")}catch(e){}}
   /* 3 dientes = imán al empezar */

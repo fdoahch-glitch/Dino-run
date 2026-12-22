@@ -236,7 +236,7 @@ function fill(fi){const d=D[fi],B=window.drBlobURL||(x=>x),UK=window.DR_UIKIT||{
  vw.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>2)moved+=Math.abs(dx);drag.x=e.clientX;spinY+=dx*.012};
  vw.onpointerup=vw.onpointercancel=()=>{if(drag&&moved<6){const o=MC[cur];if(o&&o.A.Jump&&jumpT<=0){o.A.Jump.reset().play();o.A.Jump.setEffectiveWeight(1);jumpT=Math.max(.5,o.A.Jump.getClip().duration)}}drag=null}}
 function toast(k){const d=D[k],n=window.drFichaNeedT?Math.round(window.drFichaNeedT(k)/60):0,w=window.drFichaWait?Math.ceil(window.drFichaWait(k)/60):0;let t=document.getElementById("drBxT");if(!t){t=document.createElement("div");t.id="drBxT";document.body.appendChild(t)}
- t.textContent="🔒 Ficha de "+d.n+" bloqueada: junta fósiles 🦴 y juega en la pista"+(w?" (faltan "+w+" min ⏱)":"")+".";t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),3200)}
+ t.textContent="🔒 "+d.n+". "+(window.drDinoReq?window.drDinoReq(k):"Aún no lo rescatas")+".";t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),3200)}
 function show(fi,keep){if(!keep||!root.querySelector(".f3Col"))fill(fi);else{/* solo cambia el contenido de datos */fill(fi)}
  ensureGL();if(R){const old=R.domElement;if(old!==cv){cv.replaceWith(old);cv=old}}
  setTimeout(()=>{size();showModel(fi);if(!raf){clk&&clk.getDelta();raf=requestAnimationFrame(frame)}},30)}

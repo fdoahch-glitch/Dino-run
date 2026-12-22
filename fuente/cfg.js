@@ -4,14 +4,21 @@
 const D={
  version:1,
  economia:{
-  dinoHuevos:[0,150,500,1200,2500,4000,99999],      /* Alan, Atacama, Arackar, Stegouros, Chilesaurus, Gonkoken, Brachiosaurus */
-  mundoPuntaje:[2500,5000,8000,12000,16000],         /* puntaje para abrir el mundo siguiente */
+  /* 22-dic: los mundos y dinosaurios se ganan por hitos, no por puntaje ni huevos sueltos (progreso_inmodule.js).
+     Listas por posición: Hornitos, Quebrada del Tolar, Valle del Toqui, Loma Koken, Cerro Guido. La dificultad no multiplica los metros. */
+  mundoMetros:[5000,8000,12000,16000],               /* metros en el mundo (más vencer a su jefe) para abrir el siguiente */
+  rescate:{metros:[15000,25000,35000,45000,60000],fosiles:[10,14,18,22,26]}, /* metros y fósiles del mundo (más su jefe) para rescatar a su dinosaurio */
+  frutas:{meta:30,sube:10},                          /* frutas para ganar un corazón; cada corazón pide 10 más */
+  poderes:{prob:.04,vuelo:9,fuego:8,tormenta:6,lento:7,roca:12}, /* probabilidad por fila y segundos de cada poder */
+  peligros:.11,                                      /* probabilidad de que una fila sea el peligro propio del mundo */
   powerUp:0.06, huevoDorado:0.04, reliquia:0.015, vidasMax:4, piezaPista:0.012,
   mulMonedas:{easy:1,medium:1.25,hard:1.5,extreme:2},
   mulPuntaje:{easy:1,medium:1.25,hard:1.5,extreme:2},
   revivir:[100,200,400],
   aspectosOro:[0,15,30,50,80,120],                  /* precio en huevos dorados: Original, Ámbar, Glaciar, Volcán, Noche, Dorado */
-  mejoras:{costos:[300,800,1800,3500,6000],pasos:{iman:.2,x2:.2,salto:.2,suerte:.1,escudo:1},max:{escudo:3}},
+  mejoras:{costos:[300,800,1800,3500,6000],
+   costosPor:{iman:[250,600,1400,2800,5000],x2:[400,1000,2200,4200,7000],salto:[300,800,1800,3400,5800],suerte:[600,1500,3200,6000,9500],escudo:[700,1900,4500],alas:[900,2200,4500,8000],poder:[700,1700,3600,6500]},
+   pasos:{iman:.2,x2:.2,salto:.2,suerte:.1,escudo:1,alas:.15,poder:.15},max:{escudo:3,alas:4,poder:4}},
   jefeMetros:[1200,1400,1600,1800,2000],jefePremio:{monedas:150,oro:1,primeraMonedas:400,primeraOro:3},
   retos:{monedas:200,oro:3,bonoOro:5},preguntaMonedas:100,
   premios:{bitacora:{monedas:1000,oro:10},piezas:{monedas:2000,oro:20},fichas:{monedas:1500,oro:15}}

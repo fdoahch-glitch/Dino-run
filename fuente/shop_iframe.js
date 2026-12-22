@@ -32,8 +32,8 @@ function draw(){$("wc").textContent="🪙 "+fmt(bal("c"));$("wf").textContent="�
  $("gw").innerHTML=tab=="alm"?store():shop();layout();setInfo()}
 
 (function(){var st=document.createElement("style");st.textContent=
-"#nav{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none;gap:6px!important;-webkit-overflow-scrolling:touch}#nav::-webkit-scrollbar{display:none}"+
-"#nav button{flex:0 0 auto!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important;padding-left:12px!important;padding-right:12px!important}"+
+"#nav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;overflow:visible!important;gap:5px 6px!important}"+
+"#nav button{width:100%!important;min-width:0!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important;padding-left:12px!important;padding-right:12px!important}"+
 "#nav button.mej{background:linear-gradient(#ffd84b,#e99b16)!important;color:#54230d!important;border-color:#6b3410!important;text-shadow:none!important}"+
 ".tab{background:linear-gradient(#7a5226,#4f3315)!important;border-color:#3a230d!important;box-shadow:inset 0 0 0 3px #a8742f,inset 0 0 30px #0006!important}";
 document.head.appendChild(st)})();
@@ -57,7 +57,8 @@ document.head.appendChild(st)})();
  ".buy:disabled{border-image-source:var(--k-btn-stone)!important;color:#7a5a30!important;-webkit-text-stroke:0;text-shadow:0 1px 0 #fff8!important;filter:saturate(.7)}"+
  ".own.eq{border-image-source:var(--k-btn-orange)!important;color:#fff!important;-webkit-text-stroke:1px #7a3a04;text-shadow:0 2px 0 #7a3a04!important}"+
  ".it.sel .img{outline-color:#ffd84b!important;box-shadow:0 0 12px 3px #ffd84bcc!important}"+
- "#info{background:none!important;border-style:solid!important;border-width:0!important;border-radius:0!important;border-image:var(--k-tile) 30% 15% fill/14px stretch!important;color:#ffe9c4!important;font-family:DRBaloo,sans-serif!important;font-weight:700!important;text-shadow:0 1px 0 #2a1204}";
+ "#info{background:none!important;border-style:solid!important;border-width:0!important;border-radius:0!important;border-image:var(--k-tile) 30% 15% fill/14px stretch!important;color:#ffe9c4!important;font-family:DRBaloo,sans-serif!important;font-weight:700!important;text-shadow:0 1px 0 #2a1204;height:auto!important;min-height:44px!important;padding:8px 16px!important;font-size:12px!important;line-height:1.3!important;box-sizing:border-box!important;overflow:visible!important}"+
+ ".buy:disabled{font-size:12px!important;letter-spacing:-.02em;white-space:nowrap}";
  document.head.appendChild(st)})();
 
 /* Aspectos: cada tarjeta muestra su nombre y qué hace (cambia el COLOR de tu dinosaurio en la carrera) */
