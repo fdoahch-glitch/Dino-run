@@ -377,6 +377,7 @@ s+='\n<script id="drTrexJS">\n'+open('/tmp/dr/build/trex/trex.js').read()+'\n</s
 #    Aparece en vez del jefe de los huesos cuando lo has derrotado 3 veces (localStorage drJefeHuesosWins). El jefe de los huesos no cambia.
 s+=glb('drJefeFinalGLB','/tmp/dr/build/jefes/ptero_jefe_final.glb')
 s+=glb('drBolaFuegoGLB','/tmp/dr/build/jefes/bola_fuego.glb')
+s+='\n<script id="drFasesJS">\n'+open('/tmp/dr/build/jefes/fases.js').read()+'\n</script>\n'
 s+='\n<script id="drJefeFinalJS">\n'+open('/tmp/dr/build/jefes/ptero_final.js').read()+'\n</script>\n'
 # 48c (20-dic) JEFE DEL MUNDO 3 (Toqui) "Árbol Guardián": modelo del usuario aligerado, con huesos y animaciones hechos en Blender (jefes/arbol/).
 #    3 árboles chicos seguidos y luego el gigante; lanzan rocas del Toqui 2.0. Lo activa mejoras_inmodule.js (WIN===2).
@@ -492,8 +493,10 @@ rep('b:()=>alanDino(()=>buildDino()),pk:{}}','b:()=>{let mt=0;try{mt=localStorag
 #  poderes_inmodule.js: medallones, poderes de los guardianes (alas, fuego, tormenta, tiempo lento, roca), fruta = corazón, ×2 real, un peligro por mundo.
 #  progreso_ui.js: marcador de poderes, metas al terminar, celebraciones y "El viaje de Alan" (Modo Historia).
 _a='window.drFichaCount=()=>{let n=0;for(let i=1;i<FD.length;i++)if(window.drFichaOK(i))n++;return n};'
-rep2(_a,_a+open('/tmp/dr/build/progreso_inmodule.js').read()+open('/tmp/dr/build/poderes_inmodule.js').read())
+rep2(_a,_a+open('/tmp/dr/build/progreso_inmodule.js').read()+open('/tmp/dr/build/poderes_inmodule.js').read()+open('/tmp/dr/build/sensacion_inmodule.js').read()+open('/tmp/dr/build/mundos_inmodule.js').read())
 s+='\n<script id="drProgresoJS">\n'+open('/tmp/dr/build/progreso_ui.js').read()+'\n</script>\n'
+#  (22-dic) la enredadera (agacharse) sale en todos los mundos, cada uno con su versión (mundos_inmodule.js)
+rep2('function put(kind,lane2,z,y){if(kind==="vine"&&WIN!==0&&WIN!==3)kind="log";','function put(kind,lane2,z,y){')
 #  el mundo siguiente ya no depende del puntaje (lo abre progreso_inmodule.js al terminar la carrera)
 rep2('if(s>=WG[window.drPos]&&window.drPos===SV.story-1','if(false&&window.drPos===SV.story-1')
 #  causa del "dinosaurio desbloqueado" falso: al abrir el juego se guardaba 0 fichas y la primera derrota celebraba las que ya estaban abiertas.

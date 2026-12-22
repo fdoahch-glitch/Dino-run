@@ -128,7 +128,7 @@ function skinObst(on){const g=G();if(!g||!g.pools)return;for(const k in OB){for(
   if(on&&!s&&K&&K[OB[k]]){const g2=K[OB[k]],b2=g2.boundingBox,s2=b2.getSize(new T.Vector3()),c2=b2.getCenter(new T.Vector3()),Z=OBS[k];
     let kx,ky,kz;if(k==="log"){kx=Z.x/s2.x;ky=kz=Z.y/s2.y}else{kx=kz=Z.x/Math.max(s2.x,s2.z);ky=Z.y/s2.y}
     const mesh=new T.Mesh(g2,M6.mats.prop);mesh.castShadow=true;mesh.userData.m6=1;{const B=window.DR_OBJ_BOOST||1;kx*=B;ky*=B;kz*=B}mesh.scale.set(kx,ky,kz);mesh.position.set(-c2.x*kx,-b2.min.y*ky,-c2.z*kz);
-    s={mesh};obst.set(o,s);o.m.add(mesh)}
+    const ext=window.drObstSkin&&window.drObstSkin(k,Z,"m6");const mm=ext||mesh;s={mesh:mm};obst.set(o,s);o.m.add(mm)}
   if(s)s.mesh.visible=on}}}
 function setOn(g,on){M6.on=on;if(on){if(root.parent!==g.sc)g.sc.add(root);place()}else if(root.parent)root.parent.remove(root);skinObst(on);skinCoins(g,on)}
 /* Antes de cada dibujo: apaga lo clásico y anota qué apagó; después del dibujo lo deja EXACTAMENTE como estaba.

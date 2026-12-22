@@ -14,7 +14,7 @@ const CFG={easy:{hp:10,gap:2.6,vel:24,sway:.8,bone:2.0},medium:{hp:14,gap:2.2,ve
 const dif=()=>{try{return localStorage.getItem("dr2Difficulty")||"easy"}catch(e){return"easy"}};
 const LANES=[2.4,0,-2.4];
 const F={on:false};window.drJefeFinal=F;
-let lv=null,lvOn=false,M=null,pend=false,state="in",stT=0,t=0,hp=0,max=0,cfg=CFG.easy,atkT=2,boneT=1,gT=6,hit=0,enojo=false,last=0,raf=0,shots=[],balls=[],puffs=[],bar=null,fillEl=null;
+let nAt3=0,lv=null,lvOn=false,M=null,pend=false,state="in",stT=0,t=0,hp=0,max=0,cfg=CFG.easy,atkT=2,boneT=1,gT=6,hit=0,enojo=false,f3=false,last=0,raf=0,shots=[],balls=[],puffs=[],bar=null,fillEl=null;
 const b64=id=>{const el=document.getElementById(id);if(!el)return null;return Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0)).buffer};
 function parse(id){const GL=window.GLTFLoaderLocal,bin=b64(id);if(!GL||!bin)return Promise.reject("sin "+id);return new Promise((r,j)=>{try{new GL().parse(bin,"",r,j)}catch(e){j(e)}})}
 /* ---------- modelo + animaciones ---------- */
@@ -55,7 +55,7 @@ const setBar=()=>{if(fillEl)fillEl.style.width=Math.max(0,hp/max*100)+"%"};
 const toast=(m,d)=>{try{(window.drToast||(()=>{}))(m,d)}catch(e){}};
 function boneMesh(T){const g=new T.Group,m=new T.MeshLambertMaterial({color:0xfff2d0,emissive:0x665533});for(const s of[-1,1])for(const z of[-.13,.13]){const b=new T.Mesh(new T.SphereGeometry(.24,10,8),m);b.position.set(s*.55,0,z);g.add(b)}g.add(new T.Mesh(new T.CylinderGeometry(.11,.11,1.1,8).rotateZ(Math.PI/2),m));return g}
 /* ---------- empezar / terminar ---------- */
-F.start=function(){if(F.on||pend)return;const G=window.drGet&&window.drGet();if(!G)return;cfg=CFG[dif()]||CFG.easy;hp=max=cfg.hp;t=0;stT=0;state="in";atkT=3.2;boneT=1.4;gT=7;hit=0;enojo=false;pend=true;mkBar();
+F.start=function(){if(F.on||pend)return;const G=window.drGet&&window.drGet();if(!G)return;cfg=CFG[dif()]||CFG.easy;hp=max=cfg.hp;t=0;stT=0;state="in";atkT=3.2;boneT=1.4;gT=7;hit=0;enojo=false;f3=false;pend=true;mkBar();
  const B=window.drPteroBoss;if(B)B.on=true; /* así el resto del juego sabe que hay jefe (sin meteoritos ni T-Rex de frente) */
  load(G.T).then(m=>{pend=false;if(!m.g.parent)G.sc.add(m.g);m.g.visible=true;m.g.position.set(0,1.5,95);m.g.rotation.set(.08,0,0);m.g.scale.setScalar(1);back();F.on=true;if(M.A.Aleteo)M.A.Aleteo.timeScale=1;bar.style.display="block";setBar();
   toast("🔥 ¡Llega el PTERODÁCTILO DE FUEGO, el jefe final de Atacama! Esquiva sus bolas de fuego y lánzale 🦴",3.2);last=performance.now();if(!raf)raf=requestAnimationFrame(loop)}).catch(e=>{pend=false;if(B)B.on=false;console.warn("jefe final",e)})};
@@ -87,8 +87,10 @@ function step(dt,G,A){t+=dt;stT+=dt;const g=M.g;leafStep(dt);
  if(M.cur&&M.cur!==M.A.Aleteo&&!M.cur.isRunning())back();
  if(state==="in"){const k=Math.min(1,stT/2.6),e=1-(1-k)*(1-k);g.position.set(Math.sin(t*cfg.sway)*2.4,1.5+Math.sin(t*5)*.2,95-(95-27)*e);if(k>=1){state="fight";stT=0;play("Rugido")}}
  else if(state==="fight"){const k=.5+.5*Math.sin(t*.85-1.2),yy=1.5+k*k*(3-2*k)*3.6+Math.sin(t*4.2)*.12;g.position.set(Math.sin(t*cfg.sway)*2.4+Math.sin(t*cfg.sway*2.3)*.4,yy,27+Math.sin(t*.8)*2);g.rotation.set(.08+Math.cos(t*.85-1.2)*.12,0,Math.sin(t*cfg.sway)*.1);
-  atkT-=dt;if(atkT<=0){atkT=cfg.gap*(enojo?.75:1);play("Lanzar",.12);const ln=Math.random()<.65?A.lane():Math.floor(Math.random()*3);
-   setTimeout(()=>{if(F.on&&state==="fight"){fire(G,A,ln);if(enojo&&Math.random()<.6){let l2=(ln+1+Math.floor(Math.random()*2))%3;fire(G,A,l2)}}},430)}
+  atkT-=dt;if(atkT<=0){atkT=cfg.gap*(f3?.62:enojo?.75:1);play("Lanzar",.12);nAt3=(nAt3||0)+1;const ln=Math.random()<.65?A.lane():Math.floor(Math.random()*3);
+   setTimeout(()=>{if(F.on&&state==="fight"){fire(G,A,ln);if(enojo&&Math.random()<.6){let l2=(ln+1+Math.floor(Math.random()*2))%3;fire(G,A,l2)}}},430);
+   /* fase 3: lluvia de fuego, dos oleadas con un solo hueco que se corre un carril */
+   if(f3&&nAt3%2===0){let libre=Math.floor(Math.random()*3);for(const dly of[1000,1900]){const lb=libre;setTimeout(()=>{if(F.on&&state==="fight"){for(let l=0;l<3;l++)if(l!==lb)fire(G,A,l)}},dly);libre=Math.max(0,Math.min(2,libre+(Math.random()<.5?-1:1)))}}}
   boneT-=dt;if(boneT<=0){boneT=cfg.bone;A.put2("bone",Math.floor(Math.random()*3),70,.9)}
   gT-=dt;if(gT<=0){gT=10+Math.random()*4;A.put2("gbone",Math.floor(Math.random()*3),70,1)}
   if(stT>95){state="flee";stT=0;try{window.drBossFail&&window.drBossFail()}catch(e){}toast("El Pterodáctilo de Fuego se escapó. ¡Vuelve a intentarlo!",2.4)}}
@@ -98,7 +100,8 @@ function step(dt,G,A){t+=dt;stT+=dt;const g=M.g;leafStep(dt);
  /* huesos lanzados por el jugador */
  for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.t+=dt/.55;const k=Math.min(1,s.t),tp=g.position;s.m.position.set(s.x0+(tp.x-s.x0)*k,s.y0+(tp.y+2.2-s.y0)*k+Math.sin(k*Math.PI)*2.5,s.z0+(tp.z-s.z0)*k);s.m.rotation.z+=dt*14;s.m.rotation.x+=dt*6;
   if(k>=1){if(s.m.parent)s.m.parent.remove(s.m);shots.splice(i,1);if(state==="fight"){hp-=s.d;hit=.45;setBar();play("Golpe",.08);
-   if(!enojo&&hp<=max/2){enojo=true;setTimeout(()=>F.on&&play("Rugido"),500);if(M.A.Aleteo)M.A.Aleteo.timeScale=1.9;leafInit(G);toast("🔥 ¡Furioso! Aletea con fuerza y el viento levanta las hojas. Ahora lanza dos bolas",3)}
+   if(!enojo&&hp<=max*2/3){enojo=true;setTimeout(()=>F.on&&play("Rugido"),500);if(M.A.Aleteo)M.A.Aleteo.timeScale=1.9;leafInit(G);try{window.drFases.cambio("Pterodáctilo de Fuego",2,"Aletea con fuerza, el viento levanta las hojas y lanza dos bolas")}catch(e){}}
+   else if(enojo&&!f3&&hp<=max/3){f3=true;setTimeout(()=>F.on&&play("Rugido"),500);if(M.A.Aleteo)M.A.Aleteo.timeScale=2.3;try{window.drFases.cambio("Pterodáctilo de Fuego",3,"Lluvia de fuego: busca el carril libre")}catch(e){}}
    if(hp<=0)win()}}}
  /* bolas de fuego */
  const px=A.px(),py=A.py?A.py():0;
@@ -111,7 +114,7 @@ function step(dt,G,A){t+=dt;stT+=dt;const g=M.g;leafStep(dt);
   if(k>=1){b.on=false;m.visible=false}}
  for(const p of puffs){if(!p.on)continue;p.t+=dt;const k=p.t/.38;if(k>=1){p.on=false;p.s.visible=false;continue}p.s.position.y+=dt*1.2;p.s.position.z+=dt*6;p.s.scale.multiplyScalar(1-dt*1.6)}
 }
-function win(){state="dead";stT=0;leafOff();if(bar)bar.querySelector(".h").textContent="¡Derrotado!";for(const b of balls){b.on=false;b.m.visible=false}
+function win(){try{window.drFases&&window.drFases.final()}catch(e){}state="dead";stT=0;leafOff();if(bar)bar.querySelector(".h").textContent="¡Derrotado!";for(const b of balls){b.on=false;b.m.visible=false}
  try{localStorage.setItem("drJefeFinalWins",String((+(localStorage.getItem("drJefeFinalWins")||0))+1))}catch(e){}
  try{window.drBossEsc&&window.drBossEsc()}catch(e){}toast("🏆 ¡Derrotaste al Pterodáctilo de Fuego, el jefe final de Atacama!",3)}
 /* ---------- orden de Atacama: 3 pterodáctilos con huesos y luego el gigante ---------- */
