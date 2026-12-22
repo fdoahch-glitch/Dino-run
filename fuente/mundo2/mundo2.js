@@ -129,7 +129,7 @@ function enforce(g){const want=M2.want&&g.WIN===0&&M2.ready;if(want!==M2.on){M2.
  if(!M2.on){root.visible=false;M2.off=1;for(const c of root.children)if(c.isInstancedMesh){if(c.userData.n==null)c.userData.n=c.count;c.count=0}return}root.visible=true;if(M2.off){M2.off=0;for(const c of root.children)if(c.isInstancedMesh&&c.userData.keep)c.count=c.userData.n}hideObst(g);skinCoins(g,true);for(const o of g.sc.children){if(o.visible&&cls(o)){if(!hidden.has(o))hidden.set(o,true);o.visible=false}}}
 /* se aplica justo antes de cada dibujo de la escena (después de que el juego mueve todo) */
 let hooked=false;function hook(){const R=window.drR;if(!R||hooked)return;hooked=true;const r0=R.render;
- R.render=function(s,c){try{const g=G();if(g&&s===g.sc){if(M2.want&&!M2.ready)load().catch(e=>console.warn("M2",e));if(M2.ready)enforce(g)}}catch(e){console.warn("M2",e)}try{return r0.call(this,s,c)}finally{for(const o of hidden.keys())o.visible=true;hidden.clear()}}}
-const iv=setInterval(()=>{if(window.drR&&G()){clearInterval(iv);hook();if(M2.want)load().catch(e=>console.warn("M2",e))}},300);
+ R.render=function(s,c){try{const g=G();if(g&&s===g.sc){if(M2.want&&g.WIN===0&&!M2.ready)load().catch(e=>console.warn("M2",e));if(M2.ready)enforce(g)}}catch(e){console.warn("M2",e)}try{return r0.call(this,s,c)}finally{for(const o of hidden.keys())o.visible=true;hidden.clear()}}}
+const iv=setInterval(()=>{if(window.drR&&G()){clearInterval(iv);hook();if(M2.want&&G().WIN===0)load().catch(e=>console.warn("M2",e))}},300);
 M2.load=load;M2.count=()=>{let tri=0,calls=0;root.traverse(o=>{if(o.isMesh&&o.visible){const n=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;if(o.isInstancedMesh){if(o.count){tri+=n*o.count;calls++}}else{tri+=n;calls++}}});return{tri:Math.round(tri),calls}};
 })();

@@ -46,15 +46,15 @@ function load(){if(loading)return loading;const g=G();if(!g)return Promise.rejec
   const bin=Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0)).buffer;new window.GLTFLoaderLocal().parse(bin,"",gl=>{K={};gl.scene.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingBox();K[o.name]=o.geometry;if(o.material&&o.material.map)KM[o.material.name]=o.material}});res(K)},rej)});
  return loading.then(()=>{build();return K})}
 const Z0=new Float32Array(16);/* matriz de escala 0: una instancia sin colocar no se ve en ningún lado */
-function IM(geo,mat,n,keep){const x=new T.InstancedMesh(geo,mat,n);x.frustumCulled=false;for(let i=0;i<n;i++)x.instanceMatrix.array.set(Z0,i*16);x.count=keep?n:0;x.userData.m3=1;if(keep)x.userData.keep=1;root.add(x);return x}
+function IM(geo,mat,n,keep){const x=new T.InstancedMesh(geo,mat,n);x.frustumCulled=false;for(let i=0;i<n;i++)x.instanceMatrix.array.set(Z0,i*16);x.count=keep?n:0;x.userData.m3=1;if(keep){x.userData.keep=1;x.renderOrder=3}root.add(x);return x}
 function build(){const MT=mats();M3.mats=MT;root=new T.Group;root.name="drM3";root.userData.m3=1;
  TI=IM(K.pista_arena,MT.arena,NTILE);TI.receiveShadow=true;
  M3.DN=IM(K.pista_dunas,MT.duna,NTILE);M3.DF=IM(K.pista_dunas_far||K.pista_dunas,MT.duna,NTILE);M3.DE=IM(K.pista_deco,MT.leaf,NTILE);
- for(let i=0;i<NTILE;i++)tiles.push({z:ZMIN+12+i*TL});
+ for(let i=0;i<NTILE;i++)tiles.push({z:ZMIN+12+i*TL}); for(const m of[TI,M3.DN,M3.DF])m.renderOrder=2;/* el suelo se pinta después de los objetos: la GPU no gasta en lo tapado */
  const shM=new T.MeshBasicMaterial({map:shadowTex(),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
  let nsh=0;for(const r of RULES)if(r.sh)nsh+=r.n;M3.SH=IM(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),shM,nsh);M3.SH.renderOrder=1;
  for(const r of RULES){const geo=K[r.k];if(!geo)continue;const mat=/brote|mata|flores|matorral/.test(r.k)?MT.leaf:MT.prop;
-  const near=IM(geo,mat,r.n);near.castShadow=/^roca/.test(r.k)&&!r.id;const it=[];for(let i=0;i<r.n;i++){const o={};spawn(r,o,ZMIN+rnd()*LOOP);it.push(o)}groups.push({r,near,it})}
+  const near=IM(geo,mat,r.n);near.castShadow=/^roca/.test(r.k)&&!r.id;const it=[];for(let i=0;i<r.n;i++){const o={};spawn(r,o,ZMIN+rnd()*LOOP);it.push(o)}groups.push({r,near,it,rad:Math.max(window.drVista.radio(geo),(r.sh||0)*.9+.6)+(near.castShadow?5:0)})}
  /* cerros rayados con gorro de arena, quietos al fondo (como el mundo 2) y pradera verde al pie */
  const MP=[[-175,250,1.25,"cerro_3"],[-105,226,1.0,"cerro_1"],[-38,262,1.35,"cerro_2"],[30,238,1.15,"cerro_3"],[98,228,1.05,"cerro_2"],[165,252,1.3,"cerro_1"],[-240,214,1.0,"cerro_2"],[235,220,1.1,"cerro_3"]];
  const O0=new T.Object3D,byK={};for(const m of MP)(byK[m[3]]=byK[m[3]]||[]).push(m);
@@ -64,11 +64,11 @@ function build(){const MT=mats();M3.mats=MT;root=new T.Group;root.name="drM3";ro
 function spawn(r,o,z){const side=rnd()<.5?-1:1,x=side*(r.x[0]+(r.x[1]-r.x[0])*Math.pow(rnd(),1.5));o.x=x;o.z=z;o.s=ru(r.s[0],r.s[1]);o.ry=rnd()*TAU;o.fl=rnd()<.5?-1:1}
 function groundAt(x,z){const p=tiles[0].z;let zl=((z-p)%TL+TL)%TL;if(zl>TL/2)zl-=TL;return gH(x,zl)}
 let O=null;
-function place(){if(!O)O=new T.Object3D;const dlw=window.drDLW||0,SH=M3.SH;let shk=0,tn=0,tf=0;
- for(const t of tiles){O.position.set(0,0,t.z);O.rotation.set(0,0,0);O.scale.set(1,1,1);O.updateMatrix();TI.setMatrixAt(tn+tf,O.matrix);
+function place(){if(!O)O=new T.Object3D;const dlw=window.drDLW||0,SH=M3.SH,V=window.drVista;let shk=0,tn=0,tf=0;
+ for(const t of V.orden(tiles)){if(!V.tramo(t.z,TL+2))continue;O.position.set(0,0,t.z);O.rotation.set(0,0,0);O.scale.set(1,1,1);O.updateMatrix();TI.setMatrixAt(tn+tf,O.matrix);
   if(t.z<FAR+12){M3.DN.setMatrixAt(tn,O.matrix);M3.DE.setMatrixAt(tn,O.matrix);tn++}else M3.DF.setMatrixAt(tf++,O.matrix)}
- TI.count=NTILE;M3.DN.count=M3.DE.count=tn;M3.DF.count=tf;for(const m of[TI,M3.DN,M3.DF,M3.DE])m.instanceMatrix.needsUpdate=true;
- for(const gr of groups){let c0=0;for(const o of gr.it){const z=o.z;if(z>(gr.r.maxZ||205)||z<(gr.r.minZ||-99))continue;const x=o.x+(o.x>0?1:-1)*dlw;
+ TI.count=tn+tf;M3.DN.count=M3.DE.count=tn;M3.DF.count=tf;for(const m of[TI,M3.DN,M3.DF,M3.DE])m.instanceMatrix.needsUpdate=true;
+ for(const gr of groups){let c0=0;for(const o of gr.it){const z=o.z;if(z>(gr.r.maxZ||205)||z<(gr.r.minZ||-99))continue;const x=o.x+(o.x>0?1:-1)*dlw;if(!V.ve(x,z,gr.rad*o.s+1.5))continue;
    O.position.set(x,groundAt(x,z)-.05,z);O.rotation.set(0,o.ry,0);O.scale.set(o.s*o.fl,o.s,o.s);O.updateMatrix();gr.near.setMatrixAt(c0++,O.matrix);
    if(gr.r.sh&&z<FAR+30){const w=gr.r.sh*o.s;O.position.y+=.06;O.rotation.set(0,0,0);O.scale.set(w*1.15,1,w);O.position.x+=.35;O.position.z+=.45;O.updateMatrix();SH.setMatrixAt(shk++,O.matrix)}}
   gr.near.count=c0;gr.near.instanceMatrix.needsUpdate=true}
@@ -94,8 +94,7 @@ function skinCoins(g,on){const geo=K&&K.moneda_dino?(window.drBoostGeo?window.dr
 let lastT=0;
 window.drM3Step=function(ds){if(!M3.on||!M3.ready)return;const now=performance.now(),dt=lastT?Math.min(.05,(now-lastT)/1000):.016;lastT=now;try{dustStep(ds,dt)}catch(e){}
  for(const t of tiles){t.z-=ds;if(t.z<ZMIN)t.z+=LOOP}
- for(const gr of groups)for(const o of gr.it){o.z-=ds;if(o.z<ZMIN+4)spawn(gr.r,o,o.z+LOOP)}
- place()};
+ for(const gr of groups)for(const o of gr.it){o.z-=ds;if(o.z<ZMIN+4)spawn(gr.r,o,o.z+LOOP)}};/* se colocan al dibujar (hook), con la cámara de ese cuadro */
 /* qué se esconde del mundo 2 clásico mientras corres en Atacama 2.0: suelo, pista, rocas, matas, cordillera; el cielo y el sol quedan */
 function isClassic(o){if(o===root||o.userData.m2||o.userData.m3||o.name==="drM2")return false;
  if(o.isInstancedMesh)return true;
@@ -126,7 +125,7 @@ function enforce(g){const want=M3.want&&g.WIN===M3.WIN&&M3.ready&&!(window.drM2&
 function restore(){for(let i=0;i<OFF.length;i++)OFF[i].visible=true;OFF.length=0}
 /* se aplica justo antes de cada dibujo de la escena (después de que el juego mueve todo) */
 let hooked=false;function hook(){const R=window.drR;if(!R||hooked)return;hooked=true;const r0=R.render;
- R.render=function(s,c){try{const g=G();if(g&&s===g.sc){if(M3.want&&g.WIN===M3.WIN&&!M3.ready)load().catch(e=>console.warn("M3",e));if(M3.ready)enforce(g)}}catch(e){console.warn("M3",e)}try{return r0.call(this,s,c)}finally{if(OFF.length)restore()}}}
+ R.render=function(s,c){try{const g=G();if(g&&s===g.sc){if(M3.want&&g.WIN===M3.WIN&&!M3.ready)load().catch(e=>console.warn("M3",e));if(M3.ready){enforce(g);if(M3.on){window.drVista.prep(c);place()}}}}catch(e){console.warn("M3",e)}try{return r0.call(this,s,c)}finally{if(OFF.length)restore()}}}
 const iv=setInterval(()=>{if(window.drR&&G()){clearInterval(iv);hook();if(M3.want)load().catch(e=>console.warn("M3",e))}},300);
-M3.load=load;M3.count=()=>{let tri=0,calls=0;if(root)root.traverse(o=>{if(o.isMesh&&o.visible){const n=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;if(o.isInstancedMesh){if(o.count){tri+=n*o.count;calls++}}else{tri+=n;calls++}}});return{tri:Math.round(tri),calls}};
+M3.load=load;M3.sync=()=>{const g=G();if(g&&M3.ready){enforce(g);restore()}};M3.count=()=>{let tri=0,calls=0;if(root)root.traverse(o=>{if(o.isMesh&&o.visible){const n=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;if(o.isInstancedMesh){if(o.count){tri+=n*o.count;calls++}}else{tri+=n;calls++}}});return{tri:Math.round(tri),calls}};
 })();

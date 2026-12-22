@@ -7,7 +7,7 @@ const TH={4:0,3:1,2:2,1:3,5:4};/* índice del dino → miniatura th0..th4 */
 const st=mk("style");st.textContent=`
 /* marcador de poderes */
 #pw{display:none!important}body.drL2On #pw:not(:empty){display:block!important}
-#drPod{position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + var(--hudH,29vw) + 8px);z-index:17;display:flex;flex-direction:column;gap:5px;pointer-events:none;opacity:0;transition:opacity .2s}#drPod.on{opacity:1}body.drJefe #drPod,body.drJefe #cb2{margin-top:38px}body.drJefe #drMeta{opacity:0!important}#drMeta{margin-top:42px}
+#drPod{position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + var(--hudH,29vw) + 8px);z-index:17;display:flex;flex-direction:column;gap:5px;pointer-events:none;opacity:0;transition:opacity .2s}#drPod.on{opacity:1}body.drJefe #drPod,body.drJefe #cb2{margin-top:38px}body.drJefe #drMeta{opacity:0!important}
 #drPod .pd{display:flex;align-items:center;gap:6px;height:34px;padding-right:9px;border-radius:17px;background:linear-gradient(#5c2f10ee,#36190aee);box-shadow:0 0 0 2px #d9a441,0 3px 6px #0007;animation:pdIn .25s cubic-bezier(.2,1.6,.4,1)}
 #drPod .pd img{width:38px;height:38px;margin:-2px 0 -2px -3px;flex:none}
 #drPod .pd i{display:block;width:52px;height:9px;border-radius:5px;background:#1c0c04;overflow:hidden;box-shadow:inset 0 0 0 1px #0008}
@@ -19,8 +19,11 @@ const st=mk("style");st.textContent=`
 #drPops{position:fixed;left:0;right:0;top:38%;z-index:17;pointer-events:none;height:0}
 #drPops b{position:absolute;left:0;right:0;text-align:center;font:400 clamp(19px,6.2vw,30px)/1.1 DRLilita,'Trebuchet MS',sans-serif;-webkit-text-stroke:5px #2a1204;paint-order:stroke fill;animation:pops 1s ease-out forwards}
 @keyframes pops{0%{transform:translateY(16px) scale(.5);opacity:0}18%{transform:translateY(0) scale(1.14);opacity:1}30%{transform:scale(1)}75%{opacity:1}100%{transform:translateY(-46px);opacity:0}}
-#drMeta{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + var(--hudH,29vw) + 12px);z-index:18;transform:translate(-50%,-24px) scale(.9);opacity:0;transition:.35s cubic-bezier(.2,1.4,.4,1);pointer-events:none;display:flex;align-items:center;gap:10px;max-width:86vw;box-sizing:border-box;padding:9px 18px 9px 12px;border-radius:18px;background:linear-gradient(#8a4a1e,#54230d);box-shadow:0 0 0 3px #f1c15a,0 6px 16px #0008;color:#ffe9a8;text-align:left}
-#drMeta.on{opacity:1;transform:translate(-50%,0)}#drMeta em{font-style:normal;font-size:28px;line-height:1}#drMeta b{display:block;font:400 18px/1.15 DRLilita,'Trebuchet MS',sans-serif;color:#fff}#drMeta small{display:block;font:700 13px/1.2 DRBaloo,'Trebuchet MS',sans-serif}
+/* 22-dic: la meta es una cinta baja de dos líneas justo bajo el marcador (antes ocupaba media pantalla y tapaba la pista) y los avisos del juego bajan para no encimarse */
+#drMeta{position:fixed;left:10px;width:max-content;max-width:min(calc(100vw - 102px),420px);top:calc(env(safe-area-inset-top,0px) + var(--hudH,29vw) + 8px);z-index:18;transform:translateY(-20px) scale(.9);opacity:0;transition:.35s cubic-bezier(.2,1.4,.4,1);pointer-events:none;display:flex;align-items:center;gap:8px;box-sizing:border-box;padding:5px 14px 5px 9px;border-radius:14px;background:linear-gradient(#8a4a1eee,#54230dee);box-shadow:0 0 0 2px #f1c15a,0 4px 10px #0007;color:#ffe9a8;text-align:left}
+body.drMetaOn #drPod{margin-top:58px}body.drMetaOn #drTT{top:calc(env(safe-area-inset-top,0px) + var(--hudH,29vw) + 68px)!important}
+#drMeta.on{opacity:1;transform:none}#drMeta em{font-style:normal;font-size:22px;line-height:1}#drMeta b{display:block;font:400 16px/1.15 DRLilita,'Trebuchet MS',sans-serif;color:#fff}#drMeta small{display:block;font:700 12px/1.2 DRBaloo,'Trebuchet MS',sans-serif}
+.rsD{width:100%;box-sizing:border-box;flex:none;padding:calc(var(--u)*2.6) calc(var(--u)*4);border-radius:calc(var(--u)*4);background:#2a1608d9;box-shadow:0 0 0 2px #d9a441;color:#ffe9a8;text-align:center;font:700 calc(var(--u)*4)/1.3 DRBaloo,'Trebuchet MS',sans-serif}.rsD:empty{display:none}
 /* resultados */
 .rsB{width:100%;display:flex;flex-direction:column;gap:calc(var(--u)*1.6)}
 .rsB .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--u)*1.4)}
@@ -79,7 +82,7 @@ function pinta(){const d=window.drPodEstado&&window.drPodEstado();const on=!!d&&
  if(d.racha>1){ya.racha=1;const f=fila("racha",'<span class="ie">🔥</span>'),t="Racha ×"+d.racha;if(f.s.textContent!==t)f.s.textContent=t}
  for(const k in filas)if(!ya[k]&&filas[k].parentNode)filas[k].remove()}
 window.drPop=(t,c)=>{while(pops.children.length>1)pops.firstChild.remove();const b=mk("b");b.textContent=t;b.style.color=c||"#fff";pops.appendChild(b);setTimeout(()=>b.remove(),1050)};
-window.drMetaBanner=m=>{meta.innerHTML="<em>"+m.ic+"</em><div><small>Tu próxima meta</small><b>"+m.t+"</b><small>"+m.s+(m.k==="mundo"||m.k==="dino"||m.k==="fos"?": "+fmt(m.v)+" de "+fmt(m.n):"")+"</small></div>";meta.classList.add("on");clearTimeout(meta._t);meta._t=setTimeout(()=>meta.classList.remove("on"),3600)};
+window.drMetaBanner=m=>{meta.innerHTML="<em>"+m.ic+"</em><div><b>"+m.t+"</b><small>"+m.s+(m.k==="mundo"||m.k==="dino"||m.k==="fos"?": "+fmt(m.v)+" de "+fmt(m.n):"")+"</small></div>";meta.classList.add("on");document.body.classList.add("drMetaOn");clearTimeout(meta._t);meta._t=setTimeout(()=>{meta.classList.remove("on");document.body.classList.remove("drMetaOn")},3600)};
 
 /* ---------- resultados de la carrera ---------- */
 window.drResPinta=(box,conTotales)=>{const r=window.drRunRes;if(!r){if(box.childNodes.length)box.textContent="";box._r=null;return}if(box._r===r)return;box._r=r;const kI=K().kI;

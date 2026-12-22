@@ -37,9 +37,11 @@
  const PN=160,pp=new Float32Array(PN*3),pv=new Float32Array(PN);
  for(let i=0;i<PN;i++){pp[i*3]=(Math.random()-.5)*26;pp[i*3+1]=Math.random()*7+.2;pp[i*3+2]=Math.random()*70-8;pv[i]=Math.random()}
  const pg=new T.BufferGeometry;pg.setAttribute("position",new T.BufferAttribute(pp,3));
- const pmat=new T.PointsMaterial({color:0xffffff,size:.14,transparent:true,opacity:.75,depthWrite:false});
+ /* 22-dic: copo/semilla redondo (sin imagen salían cuadrados blancos) */
+ const redondo=(()=>{const c=document.createElement("canvas");c.width=c.height=32;const g=c.getContext("2d"),r=g.createRadialGradient(16,16,2,16,16,15);r.addColorStop(0,"#fff");r.addColorStop(.55,"#ffffffd0");r.addColorStop(1,"#fff0");g.fillStyle=r;g.fillRect(0,0,32,32);return new T.CanvasTexture(c)})();
+ const pmat=new T.PointsMaterial({map:redondo,color:0xffffff,size:.14,transparent:true,opacity:.75,depthWrite:false});
  const parts=new T.Points(pg,pmat);parts.visible=false;parts.frustumCulled=false;sc.add(parts);
- const PCOL=[null,[0xe8c890,.16,.55,-.6],[0xc8a050,.2,.8,-1.4],[0xf6f2c0,.11,.85,.25],[0xffffff,.17,.9,-1.1]];
+ const PCOL=[null,[0xe8c890,.16,.55,-.6],[0xc8a050,.2,.8,-1.4],[0xf6f2c0,.11,.85,.25],[0xffffff,.17,.9,-1.1]],PHOJA=[0xa8401c,.16,.85,-.9];let pAct=null;
  window.drFrameTick=dt=>{try{
   if(state!=="play")return;
   /* jefe */
@@ -48,9 +50,9 @@
    if(window.drVanguardia&&[0,1,2,3,4].includes(POS())&&window.drVanguardia.run(POS(),arranca))return;if(arranca())return;chT=0;fc=true;try{toast("⚠️ ¡Se acerca "+JEFES[POS()]+"! ¡Escapa para ganar un gran premio!",2.6)}catch(e){}}
   if(bossOn){if(chSt===2&&!bossExt){bossExt=true;chD*=1.7}if(chSt>0)bossSeen=true;else if(bossSeen){bossOn=false;try{toast("El jefe se escapó. ¡Inténtalo en la próxima carrera!",2)}catch(e){}}}
   /* partículas */
-  const q=(localStorage.getItem("drQual")||"medio"),P=PCOL[WIN];
+  const q=(localStorage.getItem("drQual")||"medio"),P=POS()===4?PHOJA:PCOL[WIN];/* Cerro Guido: hojas rojas de lenga que vuelan */
   if(!P||q==="bajo"){parts.visible=false;return}
-  if(!parts.visible){parts.visible=true;pmat.color.setHex(P[0]);pmat.size=P[1];pmat.opacity=P[2]}
+  if(!parts.visible||pAct!==P){pAct=P;parts.visible=true;pmat.color.setHex(P[0]);pmat.size=P[1];pmat.opacity=P[2]}
   const a=pg.attributes.position.array,v=speed*dt,t=performance.now()/1000;
   for(let i=0;i<PN;i++){let z=a[i*3+2]-v*(.6+pv[i]*.5);let y=a[i*3+1]+P[3]*dt*(.5+pv[i]);a[i*3]+=Math.sin(t*1.3+i)*dt*.6;
    if(z<-8){z+=78;a[i*3]=(Math.random()-.5)*26}if(y<.1)y+=7;else if(y>7.5)y-=7;a[i*3+1]=y;a[i*3+2]=z}

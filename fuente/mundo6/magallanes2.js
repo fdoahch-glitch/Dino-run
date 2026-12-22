@@ -8,7 +8,7 @@
    Seguridad contra "objetos pegados en pantalla": el grupo del escenario 2.0 SOLO está dentro de la escena mientras
    corres en Magallanes 2.0 (se agrega y se quita de la escena), y toda instancia sin colocar tiene escala 0 y count 0. */
 (()=>{
-const M6=window.drM6={want:true,on:false,ready:false,WIN:4};
+const M6=window.drM6={want:true,on:false,ready:false,WIN:4,aqui:()=>window.drPos!==4};/* Cerro Guido (posición 4) usa la misma casilla, con su propio escenario: mundo7/cerroguido2.js */
 M6.setWant=()=>{M6.want=true}; /* 19-dic: siempre activo (los mundos clásicos se quitaron) */
 const TL=24,PW=5.4,NTILE=8,LOOP=TL*NTILE,ZMIN=-26,FAR=80;
 const TAU=Math.PI*2,ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
@@ -57,16 +57,16 @@ function load(){if(loading)return loading;const g=G();if(!g)return Promise.rejec
   const bin=Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0)).buffer;new window.GLTFLoaderLocal().parse(bin,"",gl=>{K={};gl.scene.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingBox();K[o.name]=o.geometry;if(o.material&&o.material.map)KM[o.material.name]=o.material}});res(K)},rej)});
  return loading.then(()=>{build();M6.K=K;return K})}
 const Z0=new Float32Array(16);/* matriz de escala 0: una instancia sin colocar no se ve en ningún lado */
-function IM(geo,mat,n,keep){const x=new T.InstancedMesh(geo,mat,n);x.frustumCulled=false;for(let i=0;i<n;i++)x.instanceMatrix.array.set(Z0,i*16);x.count=keep?n:0;x.userData.m6=1;if(keep)x.userData.keep=1;root.add(x);return x}
+function IM(geo,mat,n,keep){const x=new T.InstancedMesh(geo,mat,n);x.frustumCulled=false;for(let i=0;i<n;i++)x.instanceMatrix.array.set(Z0,i*16);x.count=keep?n:0;x.userData.m6=1;if(keep){x.userData.keep=1;x.renderOrder=3}root.add(x);return x}
 function build(){const MT=mats();M6.mats=MT;root=new T.Group;root.name="drM6";root.userData.m6=1;M6.root=root;
  TI=IM(K.pista_arena,MT.pista,NTILE);TI.receiveShadow=true;
  M6.DN=IM(K.pista_costado,MT.suelo,NTILE);M6.DF=IM(K.pista_costado_far||K.pista_costado,MT.suelo,NTILE);M6.DE=IM(K.pista_deco,MT.deco,NTILE);
  M6.RI=IM(K.estuario,MT.agua,NTILE);M6.OR=IM(K.orilla,MT.orilla,NTILE);
- for(let i=0;i<NTILE;i++)tiles.push({z:ZMIN+12+i*TL});
+ for(let i=0;i<NTILE;i++)tiles.push({z:ZMIN+12+i*TL}); for(const m of[TI,M6.DN,M6.DF,M6.RI,M6.OR])m.renderOrder=2;/* el suelo se pinta después de los objetos: la GPU no gasta en lo tapado */
  const shM=new T.MeshBasicMaterial({map:shadowTex(),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
  let nsh=0;for(const r of RULES)if(r.sh)nsh+=r.n;M6.SH=IM(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),shM,nsh);M6.SH.renderOrder=1;
  for(const r of RULES){const geo=K[r.k];if(!geo)continue;const mat=/arbusto|junco|arbol|pino|araucaria|helecho/.test(r.k)?MT.leaf:/gonkoken|stegouros/.test(r.k)?MT.dino:MT.prop;
-  const near=IM(geo,mat,r.n);near.castShadow=(/^roca/.test(r.k)&&!r.id)||/gonkoken|stegouros/.test(r.k);const it=[];for(let i=0;i<r.n;i++){const o={};spawn(r,o,ZMIN+rnd()*LOOP);it.push(o)}groups.push({r,near,it})}
+  const near=IM(geo,mat,r.n);near.castShadow=(/^roca/.test(r.k)&&!r.id)||/gonkoken|stegouros/.test(r.k);const it=[];for(let i=0;i<r.n;i++){const o={};spawn(r,o,ZMIN+rnd()*LOOP);it.push(o)}groups.push({r,near,it,rad:Math.max(window.drVista.radio(geo),(r.sh||0)*.9+.6)+(near.castShadow?5:0)})}
  /* lomas redondas y Cerro Guido (mesa redondeada), quietos al fondo; la cordillera azulada más atrás y la llanura verde al pie */
  const MP=[[-46,198,1.0,"loma_1"],[60,210,.95,"cerro_guido"],[-130,206,1.1,"loma_2"],[140,212,1.0,"loma_1"],[-236,214,1.0,"cerro_guido"],[250,220,1.1,"loma_2"]];
  const O0=new T.Object3D,byK={};for(const m of MP)(byK[m[3]]=byK[m[3]]||[]).push(m);
@@ -83,11 +83,11 @@ function spawn(r,o,z){let x=0;
  o.x=x;o.z=z;o.s=ru(r.s[0],r.s[1]);o.ry=rnd()*TAU;o.fl=rnd()<.5?-1:1}
 function groundAt(x,z){const p=tiles[0].z;let zl=((z-p)%TL+TL)%TL;if(zl>TL/2)zl-=TL;return gH(x,zl)}
 let O=null;
-function place(){if(!O)O=new T.Object3D;const dlw=window.drDLW||0,SH=M6.SH;let shk=0,tn=0,tf=0;
- for(const t of tiles){O.position.set(0,0,t.z);O.rotation.set(0,0,0);O.scale.set(1,1,1);O.updateMatrix();TI.setMatrixAt(tn+tf,O.matrix);
+function place(){if(!O)O=new T.Object3D;const dlw=window.drDLW||0,SH=M6.SH,V=window.drVista;let shk=0,tn=0,tf=0;
+ for(const t of V.orden(tiles)){if(!V.tramo(t.z,TL+2))continue;O.position.set(0,0,t.z);O.rotation.set(0,0,0);O.scale.set(1,1,1);O.updateMatrix();TI.setMatrixAt(tn+tf,O.matrix);
   if(t.z<FAR+12){M6.DN.setMatrixAt(tn,O.matrix);M6.DE.setMatrixAt(tn,O.matrix);M6.RI.setMatrixAt(tn,O.matrix);M6.OR.setMatrixAt(tn,O.matrix);tn++}else M6.DF.setMatrixAt(tf++,O.matrix)}
- TI.count=NTILE;M6.DN.count=M6.DE.count=M6.RI.count=M6.OR.count=tn;M6.DF.count=tf;for(const m of[TI,M6.DN,M6.DF,M6.DE,M6.RI,M6.OR])m.instanceMatrix.needsUpdate=true;
- for(const gr of groups){let c0=0;for(const o of gr.it){const z=o.z;if(z>(gr.r.maxZ||205)||z<(gr.r.minZ||-99))continue;const x=o.x+(o.x>0?1:-1)*dlw;
+ TI.count=tn+tf;M6.DN.count=M6.DE.count=M6.RI.count=M6.OR.count=tn;M6.DF.count=tf;for(const m of[TI,M6.DN,M6.DF,M6.DE,M6.RI,M6.OR])m.instanceMatrix.needsUpdate=true;
+ for(const gr of groups){let c0=0;for(const o of gr.it){const z=o.z;if(z>(gr.r.maxZ||205)||z<(gr.r.minZ||-99))continue;const x=o.x+(o.x>0?1:-1)*dlw;if(!V.ve(o.lago||o.fix?o.x:x,z,gr.rad*o.s+1.5))continue;
    O.position.set(o.lago||o.fix?o.x:x,o.lago?-.24:groundAt(o.fix?o.x:x,z)-.05,z);O.rotation.set(0,o.ry,0);O.scale.set(o.s*o.fl,o.s,o.s);O.updateMatrix();gr.near.setMatrixAt(c0++,O.matrix);
    if(gr.r.sh&&z<FAR+30){const w=gr.r.sh*o.s;O.position.y+=.06;O.rotation.set(0,0,0);O.scale.set(w*1.15,1,w);O.position.x+=.35;O.position.z+=.45;O.updateMatrix();SH.setMatrixAt(shk++,O.matrix)}}
   gr.near.count=c0;gr.near.instanceMatrix.needsUpdate=true}
@@ -113,8 +113,7 @@ function skinCoins(g,on){const geo=K&&K.moneda_dino?(window.drBoostGeo?window.dr
 let lastT=0;
 window.drM6Step=function(ds){if(!M6.on||!M6.ready)return;const now=performance.now(),dt=lastT?Math.min(.05,(now-lastT)/1000):.016;lastT=now;try{dustStep(ds,dt)}catch(e){}
  for(const t of tiles){t.z-=ds;if(t.z<ZMIN)t.z+=LOOP}
- for(const gr of groups)for(const o of gr.it){o.z-=ds;if(o.lago){const y=-zlAt(o.z);o.x+=(rcx(y)-o.x)*Math.min(1,ds*.05)}if(o.z<ZMIN+4)spawn(gr.r,o,o.z+LOOP)}
- place()};
+ for(const gr of groups)for(const o of gr.it){o.z-=ds;if(o.lago){const y=-zlAt(o.z);o.x+=(rcx(y)-o.x)*Math.min(1,ds*.05)}if(o.z<ZMIN+4)spawn(gr.r,o,o.z+LOOP)}};/* se colocan al dibujar (hook), con la cámara de ese cuadro */
 /* qué se esconde del mundo 5 clásico mientras corres en Magallanes 2.0: suelo, pista, árboles, rocas, cerros, rayos de luz; el cielo y el sol quedan */
 function isClassic(o){if(o===root||o.userData.m2||o.userData.m3||o.userData.m4||o.userData.m5||o.userData.m6||o.name==="drM2")return false;
  if(o.isInstancedMesh)return true;
@@ -135,7 +134,7 @@ function setOn(g,on){M6.on=on;if(on){if(root.parent!==g.sc)g.sc.add(root);place(
    (Si se guardara "visible" por varios cuadros y se restaurara al salir, un objeto que el juego apagó entretanto
    —por ejemplo el árbol del Humedal al cambiar de mundo— volvería a aparecer pegado en medio de la pista.) */
 const OFF=[];
-function enforce(g){const want=M6.want&&g.WIN===M6.WIN&&M6.ready&&!(window.drM2&&window.drM2.on);
+function enforce(g){const want=M6.want&&g.WIN===M6.WIN&&M6.aqui()&&M6.ready&&!(window.drM2&&window.drM2.on);
  if(want!==M6.on)setOn(g,want);
  if(!M6.on){if(root.parent)root.parent.remove(root);return}
  skinCoins(g,true);
@@ -148,7 +147,7 @@ const FG={f:null,n:0,r:0};
 function restore(){for(let i=0;i<OFF.length;i++)OFF[i].visible=true;OFF.length=0;if(FG.f){FG.f.near=FG.n;FG.f.far=FG.r;FG.f=null}}
 /* se aplica justo antes de cada dibujo de la escena (después de que el juego mueve todo) */
 let hooked=false;function hook(){const R=window.drR;if(!R||hooked)return;hooked=true;const r0=R.render;
- R.render=function(s,c){try{const g=G();if(g&&s===g.sc){M6.cam=c;if(M6.want&&g.WIN===M6.WIN&&!M6.ready)load().catch(e=>console.warn("M6",e));if(M6.ready)enforce(g)}}catch(e){console.warn("M6",e)}try{return r0.call(this,s,c)}finally{if(OFF.length||FG.f)restore()}}}
+ R.render=function(s,c){try{const g=G();if(g&&s===g.sc){M6.cam=c;if(M6.want&&g.WIN===M6.WIN&&M6.aqui()&&!M6.ready)load().catch(e=>console.warn("M6",e));if(M6.ready){enforce(g);if(M6.on){window.drVista.prep(c);place()}}}}catch(e){console.warn("M6",e)}try{return r0.call(this,s,c)}finally{if(OFF.length||FG.f)restore()}}}
 const iv=setInterval(()=>{if(window.drR&&G()){clearInterval(iv);hook();if(M6.want)load().catch(e=>console.warn("M6",e))}},300);
-M6.load=load;M6.count=()=>{let tri=0,calls=0;if(root)root.traverse(o=>{if(o.isMesh&&o.visible){const n=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;if(o.isInstancedMesh){if(o.count){tri+=n*o.count;calls++}}else{tri+=n;calls++}}});return{tri:Math.round(tri),calls}};
+M6.load=load;M6.sync=()=>{const g=G();if(g&&M6.ready){enforce(g);restore()}};M6.count=()=>{let tri=0,calls=0;if(root)root.traverse(o=>{if(o.isMesh&&o.visible){const n=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;if(o.isInstancedMesh){if(o.count){tri+=n*o.count;calls++}}else{tri+=n;calls++}}});return{tri:Math.round(tri),calls}};
 })();

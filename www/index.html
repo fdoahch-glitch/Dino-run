@@ -1337,6 +1337,41 @@ const oc=window.drCloseFicha;window.drCloseFicha=function(){if(root&&root.classL
 </script>
 
 <script src="js/drMundo2Kit.js"></script>
+<script id="drVistaJS">
+/* ===== VISTA (22-dic, auditoría): dibujar solo lo que la cámara ve =====
+   Los mundos hechos en Blender (mundo3..7) mandaban a la GPU TODOS sus árboles, rocas y tramos, también los que quedaban
+   detrás de la cámara o fuera de los bordes (en un teléfono vertical, casi la mitad). Aquí se decide, objeto por objeto y con la
+   cámara real de ese cuadro, cuáles pueden verse. No cambia ningún modelo, textura ni distancia: la imagen es la misma.
+   - ve(x,z,r): ¿un objeto en (x,z) de radio r puede salir en pantalla? Tiene en cuenta la curva de la pista (window.drBend).
+   - tramo(z,l): ¿se ve el tramo de pista centrado en z y de largo l? Solo descarta los que ya quedaron atrás.
+   - radio(geo): radio del modelo medido desde su punto de apoyo.
+   - limpia(sc): la escena deja de recalcular posiciones de lo que está apagado (unos 2.000 objetos por cuadro). */
+(function(){
+const V=window.drVista={on:true};
+let cam=null,fz=1,a00=0,a01=0,a02=0,a03=0,a20=0,a21=0,a22=0,a23=0,tx=1,sx=1,cx=0,cy=0,cz=0,suelo=-99,bx=0,bz=20;
+V.prep=function(c){if(!c||!c.isPerspectiveCamera){cam=null;return}cam=c;c.updateMatrixWorld();const m=c.matrixWorldInverse.elements,p=c.projectionMatrix.elements;
+ a00=m[0];a01=m[4];a02=m[8];a03=m[12];a20=m[2];a21=m[6];a22=m[10];a23=m[14];
+ tx=1/p[0];sx=Math.sqrt(1+tx*tx);const b=window.drBend&&window.drBend.value;bx=b?b.x:0;bz=b?b.z:20;
+ cy=c.position.y;cz=c.position.z;
+ /* punto del suelo más cercano que alcanza a verse por el borde de abajo (rayo inferior de la cámara) */
+ const w=c.matrixWorld.elements,t=1/p[5],dy=-w[9]-t*w[5],dz=-w[10]-t*w[6];suelo=dy<-.02?cz+dz*(cy+3)/-dy:-99;if(dz<0)suelo=-99};
+V.ve=function(x,z,r){if(!cam||!V.on)return true;const d=-(a20*x+a21+a22*z+a23);if(d<-r)return false;
+ let vx=a00*x+a01+a02*z+a03,q=d-bz;if(q>0){vx+=bx*q*q;r+=2*Math.abs(bx)*(q+r)*r}else if(q+r>0)r+=Math.abs(bx)*(q+r)*(q+r);
+ return Math.abs(vx)<=Math.max(0,d)*tx+r*sx};
+V.tramo=function(z,l){return !cam||!V.on||z+l*.5+1.5>suelo};
+const porZ=(a,b)=>a.z-b.z;V.orden=a=>a.slice().sort(porZ);/* de cerca a lejos: lo tapado no se pinta dos veces */
+V.radio=function(g){if(!g)return 5;if(g.userData.drRad)return g.userData.drRad;if(!g.boundingSphere)g.computeBoundingSphere();const s=g.boundingSphere;return g.userData.drRad=s.center.length()+s.radius};
+V.limpia=function(sc){if(!sc||sc._drLimpia)return;sc._drLimpia=1;
+ sc.updateMatrixWorld=function(f){if(this.matrixAutoUpdate)this.updateMatrix();if(this.matrixWorldNeedsUpdate||f){this.matrixWorld.copy(this.matrix);this.matrixWorldNeedsUpdate=false;f=true}
+  const h=this.children;for(let i=0,n=h.length;i<n;i++)if(h[i].visible)h[i].updateMatrixWorld(f)}};
+/* deja puesto el escenario del mundo actual (y saca el anterior) ANTES de precargar; espera al modelo si aún se está leyendo */
+V.mundo=async function(){for(const k of["drM3","drM4","drM5","drM6","drM7"]){const M=window[k],g=window.drGet&&window.drGet();if(!M||!g||!M.sync)continue;
+  if(g.WIN===M.WIN&&(!M.aqui||M.aqui())&&!M.ready&&M.load)try{await M.load()}catch(e){console.warn(k,e)}try{M.sync()}catch(e){console.warn(k,e)}}};
+const iv=setInterval(()=>{const g=window.drGet&&window.drGet();if(g&&g.sc){clearInterval(iv);V.limpia(g.sc)}},300);
+})();
+
+</script>
+
 <script id="drMundo2JS">
 /* ===== MUNDO DE PRUEBA "Aysén 2.0" =====
    Mundo aparte (clon del Bosque de Aysén en reglas y obstáculos) donde TODO el escenario sale del kit de Blender
@@ -1469,8 +1504,8 @@ function enforce(g){const want=M2.want&&g.WIN===0&&M2.ready;if(want!==M2.on){M2.
  if(!M2.on){root.visible=false;M2.off=1;for(const c of root.children)if(c.isInstancedMesh){if(c.userData.n==null)c.userData.n=c.count;c.count=0}return}root.visible=true;if(M2.off){M2.off=0;for(const c of root.children)if(c.isInstancedMesh&&c.userData.keep)c.count=c.userData.n}hideObst(g);skinCoins(g,true);for(const o of g.sc.children){if(o.visible&&cls(o)){if(!hidden.has(o))hidden.set(o,true);o.visible=false}}}
 /* se aplica justo antes de cada dibujo de la escena (después de que el juego mueve todo) */
 let hooked=false;function hook(){const R=window.drR;if(!R||hooked)return;hooked=true;const r0=R.render;
- R.render=function(s,c){try{const g=G();if(g&&s===g.sc){if(M2.want&&!M2.ready)load().catch(e=>console.warn("M2",e));if(M2.ready)enforce(g)}}catch(e){console.warn("M2",e)}try{return r0.call(this,s,c)}finally{for(const o of hidden.keys())o.visible=true;hidden.clear()}}}
-const iv=setInterval(()=>{if(window.drR&&G()){clearInterval(iv);hook();if(M2.want)load().catch(e=>console.warn("M2",e))}},300);
+ R.render=function(s,c){try{const g=G();if(g&&s===g.sc){if(M2.want&&g.WIN===0&&!M2.ready)load().catch(e=>console.warn("M2",e));if(M2.ready)enforce(g)}}catch(e){console.warn("M2",e)}try{return r0.call(this,s,c)}finally{for(const o of hidden.keys())o.visible=true;hidden.clear()}}}
+const iv=setInterval(()=>{if(window.drR&&G()){clearInterval(iv);hook();if(M2.want&&G().WIN===0)load().catch(e=>console.warn("M2",e))}},300);
 M2.load=load;M2.count=()=>{let tri=0,calls=0;root.traverse(o=>{if(o.isMesh&&o.visible){const n=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;if(o.isInstancedMesh){if(o.count){tri+=n*o.count;calls++}}else{tri+=n;calls++}}});return{tri:Math.round(tri),calls}};
 })();
 
@@ -1526,15 +1561,15 @@ function load(){if(loading)return loading;const g=G();if(!g)return Promise.rejec
   const bin=(window.drB64?window.drB64(el.textContent.trim()):Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0))).buffer;new window.GLTFLoaderLocal().parse(bin,"",gl=>{K={};gl.scene.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingBox();K[o.name]=o.geometry;if(o.material&&o.material.map)KM[o.material.name]=o.material}});res(K)},rej)});
  return loading.then(()=>{build();return K})}
 const Z0=new Float32Array(16);/* matriz de escala 0: una instancia sin colocar no se ve en ningún lado */
-function IM(geo,mat,n,keep){const x=new T.InstancedMesh(geo,mat,n);x.frustumCulled=false;for(let i=0;i<n;i++)x.instanceMatrix.array.set(Z0,i*16);x.count=keep?n:0;x.userData.m3=1;if(keep)x.userData.keep=1;root.add(x);return x}
+function IM(geo,mat,n,keep){const x=new T.InstancedMesh(geo,mat,n);x.frustumCulled=false;for(let i=0;i<n;i++)x.instanceMatrix.array.set(Z0,i*16);x.count=keep?n:0;x.userData.m3=1;if(keep){x.userData.keep=1;x.renderOrder=3}root.add(x);return x}
 function build(){const MT=mats();M3.mats=MT;root=new T.Group;root.name="drM3";root.userData.m3=1;
  TI=IM(K.pista_arena,MT.arena,NTILE);TI.receiveShadow=true;
  M3.DN=IM(K.pista_dunas,MT.duna,NTILE);M3.DF=IM(K.pista_dunas_far||K.pista_dunas,MT.duna,NTILE);M3.DE=IM(K.pista_deco,MT.leaf,NTILE);
- for(let i=0;i<NTILE;i++)tiles.push({z:ZMIN+12+i*TL});
+ for(let i=0;i<NTILE;i++)tiles.push({z:ZMIN+12+i*TL}); for(const m of[TI,M3.DN,M3.DF])m.renderOrder=2;/* el suelo se pinta después de los objetos: la GPU no gasta en lo tapado */
  const shM=new T.MeshBasicMaterial({map:shadowTex(),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
  let nsh=0;for(const r of RULES)if(r.sh)nsh+=r.n;M3.SH=IM(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),shM,nsh);M3.SH.renderOrder=1;
  for(const r of RULES){const geo=K[r.k];if(!geo)continue;const mat=/brote|mata|flores|matorral/.test(r.k)?MT.leaf:MT.prop;
-  const near=IM(geo,mat,r.n);near.castShadow=/^roca/.test(r.k)&&!r.id;const it=[];for(let i=0;i<r.n;i++){const o={};spawn(r,o,ZMIN+rnd()*LOOP);it.push(o)}groups.push({r,near,it})}
+  const near=IM(geo,mat,r.n);near.castShadow=/^roca/.test(r.k)&&!r.id;const it=[];for(let i=0;i<r.n;i++){const o={};spawn(r,o,ZMIN+rnd()*LOOP);it.push(o)}groups.push({r,near,it,rad:Math.max(window.drVista.radio(geo),(r.sh||0)*.9+.6)+(near.castShadow?5:0)})}
  /* cerros rayados con gorro de arena, quietos al fondo (como el mundo 2) y pradera verde al pie */
  const MP=[[-175,250,1.25,"cerro_3"],[-105,226,1.0,"cerro_1"],[-38,262,1.35,"cerro_2"],[30,238,1.15,"cerro_3"],[98,228,1.05,"cerro_2"],[165,252,1.3,"cerro_1"],[-240,214,1.0,"cerro_2"],[235,220,1.1,"cerro_3"]];
  const O0=new T.Object3D,byK={};for(const m of MP)(byK[m[3]]=byK[m[3]]||[]).push(m);
@@ -1544,11 +1579,11 @@ function build(){const MT=mats();M3.mats=MT;root=new T.Group;root.name="drM3";ro
 function spawn(r,o,z){const side=rnd()<.5?-1:1,x=side*(r.x[0]+(r.x[1]-r.x[0])*Math.pow(rnd(),1.5));o.x=x;o.z=z;o.s=ru(r.s[0],r.s[1]);o.ry=rnd()*TAU;o.fl=rnd()<.5?-1:1}
 function groundAt(x,z){const p=tiles[0].z;let zl=((z-p)%TL+TL)%TL;if(zl>TL/2)zl-=TL;return gH(x,zl)}
 let O=null;
-function place(){if(!O)O=new T.Object3D;const dlw=window.drDLW||0,SH=M3.SH;let shk=0,tn=0,tf=0;
- for(const t of tiles){O.position.set(0,0,t.z);O.rotation.set(0,0,0);O.scale.set(1,1,1);O.updateMatrix();TI.setMatrixAt(tn+tf,O.matrix);
+function place(){if(!O)O=new T.Object3D;const dlw=window.drDLW||0,SH=M3.SH,V=window.drVista;let shk=0,tn=0,tf=0;
+ for(const t of V.orden(tiles)){if(!V.tramo(t.z,TL+2))continue;O.position.set(0,0,t.z);O.rotation.set(0,0,0);O.scale.set(1,1,1);O.updateMatrix();TI.setMatrixAt(tn+tf,O.matrix);
   if(t.z<FAR+12){M3.DN.setMatrixAt(tn,O.matrix);M3.DE.setMatrixAt(tn,O.matrix);tn++}else M3.DF.setMatrixAt(tf++,O.matrix)}
- TI.count=NTILE;M3.DN.count=M3.DE.count=tn;M3.DF.count=tf;for(const m of[TI,M3.DN,M3.DF,M3.DE])m.instanceMatrix.needsUpdate=true;
- for(const gr of groups){let c0=0;for(const o of gr.it){const z=o.z;if(z>(gr.r.maxZ||205)||z<(gr.r.minZ||-99))continue;const x=o.x+(o.x>0?1:-1)*dlw;
+ TI.count=tn+tf;M3.DN.count=M3.DE.count=tn;M3.DF.count=tf;for(const m of[TI,M3.DN,M3.DF,M3.DE])m.instanceMatrix.needsUpdate=true;
+ for(const gr of groups){let c0=0;for(const o of gr.it){const z=o.z;if(z>(gr.r.maxZ||205)||z<(gr.r.minZ||-99))continue;const x=o.x+(o.x>0?1:-1)*dlw;if(!V.ve(x,z,gr.rad*o.s+1.5))continue;
    O.position.set(x,groundAt(x,z)-.05,z);O.rotation.set(0,o.ry,0);O.scale.set(o.s*o.fl,o.s,o.s);O.updateMatrix();gr.near.setMatrixAt(c0++,O.matrix);
    if(gr.r.sh&&z<FAR+30){const w=gr.r.sh*o.s;O.position.y+=.06;O.rotation.set(0,0,0);O.scale.set(w*1.15,1,w);O.position.x+=.35;O.position.z+=.45;O.updateMatrix();SH.setMatrixAt(shk++,O.matrix)}}
   gr.near.count=c0;gr.near.instanceMatrix.needsUpdate=true}
@@ -1574,8 +1609,7 @@ function skinCoins(g,on){const geo=K&&K.moneda_dino?(window.drBoostGeo?window.dr
 let lastT=0;
 window.drM3Step=function(ds){if(!M3.on||!M3.ready)return;const now=performance.now(),dt=lastT?Math.min(.05,(now-lastT)/1000):.016;lastT=now;try{dustStep(ds,dt)}catch(e){}
  for(const t of tiles){t.z-=ds;if(t.z<ZMIN)t.z+=LOOP}
- for(const gr of groups)for(const o of gr.it){o.z-=ds;if(o.z<ZMIN+4)spawn(gr.r,o,o.z+LOOP)}
- place()};
+ for(const gr of groups)for(const o of gr.it){o.z-=ds;if(o.z<ZMIN+4)spawn(gr.r,o,o.z+LOOP)}};/* se colocan al dibujar (hook), con la cámara de ese cuadro */
 /* qué se esconde del mundo 2 clásico mientras corres en Atacama 2.0: suelo, pista, rocas, matas, cordillera; el cielo y el sol quedan */
 function isClassic(o){if(o===root||o.userData.m2||o.userData.m3||o.name==="drM2")return false;
  if(o.isInstancedMesh)return true;
@@ -1606,9 +1640,9 @@ function enforce(g){const want=M3.want&&g.WIN===M3.WIN&&M3.ready&&!(window.drM2&
 function restore(){for(let i=0;i<OFF.length;i++)OFF[i].visible=true;OFF.length=0}
 /* se aplica justo antes de cada dibujo de la escena (después de que el juego mueve todo) */
 let hooked=false;function hook(){const R=window.drR;if(!R||hooked)return;hooked=true;const r0=R.render;
- R.render=function(s,c){try{const g=G();if(g&&s===g.sc){if(M3.want&&g.WIN===M3.WIN&&!M3.ready)load().catch(e=>console.warn("M3",e));if(M3.ready)enforce(g)}}catch(e){console.warn("M3",e)}try{return r0.call(this,s,c)}finally{if(OFF.length)restore()}}}
+ R.render=function(s,c){try{const g=G();if(g&&s===g.sc){if(M3.want&&g.WIN===M3.WIN&&!M3.ready)load().catch(e=>console.warn("M3",e));if(M3.ready){enforce(g);if(M3.on){window.drVista.prep(c);place()}}}}catch(e){console.warn("M3",e)}try{return r0.call(this,s,c)}finally{if(OFF.length)restore()}}}
 const iv=setInterval(()=>{if(window.drR&&G()){clearInterval(iv);hook();if(M3.want)load().catch(e=>console.warn("M3",e))}},300);
-M3.load=load;M3.count=()=>{let tri=0,calls=0;if(root)root.traverse(o=>{if(o.isMesh&&o.visible){const n=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;if(o.isInstancedMesh){if(o.count){tri+=n*o.count;calls++}}else{tri+=n;calls++}}});return{tri:Math.round(tri),calls}};
+M3.load=load;M3.sync=()=>{const g=G();if(g&&M3.ready){enforce(g);restore()}};M3.count=()=>{let tri=0,calls=0;if(root)root.traverse(o=>{if(o.isMesh&&o.visible){const n=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;if(o.isInstancedMesh){if(o.count){tri+=n*o.count;calls++}}else{tri+=n;calls++}}});return{tri:Math.round(tri),calls}};
 })();
 
 </script>
@@ -1671,7 +1705,7 @@ function load(){if(loading)return loading;const g=G();if(!g)return Promise.rejec
   const bin=(window.drB64?window.drB64(el.textContent.trim()):Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0))).buffer;new window.GLTFLoaderLocal().parse(bin,"",gl=>{K={};gl.scene.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingBox();K[o.name]=o.geometry;if(o.material&&o.material.map)KM[o.material.name]=o.material}});res(K)},rej)});
  return loading.then(()=>{build();M4.K=K;return K})}
 const Z0=new Float32Array(16);/* matriz de escala 0: una instancia sin colocar no se ve en ningún lado */
-function IM(geo,mat,n,keep){const x=new T.InstancedMesh(geo,mat,n);x.frustumCulled=false;for(let i=0;i<n;i++)x.instanceMatrix.array.set(Z0,i*16);x.count=keep?n:0;x.userData.m4=1;if(keep)x.userData.keep=1;root.add(x);return x}
+function IM(geo,mat,n,keep){const x=new T.InstancedMesh(geo,mat,n);x.frustumCulled=false;for(let i=0;i<n;i++)x.instanceMatrix.array.set(Z0,i*16);x.count=keep?n:0;x.userData.m4=1;if(keep){x.userData.keep=1;x.renderOrder=3}root.add(x);return x}
 /* Humo del volcán: columna de partículas suaves y translúcidas que suben, se ensanchan y se desvanecen (se anima en el shader: 1 llamada) */
 let SM=null;
 function smoke(){const N=26,pos=new Float32Array(N*3),seed=new Float32Array(N);for(let i=0;i<N;i++)seed[i]=(i+rnd()*.6)/N;
@@ -1684,11 +1718,11 @@ function build(){const MT=mats();M4.mats=MT;root=new T.Group;root.name="drM4";ro
  TI=IM(K.pista_piedra,MT.pista,NTILE);TI.receiveShadow=true;
  M4.DN=IM(K.pista_costado,MT.suelo,NTILE);M4.DF=IM(K.pista_costado_far||K.pista_costado,MT.suelo,NTILE);M4.DE=IM(K.pista_deco,MT.leaf,NTILE);
  M4.RI=IM(K.rio,MT.agua,NTILE);M4.OR=IM(K.orilla,MT.orilla,NTILE);
- for(let i=0;i<NTILE;i++)tiles.push({z:ZMIN+12+i*TL});
+ for(let i=0;i<NTILE;i++)tiles.push({z:ZMIN+12+i*TL}); for(const m of[TI,M4.DN,M4.DF,M4.RI,M4.OR])m.renderOrder=2;/* el suelo se pinta después de los objetos: la GPU no gasta en lo tapado */
  const shM=new T.MeshBasicMaterial({map:shadowTex(),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
  let nsh=0;for(const r of RULES)if(r.sh)nsh+=r.n;M4.SH=IM(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),shM,nsh);M4.SH.renderOrder=1;
  for(const r of RULES){const geo=K[r.k];if(!geo)continue;const mat=/arbusto|equiseto|cicada|helecho|pino|araucaria/.test(r.k)?MT.leaf:MT.prop;
-  const near=IM(geo,mat,r.n);near.castShadow=/^(roca|basalto)/.test(r.k)&&!r.id;const it=[];for(let i=0;i<r.n;i++){const o={};spawn(r,o,ZMIN+rnd()*LOOP);it.push(o)}groups.push({r,near,it})}
+  const near=IM(geo,mat,r.n);near.castShadow=/^(roca|basalto)/.test(r.k)&&!r.id;const it=[];for(let i=0;i<r.n;i++){const o={};spawn(r,o,ZMIN+rnd()*LOOP);it.push(o)}groups.push({r,near,it,rad:Math.max(window.drVista.radio(geo),(r.sh||0)*.9+.6)+(near.castShadow?5:0)})}
  /* mesetas de estratos y volcán lejano con su pluma de ceniza, quietos al fondo, y la llanura verde al pie */
  const MP=[[-150,190,1.2,"meseta_1"],[-88,208,1.1,"meseta_3"],[236,176,.95,"meseta_2"],[262,206,1.15,"meseta_1"],[-232,188,1.0,"meseta_2"],[330,204,1.1,"meseta_3"]];
  const O0=new T.Object3D,byK={};for(const m of MP)(byK[m[3]]=byK[m[3]]||[]).push(m);
@@ -1701,11 +1735,11 @@ function spawn(r,o,z){let x=0;for(let t=0;t<8;t++){const side=rnd()<.5?-1:1,rg=s
  o.x=x;o.z=z;o.s=ru(r.s[0],r.s[1]);o.ry=rnd()*TAU;o.fl=rnd()<.5?-1:1}
 function groundAt(x,z){const p=tiles[0].z;let zl=((z-p)%TL+TL)%TL;if(zl>TL/2)zl-=TL;return gH(x,zl)}
 let O=null;
-function place(){if(!O)O=new T.Object3D;const dlw=window.drDLW||0,SH=M4.SH;let shk=0,tn=0,tf=0;
- for(const t of tiles){O.position.set(0,0,t.z);O.rotation.set(0,0,0);O.scale.set(1,1,1);O.updateMatrix();TI.setMatrixAt(tn+tf,O.matrix);
+function place(){if(!O)O=new T.Object3D;const dlw=window.drDLW||0,SH=M4.SH,V=window.drVista;let shk=0,tn=0,tf=0;
+ for(const t of V.orden(tiles)){if(!V.tramo(t.z,TL+2))continue;O.position.set(0,0,t.z);O.rotation.set(0,0,0);O.scale.set(1,1,1);O.updateMatrix();TI.setMatrixAt(tn+tf,O.matrix);
   if(t.z<FAR+12){M4.DN.setMatrixAt(tn,O.matrix);M4.DE.setMatrixAt(tn,O.matrix);M4.RI.setMatrixAt(tn,O.matrix);M4.OR.setMatrixAt(tn,O.matrix);tn++}else M4.DF.setMatrixAt(tf++,O.matrix)}
- TI.count=NTILE;M4.DN.count=M4.DE.count=M4.RI.count=M4.OR.count=tn;M4.DF.count=tf;for(const m of[TI,M4.DN,M4.DF,M4.DE,M4.RI,M4.OR])m.instanceMatrix.needsUpdate=true;
- for(const gr of groups){let c0=0;for(const o of gr.it){const z=o.z;if(z>(gr.r.maxZ||205)||z<(gr.r.minZ||-99))continue;const x=o.x+(o.x>0?1:-1)*dlw;
+ TI.count=tn+tf;M4.DN.count=M4.DE.count=M4.RI.count=M4.OR.count=tn;M4.DF.count=tf;for(const m of[TI,M4.DN,M4.DF,M4.DE,M4.RI,M4.OR])m.instanceMatrix.needsUpdate=true;
+ for(const gr of groups){let c0=0;for(const o of gr.it){const z=o.z;if(z>(gr.r.maxZ||205)||z<(gr.r.minZ||-99))continue;const x=o.x+(o.x>0?1:-1)*dlw;if(!V.ve(x,z,gr.rad*o.s+1.5))continue;
    O.position.set(x,groundAt(x,z)-.05,z);O.rotation.set(0,o.ry,0);O.scale.set(o.s*o.fl,o.s,o.s);O.updateMatrix();gr.near.setMatrixAt(c0++,O.matrix);
    if(gr.r.sh&&z<FAR+30){const w=gr.r.sh*o.s;O.position.y+=.06;O.rotation.set(0,0,0);O.scale.set(w*1.15,1,w);O.position.x+=.35;O.position.z+=.45;O.updateMatrix();SH.setMatrixAt(shk++,O.matrix)}}
   gr.near.count=c0;gr.near.instanceMatrix.needsUpdate=true}
@@ -1731,8 +1765,7 @@ function skinCoins(g,on){const geo=K&&K.moneda_dino?(window.drBoostGeo?window.dr
 let lastT=0;
 window.drM4Step=function(ds){if(!M4.on||!M4.ready)return;const now=performance.now(),dt=lastT?Math.min(.05,(now-lastT)/1000):.016;lastT=now;try{dustStep(ds,dt)}catch(e){}
  for(const t of tiles){t.z-=ds;if(t.z<ZMIN)t.z+=LOOP}
- for(const gr of groups)for(const o of gr.it){o.z-=ds;if(o.z<ZMIN+4)spawn(gr.r,o,o.z+LOOP)}
- place()};
+ for(const gr of groups)for(const o of gr.it){o.z-=ds;if(o.z<ZMIN+4)spawn(gr.r,o,o.z+LOOP)}};/* se colocan al dibujar (hook), con la cámara de ese cuadro */
 /* qué se esconde del mundo 3 clásico mientras corres en Toqui 2.0: suelo, pista, árboles, rocas, cerros, rayos de luz; el cielo y el sol quedan */
 function isClassic(o){if(o===root||o.userData.m2||o.userData.m3||o.userData.m4||o.name==="drM2")return false;
  if(o.isInstancedMesh)return true;
@@ -1763,9 +1796,9 @@ function enforce(g){const want=M4.want&&g.WIN===M4.WIN&&M4.ready&&!(window.drM2&
 function restore(){for(let i=0;i<OFF.length;i++)OFF[i].visible=true;OFF.length=0}
 /* se aplica justo antes de cada dibujo de la escena (después de que el juego mueve todo) */
 let hooked=false;function hook(){const R=window.drR;if(!R||hooked)return;hooked=true;const r0=R.render;
- R.render=function(s,c){try{const g=G();if(g&&s===g.sc){M4.cam=c;if(SM&&M4.on&&c&&c.fov){const sz=R.getDrawingBufferSize?R.getDrawingBufferSize(new T.Vector2()):null;if(sz){SM.material.uniforms.uScale.value=sz.y/(2*Math.tan(c.fov*Math.PI/360));SM.material.uniforms.uTime.value=performance.now()/1000}}if(M4.want&&g.WIN===M4.WIN&&!M4.ready)load().catch(e=>console.warn("M4",e));if(M4.ready)enforce(g)}}catch(e){console.warn("M4",e)}try{return r0.call(this,s,c)}finally{if(OFF.length)restore()}}}
+ R.render=function(s,c){try{const g=G();if(g&&s===g.sc){M4.cam=c;if(SM&&M4.on&&c&&c.fov){const sz=R.getDrawingBufferSize?R.getDrawingBufferSize(new T.Vector2()):null;if(sz){SM.material.uniforms.uScale.value=sz.y/(2*Math.tan(c.fov*Math.PI/360));SM.material.uniforms.uTime.value=performance.now()/1000}}if(M4.want&&g.WIN===M4.WIN&&!M4.ready)load().catch(e=>console.warn("M4",e));if(M4.ready){enforce(g);if(M4.on){window.drVista.prep(c);place()}}}}catch(e){console.warn("M4",e)}try{return r0.call(this,s,c)}finally{if(OFF.length)restore()}}}
 const iv=setInterval(()=>{if(window.drR&&G()){clearInterval(iv);hook();if(M4.want)load().catch(e=>console.warn("M4",e))}},300);
-M4.load=load;M4.count=()=>{let tri=0,calls=0;if(root)root.traverse(o=>{if(o.isMesh&&o.visible){const n=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;if(o.isInstancedMesh){if(o.count){tri+=n*o.count;calls++}}else{tri+=n;calls++}}});return{tri:Math.round(tri),calls}};
+M4.load=load;M4.sync=()=>{const g=G();if(g&&M4.ready){enforce(g);restore()}};M4.count=()=>{let tri=0,calls=0;if(root)root.traverse(o=>{if(o.isMesh&&o.visible){const n=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;if(o.isInstancedMesh){if(o.count){tri+=n*o.count;calls++}}else{tri+=n;calls++}}});return{tri:Math.round(tri),calls}};
 })();
 
 </script>
@@ -1826,7 +1859,7 @@ function load(){if(loading)return loading;const g=G();if(!g)return Promise.rejec
   const bin=(window.drB64?window.drB64(el.textContent.trim()):Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0))).buffer;new window.GLTFLoaderLocal().parse(bin,"",gl=>{K={};gl.scene.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingBox();K[o.name]=o.geometry;if(o.material&&o.material.map)KM[o.material.name]=o.material}});res(K)},rej)});
  return loading.then(()=>{build();return K})}
 const Z0=new Float32Array(16);/* matriz de escala 0: una instancia sin colocar no se ve en ningún lado */
-function IM(geo,mat,n,keep){const x=new T.InstancedMesh(geo,mat,n);x.frustumCulled=false;for(let i=0;i<n;i++)x.instanceMatrix.array.set(Z0,i*16);x.count=keep?n:0;x.userData.m5=1;if(keep)x.userData.keep=1;root.add(x);return x}
+function IM(geo,mat,n,keep){const x=new T.InstancedMesh(geo,mat,n);x.frustumCulled=false;for(let i=0;i<n;i++)x.instanceMatrix.array.set(Z0,i*16);x.count=keep?n:0;x.userData.m5=1;if(keep){x.userData.keep=1;x.renderOrder=3}root.add(x);return x}
 /* Humo del volcán: columna de partículas suaves y translúcidas que suben, se ensanchan y se desvanecen (se anima en el shader: 1 llamada) */
 let SM=null;
 function smoke(){const N=26,pos=new Float32Array(N*3),seed=new Float32Array(N);for(let i=0;i<N;i++)seed[i]=(i+rnd()*.6)/N;
@@ -1839,11 +1872,11 @@ function build(){const MT=mats();M5.mats=MT;root=new T.Group;root.name="drM5";ro
  TI=IM(K.pista_caliche,MT.pista,NTILE);TI.receiveShadow=true;
  M5.DN=IM(K.pista_costado,MT.suelo,NTILE);M5.DF=IM(K.pista_costado_far||K.pista_costado,MT.suelo,NTILE);M5.DE=IM(K.pista_deco,MT.deco,NTILE);
  M5.RI=IM(K.laguna,MT.agua,NTILE);M5.OR=IM(K.orilla,MT.orilla,NTILE);
- for(let i=0;i<NTILE;i++)tiles.push({z:ZMIN+12+i*TL});
+ for(let i=0;i<NTILE;i++)tiles.push({z:ZMIN+12+i*TL}); for(const m of[TI,M5.DN,M5.DF,M5.RI,M5.OR])m.renderOrder=2;/* el suelo se pinta después de los objetos: la GPU no gasta en lo tapado */
  const shM=new T.MeshBasicMaterial({map:shadowTex(),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
  let nsh=0;for(const r of RULES)if(r.sh)nsh+=r.n;M5.SH=IM(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),shM,nsh);M5.SH.renderOrder=1;
  for(const r of RULES){const geo=K[r.k];if(!geo)continue;const mat=/arbusto|junco|arbol|pino/.test(r.k)?MT.leaf:r.k==="arackar"?MT.dino:MT.prop;
-  const near=IM(geo,mat,r.n);near.castShadow=(/^roca/.test(r.k)&&!r.id)||r.k==="arackar";const it=[];for(let i=0;i<r.n;i++){const o={};spawn(r,o,ZMIN+rnd()*LOOP);it.push(o)}groups.push({r,near,it})}
+  const near=IM(geo,mat,r.n);near.castShadow=(/^roca/.test(r.k)&&!r.id)||r.k==="arackar";const it=[];for(let i=0;i<r.n;i++){const o={};spawn(r,o,ZMIN+rnd()*LOOP);it.push(o)}groups.push({r,near,it,rad:Math.max(window.drVista.radio(geo),(r.sh||0)*.9+.6)+(near.castShadow?5:0)})}
  /* paredes en capas (caliza, marga, toba) y volcán lejano con su pluma de ceniza, quietos al fondo, y la llanura verde al pie */
  const MP=[[-48,200,1.0,"pared_1"],[62,214,.9,"pared_2"],[-132,206,1.1,"pared_3"],[142,210,1.1,"pared_1"],[-240,214,1.0,"pared_2"],[250,220,1.1,"pared_3"]];
  const O0=new T.Object3D,byK={};for(const m of MP)(byK[m[3]]=byK[m[3]]||[]).push(m);
@@ -1859,11 +1892,11 @@ function spawn(r,o,z){let x=0;
  o.x=x;o.z=z;o.s=ru(r.s[0],r.s[1]);o.ry=rnd()*TAU;o.fl=rnd()<.5?-1:1}
 function groundAt(x,z){const p=tiles[0].z;let zl=((z-p)%TL+TL)%TL;if(zl>TL/2)zl-=TL;return gH(x,zl)}
 let O=null;
-function place(){if(!O)O=new T.Object3D;const dlw=window.drDLW||0,SH=M5.SH;let shk=0,tn=0,tf=0;
- for(const t of tiles){O.position.set(0,0,t.z);O.rotation.set(0,0,0);O.scale.set(1,1,1);O.updateMatrix();TI.setMatrixAt(tn+tf,O.matrix);
+function place(){if(!O)O=new T.Object3D;const dlw=window.drDLW||0,SH=M5.SH,V=window.drVista;let shk=0,tn=0,tf=0;
+ for(const t of V.orden(tiles)){if(!V.tramo(t.z,TL+2))continue;O.position.set(0,0,t.z);O.rotation.set(0,0,0);O.scale.set(1,1,1);O.updateMatrix();TI.setMatrixAt(tn+tf,O.matrix);
   if(t.z<FAR+12){M5.DN.setMatrixAt(tn,O.matrix);M5.DE.setMatrixAt(tn,O.matrix);M5.RI.setMatrixAt(tn,O.matrix);M5.OR.setMatrixAt(tn,O.matrix);tn++}else M5.DF.setMatrixAt(tf++,O.matrix)}
- TI.count=NTILE;M5.DN.count=M5.DE.count=M5.RI.count=M5.OR.count=tn;M5.DF.count=tf;for(const m of[TI,M5.DN,M5.DF,M5.DE,M5.RI,M5.OR])m.instanceMatrix.needsUpdate=true;
- for(const gr of groups){let c0=0;for(const o of gr.it){const z=o.z;if(z>(gr.r.maxZ||110)||z<(gr.r.minZ||-99))continue;const x=o.x+(o.x>0?1:-1)*dlw;
+ TI.count=tn+tf;M5.DN.count=M5.DE.count=M5.RI.count=M5.OR.count=tn;M5.DF.count=tf;for(const m of[TI,M5.DN,M5.DF,M5.DE,M5.RI,M5.OR])m.instanceMatrix.needsUpdate=true;
+ for(const gr of groups){let c0=0;for(const o of gr.it){const z=o.z;if(z>(gr.r.maxZ||110)||z<(gr.r.minZ||-99))continue;const x=o.x+(o.x>0?1:-1)*dlw;if(!V.ve(o.lago?o.x:x,z,gr.rad*o.s+1.5))continue;
    O.position.set(o.lago?o.x:x,o.lago?-.22:groundAt(x,z)-.05,z);O.rotation.set(0,o.ry,0);O.scale.set(o.s*o.fl,o.s,o.s);O.updateMatrix();gr.near.setMatrixAt(c0++,O.matrix);
    if(gr.r.sh&&z<FAR+30){const w=gr.r.sh*o.s;O.position.y+=.06;O.rotation.set(0,0,0);O.scale.set(w*1.15,1,w);O.position.x+=.35;O.position.z+=.45;O.updateMatrix();SH.setMatrixAt(shk++,O.matrix)}}
   gr.near.count=c0;gr.near.instanceMatrix.needsUpdate=true}
@@ -1889,8 +1922,7 @@ function skinCoins(g,on){const geo=K&&K.moneda_dino?(window.drBoostGeo?window.dr
 let lastT=0;
 window.drM5Step=function(ds){if(!M5.on||!M5.ready)return;const now=performance.now(),dt=lastT?Math.min(.05,(now-lastT)/1000):.016;lastT=now;
  for(const t of tiles){t.z-=ds;if(t.z<ZMIN)t.z+=LOOP}
- for(const gr of groups)for(const o of gr.it){o.z-=ds;if(o.lago){const y=-zlAt(o.z);o.x+=(rcx(y)-o.x)*Math.min(1,ds*.05)}if(o.z<ZMIN+4)spawn(gr.r,o,o.z+LOOP)}
- place()};
+ for(const gr of groups)for(const o of gr.it){o.z-=ds;if(o.lago){const y=-zlAt(o.z);o.x+=(rcx(y)-o.x)*Math.min(1,ds*.05)}if(o.z<ZMIN+4)spawn(gr.r,o,o.z+LOOP)}};/* se colocan al dibujar (hook), con la cámara de ese cuadro */
 /* qué se esconde del mundo 4 clásico mientras corres en Hornitos 2.0: suelo, pista, árboles, rocas, cerros, rayos de luz; el cielo y el sol quedan */
 function isClassic(o){if(o===root||o.userData.m2||o.userData.m3||o.userData.m4||o.userData.m5||o.name==="drM2")return false;
  if(o.isInstancedMesh)return true;
@@ -1925,9 +1957,9 @@ function restore(){for(let i=0;i<OFF.length;i++)OFF[i].visible=true;OFF.length=0
 /* bruma más lejana solo mientras se dibuja Hornitos 2.0 (como Aysén 2.0): el fondo no se lava a blanco; se devuelve igual después */
 let FG=null,FN=0,FF=0;
 let hooked=false;function hook(){const R=window.drR;if(!R||hooked)return;hooked=true;const r0=R.render;
- R.render=function(s,c){try{const g=G();if(g&&s===g.sc){M5.cam=c;if(SM&&M5.on&&c&&c.fov){const sz=R.getDrawingBufferSize?R.getDrawingBufferSize(new T.Vector2()):null;if(sz){SM.material.uniforms.uScale.value=sz.y/(2*Math.tan(c.fov*Math.PI/360));SM.material.uniforms.uTime.value=performance.now()/1000}}if(M5.want&&g.WIN===M5.WIN&&!M5.ready)load().catch(e=>console.warn("M5",e));if(M5.ready)enforce(g);if(M5.on&&g.sc.fog){FG=g.sc.fog;FN=FG.near;FF=FG.far;FG.near=FN*2.4;FG.far=FF*2.6}}}catch(e){console.warn("M5",e)}try{return r0.call(this,s,c)}finally{if(OFF.length)restore();if(FG){FG.near=FN;FG.far=FF;FG=null}}}}
+ R.render=function(s,c){try{const g=G();if(g&&s===g.sc){M5.cam=c;if(SM&&M5.on&&c&&c.fov){const sz=R.getDrawingBufferSize?R.getDrawingBufferSize(new T.Vector2()):null;if(sz){SM.material.uniforms.uScale.value=sz.y/(2*Math.tan(c.fov*Math.PI/360));SM.material.uniforms.uTime.value=performance.now()/1000}}if(M5.want&&g.WIN===M5.WIN&&!M5.ready)load().catch(e=>console.warn("M5",e));if(M5.ready){enforce(g);if(M5.on){window.drVista.prep(c);place()}};if(M5.on&&g.sc.fog){FG=g.sc.fog;FN=FG.near;FF=FG.far;FG.near=FN*2.4;FG.far=FF*2.6}}}catch(e){console.warn("M5",e)}try{return r0.call(this,s,c)}finally{if(OFF.length)restore();if(FG){FG.near=FN;FG.far=FF;FG=null}}}}
 const iv=setInterval(()=>{if(window.drR&&G()){clearInterval(iv);hook();if(M5.want)load().catch(e=>console.warn("M5",e))}},300);
-M5.load=load;M5.count=()=>{let tri=0,calls=0;if(root)root.traverse(o=>{if(o.isMesh&&o.visible){const n=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;if(o.isInstancedMesh){if(o.count){tri+=n*o.count;calls++}}else{tri+=n;calls++}}});return{tri:Math.round(tri),calls}};
+M5.load=load;M5.sync=()=>{const g=G();if(g&&M5.ready){enforce(g);restore()}};M5.count=()=>{let tri=0,calls=0;if(root)root.traverse(o=>{if(o.isMesh&&o.visible){const n=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;if(o.isInstancedMesh){if(o.count){tri+=n*o.count;calls++}}else{tri+=n;calls++}}});return{tri:Math.round(tri),calls}};
 })();
 
 </script>
@@ -1944,7 +1976,7 @@ M5.load=load;M5.count=()=>{let tri=0,calls=0;if(root)root.traverse(o=>{if(o.isMe
    Seguridad contra "objetos pegados en pantalla": el grupo del escenario 2.0 SOLO está dentro de la escena mientras
    corres en Magallanes 2.0 (se agrega y se quita de la escena), y toda instancia sin colocar tiene escala 0 y count 0. */
 (()=>{
-const M6=window.drM6={want:true,on:false,ready:false,WIN:4};
+const M6=window.drM6={want:true,on:false,ready:false,WIN:4,aqui:()=>window.drPos!==4};/* Cerro Guido (posición 4) usa la misma casilla, con su propio escenario: mundo7/cerroguido2.js */
 M6.setWant=()=>{M6.want=true}; /* 19-dic: siempre activo (los mundos clásicos se quitaron) */
 const TL=24,PW=5.4,NTILE=8,LOOP=TL*NTILE,ZMIN=-26,FAR=80;
 const TAU=Math.PI*2,ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
@@ -1993,16 +2025,16 @@ function load(){if(loading)return loading;const g=G();if(!g)return Promise.rejec
   const bin=(window.drB64?window.drB64(el.textContent.trim()):Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0))).buffer;new window.GLTFLoaderLocal().parse(bin,"",gl=>{K={};gl.scene.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingBox();K[o.name]=o.geometry;if(o.material&&o.material.map)KM[o.material.name]=o.material}});res(K)},rej)});
  return loading.then(()=>{build();M6.K=K;return K})}
 const Z0=new Float32Array(16);/* matriz de escala 0: una instancia sin colocar no se ve en ningún lado */
-function IM(geo,mat,n,keep){const x=new T.InstancedMesh(geo,mat,n);x.frustumCulled=false;for(let i=0;i<n;i++)x.instanceMatrix.array.set(Z0,i*16);x.count=keep?n:0;x.userData.m6=1;if(keep)x.userData.keep=1;root.add(x);return x}
+function IM(geo,mat,n,keep){const x=new T.InstancedMesh(geo,mat,n);x.frustumCulled=false;for(let i=0;i<n;i++)x.instanceMatrix.array.set(Z0,i*16);x.count=keep?n:0;x.userData.m6=1;if(keep){x.userData.keep=1;x.renderOrder=3}root.add(x);return x}
 function build(){const MT=mats();M6.mats=MT;root=new T.Group;root.name="drM6";root.userData.m6=1;M6.root=root;
  TI=IM(K.pista_arena,MT.pista,NTILE);TI.receiveShadow=true;
  M6.DN=IM(K.pista_costado,MT.suelo,NTILE);M6.DF=IM(K.pista_costado_far||K.pista_costado,MT.suelo,NTILE);M6.DE=IM(K.pista_deco,MT.deco,NTILE);
  M6.RI=IM(K.estuario,MT.agua,NTILE);M6.OR=IM(K.orilla,MT.orilla,NTILE);
- for(let i=0;i<NTILE;i++)tiles.push({z:ZMIN+12+i*TL});
+ for(let i=0;i<NTILE;i++)tiles.push({z:ZMIN+12+i*TL}); for(const m of[TI,M6.DN,M6.DF,M6.RI,M6.OR])m.renderOrder=2;/* el suelo se pinta después de los objetos: la GPU no gasta en lo tapado */
  const shM=new T.MeshBasicMaterial({map:shadowTex(),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
  let nsh=0;for(const r of RULES)if(r.sh)nsh+=r.n;M6.SH=IM(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),shM,nsh);M6.SH.renderOrder=1;
  for(const r of RULES){const geo=K[r.k];if(!geo)continue;const mat=/arbusto|junco|arbol|pino|araucaria|helecho/.test(r.k)?MT.leaf:/gonkoken|stegouros/.test(r.k)?MT.dino:MT.prop;
-  const near=IM(geo,mat,r.n);near.castShadow=(/^roca/.test(r.k)&&!r.id)||/gonkoken|stegouros/.test(r.k);const it=[];for(let i=0;i<r.n;i++){const o={};spawn(r,o,ZMIN+rnd()*LOOP);it.push(o)}groups.push({r,near,it})}
+  const near=IM(geo,mat,r.n);near.castShadow=(/^roca/.test(r.k)&&!r.id)||/gonkoken|stegouros/.test(r.k);const it=[];for(let i=0;i<r.n;i++){const o={};spawn(r,o,ZMIN+rnd()*LOOP);it.push(o)}groups.push({r,near,it,rad:Math.max(window.drVista.radio(geo),(r.sh||0)*.9+.6)+(near.castShadow?5:0)})}
  /* lomas redondas y Cerro Guido (mesa redondeada), quietos al fondo; la cordillera azulada más atrás y la llanura verde al pie */
  const MP=[[-46,198,1.0,"loma_1"],[60,210,.95,"cerro_guido"],[-130,206,1.1,"loma_2"],[140,212,1.0,"loma_1"],[-236,214,1.0,"cerro_guido"],[250,220,1.1,"loma_2"]];
  const O0=new T.Object3D,byK={};for(const m of MP)(byK[m[3]]=byK[m[3]]||[]).push(m);
@@ -2019,11 +2051,11 @@ function spawn(r,o,z){let x=0;
  o.x=x;o.z=z;o.s=ru(r.s[0],r.s[1]);o.ry=rnd()*TAU;o.fl=rnd()<.5?-1:1}
 function groundAt(x,z){const p=tiles[0].z;let zl=((z-p)%TL+TL)%TL;if(zl>TL/2)zl-=TL;return gH(x,zl)}
 let O=null;
-function place(){if(!O)O=new T.Object3D;const dlw=window.drDLW||0,SH=M6.SH;let shk=0,tn=0,tf=0;
- for(const t of tiles){O.position.set(0,0,t.z);O.rotation.set(0,0,0);O.scale.set(1,1,1);O.updateMatrix();TI.setMatrixAt(tn+tf,O.matrix);
+function place(){if(!O)O=new T.Object3D;const dlw=window.drDLW||0,SH=M6.SH,V=window.drVista;let shk=0,tn=0,tf=0;
+ for(const t of V.orden(tiles)){if(!V.tramo(t.z,TL+2))continue;O.position.set(0,0,t.z);O.rotation.set(0,0,0);O.scale.set(1,1,1);O.updateMatrix();TI.setMatrixAt(tn+tf,O.matrix);
   if(t.z<FAR+12){M6.DN.setMatrixAt(tn,O.matrix);M6.DE.setMatrixAt(tn,O.matrix);M6.RI.setMatrixAt(tn,O.matrix);M6.OR.setMatrixAt(tn,O.matrix);tn++}else M6.DF.setMatrixAt(tf++,O.matrix)}
- TI.count=NTILE;M6.DN.count=M6.DE.count=M6.RI.count=M6.OR.count=tn;M6.DF.count=tf;for(const m of[TI,M6.DN,M6.DF,M6.DE,M6.RI,M6.OR])m.instanceMatrix.needsUpdate=true;
- for(const gr of groups){let c0=0;for(const o of gr.it){const z=o.z;if(z>(gr.r.maxZ||205)||z<(gr.r.minZ||-99))continue;const x=o.x+(o.x>0?1:-1)*dlw;
+ TI.count=tn+tf;M6.DN.count=M6.DE.count=M6.RI.count=M6.OR.count=tn;M6.DF.count=tf;for(const m of[TI,M6.DN,M6.DF,M6.DE,M6.RI,M6.OR])m.instanceMatrix.needsUpdate=true;
+ for(const gr of groups){let c0=0;for(const o of gr.it){const z=o.z;if(z>(gr.r.maxZ||205)||z<(gr.r.minZ||-99))continue;const x=o.x+(o.x>0?1:-1)*dlw;if(!V.ve(o.lago||o.fix?o.x:x,z,gr.rad*o.s+1.5))continue;
    O.position.set(o.lago||o.fix?o.x:x,o.lago?-.24:groundAt(o.fix?o.x:x,z)-.05,z);O.rotation.set(0,o.ry,0);O.scale.set(o.s*o.fl,o.s,o.s);O.updateMatrix();gr.near.setMatrixAt(c0++,O.matrix);
    if(gr.r.sh&&z<FAR+30){const w=gr.r.sh*o.s;O.position.y+=.06;O.rotation.set(0,0,0);O.scale.set(w*1.15,1,w);O.position.x+=.35;O.position.z+=.45;O.updateMatrix();SH.setMatrixAt(shk++,O.matrix)}}
   gr.near.count=c0;gr.near.instanceMatrix.needsUpdate=true}
@@ -2049,8 +2081,7 @@ function skinCoins(g,on){const geo=K&&K.moneda_dino?(window.drBoostGeo?window.dr
 let lastT=0;
 window.drM6Step=function(ds){if(!M6.on||!M6.ready)return;const now=performance.now(),dt=lastT?Math.min(.05,(now-lastT)/1000):.016;lastT=now;try{dustStep(ds,dt)}catch(e){}
  for(const t of tiles){t.z-=ds;if(t.z<ZMIN)t.z+=LOOP}
- for(const gr of groups)for(const o of gr.it){o.z-=ds;if(o.lago){const y=-zlAt(o.z);o.x+=(rcx(y)-o.x)*Math.min(1,ds*.05)}if(o.z<ZMIN+4)spawn(gr.r,o,o.z+LOOP)}
- place()};
+ for(const gr of groups)for(const o of gr.it){o.z-=ds;if(o.lago){const y=-zlAt(o.z);o.x+=(rcx(y)-o.x)*Math.min(1,ds*.05)}if(o.z<ZMIN+4)spawn(gr.r,o,o.z+LOOP)}};/* se colocan al dibujar (hook), con la cámara de ese cuadro */
 /* qué se esconde del mundo 5 clásico mientras corres en Magallanes 2.0: suelo, pista, árboles, rocas, cerros, rayos de luz; el cielo y el sol quedan */
 function isClassic(o){if(o===root||o.userData.m2||o.userData.m3||o.userData.m4||o.userData.m5||o.userData.m6||o.name==="drM2")return false;
  if(o.isInstancedMesh)return true;
@@ -2071,7 +2102,7 @@ function setOn(g,on){M6.on=on;if(on){if(root.parent!==g.sc)g.sc.add(root);place(
    (Si se guardara "visible" por varios cuadros y se restaurara al salir, un objeto que el juego apagó entretanto
    —por ejemplo el árbol del Humedal al cambiar de mundo— volvería a aparecer pegado en medio de la pista.) */
 const OFF=[];
-function enforce(g){const want=M6.want&&g.WIN===M6.WIN&&M6.ready&&!(window.drM2&&window.drM2.on);
+function enforce(g){const want=M6.want&&g.WIN===M6.WIN&&M6.aqui()&&M6.ready&&!(window.drM2&&window.drM2.on);
  if(want!==M6.on)setOn(g,want);
  if(!M6.on){if(root.parent)root.parent.remove(root);return}
  skinCoins(g,true);
@@ -2084,9 +2115,9 @@ const FG={f:null,n:0,r:0};
 function restore(){for(let i=0;i<OFF.length;i++)OFF[i].visible=true;OFF.length=0;if(FG.f){FG.f.near=FG.n;FG.f.far=FG.r;FG.f=null}}
 /* se aplica justo antes de cada dibujo de la escena (después de que el juego mueve todo) */
 let hooked=false;function hook(){const R=window.drR;if(!R||hooked)return;hooked=true;const r0=R.render;
- R.render=function(s,c){try{const g=G();if(g&&s===g.sc){M6.cam=c;if(M6.want&&g.WIN===M6.WIN&&!M6.ready)load().catch(e=>console.warn("M6",e));if(M6.ready)enforce(g)}}catch(e){console.warn("M6",e)}try{return r0.call(this,s,c)}finally{if(OFF.length||FG.f)restore()}}}
+ R.render=function(s,c){try{const g=G();if(g&&s===g.sc){M6.cam=c;if(M6.want&&g.WIN===M6.WIN&&M6.aqui()&&!M6.ready)load().catch(e=>console.warn("M6",e));if(M6.ready){enforce(g);if(M6.on){window.drVista.prep(c);place()}}}}catch(e){console.warn("M6",e)}try{return r0.call(this,s,c)}finally{if(OFF.length||FG.f)restore()}}}
 const iv=setInterval(()=>{if(window.drR&&G()){clearInterval(iv);hook();if(M6.want)load().catch(e=>console.warn("M6",e))}},300);
-M6.load=load;M6.count=()=>{let tri=0,calls=0;if(root)root.traverse(o=>{if(o.isMesh&&o.visible){const n=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;if(o.isInstancedMesh){if(o.count){tri+=n*o.count;calls++}}else{tri+=n;calls++}}});return{tri:Math.round(tri),calls}};
+M6.load=load;M6.sync=()=>{const g=G();if(g&&M6.ready){enforce(g);restore()}};M6.count=()=>{let tri=0,calls=0;if(root)root.traverse(o=>{if(o.isMesh&&o.visible){const n=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;if(o.isInstancedMesh){if(o.count){tri+=n*o.count;calls++}}else{tri+=n;calls++}}});return{tri:Math.round(tri),calls}};
 })();
 
 </script>
@@ -3428,7 +3459,7 @@ const TH={4:0,3:1,2:2,1:3,5:4};/* índice del dino → miniatura th0..th4 */
 const st=mk("style");st.textContent=`
 /* marcador de poderes */
 #pw{display:none!important}body.drL2On #pw:not(:empty){display:block!important}
-#drPod{position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + var(--hudH,29vw) + 8px);z-index:17;display:flex;flex-direction:column;gap:5px;pointer-events:none;opacity:0;transition:opacity .2s}#drPod.on{opacity:1}body.drJefe #drPod,body.drJefe #cb2{margin-top:38px}body.drJefe #drMeta{opacity:0!important}#drMeta{margin-top:42px}
+#drPod{position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + var(--hudH,29vw) + 8px);z-index:17;display:flex;flex-direction:column;gap:5px;pointer-events:none;opacity:0;transition:opacity .2s}#drPod.on{opacity:1}body.drJefe #drPod,body.drJefe #cb2{margin-top:38px}body.drJefe #drMeta{opacity:0!important}
 #drPod .pd{display:flex;align-items:center;gap:6px;height:34px;padding-right:9px;border-radius:17px;background:linear-gradient(#5c2f10ee,#36190aee);box-shadow:0 0 0 2px #d9a441,0 3px 6px #0007;animation:pdIn .25s cubic-bezier(.2,1.6,.4,1)}
 #drPod .pd img{width:38px;height:38px;margin:-2px 0 -2px -3px;flex:none}
 #drPod .pd i{display:block;width:52px;height:9px;border-radius:5px;background:#1c0c04;overflow:hidden;box-shadow:inset 0 0 0 1px #0008}
@@ -3440,8 +3471,11 @@ const st=mk("style");st.textContent=`
 #drPops{position:fixed;left:0;right:0;top:38%;z-index:17;pointer-events:none;height:0}
 #drPops b{position:absolute;left:0;right:0;text-align:center;font:400 clamp(19px,6.2vw,30px)/1.1 DRLilita,'Trebuchet MS',sans-serif;-webkit-text-stroke:5px #2a1204;paint-order:stroke fill;animation:pops 1s ease-out forwards}
 @keyframes pops{0%{transform:translateY(16px) scale(.5);opacity:0}18%{transform:translateY(0) scale(1.14);opacity:1}30%{transform:scale(1)}75%{opacity:1}100%{transform:translateY(-46px);opacity:0}}
-#drMeta{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + var(--hudH,29vw) + 12px);z-index:18;transform:translate(-50%,-24px) scale(.9);opacity:0;transition:.35s cubic-bezier(.2,1.4,.4,1);pointer-events:none;display:flex;align-items:center;gap:10px;max-width:86vw;box-sizing:border-box;padding:9px 18px 9px 12px;border-radius:18px;background:linear-gradient(#8a4a1e,#54230d);box-shadow:0 0 0 3px #f1c15a,0 6px 16px #0008;color:#ffe9a8;text-align:left}
-#drMeta.on{opacity:1;transform:translate(-50%,0)}#drMeta em{font-style:normal;font-size:28px;line-height:1}#drMeta b{display:block;font:400 18px/1.15 DRLilita,'Trebuchet MS',sans-serif;color:#fff}#drMeta small{display:block;font:700 13px/1.2 DRBaloo,'Trebuchet MS',sans-serif}
+/* 22-dic: la meta es una cinta baja de dos líneas justo bajo el marcador (antes ocupaba media pantalla y tapaba la pista) y los avisos del juego bajan para no encimarse */
+#drMeta{position:fixed;left:10px;width:max-content;max-width:min(calc(100vw - 102px),420px);top:calc(env(safe-area-inset-top,0px) + var(--hudH,29vw) + 8px);z-index:18;transform:translateY(-20px) scale(.9);opacity:0;transition:.35s cubic-bezier(.2,1.4,.4,1);pointer-events:none;display:flex;align-items:center;gap:8px;box-sizing:border-box;padding:5px 14px 5px 9px;border-radius:14px;background:linear-gradient(#8a4a1eee,#54230dee);box-shadow:0 0 0 2px #f1c15a,0 4px 10px #0007;color:#ffe9a8;text-align:left}
+body.drMetaOn #drPod{margin-top:58px}body.drMetaOn #drTT{top:calc(env(safe-area-inset-top,0px) + var(--hudH,29vw) + 68px)!important}
+#drMeta.on{opacity:1;transform:none}#drMeta em{font-style:normal;font-size:22px;line-height:1}#drMeta b{display:block;font:400 16px/1.15 DRLilita,'Trebuchet MS',sans-serif;color:#fff}#drMeta small{display:block;font:700 12px/1.2 DRBaloo,'Trebuchet MS',sans-serif}
+.rsD{width:100%;box-sizing:border-box;flex:none;padding:calc(var(--u)*2.6) calc(var(--u)*4);border-radius:calc(var(--u)*4);background:#2a1608d9;box-shadow:0 0 0 2px #d9a441;color:#ffe9a8;text-align:center;font:700 calc(var(--u)*4)/1.3 DRBaloo,'Trebuchet MS',sans-serif}.rsD:empty{display:none}
 /* resultados */
 .rsB{width:100%;display:flex;flex-direction:column;gap:calc(var(--u)*1.6)}
 .rsB .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--u)*1.4)}
@@ -3500,7 +3534,7 @@ function pinta(){const d=window.drPodEstado&&window.drPodEstado();const on=!!d&&
  if(d.racha>1){ya.racha=1;const f=fila("racha",'<span class="ie">🔥</span>'),t="Racha ×"+d.racha;if(f.s.textContent!==t)f.s.textContent=t}
  for(const k in filas)if(!ya[k]&&filas[k].parentNode)filas[k].remove()}
 window.drPop=(t,c)=>{while(pops.children.length>1)pops.firstChild.remove();const b=mk("b");b.textContent=t;b.style.color=c||"#fff";pops.appendChild(b);setTimeout(()=>b.remove(),1050)};
-window.drMetaBanner=m=>{meta.innerHTML="<em>"+m.ic+"</em><div><small>Tu próxima meta</small><b>"+m.t+"</b><small>"+m.s+(m.k==="mundo"||m.k==="dino"||m.k==="fos"?": "+fmt(m.v)+" de "+fmt(m.n):"")+"</small></div>";meta.classList.add("on");clearTimeout(meta._t);meta._t=setTimeout(()=>meta.classList.remove("on"),3600)};
+window.drMetaBanner=m=>{meta.innerHTML="<em>"+m.ic+"</em><div><b>"+m.t+"</b><small>"+m.s+(m.k==="mundo"||m.k==="dino"||m.k==="fos"?": "+fmt(m.v)+" de "+fmt(m.n):"")+"</small></div>";meta.classList.add("on");document.body.classList.add("drMetaOn");clearTimeout(meta._t);meta._t=setTimeout(()=>{meta.classList.remove("on");document.body.classList.remove("drMetaOn")},3600)};
 
 /* ---------- resultados de la carrera ---------- */
 window.drResPinta=(box,conTotales)=>{const r=window.drRunRes;if(!r){if(box.childNodes.length)box.textContent="";box._r=null;return}if(box._r===r)return;box._r=r;const kI=K().kI;
@@ -3541,6 +3575,154 @@ function ajustes(){const r=$("drAdvRow");if(!r||$("drPru"))return;const real=!wi
 function monta(){document.body.append(pod,pops,meta,via,cel);setInterval(pinta,100);
  setInterval(()=>{ajustes();if(window.drSyncTxt)window.drSyncTxt();if(ahora||!(window.drCola||[]).length||!K())return;if(abierta("aDefeat")||abierta("aRecord")||document.body.classList.contains("drHomeOn"))celebra(window.drCola.shift())},400)}
 document.body?monta():addEventListener("DOMContentLoaded",monta);
+})();
+
+</script>
+
+<script src="js/drMundo7Kit.js"></script>
+<script id="drMundo7JS">
+/* ===== MUNDO "Cerro Guido 2.0" (posición 4, Stegouros) =====
+   22-dic: Cerro Guido compartía el escenario de Loma Koken (Magallanes 2.0). Ahora tiene el suyo, hecho entero en Blender
+   (fuente/mundo7/blender/kit_cerroguido2.py → cerroguido2_kit.glb, embebido en <script id="drMundo7Kit">): quebrada seca de otoño,
+   acantilado de areniscas en gradas a la izquierda, estepa dorada a la derecha con la familia de Stegouros, lengas rojas, naranjas y
+   amarillas, coirones, calafates, madera petrificada, concreciones, la cola fósil y torres de granito nevadas al fondo.
+   Usa la misma casilla que Loma Koken (WIN 4: mismas reglas y premios) y se distingue por la posición: window.drPos===4.
+   Mismo sistema que magallanes2.js: el grupo del escenario solo está en la escena mientras corres aquí. */
+(()=>{
+const M7=window.drM7={want:true,on:false,ready:false,WIN:4,aqui:()=>window.drPos===4};
+M7.setWant=()=>{M7.want=true}; /* 19-dic: siempre activo (los mundos clásicos se quitaron) */
+const TL=24,PW=5.4,NTILE=8,LOOP=TL*NTILE,ZMIN=-26,FAR=80;
+const TAU=Math.PI*2,ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+/* misma altura del suelo que kit_cerroguido2.py (ground_h). y de Blender = -z local del juego */
+function gcx(y){const per=TAU/TL;return 13.2+.9*Math.sin(per*y+1.1)+.4*Math.sin(per*2*y+.4)}
+function gH(x,zl){const y=-zl,ax=Math.abs(x),per=TAU/TL;if(ax<PW)return .03*(1-(ax/PW)**2);
+ const bank=ss(PW,PW+1.2,ax)*.25;let und=(.35*Math.sin(y*per*2+x*.27)+.2*Math.sin(y*per*3-x*.19+1))*ss(PW+1,PW+6,ax);
+ if(x>0){und*=ss(23,28,x);const d=x-gcx(y);return bank+und+3.3*ss(0,.8,d)+2.6*ss(4.2,5,d)+ss(28,70,x)*(3+1.2*Math.sin(y*per+x*.05+2))}
+ return bank+und+ss(20,60,ax)*(2.8+1.4*Math.sin(y*per+ax*.05)+.7*Math.sin(y*per*2-ax*.08))}
+let rs=20261222;const rnd=()=>{rs=(rs*1664525+1013904223)>>>0;return rs/4294967296},ru=(a,b)=>a+(b-a)*rnd();
+const G=()=>window.drGet&&window.drGet();
+let K=null,KM={},root=null,TI=null,tiles=[],groups=[],obst=new Map(),loading=null,T=null;
+/* reparto (al azar en cada vuelta de 192 m): modelo, cantidad, franja x (m desde el centro; xl = lado del acantilado, izquierda de la pantalla),
+   escala, sombra; der = parte que cae a la derecha; w = metros libres que necesita respecto de las paredes; lado:-1 = solo a la derecha (estepa); mira = da el costado o la cara a la pista. */
+const RULES=[
+ {k:"lenga_roja",maxZ:150,n:22,x:[12,38],xl:[20.5,40],s:[.8,1.15],sh:2.6,v:1,der:.62},{k:"lenga_naranja",maxZ:150,n:20,x:[11.5,36],xl:[20.5,38],s:[.8,1.15],sh:2.4,v:1,der:.62},
+ {k:"lenga_amarilla",maxZ:150,n:16,x:[12.5,40],xl:[21,42],s:[.75,1.1],sh:2.6,v:1,der:.62},{k:"lenga_seca",maxZ:120,n:7,x:[8.5,22],xl:[8,11.5],s:[.75,1.1],sh:1.6,v:1},
+ {k:"coiron",maxZ:110,n:58,x:[6.8,26],xl:[6.6,22],s:[.8,1.35],w:.5},{k:"calafate",maxZ:130,n:22,x:[7,26],xl:[7,21],s:[.8,1.2],sh:1.1,w:.9},
+ {k:"roca_lajas",n:9,x:[7.6,30],xl:[8,11],s:[.65,1.2],sh:1.6,w:1.5},{k:"roca_bolas",n:9,x:[7.6,28],xl:[8,11],s:[.7,1.3],sh:1.7,w:1.6},
+ {k:"roca_bloque",n:7,x:[8,32],xl:[8.2,11],s:[.6,1.1],sh:1.7,w:1.6},{k:"roca_tronco",n:6,x:[8,20],xl:[8.4,10.6],s:[.8,1.1],sh:1.8,w:1.8,mira:1},
+ {k:"roca_cola",n:3,x:[8,12],xl:[8.2,10.2],s:[1.0,1.25],sh:1.7,w:1.8,mira:2},
+ {k:"stegouros",n:8,x:[8.2,10.8],minZ:10,s:[1.15,1.4],sh:2.2,lado:-1,mira:1},{k:"stegouros",n:8,x:[7.2,9],minZ:10,s:[.5,.65],sh:2.2,lado:-1,mira:1},
+ {k:"roca_bloque",maxZ:205,minZ:110,n:5,x:[14,30],xl:[25,34],s:[2.4,3.4],sh:0,id:"grande"}];
+function mats(){
+ const an=Math.min(8,(window.drR&&window.drR.capabilities.getMaxAnisotropy())||1);
+ const tx=n=>{const m=KM[n],t=m&&m.map;if(t){t.anisotropy=an;t.wrapS=t.wrapT=T.RepeatWrapping;t.needsUpdate=true}return t||null};
+ const S=o=>new T.MeshStandardMaterial(Object.assign({vertexColors:true,roughness:.8,metalness:0,envMapIntensity:.15},o));
+ /* CAL = corrección por la luz y el post-proceso del juego (luz cálida + contraste + saturación se comen el azul), como en los otros mundos 2.0 */
+ const CAL={pista:[1.02,1.03,1.4],suelo:[1.0,1.0,1.35],grada:[1.06,1.05,1.3],mtn:[1.0,1.0,1.35],vega:[1.0,1.0,1.3],prop:[1.15,1.14,1.4],leaf:[1.06,1.04,1.1],dino:[1.15,1.1,1.35],deco:[1.06,1.06,1.3]},c=k=>new T.Color().setRGB(...CAL[k]);
+ M7.CAL=CAL;
+ return{prop:S({color:c("prop"),map:tx("roca_t")}),dino:S({color:c("dino")}),deco:new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,color:c("deco")}),leaf:S({side:T.DoubleSide,color:c("leaf"),map:tx("follaje")}),
+  pista:new T.MeshLambertMaterial({vertexColors:true,map:tx("pista"),color:c("pista")}),suelo:new T.MeshLambertMaterial({vertexColors:true,map:tx("suelo"),color:c("suelo")}),
+  grada:new T.MeshLambertMaterial({vertexColors:true,color:c("grada"),map:tx("roca_t")}),
+  coin:new T.MeshStandardMaterial({vertexColors:true,roughness:.28,metalness:.3,emissive:0x2a0c50,fog:false,envMapIntensity:1.0}),
+  mtn:new T.MeshLambertMaterial({vertexColors:true,fog:false,color:c("mtn"),map:tx("roca_t")}),far:new T.MeshLambertMaterial({vertexColors:true,fog:false,color:c("mtn")}),vega:new T.MeshLambertMaterial({vertexColors:true,fog:false,color:c("vega"),map:tx("suelo")})}}
+function shadowTex(){const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d"),g=x.createRadialGradient(32,32,2,32,32,31);
+ g.addColorStop(0,"rgba(40,36,30,.5)");g.addColorStop(.6,"rgba(40,36,30,.22)");g.addColorStop(1,"rgba(40,36,30,0)");x.fillStyle=g;x.fillRect(0,0,64,64);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
+function load(){if(loading)return loading;const g=G();if(!g)return Promise.reject("sin juego");T=g.T;
+ loading=new Promise((res,rej)=>{const el=document.getElementById("drMundo7Kit");if(!el||!window.GLTFLoaderLocal)return rej("sin kit");
+  const bin=Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0)).buffer;new window.GLTFLoaderLocal().parse(bin,"",gl=>{K={};gl.scene.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingBox();K[o.name]=o.geometry;if(o.material&&o.material.map)KM[o.material.name]=o.material}});res(K)},rej)});
+ return loading.then(()=>{build();M7.K=K;return K})}
+const Z0=new Float32Array(16);/* matriz de escala 0: una instancia sin colocar no se ve en ningún lado */
+function IM(geo,mat,n,keep){const x=new T.InstancedMesh(geo,mat,n);x.frustumCulled=false;for(let i=0;i<n;i++)x.instanceMatrix.array.set(Z0,i*16);x.count=keep?n:0;x.userData.m6=1;if(keep){x.userData.keep=1;x.renderOrder=3}root.add(x);return x}
+function build(){const MT=mats();M7.mats=MT;root=new T.Group;root.name="drM7";root.userData.m6=1;M7.root=root;
+ TI=IM(K.pista_lajas,MT.pista,NTILE);TI.receiveShadow=true;
+ M7.DN=IM(K.pista_costado,MT.suelo,NTILE);M7.DF=IM(K.pista_costado_far||K.pista_costado,MT.suelo,NTILE);M7.DE=IM(K.pista_deco,MT.deco,NTILE);
+ M7.GR=IM(K.gradas,MT.grada,NTILE);M7.GR.receiveShadow=true;
+ for(let i=0;i<NTILE;i++)tiles.push({z:ZMIN+12+i*TL}); for(const m of[TI,M7.DN,M7.DF,M7.GR])m.renderOrder=2;/* el suelo se pinta después de los objetos: la GPU no gasta en lo tapado */
+ const shM=new T.MeshBasicMaterial({map:shadowTex(),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
+ let nsh=0;for(const r of RULES)if(r.sh)nsh+=r.n;M7.SH=IM(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),shM,nsh);M7.SH.renderOrder=1;
+ for(const r of RULES){const geo=K[r.k];if(!geo)continue;const mat=/^lenga_[rna]|calafate/.test(r.k)?MT.leaf:/coiron|lenga_seca/.test(r.k)?MT.deco:r.k==="stegouros"?MT.dino:MT.prop;
+  const near=IM(geo,mat,r.n);near.castShadow=(/^roca/.test(r.k)&&!r.id)||r.k==="stegouros";const it=[];for(let i=0;i<r.n;i++){const o={};spawn(r,o,ZMIN+rnd()*LOOP);it.push(o)}groups.push({r,near,it,rad:Math.max(window.drVista.radio(geo),(r.sh||0)*.9+.6)+(near.castShadow?5:0)})}
+ /* quietos al fondo: Cerro Guido (mesa en capas), lomas de estepa y, detrás, las torres de granito nevadas; la llanura dorada al pie */
+ const MP=[[-62,206,.95,"cerro_guido"],[92,214,1.0,"loma_1"],[-150,212,1.05,"loma_1"],[170,218,1.0,"cerro_guido"],[-250,220,1.1,"loma_1"],[262,224,1.1,"loma_1"],[14,226,.7,"loma_1"],
+  [22,292,1.0,"torres"],[-170,318,1.0,"torres"],[215,322,1.05,"torres"]];
+ const O0=new T.Object3D,byK={};for(const m of MP)(byK[m[3]]=byK[m[3]]||[]).push(m);
+ for(const k in byK){if(!K[k])continue;const im=IM(K[k],k==='torres'?MT.far:MT.mtn,byK[k].length,true);byK[k].forEach(([x,z,s],i)=>{O0.position.set(x,-3,z);O0.scale.setScalar(s);O0.rotation.set(0,k==="torres"?i*.25:ru(-.3,.3),0);O0.updateMatrix();im.setMatrixAt(i,O0.matrix)})}
+ if(K.vega){const v=IM(K.vega,MT.vega,1,true);O0.position.set(0,-2.4,232);O0.scale.set(1,1,3.4);O0.rotation.set(0,0,0);O0.updateMatrix();v.setMatrixAt(0,O0.matrix)}
+ M7.ready=true}
+function zlAt(z){const p=tiles[0]?tiles[0].z:0;let zl=((z-p)%TL+TL)%TL;if(zl>TL/2)zl-=TL;return zl}
+function spawn(r,o,z){let x=0;for(let t=0;t<12;t++){const side=r.lado||(rnd()<(r.der||.5)?-1:1),rg=side>0&&r.xl?r.xl:r.x;x=side*(rg[0]+(rg[1]-rg[0])*Math.pow(rnd(),1.7));if(side<0)break;
+  /* en el acantilado: nada atravesado en una pared (0 y 4,2 m desde el borde) */
+  const d=x-gcx(-zlAt(z)),w=r.w||1.2;if(![[0,.8],[4.2,5]].some(p=>d>p[0]-w&&d<p[1]+w*.5))break}
+ o.x=x;o.z=z;o.s=ru(r.s[0],r.s[1]);o.fl=rnd()<.5?-1:1;o.ry=rnd()*TAU;
+ if(r.v){o.fl=1;o.ry=ru(-.5,.5)}                                             /* las lengas se inclinan todas con el mismo viento */
+ if(r.mira===1){o.ry=(r.k==="stegouros"?-Math.PI/2:0)+ru(-.7,.7);if(r.k==="stegouros")o.fl=1}
+ if(r.mira===2){o.fl=1;o.ry=(x>0?.35:-.35)}}
+function groundAt(x,z){const p=tiles[0].z;let zl=((z-p)%TL+TL)%TL;if(zl>TL/2)zl-=TL;return gH(x,zl)}
+let O=null;
+function place(){if(!O)O=new T.Object3D;const SH=M7.SH,V=window.drVista;let shk=0,tn=0,tf=0;
+ for(const t of V.orden(tiles)){if(!V.tramo(t.z,TL+2))continue;O.position.set(0,0,t.z);O.rotation.set(0,0,0);O.scale.set(1,1,1);O.updateMatrix();TI.setMatrixAt(tn+tf,O.matrix);M7.GR.setMatrixAt(tn+tf,O.matrix);
+  if(t.z<FAR+12){M7.DN.setMatrixAt(tn,O.matrix);M7.DE.setMatrixAt(tn,O.matrix);tn++}else M7.DF.setMatrixAt(tf++,O.matrix)}
+ TI.count=M7.GR.count=tn+tf;M7.DN.count=M7.DE.count=tn;M7.DF.count=tf;for(const m of[TI,M7.DN,M7.DF,M7.DE,M7.GR])m.instanceMatrix.needsUpdate=true;
+ for(const gr of groups){let c0=0;for(const o of gr.it){const z=o.z;if(z>(gr.r.maxZ||205)||z<(gr.r.minZ||-99))continue;const x=o.x;if(!V.ve(x,z,gr.rad*o.s+1.5))continue;
+   O.position.set(x,groundAt(o.x,z)-.05,z);O.rotation.set(0,o.ry,0);O.scale.set(o.s*o.fl,o.s,o.s);O.updateMatrix();gr.near.setMatrixAt(c0++,O.matrix);
+   if(gr.r.sh&&z<FAR+30){const w=gr.r.sh*o.s;O.position.y+=.06;O.rotation.set(0,0,0);O.scale.set(w*1.15,1,w);O.position.x+=.35;O.position.z+=.45;O.updateMatrix();SH.setMatrixAt(shk++,O.matrix)}}
+  gr.near.count=c0;gr.near.instanceMatrix.needsUpdate=true}
+ SH.count=shk;SH.instanceMatrix.needsUpdate=true}
+/* polvo de arena al correr: nubecitas claras detrás del jugador */
+let DU=null,duI=0,duAcc=0,wasAir=false;
+function dustTex(){const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d"),g=x.createRadialGradient(32,32,2,32,32,31);
+ g.addColorStop(0,"rgba(190,184,196,.95)");g.addColorStop(.5,"rgba(176,170,184,.55)");g.addColorStop(1,"rgba(170,164,178,0)");x.fillStyle=g;x.fillRect(0,0,64,64);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
+function dustEmit(px,n,up){for(let k=0;k<n;k++){const d=DU[duI++%DU.length];d.life=1;d.vx=(Math.random()-.5)*1.6;d.vy=up*(.5+Math.random()*.6);d.vz=-.4-Math.random()*.8;d.sz=.6+Math.random()*.5;
+  d.sp.position.set(px+(Math.random()-.5)*.5,.4,-.7-Math.random()*.4);d.sp.visible=true}}
+function dustStep(ds,dt){if(!DU){const tx=dustTex();DU=[];for(let i=0;i<20;i++){const sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,depthTest:false,opacity:0}));sp.visible=false;sp.renderOrder=4;root.add(sp);DU.push({sp,life:0,vx:0,vy:0,vz:0,sz:1})}}
+ const B=window.drBossAPI,g=G();if(!B||!g)return;const px=B.px(),py=B.py(),air=py>.06;
+ if(g.state==="play"&&!air){duAcc+=dt*13;while(duAcc>=1){duAcc--;dustEmit(px,1,.9)}}
+ if(wasAir&&!air)dustEmit(px,7,1.6);wasAir=air;
+ for(const d of DU){if(d.life<=0)continue;d.life-=dt/.95;if(d.life<=0){d.sp.visible=false;continue}const p=d.sp.position;p.x+=d.vx*dt;p.y+=d.vy*dt;p.z+=d.vz*dt-ds;
+  const a=1-d.life;d.sp.scale.setScalar(d.sz*(1+a*2.4));d.sp.material.opacity=.62*Math.min(1,d.life*2.2)}}
+/* moneda morada con dinosaurio (la misma de Toqui 2.0 y Hornitos 2.0) (misma colisión, cambia lo que se ve) */
+const CO=new WeakMap();
+function skinCoins(g,on){const geo=K&&K.moneda_dino?(window.drBoostGeo?window.drBoostGeo(K.moneda_dino):K.moneda_dino):null;if(!geo||!g.pools||!g.pools.coin)return;for(const o of g.pools.coin){const m=o.m;if(!m||!m.isMesh)continue;let s=CO.get(m);
+  if(!s){if(!on)continue;s={g:m.geometry,m:m.material};CO.set(m,s)}
+  if(on){if(m.geometry!==geo){m.geometry=geo;m.material=M7.mats.coin}}else if(m.geometry!==s.g){m.geometry=s.g;m.material=s.m}}}
+/* avance: lo llama scenery(ds) del juego (mismo ds que obstáculos y premios) */
+let lastT=0;
+window.drM7Step=function(ds){if(!M7.on||!M7.ready)return;const now=performance.now(),dt=lastT?Math.min(.05,(now-lastT)/1000):.016;lastT=now;try{dustStep(ds,dt)}catch(e){}
+ for(const t of tiles){t.z-=ds;if(t.z<ZMIN)t.z+=LOOP}
+ for(const gr of groups)for(const o of gr.it){o.z-=ds;if(o.z<ZMIN+4)spawn(gr.r,o,o.z+LOOP)}};/* se colocan al dibujar (hook), con la cámara de ese cuadro */
+/* qué se esconde del mundo clásico mientras corres en Cerro Guido: suelo, pista, árboles, rocas, cerros, rayos de luz; el cielo y el sol quedan */
+function isClassic(o){if(o===root||o.userData.m2||o.userData.m3||o.userData.m4||o.userData.m5||o.userData.m6||o.name==="drM2")return false;
+ if(o.isInstancedMesh)return true;
+ if(o.isMesh&&o.geometry&&o.geometry.type==="PlaneGeometry"){const p=o.geometry.parameters||{};if(p.height>=150)return true;if(o.position.y>=5&&Math.abs(o.position.x)>=7&&o.position.y<40)return true}
+ if(o.isGroup||o.type==="Object3D"){let mt=false;o.traverse(x=>{if(!mt&&/^mountain/i.test(x.name||""))mt=true});return mt}
+ return false}
+const CL=new WeakMap();function cls(o){let v=CL.get(o);if(v===undefined){v=isClassic(o);CL.set(o,v)}return v}
+/* obstáculos: tronco petrificado, pila de lajas y monolito (mundos_inmodule.js, drObstSkin); misma colisión, solo cambia lo que se ve */
+const OB={log:1,boulder:1,stump:1};
+function skinObst(on){const g=G();if(!g||!g.pools)return;for(const k in OB)for(const o of g.pools[k]||[]){let s=obst.get(o);
+  if(on&&!s){const m=window.drObstSkin&&window.drObstSkin(k,null,"m6");if(!m)continue;s={mesh:m};obst.set(o,s);o.m.add(m)}
+  if(s)s.mesh.visible=on}}
+function setOn(g,on){M7.on=on;if(on){if(root.parent!==g.sc)g.sc.add(root);place()}else if(root.parent)root.parent.remove(root);skinObst(on);skinCoins(g,on)}
+/* Antes de cada dibujo: apaga lo clásico y anota qué apagó; después del dibujo lo deja EXACTAMENTE como estaba.
+   (Si se guardara "visible" por varios cuadros y se restaurara al salir, un objeto que el juego apagó entretanto
+   —por ejemplo el árbol del Humedal al cambiar de mundo— volvería a aparecer pegado en medio de la pista.) */
+const OFF=[];
+function enforce(g){const want=M7.want&&g.WIN===M7.WIN&&M7.aqui()&&M7.ready&&!(window.drM2&&window.drM2.on);
+ if(want!==M7.on)setOn(g,want);
+ if(!M7.on){if(root.parent)root.parent.remove(root);return}
+ skinCoins(g,true);
+ for(const k in OB)for(const o of g.pools[k]||[]){const s=obst.get(o);if(!s||!o.m.visible)continue;s.mesh.visible=true;
+  for(const c of o.m.children)if(c!==s.mesh&&c.visible&&!c.userData.m2&&!c.userData.m3&&!c.userData.m4&&!c.userData.m5&&!c.userData.m6){c.visible=false;OFF.push(c)}}
+ for(const o of g.sc.children)if(o.visible&&cls(o)){o.visible=false;OFF.push(o)}
+ /* bruma más lejana SOLO durante este dibujo (como Aysén 2.0): sin esto los árboles del fondo salen blanquecinos */
+ const f=g.sc.fog;if(f&&f.isFog){FG.f=f;FG.n=f.near;FG.r=f.far;f.near=FG.n*1.9;f.far=FG.r*2.1}}
+const FG={f:null,n:0,r:0};
+function restore(){for(let i=0;i<OFF.length;i++)OFF[i].visible=true;OFF.length=0;if(FG.f){FG.f.near=FG.n;FG.f.far=FG.r;FG.f=null}}
+/* se aplica justo antes de cada dibujo de la escena (después de que el juego mueve todo) */
+let hooked=false;function hook(){const R=window.drR;if(!R||hooked)return;hooked=true;const r0=R.render;
+ R.render=function(s,c){try{const g=G();if(g&&s===g.sc){M7.cam=c;if(M7.want&&g.WIN===M7.WIN&&M7.aqui()&&!M7.ready)load().catch(e=>console.warn("M7",e));if(M7.ready){enforce(g);if(M7.on){window.drVista.prep(c);place()}}}}catch(e){console.warn("M7",e)}try{return r0.call(this,s,c)}finally{if(OFF.length||FG.f)restore()}}}
+const iv=setInterval(()=>{if(window.drR&&G()){clearInterval(iv);hook();if(M7.want)load().catch(e=>console.warn("M7",e))}},300);
+M7.load=load;M7.sync=()=>{const g=G();if(g&&M7.ready){enforce(g);restore()}};M7.count=()=>{let tri=0,calls=0;if(root)root.traverse(o=>{if(o.isMesh&&o.visible){const n=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;if(o.isInstancedMesh){if(o.count){tri+=n*o.count;calls++}}else{tri+=n;calls++}}});return{tri:Math.round(tri),calls}};
 })();
 
 </script>

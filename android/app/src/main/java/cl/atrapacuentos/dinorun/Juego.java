@@ -235,16 +235,19 @@ public class Juego extends Activity {
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) { ocultarBarras(); pedir60Hz(); } }
     @Override protected void onResume() { super.onResume(); if (web != null) web.onResume(); ocultarBarras(); }
     @Override protected void onPause() {
-        if (web != null) { web.evaluateJavascript("(function(){try{if(window.drRunning&&drRunning()&&window.drAtras)drAtras()}catch(e){}})()", null); web.onPause(); }
+        if (web != null) { web.evaluateJavascript("(function(){try{if(window.drPausaYa)drPausaYa();else if(window.drRunning&&drRunning()&&window.drAtras)drAtras()}catch(e){}})()", null); web.onPause(); }
         super.onPause();
     }
 
     @Override protected void onDestroy() {
         if (lan != null) lan.cerrar();
+        // Suelta el WebView viejo (su memoria gráfica se quedaba ocupada al recrear la pantalla)
+        if (web != null) { WebView w = web; web = null; android.view.ViewParent p = w.getParent(); if (p instanceof android.view.ViewGroup) ((android.view.ViewGroup) p).removeView(w); w.destroy(); }
         super.onDestroy();
     }
 
     void atras() {
+        if (web == null) return;
         web.evaluateJavascript("(function(){try{return !!(window.drAtras&&drAtras())}catch(e){return false}})()", v -> {
             if (!"true".equals(v)) moveTaskToBack(true);
         });
@@ -303,7 +306,7 @@ public class Juego extends Activity {
                 if (!tmp.renameTo(carpetaSitio())) throw new Exception("no se pudo instalar");
                 borrar(viejo);
                 avisarJuego("listo", ",version:" + nueva);
-                ui.postDelayed(() -> { web.clearCache(true); web.loadUrl(urlInicio()); }, 1200);
+                ui.postDelayed(() -> { if (web != null) { web.clearCache(true); web.loadUrl(urlInicio()); } }, 1200);
             } catch (Exception e) {
                 String m = String.valueOf(e.getMessage()).replace("'", " ").replace("\\", " ");
                 avisarJuego("error", ",msg:'" + m + "'");
