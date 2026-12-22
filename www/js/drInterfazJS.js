@@ -685,7 +685,7 @@ function homeBuild(k){const H=$("drHome"),st=$("drStage"),go=d=>()=>clickO(st,'[
  spr("coins_b",go("coins"),"Monedas").appendChild(el("span","uiCoinV","0"));spr("music",go("music"),"Sonido");
  spr("gear",()=>{const g=$("dr2Gear");if(g)g.click()},"Configuración");
  spr("perfil",go("perfil"),"Mi Perfil");spr("tienda",go("tienda"),"Tienda");spr("mis",go("mis"),"Misiones").appendChild(el("span","uiBadge",""));spr("mundos",go("mundos"),"Mundos");spr("rank",go("rank"),"Ranking");
- let goingSolo=0;spr("solo",()=>{const D=U3.dio;if(D&&D.play&&U3.cur&&U3.cur.name==="home"){if(goingSolo)return;goingSolo=1;const fire=()=>{if(!goingSolo)return;goingSolo=0;clickO(st,'[data-dr="solo"]')};if(!D.play(fire))goingSolo=0;else setTimeout(fire,2400)}else go("solo")()},"Jugar Solo");spr("hist",go("hist"),"Modo Historia");spr("comp",go("comp"),"Competir");
+ let goingSolo=0;spr("solo",()=>{const D=U3.dio;if(D&&D.play&&U3.cur&&U3.cur.name==="home"){if(goingSolo)return;goingSolo=1;const fire=()=>{if(!goingSolo)return;goingSolo=0;clickO(st,'[data-dr="solo"]')};if(!D.play(fire))goingSolo=0;else setTimeout(fire,2400)}else go("solo")()},"Jugar Solo");spr("hist",()=>{if(window.drViaje)window.drViaje();else go("hist")()},"Modo Historia");spr("comp",go("comp"),"Competir");
  const sm=(key,cls,fn)=>{const b=btn("uiSm "+cls,"",fn);L.appendChild(b);k.E[key]=b;return b};
  {const hs=btn("uiHsel","<i>🦖</i><span>Cambiar dino</span>",()=>{const D=U3.dio;if(!D||!D.next)return;D.next();try{const G=window.drGet&&window.drGet();if(G&&G.spI===0&&window.drSetSp)window.drSetSp(0)}catch(e){}const l=Q(hs,"span");l.textContent=D.heroName();hs.classList.add("on");clearTimeout(hs._t);hs._t=setTimeout(()=>{hs.classList.remove("on");l.textContent="Cambiar dino"},2200)},"Elegir qué dino se ve en el inicio");L.appendChild(hs);k.E.hsel=hs}
   sm("desb","y",()=>clickO($("drLockBox"),"button"));sm("anal","t",()=>{const b=$("drAnBtn");if(b)b.click()});sm("act","g",()=>{const b=$("drUpdBtn");if(b)b.click()});
@@ -792,7 +792,7 @@ const aOn=id=>()=>{const e=$(id);return!!e&&e.classList.contains("on")};
 SK.push({name:"home",z:19,host:()=>$("drHome"),on:()=>{const h=$("drHome");return!!h&&h.style.display!=="none"&&vis(h)},build:homeBuild,sync:homeSync});
 
 /* PERFIL (nativo con datos vivos: Alan pestañea y saluda; "Correr con Alan" bajo el nombre) */
-const PF=[["best","ic_trofeo","Puntuación"],["fos","ic_amonite","Fósiles"],["eggs","ic_huevo","Huevos"],["gold","ic_huevo_esp","Huevos especiales"],["tracks","ic_huella","Huellas"],["mins","ic_mineral","Minerales"],["coins","ic_monedas","Monedas"]];
+const PF=[["best","ic_trofeo","Puntuación"],["fos","ic_amonite","Fósiles"],["eggs","ic_huevo","Huevos"],["gold","ic_huevo_esp","Huevos dorados"],["tracks","ic_huella","Huellas"],["mins","ic_mineral","Minerales"],["coins","ic_monedas","Monedas"]];
 const PDTH=["th0","th1","th4","th2","th3"],PDN=["Chilesaurus","Stegouros","Gonkoken","Arackar","Atacamatitán"];
 SK.push({name:"perfil",z:9e9,host:aScr("aPerfil"),on:aOn("aPerfil"),
  build(k){const H=$("aPerfil"),go=d=>()=>clickO(H,'.aH[data-h="'+d+'"]');const{fg}=skinBase(H,"perfil");H.classList.add("uiFull");
@@ -849,7 +849,7 @@ function openCard(sk,o){let m=Q(sk,".bfM");if(m)m.remove();m=el("div","bfM");con
  m.addEventListener("click",e=>{if(e.target===m)m.remove()});sk.appendChild(m)}
 SK.push({name:"bita",z:9e9,host:aScr("aBitacora"),on:aOn("aBitacora"),
  build(k){const H=$("aBitacora");const{fg}=skinBase(H,"bita");H.classList.add("uiFull");
-  const c=kCol(fg);c.append(kHdr(()=>clickO(H,'.aH[data-h="bBack"]')),kPlq("Bitácora del Paleontólogo","Aquí anotas tus descubrimientos",20));
+  const c=kCol(fg);c.append(kHdr(()=>clickO(H,'.aH[data-h="bBack"]')),kPlq("Bitácora","Aquí anotas tus descubrimientos",21));
   const p=el("div","kPanel kBt");c.appendChild(p);
   p.appendChild(el("div","kSub","Mis Dinosaurios"));const dn=el("div","pfDn");k.dn=[];
   ORDF.forEach((fi,i)=>{const b=btn("kDn",'<img alt="'+NMF[i]+'" src="'+ukU("th"+i)+'"><span class="dnL">'+NMF[i]+'</span><span class="bdSt"></span>',()=>clickO(H,'.aH[data-h="bd'+i+'"]'),NMF[i]);dn.appendChild(b);k.dn.push(b)});p.appendChild(dn);
@@ -858,7 +858,7 @@ SK.push({name:"bita",z:9e9,host:aScr("aBitacora"),on:aOn("aBitacora"),
    openCard(k.s,{img:fosIc(i),lock:!has,title:f.n,lines:has?[f.t,FOSX[i]||"",n?"Lo has encontrado "+n+(n===1?" vez":" veces")+" en la pista.":"Desbloqueado por el modo prueba."]:["Aún no lo encuentras.","Búscalo en la pista: los fósiles brillan sobre el camino."]})},f.n);fg2.appendChild(b);k.fo.push(b)});p.appendChild(fg2);
   c.appendChild(el("div","kTile bfFoot",'<div><div class="l">¡Descubre, colecciona y completa tu bitácora!</div></div>'));c.appendChild(el("div","uiPad"))},
  sync(k){ORDF.forEach((fi,i)=>{const b=k.dn[i],ok=window.drFichaOK?window.drFichaOK(fi):true,w=window.drFichaWait?Math.ceil(window.drFichaWait(fi)/60):0;b.classList.toggle("lk",!ok);b.classList.toggle("sel",ok);
-   const st=Q(b,".bdSt"),t=ok?"":(w?"⏱ "+w+" min":"🦴 más fósiles");if(st.textContent!==t)st.textContent=t});
+   const st=Q(b,".bdSt"),t=ok?"":Math.round((window.drDinoPct?window.drDinoPct(fi):0)*100)+" %";if(st.textContent!==t)st.textContent=t});
   k.fo.forEach((b,i)=>{const has=window.drFosHas?window.drFosHas(i):true;b.classList.toggle("lk",!has);const im=Q(b,"img");if(!im.dataset.s){const u=fosIc(i);if(u){im.src=u;im.dataset.s="1"}}})}});
 
 function gridScreen(name,id,title,sub,cols,kind){SK.push({name,z:9e9,host:aScr(id),on:aOn(id),
@@ -891,11 +891,11 @@ SK.push({name:"defeat",z:9e9,host:aScr("aDefeat"),on:aOn("aDefeat"),
  build(k){const H=$("aDefeat"),go=d=>()=>clickO(H,'.aH[data-h="'+d+'"]');const{fg}=skinBase(H,"defeat");H.classList.add("uiFull");
   const c=kCol(fg);c.append(kHdr(null),kPlq("¡Game Over!"));
   const p=el("div","kPanel");p.style.cssText="flex:1 1 0;align-items:center;justify-content:space-evenly;gap:calc(var(--u)*2);padding:calc(var(--u)*16) calc(var(--u)*13) calc(var(--u)*13)";
-  p.appendChild(el("div","kSub","¡Lo siento! Intenta de nuevo."));
-  const sc=el("div","kTile",kI("ic_trofeo")+'<div><div class="l">Tu puntuación</div><div class="v">0</div></div>');sc.style.cssText="--th:calc(var(--u)*18);width:90%";p.appendChild(sc);
+  const res=el("div","rsB");p.style.justifyContent="space-between";p.style.padding="calc(var(--u)*12) calc(var(--u)*11) calc(var(--u)*11)";
+  const sc=el("div","kTile",kI("ic_trofeo")+'<div><div class="l">Tu puntuación</div><div class="v">0</div></div>');sc.style.cssText="--th:calc(var(--u)*16);width:100%";p.append(sc,res);
   const b1=kB("o",'<span class="kBi">'+icon("retry")+"Volver a jugar</span>",go("dRetry")),b2=kB("p",'<span class="kBi">'+icon("plus")+'<span>Revivir<small>🪙 <span class="k">100</span> monedas</small></span></span>',go("dRev")),b3=kB("bl",'<span class="kBi">'+icon("home")+"Menú principal</span>",go("dHome"));
-  for(const b of[b1,b2,b3]){b.style.width="100%";b.style.setProperty("--bh","calc(var(--u)*21)");b.style.fontSize="calc(var(--u)*7.4)";p.appendChild(b)}c.appendChild(p);c.appendChild(el("div","uiPad"));k.v={sc:Q(sc,".v"),k:Q(b2,".k")}},
- sync(k){const a=($("drDefeatScore")||{}).textContent||"0",cc=($("drReviveCost")||{}).textContent||"100";if(k.v.sc.textContent!==a)k.v.sc.textContent=a;if(k.v.k.textContent!==cc)k.v.k.textContent=cc}});
+  for(const b of[b1,b2,b3]){b.style.width="100%";b.style.setProperty("--bh","calc(var(--u)*17)");b.style.fontSize="calc(var(--u)*6.6)";p.appendChild(b)}c.appendChild(p);c.appendChild(el("div","uiPad"));k.v={sc:Q(sc,".v"),k:Q(b2,".k"),res,b2}},
+ sync(k){const a=($("drDefeatScore")||{}).textContent||"0",cc=($("drReviveCost")||{}).textContent||"100";if(k.v.sc.textContent!==a)k.v.sc.textContent=a;if(k.v.k.textContent!==cc)k.v.k.textContent=cc;const qd=window.drReviveQueda?window.drReviveQueda():1;k.v.b2.style.display=qd>0?"":"none";if(window.drResPinta)window.drResPinta(k.v.res,true)}});
 
 /* NUEVO RÉCORD */
 SK.push({name:"record",z:9e9,host:aScr("aRecord"),on:aOn("aRecord"),hero3d:true,
@@ -903,9 +903,9 @@ SK.push({name:"record",z:9e9,host:aScr("aRecord"),on:aOn("aRecord"),hero3d:true,
   const c=kCol(fg);c.append(kHdr(null),kPlq("¡Nuevo Récord!"));const hb=el("div","uiFlex uiHeroSlot");const img=Q(H,".aStage>img");const cr=crop(img&&img.src,[4,0,92,35.5],"uiFade ui3dHide");cr.style.height="100%";hb.appendChild(cr);c.appendChild(hb);
   const p=el("div","kPanel");p.style.cssText="flex:none;gap:calc(var(--u)*2);padding:calc(var(--u)*9) calc(var(--u)*8) calc(var(--u)*8)";
   const sc=el("div","kTile",kI("ic_trofeo")+'<div><div class="l">Puntaje</div><div class="v">0</div></div>');sc.style.setProperty("--th","calc(var(--u)*17)");p.appendChild(sc);
-  const st=el("div","kG2");st.style.gridTemplateColumns="repeat(3,minmax(0,1fr))";st.innerHTML=[["eggs","ic_huevo","Huevos"],["fos","ic_amonite","Fósiles"],["coins","ic_monedas","Monedas"]].map(x=>'<div class="kTile" style="--th:calc(var(--u)*14);padding:0 calc(var(--u)*1.5)">'+kI(x[1])+'<div><div class="l">'+x[2]+'</div><div class="v" data-k="'+x[0]+'" style="font-size:calc(var(--u)*5.4)">0</div></div></div>').join("");p.appendChild(st);c.appendChild(p);
-  const f=el("div","kFoot kG2");f.append(kB("o",'<span class="kBi">'+icon("retry")+"Otra vez</span>",go("rRetry")),kB("bl",'<span class="kBi">'+icon("home")+"Menú</span>",go("rHome")));c.appendChild(f);c.appendChild(el("div","uiPad"));k.heroSlot=hb;k.v={sc:Q(sc,".v"),st}},
- sync(k){const H=$("aRecord"),g=t=>((Q(H,'.aT[data-t="'+t+'"]')||{}).textContent||"0");const v=g("score");if(k.v.sc.textContent!==v)k.v.sc.textContent=v;for(const x of["eggs","fos","coins"]){const e=Q(k.v.st,'[data-k="'+x+'"]'),y=g(x);if(e.textContent!==y)e.textContent=y}}});
+  const st=el("div","kG2");st.style.gridTemplateColumns="repeat(3,minmax(0,1fr))";st.innerHTML=[["eggs","ic_huevo","Huevos"],["fos","ic_amonite","Fósiles"],["coins","ic_monedas","Monedas"]].map(x=>'<div class="kTile rsT">'+kI(x[1])+'<div><div class="l">'+x[2]+'</div><div class="v" data-k="'+x[0]+'">0</div></div></div>').join("");const res=el("div","rsB");p.append(st,res);c.appendChild(p);
+  const f=el("div","kFoot kG2");f.append(kB("o",'<span class="kBi">'+icon("retry")+"Otra vez</span>",go("rRetry")),kB("bl",'<span class="kBi">'+icon("home")+"Menú</span>",go("rHome")));c.appendChild(f);c.appendChild(el("div","uiPad"));k.heroSlot=hb;k.v={sc:Q(sc,".v"),st,res}},
+ sync(k){const H=$("aRecord"),g=t=>((Q(H,'.aT[data-t="'+t+'"]')||{}).textContent||"0");const v=g("score");if(k.v.sc.textContent!==v)k.v.sc.textContent=v;for(const x of["eggs","fos","coins"]){const e=Q(k.v.st,'[data-k="'+x+'"]'),y=g(x);if(e.textContent!==y)e.textContent=y}if(window.drResPinta)window.drResPinta(k.v.res,false)}});
 
 /* NUEVA FICHA */
 SK.push({name:"ficha",z:9e9,host:aScr("aFicha"),on:aOn("aFicha"),hero3d:true,
@@ -938,10 +938,10 @@ SK.push({name:"red",z:24,host:()=>$("drRed"),on:()=>{const e=$("drRed");return!!
 /* ELIGE TU DESAFÍO: cuatro botones de piedra con los íconos de la lámina pintada */
 SK.push({name:"diff",z:9e9,host:aScr("aDiff"),on:aOn("aDiff"),
  build(k){const H=$("aDiff"),go=d=>()=>clickO(H,'.aH[data-h="'+d+'"]');const{fg}=skinBase(H,"diff");H.classList.add("uiFull");
-  const c=kCol(fg);c.append(kHdr(null),kPlq("Elige tu desafío","¿Qué tan difícil será tu recorrido?",20));
+  const c=kCol(fg);c.append(kHdr(null),kPlq("Elige tu desafío","¿Qué tan difícil será tu recorrido?",23));
   const L=el("div","kList");L.style.cssText="gap:calc(var(--u)*3.4);margin:0;flex:1 1 0;justify-content:center";k.ic=[];
   const im=Q(H,".aStage>img"),src=im&&im.src;
-  for(const x of[["easy","Fácil","g",37.8,"Para empezar: obstáculos suaves y tiempo para reaccionar"],["medium","Medio","o",48.8,"Un buen reto: más obstáculos y más velocidad"],["hard","Difícil","o hard",59.8,"Rápido y exigente: ¡atención a cada salto!"],["extreme","Extremo","r",70.8,"Solo para expertos: máxima velocidad, casi sin respiro"]]){
+  for(const x of[["easy","Fácil","g",37.8,"Para aprender: ayudas seguidas y puedes revivir 3 veces"],["medium","Medio","o",48.8,"Menos ayudas. Cada golpe te quita fruta. Revives 2 veces"],["hard","Difícil","o hard",59.8,"Rápido y con pocas ayudas. Revives una sola vez"],["extreme","Extremo","r",70.8,"Sin revivir y casi sin ayudas. Gana medallas únicas"]]){
    const b=kB("kBig "+x[2],"<span>"+x[1]+"<small>"+x[4]+"</small></span>",go(x[0]),x[1]);b.style.cssText="--bh:calc(var(--u)*25);font-size:calc(var(--u)*8.6)";
    const ic=crop(src,[16.9,x[3]-.7,15.2,10.2],"");ic.style.cssText+=";position:absolute;left:calc(var(--bh)*.1);top:50%;transform:translateY(-50%);height:calc(var(--bh)*.86);border-radius:50%;filter:drop-shadow(0 3px 2px #0007)";b.appendChild(ic);k.ic.push(ic);L.appendChild(b)}
   c.appendChild(L);const bb=kB("s","⬅ Volver",go("back"));bb.style.cssText="width:56%;align-self:center";c.appendChild(bb);c.appendChild(el("div","uiPad"))},
@@ -969,7 +969,8 @@ SK.push({name:"mundos",z:30,host:()=>$("drLevelScreen"),on:()=>{const e=$("drLev
      Los módulos drM2..drM6 están siempre activos y cada uno se enciende solo en su mundo (WIN). */
   const SL=window.drSLOT||[0,1,2,3,4];if(!k.items.length){[0,1,2,3,4].forEach(i=>{const q=qs[SL[i]];if(!q)return;const r=[parseFloat(q.style.left),parseFloat(q.style.top),parseFloat(q.style.width),parseFloat(q.style.height)],w=WORLDS2[i]||["MUNDO "+(i+1),"",""];
     const b=btn("kWd2 w"+(i+1),'<span class="wIc"></span><span class="wTx"><span class="wN">'+w[0]+'</span><span class="wT">'+w[1]+'</span><span class="wD">'+w[2]+'</span></span><span class="wGo"><svg viewBox="0 0 48 48"><path d="M12 6l30 18-30 18z" fill="#fff" stroke="#6b2a00" stroke-width="3" stroke-linejoin="round"/></svg></span>',()=>{const t=st.querySelector('.wHot[data-world="'+i+'"]')||st.querySelectorAll(".wQ")[i];if(t)t.click()},w[1]+" ("+w[0]+")");
-    const ic=document.createElement("img");ic.src=urU("wd"+i);ic.alt="";ic.draggable=false;ic.style.cssText="width:100%;height:100%;object-fit:cover;display:block";b.querySelector(".wIc").appendChild(ic);k.L.appendChild(b);k.items.push(ic)})}}});
+    const ic=document.createElement("img");ic.src=urU("wd"+i);ic.alt="";ic.draggable=false;ic.style.cssText="width:100%;height:100%;object-fit:cover;display:block";b.querySelector(".wIc").appendChild(ic);k.L.appendChild(b);k.items.push(b)})}
+  if(window.drCapitulo)k.items.forEach((b,i)=>{const c=window.drCapitulo(i),d=Q(b,".wD"),t=!c.abierto?"🔒 "+window.drMundoTxt(i,1):c.dinoOK?"✓ "+c.dinoN+" rescatado":(c.jefeOK?"✓ Jefe · ":"")+"Rescate del "+c.dinoN+": "+Math.round(window.drDinoPct(c.dino)*100)+" %";if(d.textContent!==t)d.textContent=t;b.classList.toggle("cerr",!c.abierto)})}});
 
 /* ---------- ventana: coloca el panel original dentro del hueco responsivo ---------- */
 function fitWin(k){const H=k.host(),st=Q(H,k.stSel||".aStage"),w=k.winEl;if(!st||!w)return;const[x,y,ww,hh]=k.win.rect;
@@ -992,7 +993,7 @@ function hubLogo(){for(const id of["drL2Lobby","drLanN"]){const h=$(id);if(h&&!Q
 function rkLayout(r){const st=Q(r,"#rkStage");if(!st)return;const u=parseFloat(st.style.getPropertyValue("--u"))||0;if(!u)return;const H=r.clientHeight;
   let hd=Q(r,":scope>.uiRkHead");if(!hd){hd=el("div","uiRkHead");hd.append(el("div","kLogo"),kPlq("Ranking global"));r.appendChild(hd)}
   const fr=Q(st,".rkFrame")||(()=>{const f=el("div","rkFrame");st.insertBefore(f,Q(st,"#rkPanel"));return f})(),pn=Q(st,"#rkPanel");
-  if(pn&&!Q(pn,".rkHd")){const h=el("div","rkHd","<span>POS.</span><span>JUGADOR</span><span>PUNTUACIÓN</span><span>NIVEL</span><span class=\"two\">DINOSAURIO<br>USADO</span>");pn.insertBefore(h,pn.firstChild)}
+  if(pn&&!Q(pn,".rkHd")){const h=el("div","rkHd","<span>POS.</span><span>JUGADOR</span><span>PUNTOS</span><span>MUNDO</span><span>DINO</span>");pn.insertBefore(h,pn.firstChild)}
   const headH=Math.min(300*u,H*.23),tTop=headH+2*u,tH=161*u,pTop=tTop+tH+26*u,bH=125*u,pBot=H-bH-56*u-6,pH=Math.max(160*u,pBot-pTop);
   const key=[u.toFixed(4),H].join("|");if(st.dataset.lk===key&&Q(st,".rkTab").style.getPropertyPriority("top")==="important"&&pn.style.getPropertyPriority("top")==="important")return;st.dataset.lk=key;
   const S=(e,p,v)=>{if(e)e.style.setProperty(p,v,"important")};
@@ -1011,7 +1012,7 @@ function tick(){
 /* el lienzo 3D vive mientras haya menús (así volver al inicio, tienda o mundos es inmediato); solo se libera al correr. Ciclo rápido en menús, lento en carrera */
 let iv=0;function startLoop(){if(iv)return;const lp=()=>{iv=setTimeout(()=>{try{tick()}catch(e){}lp()},(window.drGet&&(window.drGet()||{}).state==="play")?250:70)};lp()}
 function setMode(){document.body.dataset.ui=mode;document.body.classList.remove("ui3dFail");U3.ok=U3.ok===false?null:U3.ok;startLoop();tick()}
-window.drDioGet=()=>U3.dio;window.drBlobURL=blobURL;window.drUIStyle=()=>mode;
+window.drKit={el,btn,kB,kI,kPlq,kHdr,kCol,kBg,ukU,urU,openCard,Q};window.drDioGet=()=>U3.dio;window.drBlobURL=blobURL;window.drUIStyle=()=>mode;
 addEventListener("resize",()=>{setTimeout(tick,60)});
 {const w=setInterval(()=>{if(!document.body)return;clearInterval(w);setMode()},100)}
 })();

@@ -70,12 +70,12 @@ setInterval(()=>{if(navCur&&navCur!=='aBitacora'&&!sP.classList.contains('on'))s
 const attachPn=()=>{const pnE=$('pn');if(!pnE||pnE.dataset.bO)return;pnE.dataset.bO='1';new MutationObserver(()=>{if(pnE.dataset.k==='fichas'){if(fromBita){showA('aBitacora');fromBita=false}clickIn(pnE,'[data-x]')}}).observe(pnE,{attributes:true,attributeFilter:['data-k']})};attachPn();setInterval(attachPn,300);
 (function(){const us=document.getElementById('drUS');if(!us)return;const lab=document.getElementById('drUSVal');const clamp=v=>Math.max(50,Math.min(150,Math.round(v)||100));const setV=(v,save)=>{v=clamp(v);window.drUS=v/100;us.value=v;lab.textContent=v+'%';if(save){try{localStorage.setItem('drDinoSizeUser',String(v))}catch(e){}}};let v0=100;try{v0=+localStorage.getItem('drDinoSizeUser')||100}catch(e){}setV(v0,false);us.addEventListener('input',()=>setV(+us.value,true));document.getElementById('drUSm').addEventListener('click',()=>setV(+us.value-5,true));document.getElementById('drUSp').addEventListener('click',()=>setV(+us.value+5,true));document.getElementById('drUSr').addEventListener('click',()=>setV(100,true))})();
 const TH=[1,3,5,8,12,15];
-const unl=()=>{try{return window.drFichaCount?window.drFichaCount():0}catch(_){return 0}};
-let seen=0;try{const r=localStorage.getItem('drArtSeen');seen=r===null?unl():+r;localStorage.setItem('drArtSeen',seen)}catch(_){}
+const unl=()=>{try{return window.drFichaCount?window.drFichaCount():-1}catch(_){return -1}};
+let seen=0;try{const r=localStorage.getItem('drArtSeen');seen=r===null?-1:+r}catch(_){}
 function sync(){
  const dd=$('drDefeat'),rc=$('drRecord'),pn=$('pn');
  const dOn=!!dd&&!dd.hidden,rOn=!!rc&&!rc.hidden&&rc.dataset.mode==='new';
- try{const u=unl();if(u>seen){pending=true;seen=u;localStorage.setItem('drArtSeen',u)}else if(u<seen){seen=u;localStorage.setItem('drArtSeen',u)}}catch(_){}
+ try{const u=unl();if(u<0){}else if(u>seen){seen=u;localStorage.setItem('drArtSeen',u)}else if(u<seen){seen=u;localStorage.setItem('drArtSeen',u)}}catch(_){}
  if(pending&&dOn&&!rOn&&!quiet){pending=false;fOn=true}
  const shown=!!pn&&pn.style.display!==''&&pn.style.display!=='none',k=pn&&pn.dataset.k;
  const on=(s,v)=>{v=v&&!quiet;if(s.classList.contains('on')!==v)s.classList.toggle('on',v)};

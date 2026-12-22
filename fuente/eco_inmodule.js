@@ -1,29 +1,29 @@
 /* ===== ECONOMÍA BALANCEADA (lee window.DR_CFG.economia) ===== */
 (()=>{const E=()=>window.DR_CFG.economia;
  const dif=()=>{try{return localStorage.getItem("dr2Difficulty")||"easy"}catch(e){return"easy"}};
- const sync=()=>{const e=E();(e.dinoHuevos||[]).forEach((v,i)=>{if(i<DU.length)DU[i]=+v||0});(e.mundoPuntaje||[]).forEach((v,i)=>{if(i<WG.length)WG[i]=+v||0});(e.aspectosOro||[]).forEach((v,i)=>{if(SKN[i]&&i>0)SKN[i][4]=+v||0})};
+ const sync=()=>{const e=E();(e.aspectosOro||[]).forEach((v,i)=>{if(SKN[i]&&i>0)SKN[i][4]=+v||0})};
  sync();window.drEcoSync=sync;
  window.drDifMul=k=>{const t=E()[k]||{};return +t[dif()]||1};
  /* monedas según dificultad (al terminar la carrera) */
  const _er=endRun;endRun=function(){if(!ended){coinsN=Math.round(coinsN*window.drDifMul("mulMonedas"));const p=SV.petSel;const g=p==="m5"?1:p==="m13"?2:p==="m15"?3:0;if(g){runGold+=g}}return _er()};
  /* revivir cada vez más caro en la misma carrera */
- let rv=0;window.drReviveNext=()=>{const a=E().revivir||[100];return a[Math.min(rv,a.length-1)]};
+ window.drNivel=()=>{const n=E().niveles||{};return n[dif()]||n.easy||{}};
+ let rv=0;window.drReviveNext=()=>{const a=window.drNivel().revivir||E().revivir||[100];return a.length?a[Math.min(rv,a.length-1)]:0};
+ window.drReviveQueda=()=>{const a=window.drNivel().revivir||E().revivir||[100];return Math.max(0,a.length-rv)};
  window.drReviveUsed=()=>{rv++;try{window.drRexCatch&&window.drRexCatch.clear()}catch(e){}try{DR_REVIVE_COST=window.drReviveNext()}catch(e){}};
  /* usos nuevos: huevos sobrantes, huellas y garras (informe de balance) */
  const HU=3,GA=7;const usable=i=>{const f=(SV.fosFound||[])[i]|0,u=(SV.fosUsed=SV.fosUsed||{})[i]|0;return f-u};const spend=(i,n)=>{SV.fosUsed=SV.fosUsed||{};SV.fosUsed[i]=(SV.fosUsed[i]|0)+n};
  window.drStartPerks=()=>{try{
-  /* Nido: cada 300 huevos sobrantes (los dinos ya desbloqueados) = 1 huevo dorado */
-  const max=Math.max.apply(null,DU.filter(x=>x<99999));if((SV.eggs|0)>=max+300){const k=Math.floor(((SV.eggs|0)-max)/300);SV.eggs-=k*300;SV.gold=(SV.gold|0)+k;try{toast("🪺 El nido te dio "+k+" huevo"+(k>1?"s":"")+" dorado"+(k>1?"s":""))}catch(e){}}
-  /* 5 huellas = 1 vida de reserva (máx. 1 por carrera) */
-  if(usable(HU)>=5&&lives<5){spend(HU,5);lives++;try{toast("👣 5 huellas = 1 vida de reserva")}catch(e){}}
+  /* huellas = 1 vida de reserva (máx. 1 por carrera; cuántas, según la dificultad) */
+  const NV=window.drNivel(),nh=NV.huellas|0,ng=NV.garras|0;if(nh&&usable(HU)>=nh&&lives<4){spend(HU,nh);lives++;try{toast("👣 "+nh+" huellas = 1 vida de reserva")}catch(e){}}
   /* 3 dientes = imán al empezar */
   if(usable(4)>=3){spend(4,3);mag=12;try{toast("🦷 3 dientes = imán al empezar")}catch(e){}}
-  /* 3 garras = escudo al empezar */
-  if(usable(GA)>=3&&!shield){spend(GA,3);shield=true;try{toast("🦖 3 garras = escudo al empezar")}catch(e){}}
+  /* garras = escudo al empezar */
+  if(ng&&usable(GA)>=ng&&!shield){spend(GA,ng);shield=true;try{toast("🦖 "+ng+" garras = escudo al empezar")}catch(e){}}
  }catch(e){}};
  window.drReviveReset=()=>{rv=0;try{DR_REVIVE_COST=window.drReviveNext()}catch(e){}};
- /* Estegosaurio: escudo que se recarga cada 25 s */
- let shT=0;setInterval(()=>{if(state!=="play"||paused||SV.petSel!=="m6"){shT=0;return}if(shield){shT=0;return}if(++shT>=25){shT=0;shield=true;try{toast("🛡️ Tu Estegosaurio recargó el escudo",1.6)}catch(e){}}},1000);
+ /* Estegosaurio: escudo que se recarga solo (segundos por dificultad en cfg.js) */
+ let shT=0;setInterval(()=>{if(state!=="play"||paused||SV.petSel!=="m6"){shT=0;return}if(shield){shT=0;return}if(++shT>=(window.drNivel().recarga||25)){shT=0;shield=true;try{toast("🛡️ Tu Estegosaurio recargó el escudo",1.6)}catch(e){}}},1000);
  /* aspectos con huevos dorados */
  window.drSkinBuy=i=>{const pr=SKN[i]&&SKN[i][4];if(!(i>0)||SV.skO.includes(i))return false;if((SV.gold|0)<pr){toast("Te faltan huevos dorados");return false}SV.gold-=pr;SV.skO.push(i);save();return true};
  window.drSkinSet=i=>{if(!(i===0||SV.skO.includes(i)))return false;SV.sk=i;try{setSp(spI,true)}catch(e){}save();return true};

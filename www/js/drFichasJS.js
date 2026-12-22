@@ -27,7 +27,7 @@ var FOS=window.DR_FOSILES;
 function S(){return window.drSV||{}}
 function ok(fi){return window.drFichaOK?window.drFichaOK(fi):fos()>=REQ[fi]}
 function wait(fi){return window.drFichaWait?Math.ceil(window.drFichaWait(fi)/60):0}
-function needTxt(fi){return fos()<REQ[fi]?"🦴 "+REQ[fi]:"⏱ "+wait(fi)+" min"}
+function needTxt(fi){return Math.round((window.drDinoPct?window.drDinoPct(fi):0)*100)+" %"}
 function fos(){return (S().fos|0)}
 function pct(r,L){return "left:"+(r[0]/L.W*100)+"%;top:"+(r[1]/L.H*100)+"%;width:"+((r[2]-r[0])/L.W*100)+"%;height:"+((r[3]-r[1])/L.H*100)+"%"}
 
@@ -214,7 +214,7 @@ window.drWorldPaint=function(){var S=window.drSV,stg=document.getElementById("wS
  var T=document.getElementById("wPickT");if(pick){if(!T){T=document.createElement("div");T.id="wPickT";stg.appendChild(T)}T.textContent="Elige tu mundo favorito";}else if(T)T.remove();
  var WG=window.drWG||[],WN=window.drWN||[];
  hots.forEach(function(h){var i=+h.dataset.world,q=document.createElement("div");q.className="wQ";q.style.cssText=h.style.cssText;
-  if(i>=story){q.classList.add("lk");q.innerHTML="<i>🔒</i><b>Meta: "+(WG[i-1]||0).toLocaleString("es-CL")+" pts en "+(WN[i-1]||"el mundo anterior")+"</b>"}
+  if(i>=story){q.classList.add("lk");q.innerHTML="<i>🔒</i><b>"+(window.drMundoTxt?window.drMundoTxt(i):"Bloqueado")+"</b>"}
   else if(i===sel){q.classList.add("sel");q.innerHTML="<b>✓ ELEGIDO</b>"}
   h.insertAdjacentElement("afterend",q)})};
 setInterval(function(){var s=document.getElementById("drLevelScreen");if(s&&s.style.display==="flex")window.drWorldPaint()},500);

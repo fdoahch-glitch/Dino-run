@@ -487,5 +487,36 @@ rep('S={tint(c){for(const mt of R.mats){mt.color.setHex(16777215);','S={tint(c){
 rep('[1,2,3,4,5].includes(spI)','([1,2,3,4,5].includes(spI)||dino.chi==="tripoM")')
 # Alan (SP[0]) se construye montado si el héroe elegido es "chile"
 rep('b:()=>alanDino(()=>buildDino()),pk:{}}','b:()=>{let mt=0;try{mt=localStorage.getItem("drHomeHero")==="chile"}catch(e){}return mt?chiDino("tripoM",drPH):alanDino(()=>buildDino())},pk:{}}')
+# 60 (22-dic) PROGRESIÓN, PODERES Y PELIGROS (informe aprobado por la dueña)
+#  progreso_inmodule.js: mundos y dinosaurios por hitos (jefe + metros + fósiles), medallas de Extremo, nido, reto diario.
+#  poderes_inmodule.js: medallones, poderes de los guardianes (alas, fuego, tormenta, tiempo lento, roca), fruta = corazón, ×2 real, un peligro por mundo.
+#  progreso_ui.js: marcador de poderes, metas al terminar, celebraciones y "El viaje de Alan" (Modo Historia).
+_a='window.drFichaCount=()=>{let n=0;for(let i=1;i<FD.length;i++)if(window.drFichaOK(i))n++;return n};'
+rep2(_a,_a+open('/tmp/dr/build/progreso_inmodule.js').read()+open('/tmp/dr/build/poderes_inmodule.js').read())
+s+='\n<script id="drProgresoJS">\n'+open('/tmp/dr/build/progreso_ui.js').read()+'\n</script>\n'
+#  el mundo siguiente ya no depende del puntaje (lo abre progreso_inmodule.js al terminar la carrera)
+rep2('if(s>=WG[window.drPos]&&window.drPos===SV.story-1','if(false&&window.drPos===SV.story-1')
+#  causa del "dinosaurio desbloqueado" falso: al abrir el juego se guardaba 0 fichas y la primera derrota celebraba las que ya estaban abiertas.
+rep2("const unl=()=>{try{return window.drFichaCount?window.drFichaCount():0}catch(_){return 0}};","const unl=()=>{try{return window.drFichaCount?window.drFichaCount():-1}catch(_){return -1}};")
+rep2("seen=r===null?unl():+r;localStorage.setItem('drArtSeen',seen)}catch(_){}","seen=r===null?-1:+r}catch(_){}")
+rep2("try{const u=unl();if(u>seen){pending=true;seen=u;","try{const u=unl();if(u<0){}else if(u>seen){seen=u;")
+#  el juego SIGUE abriendo en modo prueba, con todo desbloqueado (pedido del usuario, 22-dic). La progresión se activa con el botón
+#  "Jugar con progreso real" de Configuración (progreso_ui.js); cada modo tiene su propio guardado.
+#  tiempo lento y cámara lenta al vencer a un jefe
+rep2('function step(dt){clock+=dt;','function step(dt){dt*=window.drTS||1;clock+=dt;')
+#  textos: qué falta de verdad
+rep2('toast("Necesitas "+DU[i]+" huevos (tienes "+SV.eggs+")")','toast(window.drDinoReq?window.drDinoReq(i):"Dinosaurio bloqueado",3)')
+rep2('toast("Llega a "+WG[Math.max(0,i-1)]+" puntos en el mundo anterior")','toast(window.drMundoTxt?window.drMundoTxt(i):"Mundo bloqueado",3)')
+rep2('toast("\\u{1F512} Haz "+WG[i-1]+" puntos en "+window.drWN[i-1]+" para abrir este mundo y escapa de su jefe",2.6)','toast("\\u{1F512} "+(window.drMundoTxt?window.drMundoTxt(i):"Mundo bloqueado"),3)')
+rep2('"\\u{1F512} "+DU[i]+" huevos"','"\\u{1F512} "+Math.round((window.drDinoPct?window.drDinoPct(i):0)*100)+" %"')
+rep2('<small>Meta: ${WG[i]} puntos y escapar del jefe</small>','<small>${i<SV.story?"Abierto":window.drMundoTxt?window.drMundoTxt(i):""}</small>')
+rep2('"<i>🔒</i><b>Meta: "+(WG[i-1]||0).toLocaleString("es-CL")+" pts en "+(WN[i-1]||"el mundo anterior")+"</b>"','"<i>🔒</i><b>"+(window.drMundoTxt?window.drMundoTxt(i):"Bloqueado")+"</b>"')
+rep2('function needTxt(fi){return fos()<REQ[fi]?"🦴 "+REQ[fi]:"⏱ "+wait(fi)+" min"}','function needTxt(fi){return Math.round((window.drDinoPct?window.drDinoPct(fi):0)*100)+" %"}')
+#  dificultad: ayudas y ritmo por nivel (cfg.js, economia.niveles)
+rep2('function spawnRow(z){const r=Math.random(),f=Math.floor(Math.random()*3),a=(f+1)%3,b=(f+2)%3;if(r<.12)drSpawnLine(','function spawnRow(z){const r=window.drFilaR?window.drFilaR(Math.random()):Math.random(),f=Math.floor(Math.random()*3),a=(f+1)%3,b=(f+2)%3;if(r<.12)drSpawnLine(')
+rep2('r<.55+window.DR_CFG.economia.reliquia&&lives<3','r<.55+(window.drAyudaP?window.drAyudaP("reliquia"):0)&&lives<3')
+rep2('if(Math.random()<window.DR_CFG.economia.powerUp*','if(Math.random()<(window.drAyudaP?window.drAyudaP("powerUp"):window.DR_CFG.economia.powerUp)*')
+rep2('put(["magnet","shield","x2","dj"][Math.floor(Math.random()*4)],f,z-7,.7)','put(window.drPUp?window.drPUp():"magnet",f,z-7,.7)')
+rep2('else if(action==="revive"){','else if(action==="revive"){if(window.drReviveQueda&&!window.drReviveQueda()){$("drDefeatHint").textContent="En esta dificultad ya no puedes revivir.";return}')
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))
