@@ -371,7 +371,7 @@ const cssAn=document.createElement("style");cssAn.id="drUIAnimCSS";cssAn.textCon
 .bfBig img{max-width:100%;max-height:100%;object-fit:contain;display:block;filter:drop-shadow(0 calc(var(--u)*.8) calc(var(--u)*1) #0005)}
 .bfBig.lk img{filter:brightness(0) opacity(.45)}.bfBig i{position:absolute;font-style:normal;font-size:calc(var(--u)*16);filter:drop-shadow(0 2px 3px #000a)}
 .bfCard .kSub{font-size:calc(var(--u)*6.6)}.bfCard .kTxt{font-size:calc(var(--u)*4.2)}
-.bfBar{display:flex;gap:calc(var(--u)*2);width:100%;justify-content:center;margin-top:calc(var(--u)*1)}.bfBar .kB{flex:1;--bh:calc(var(--u)*13.5);font-size:calc(var(--u)*5)}
+.bfBar{display:flex;gap:calc(var(--u)*2);width:100%;justify-content:center;margin-top:calc(var(--u)*1)}.bfBar.col{flex-direction:column}.bfBar.col .kB{flex:none;width:100%}.bfBar .kB{flex:1;--bh:calc(var(--u)*13.5);font-size:calc(var(--u)*5)}
 .kGp{margin-top:calc(var(--u)*-5);padding:calc(var(--u)*9.5) calc(var(--u)*6) calc(var(--u)*6.5);overflow:hidden}
 .kGg{flex:1 1 0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:calc(var(--u)*2);align-content:space-evenly;padding:calc(var(--u)*.6)}
 .kGg::-webkit-scrollbar{display:none}
@@ -800,7 +800,8 @@ SK.push({name:"perfil",z:9e9,host:aScr("aPerfil"),on:aOn("aPerfil"),
   const p=el("div","kPanel kPf");c.appendChild(p);
   const hd=el("div","pfHead");hd.innerHTML='<div class="pfAva"><div class="pfAvc"><div class="pfAvs"><img class="base" alt="Alan" src="'+ukU("av_sq")+'">'+(window.DR_HAND?'<img class="hand" alt="" src="'+blobURL(window.DR_HAND)+'">':"")+'<img class="bl b1" alt="" src="'+ukU("blink_h")+'"><img class="bl b2" alt="" src="'+ukU("blink_c")+'"></div></div><img class="pfHat" alt="" src="'+ukU("av_hat")+'"></div>';
   const nm=el("div","pfNm"),nt=el("div","kTile pfName",'<span class="v">Jugador</span>');nt.appendChild(btn("pfPen","✏️",go("ren"),"Cambiar nombre"));nm.appendChild(nt);
-  const al=kB("g pfAlan","🏃 Correr con Alan",()=>{const b=$("drAlanBtn");if(b)b.click()});nm.appendChild(al);hd.appendChild(nm);p.appendChild(hd);
+  const pickAlan=h=>{try{localStorage.setItem("drHomeHero",h)}catch(e){}const D=U3.dio;try{if(D&&D.setHero)D.setHero(h)}catch(e){}if(window.drSetSp)window.drSetSp(0)};
+  const al=kB("g pfAlan","🏃 Correr con Alan",()=>{openCard(k.s,{col:1,title:"Correr con Alan",lines:["¿Cómo quieres jugar?"],btns:[{c:"g",t:"🧒 Alan solo",f:()=>pickAlan("alan")},{c:"o",t:"🦖 Alan sobre el Chilesaurio",f:()=>pickAlan("chile")}]})});nm.appendChild(al);hd.appendChild(nm);p.appendChild(hd);
   const st=el("div","kG2 pfSt");for(const x of PF){const t=el("div","kTile"+(x[0]==="coins"?" pfCo":""),kI(x[1])+'<div><div class="l">'+x[2]+'</div><div class="v" data-k="'+x[0]+'">0</div></div>');st.appendChild(t)}p.appendChild(st);
   p.appendChild(el("div","kSub pfSec","Mis Dinosaurios"));const dn=el("div","pfDn");k.dn=[];
   for(let i=0;i<5;i++){const b=btn("kDn",'<img alt="'+PDN[i]+'" src="'+ukU(PDTH[i])+'"><span class="dnL">'+PDN[i]+'</span>',go("pd"+i),PDN[i]);dn.appendChild(b);k.dn.push(b)}p.appendChild(dn);
@@ -809,7 +810,7 @@ SK.push({name:"perfil",z:9e9,host:aScr("aPerfil"),on:aOn("aPerfil"),
  sync(k){const H=$("aPerfil"),g=t=>((Q(H,'.aT[data-t="'+t+'"]')||{}).textContent||"").trim();const n=g("name")||"Jugador";if(k.v.nm.textContent!==n)k.v.nm.textContent=n;
   for(const x of PF){const e=Q(k.v.st,'[data-k="'+x[0]+'"]'),y=g(x[0])||"0";if(e.textContent!==y){e.textContent=y;e.setAttribute("data-n",String(Math.min(7,y.length)))}}
   const lk=H.querySelectorAll(".aV"),sl=H.querySelectorAll(".aSel");k.dn.forEach((b,i)=>{b.classList.toggle("lk",!!lk[i]&&lk[i].classList.contains("on"));b.classList.toggle("sel",!!sl[i]&&sl[i].classList.contains("on"))});
-  const a=$("drAlanBtn"),t=a&&/✓/.test(a.textContent)?"✓ Corres con Alan":"🏃 Correr con Alan";if(k.v.al.textContent!==t)k.v.al.textContent=t}});
+  const a=$("drAlanBtn"),G=window.drGet&&window.drGet(),mt=(()=>{try{return localStorage.getItem("drHomeHero")==="chile"}catch(e){return false}})(),t=G&&G.spI===0?(mt?"✓ Alan montado":"✓ Corres con Alan"):"🏃 Correr con Alan";if(k.v.al.textContent!==t)k.v.al.textContent=t}});
 
 /* COLECCIÓN (nativa: botones grandes con íconos recortados y conteo) */
 const cnt=id=>{const s=$(id),a=s?s.querySelectorAll(".drT"):[];let n=0;for(const t of a)if(t.classList.contains("si"))n++;return a.length?n+" de "+a.length:""};
@@ -843,8 +844,8 @@ const fosIc=(()=>{const C={};return i=>{if(C[i])return C[i];const im=Q($("aBitac
 const FOSN=()=>window.DR_FOSILES||[];
 /* ventana emergente de una pieza (la imagen se ve completa) */
 function openCard(sk,o){let m=Q(sk,".bfM");if(m)m.remove();m=el("div","bfM");const card=el("div","kPanel bfCard");
- card.innerHTML='<div class="bfBig'+(o.lock?" lk":"")+'">'+(o.img?'<img alt="" src="'+o.img+'">':"")+(o.lock?'<i>🔒</i>':"")+"</div><div class=\"kSub\">"+o.title+"</div>"+o.lines.map(l=>'<div class="kTxt">'+l+"</div>").join("");
- const bar=el("div","bfBar");for(const b of(o.btns||[])){const x=kB(b.c||"",b.t,()=>{if(b.f)b.f();if(b.keep)return;m.remove()});bar.appendChild(x)}bar.appendChild(kB("s","Cerrar",()=>m.remove()));card.appendChild(bar);m.appendChild(card);
+ card.innerHTML=(o.img||o.lock?'<div class="bfBig'+(o.lock?" lk":"")+'">'+(o.img?'<img alt="" src="'+o.img+'">':"")+(o.lock?'<i>🔒</i>':"")+"</div>":"")+"<div class=\"kSub\">"+o.title+"</div>"+o.lines.map(l=>'<div class="kTxt">'+l+"</div>").join("");
+ const bar=el("div","bfBar"+(o.col?" col":""));for(const b of(o.btns||[])){const x=kB(b.c||"",b.t,()=>{if(b.f)b.f();if(b.keep)return;m.remove()});bar.appendChild(x)}bar.appendChild(kB("s","Cerrar",()=>m.remove()));card.appendChild(bar);m.appendChild(card);
  m.addEventListener("click",e=>{if(e.target===m)m.remove()});sk.appendChild(m)}
 SK.push({name:"bita",z:9e9,host:aScr("aBitacora"),on:aOn("aBitacora"),
  build(k){const H=$("aBitacora");const{fg}=skinBase(H,"bita");H.classList.add("uiFull");
