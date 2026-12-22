@@ -3,9 +3,10 @@
    - Medallones con ícono para todos los poderes de la pista.
    - Poder propio de cada mundo: se gana al vencer a su jefe (se usa ahí mismo) y después aparece en las pistas.
    - Peligro propio de cada mundo: siempre queda al menos un carril libre.
-   - Fruta: cada N frutas = 1 corazón (o escudo si ya están llenos). ×2: duplica monedas, huevos, distancia y puntos. */
+   - Fruta: cada N frutas recupera 1 corazón; N, el máximo por carrera y lo que se cae con cada golpe dependen de la dificultad (cfg.js, niveles). ×2: duplica monedas, huevos, distancia y puntos. */
 (()=>{const E=()=>window.DR_CFG.economia,PC=()=>E().poderes||{},PRUEBA=!!window.DR_MODO_PRUEBA;
  const solo=()=>window.drCarreraSolo(),POS=()=>window.drPos|0,R=()=>Math.random();
+ const NV=()=>window.drNivel();
  const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
  const snd=(a,ty,d)=>a.forEach((f,i)=>setTimeout(()=>beep(f,d||.16,ty||"triangle"),i*75));
  const pop=(t,c)=>{try{window.drPop&&window.drPop(t,c)}catch(e){}};
@@ -108,21 +109,21 @@
    else if(k==="hroca"){const T0=v*1.05,c=Math.min(1,Math.max(0,(T0-o.z)/(v*.5)));u.a.visible=c<1;u.a.scale.setScalar(1+.1*Math.sin(clock*12));u.b.position.y=c<=0?30:.85+(1-c*c)*15;u.b.rotation.x=c<1?clock*5:.4;u.b.visible=c>0;if(c>=1&&!o.done){o.done=1;shake=Math.max(shake,.14);beep(80,.25,"square");estalla(o.x,.4,o.z,"#c9b89a",16,4)}if(c>=1&&az<.95&&ax<1.1&&py<1.45)pega()}}}
 
  /* ---------- estado de los poderes ---------- */
- let vuelo=0,fuego=0,torm=0,lento=0,roca=0,tT=0,fr=0,frMeta=30,corazones=0,rachaM=0,racha=0,lanT=9,lanPrev=1,lanAct=1,antY=0,runT=0,banner=false,jSeen={},premioT=0,premioP=-1,golpe=0,durs={},filaN=0;
+ let vuelo=0,fuego=0,torm=0,lento=0,roca=0,tT=0,fr=0,frMeta=60,corazones=0,rachaM=0,racha=0,lanT=9,lanPrev=1,lanAct=1,antY=0,runT=0,banner=false,jSeen={},premioT=0,premioP=-1,golpe=0,durs={},filaN=0;
  window.drTS=1;
  /* avisos: bajo el marcador, sin tapar los botones ni salirse por los lados */
  tt.style.top="30%";tt.style.left="7%";tt.style.right="7%";tt.style.textShadow="0 2px 0 #2a1204,0 0 7px #000,0 0 3px #000";
  const lim=()=>{vuelo=fuego=torm=lento=roca=0;golpe=0;window.drTS=1;premioT=0};
- const _rr=window.drReviveReset;window.drReviveReset=function(){_rr&&_rr();lim();fr=0;corazones=0;frMeta=(E().frutas||{}).meta||30;rachaM=racha=0;runT=0;banner=false;filaN=0;antY=0;lanT=9;lanPrev=lanAct=1;jSeen=Object.assign({},SV.jefes||{})};
- const _die=die;die=function(){lim();return _die.apply(this,arguments)};
+ const _rr=window.drReviveReset;window.drReviveReset=function(){_rr&&_rr();lim();fr=0;corazones=0;frMeta=NV().fruta||60;rachaM=racha=0;runT=0;banner=false;filaN=0;antY=0;lanT=9;lanPrev=lanAct=1;jSeen=Object.assign({},SV.jefes||{})};
+ const _die=die;die=function(){lim();try{DR_REVIVE_COST=window.drReviveNext()}catch(e){}return _die.apply(this,arguments)};
  const PK_=["pfuego","palas","ptorm","plento","proca"],NOM={pfuego:"Escudo de fuego",palas:"Alas de pterodáctilo",ptorm:"Tormenta de huevos",plento:"Tiempo lento",proca:"Súper salto de roca",magnet:"Imán",shield:"Escudo",x2:"Todo ×2",dj:"Doble salto"};
  const EXPL={magnet:"🧲 Imán: atrae monedas, huevos y fruta",shield:"🛡️ Escudo: aguanta un golpe",x2:"✨ ×2: monedas, huevos, distancia y puntos dobles",dj:"⏫ Doble salto: toca otra vez en el aire",pfuego:"🔥 Escudo de fuego: quema los obstáculos",palas:"🪽 ¡A volar! Junta las monedas del cielo",ptorm:"🥚 ¡Llueven huevos! Atrápalos",plento:"⏳ Tiempo lento: todo va más despacio",proca:"🪨 Súper salto: al caer rompes lo que haya delante"};
  const tiene=p=>PRUEBA||((SV.jefes||{})[p]|0)>0;window.drPoderTiene=tiene;
  const mul=k=>window.drUpgMul?window.drUpgMul(k):1;
- function vuela(){vuelo=durs.palas=(+PC().vuelo||9)*mul("alas");duckT=0;const v=speed,L=v*vuelo,ref=pools.coin[0].m;for(const o of pools.acoin){if(ref.isMesh){o.m.geometry=ref.geometry;o.m.material=ref.material}}
+ function vuela(){vuelo=durs.palas=(+PC().vuelo||9)*mul("alas")*(NV().dura||1);duckT=0;const v=speed,L=v*vuelo,ref=pools.coin[0].m;for(const o of pools.acoin){if(ref.isMesh){o.m.geometry=ref.geometry;o.m.material=ref.material}}
   let ln=lane,z=v*.9+4;const paso=Math.max(2.4,(L-v*1.6)/44);for(let i=0;z<L-v*.7&&i<46;i++){if(i&&i%8===0)ln=Math.max(0,Math.min(2,ln+(ln===1?(R()<.5?-1:1):ln===0?1:-1)));put2("acoin",ln,z,3.85+.8);z+=paso}
   snd([523,659,784,1047]);estalla(px,1,0,"#ffb46a",24,5)}
- function activa(k){const c=PC(),m=k==="palas"?1:mul("poder");
+ function activa(k){const c=PC(),m=k==="palas"?1:mul("poder")*(NV().dura||1);
   if(k==="palas")vuela();else if(k==="pfuego"){fuego=durs[k]=(+c.fuego||8)*m;snd([220,330,494],"sawtooth",.12);estalla(px,1,0,"#ff8a2a",26,5)}
   else if(k==="ptorm"){torm=durs[k]=(+c.tormenta||6)*m;tT=0;snd([784,988,1175,1568])}
   else if(k==="plento"){lento=durs[k]=(+c.lento||7)*m;snd([880,660,494,330],"sine",.25)}
@@ -137,8 +138,8 @@
   if(PK_.includes(k)){o.on=false;o.m.visible=false;pica(k,o);activa(k);return}
   _col(o);
   if(x2>0){if(k==="egg")eggsN++;else if(k==="coin")coinsN++;else if(k==="gegg")eggsN+=3}
-  if(k==="food"){fr+=x2>0?2:1;if(fr>=frMeta){fr-=frMeta;frMeta+=(E().frutas||{}).sube||10;corazones++;snd([659,784,988,1319]);vib([15,20,30]);estalla(px,1.2,.2,"#ff6a7a",22,4);
-    if(lives<E().vidasMax){lives++;pop("¡+1 corazón!","#ff8fa0")}else if(!shield){shield=true;pop("¡Fruta: escudo!","#8fd6ff")}else{coinsN+=50;pop("¡Fruta: +50 monedas!","#ffd84b")}}}
+  if(k==="food"&&corazones<(NV().maxF|0)){fr+=x2>0?2:1;if(fr>=frMeta){fr=0;if(lives<(NV().vidas||3)){frMeta+=NV().sube|0;corazones++}snd([659,784,988,1319]);vib([15,20,30]);estalla(px,1.2,.2,"#ff6a7a",22,4);
+    if(lives<(NV().vidas||3)){lives++;pop("¡+1 corazón!","#ff8fa0")}else{coinsN+=50;pop("¡Fruta: +50 monedas!","#ffd84b")}}}
   else if(k==="magnet"||k==="shield"||k==="x2"||k==="dj"){durs[k]=k==="magnet"?mag:k==="x2"?x2:k==="dj"?dj:1;pica(k,o);snd({magnet:[330,494,659],shield:[392,523],x2:[784,988,1319],dj:[523,784]}[k]);vib(25)}
   else if(k==="gegg"){estalla(o.x,1.2,.3,"#ffd84b",20,4);pop("¡Huevo dorado!","#ffe27a");vib(20)}
   else if(k==="fossil"){estalla(o.x,.8,.3,"#fff0c0",12,3);vib(20)}
@@ -146,14 +147,19 @@
 
  /* golpes: volando no te alcanza nada; con fuego se quema */
  const rompe=(o,col,pt)=>{if(!o||!o.on)return;o.on=false;o.m.visible=false;estalla(o.x,.9,Math.max(.3,o.z),col,14,5);bonus+=pt;beep(150+R()*80,.12,"square")};
- const _hurt=hurt;hurt=function(o){if(solo()){if(vuelo>0)return;if(fuego>0){if(o&&o.k)rompe(o,"#ff8a2a",20);return}}const L=lives;_hurt(o);if(lives<L){if(racha>1)pop("Racha perdida","#ffb0a0");racha=0;rachaM=0;vib([60,40,60])}};
+ const _hurt=hurt;hurt=function(o){if(solo()){if(vuelo>0)return;if(fuego>0){if(o&&o.k)rompe(o,"#ff8a2a",20);return}}const L=lives;_hurt(o);if(lives<L){if(racha>1)pop("Racha perdida","#ffb0a0");racha=0;rachaM=0;const cae=Math.ceil(fr*(NV().pierde||0));if(cae>0&&lives>0){fr-=cae;setTimeout(()=>pop("−"+cae+" frutas","#ff9a7a"),350);estalla(px,1.2,.4,"#ff5a4a",16,5)}vib([60,40,60])}};
  /* salto de roca y registro del cambio de carril (para "¡Por poco!") */
  const _act=act;act=function(a){const l0=lane,j0=jumps;_act(a);if(!solo()||state!=="play")return;if(lane!==l0){lanPrev=l0;lanT=0}if((a==="u"||a==="t")&&roca>0&&jumps>j0)vy*=1.28};
 
  /* filas: peligro propio, poderes ganados y pista del reto diario */
- const _sr=spawnRow;const fila=z=>{const jefe=window.drBossOn&&window.drBossOn();
+ /* ritmo de la carrera: a más metros, menos filas de descanso. Se conservan siempre las de fósiles y el carril libre. */
+ window.drFilaR=r=>{if(!solo()||dist<60||(window.drBossOn&&window.drBossOn()))return r;const n=NV(),p=(n.lleno0||0)+((n.lleno1||0)-(n.lleno0||0))*Math.min(1,dist/(n.metros||5000));return(r<.24||(r>=.4&&r<.48))&&R()<p?.68+R()*.32:r};
+ window.drAyudaP=k=>{const v=+E()[k]||0;if(!solo())return v;const m=NV()[k==="reliquia"?"relic":"power"];return v*(m==null?1:m)};
+ window.drPUp=()=>{const L=["magnet","x2","dj"];if(!solo())return["magnet","shield","x2","dj"][Math.floor(R()*4)];return R()<(NV().escudo==null?.25:NV().escudo)?"shield":L[Math.floor(R()*3)]};
+ let sinFruta=false;const _put=put;put=function(k){if(k==="food"&&sinFruta){const a=[...arguments];a[0]="egg";return _put(...a)}return _put.apply(this,arguments)};
+ const _sr0=spawnRow,_sr=z=>{sinFruta=solo()&&R()>=(NV().hayFruta==null?1:NV().hayFruta);try{return _sr0(z)}finally{sinFruta=false}};const fila=z=>{const jefe=window.drBossOn&&window.drBossOn();
   if(!jefe&&dist>140&&R()<(+E().peligros||0))filaPeligro(z);else _sr(z);
-  if(!jefe&&dist>90&&R()<(+PC().prob||0)*mul("suerte")){const L=[];for(let p=0;p<5;p++)if(tiene(p)){L.push(PK_[p]);if(p===POS())L.push(PK_[p],PK_[p])}if(L.length&&vuelo<=0)put2(L[Math.floor(R()*L.length)],Math.floor(R()*3),z+8,.9)}};
+  if(!jefe&&dist>90&&R()<(+PC().prob||0)*(NV().poder==null?1:NV().poder)*mul("suerte")){const L=[];for(let p=0;p<5;p++)if(tiene(p)){L.push(PK_[p]);if(p===POS())L.push(PK_[p],PK_[p])}if(L.length&&vuelo<=0)put2(L[Math.floor(R()*L.length)],Math.floor(R()*3),z+8,.9)}};
  spawnRow=function(z){if(!solo())return _sr(z);if(!window.drDiario)return fila(z);
   /* misma semilla por fila: la pista del día es igual para todas las carreras de hoy */
   let s=((window.drDiario.d*31+(++filaN)*7919)%2147483646)+1;const viejo=Math.random;Math.random=()=>(s=s*16807%2147483647)/2147483647;try{return fila(z)}finally{Math.random=viejo}};
@@ -192,5 +198,5 @@
  /* lo que muestra el marcador */
  window.drPodEstado=()=>{if(!solo()||state!=="play")return null;const L=[];const a=(k,t)=>{if(t>0)L.push({k,p:Math.min(1,t/Math.max(.1,durs[k]||t)),s:Math.ceil(t)})};
   a("palas",vuelo);a("pfuego",fuego);a("ptorm",torm);a("plento",lento);a("proca",roca);if(shield)L.push({k:"shield",p:1,s:0});a("magnet",mag);a("x2",x2);a("dj",dj);return{L,fr,meta:frMeta,racha}};
- window.drPrueba={vuelo:()=>vuelo,peligro:z=>filaPeligro(z||60),py:()=>py,set:o=>{if("lives"in o)lives=o.lives;if("inv"in o)inv=o.inv;if("dist"in o)dist=o.dist;if("runFos"in o)runFos=o.runFos},die:()=>die(),est:()=>({lives,coinsN,eggsN,runGold,fr,frMeta,racha,ts:window.drTS,inv,vuelo,fuego,dist,bonus,shield})};
+ window.drPrueba={vuelo:()=>vuelo,peligro:z=>filaPeligro(z||60),py:()=>py,set:o=>{if("lives"in o)lives=o.lives;if("inv"in o)inv=o.inv;if("dist"in o)dist=o.dist;if("runFos"in o)runFos=o.runFos;if("fr"in o)fr=o.fr},die:()=>die(),fila:z=>spawnRow(z),golpe:()=>{inv=0;hurt(null)},est:()=>({corazones,lives,coinsN,eggsN,runGold,fr,frMeta,racha,ts:window.drTS,inv,vuelo,fuego,dist,bonus,shield})};
 })();

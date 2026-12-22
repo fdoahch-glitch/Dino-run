@@ -894,8 +894,8 @@ SK.push({name:"defeat",z:9e9,host:aScr("aDefeat"),on:aOn("aDefeat"),
   const res=el("div","rsB");p.style.justifyContent="space-between";p.style.padding="calc(var(--u)*12) calc(var(--u)*11) calc(var(--u)*11)";
   const sc=el("div","kTile",kI("ic_trofeo")+'<div><div class="l">Tu puntuación</div><div class="v">0</div></div>');sc.style.cssText="--th:calc(var(--u)*16);width:100%";p.append(sc,res);
   const b1=kB("o",'<span class="kBi">'+icon("retry")+"Volver a jugar</span>",go("dRetry")),b2=kB("p",'<span class="kBi">'+icon("plus")+'<span>Revivir<small>🪙 <span class="k">100</span> monedas</small></span></span>',go("dRev")),b3=kB("bl",'<span class="kBi">'+icon("home")+"Menú principal</span>",go("dHome"));
-  for(const b of[b1,b2,b3]){b.style.width="100%";b.style.setProperty("--bh","calc(var(--u)*17)");b.style.fontSize="calc(var(--u)*6.6)";p.appendChild(b)}c.appendChild(p);c.appendChild(el("div","uiPad"));k.v={sc:Q(sc,".v"),k:Q(b2,".k"),res}},
- sync(k){const a=($("drDefeatScore")||{}).textContent||"0",cc=($("drReviveCost")||{}).textContent||"100";if(k.v.sc.textContent!==a)k.v.sc.textContent=a;if(k.v.k.textContent!==cc)k.v.k.textContent=cc;if(window.drResPinta)window.drResPinta(k.v.res,true)}});
+  for(const b of[b1,b2,b3]){b.style.width="100%";b.style.setProperty("--bh","calc(var(--u)*17)");b.style.fontSize="calc(var(--u)*6.6)";p.appendChild(b)}c.appendChild(p);c.appendChild(el("div","uiPad"));k.v={sc:Q(sc,".v"),k:Q(b2,".k"),res,b2}},
+ sync(k){const a=($("drDefeatScore")||{}).textContent||"0",cc=($("drReviveCost")||{}).textContent||"100";if(k.v.sc.textContent!==a)k.v.sc.textContent=a;if(k.v.k.textContent!==cc)k.v.k.textContent=cc;const qd=window.drReviveQueda?window.drReviveQueda():1;k.v.b2.style.display=qd>0?"":"none";if(window.drResPinta)window.drResPinta(k.v.res,true)}});
 
 /* NUEVO RÉCORD */
 SK.push({name:"record",z:9e9,host:aScr("aRecord"),on:aOn("aRecord"),hero3d:true,
@@ -941,7 +941,7 @@ SK.push({name:"diff",z:9e9,host:aScr("aDiff"),on:aOn("aDiff"),
   const c=kCol(fg);c.append(kHdr(null),kPlq("Elige tu desafío","¿Qué tan difícil será tu recorrido?",23));
   const L=el("div","kList");L.style.cssText="gap:calc(var(--u)*3.4);margin:0;flex:1 1 0;justify-content:center";k.ic=[];
   const im=Q(H,".aStage>img"),src=im&&im.src;
-  for(const x of[["easy","Fácil","g",37.8,"Para empezar: obstáculos suaves y tiempo para reaccionar"],["medium","Medio","o",48.8,"Un buen reto: más obstáculos y más velocidad"],["hard","Difícil","o hard",59.8,"Rápido y exigente: ¡atención a cada salto!"],["extreme","Extremo","r",70.8,"Para expertos. Gana medallas que no existen en otra dificultad"]]){
+  for(const x of[["easy","Fácil","g",37.8,"Para aprender: ayudas seguidas y puedes revivir 3 veces"],["medium","Medio","o",48.8,"Menos ayudas. Cada golpe te quita fruta. Revives 2 veces"],["hard","Difícil","o hard",59.8,"Rápido y con pocas ayudas. Revives una sola vez"],["extreme","Extremo","r",70.8,"Sin revivir y casi sin ayudas. Gana medallas únicas"]]){
    const b=kB("kBig "+x[2],"<span>"+x[1]+"<small>"+x[4]+"</small></span>",go(x[0]),x[1]);b.style.cssText="--bh:calc(var(--u)*25);font-size:calc(var(--u)*8.6)";
    const ic=crop(src,[16.9,x[3]-.7,15.2,10.2],"");ic.style.cssText+=";position:absolute;left:calc(var(--bh)*.1);top:50%;transform:translateY(-50%);height:calc(var(--bh)*.86);border-radius:50%;filter:drop-shadow(0 3px 2px #0007)";b.appendChild(ic);k.ic.push(ic);L.appendChild(b)}
   c.appendChild(L);const bb=kB("s","⬅ Volver",go("back"));bb.style.cssText="width:56%;align-self:center";c.appendChild(bb);c.appendChild(el("div","uiPad"))},

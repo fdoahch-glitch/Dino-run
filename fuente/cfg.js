@@ -8,7 +8,17 @@ const D={
      Listas por posición: Hornitos, Quebrada del Tolar, Valle del Toqui, Loma Koken, Cerro Guido. La dificultad no multiplica los metros. */
   mundoMetros:[5000,8000,12000,16000],               /* metros en el mundo (más vencer a su jefe) para abrir el siguiente */
   rescate:{metros:[15000,25000,35000,45000,60000],fosiles:[10,14,18,22,26]}, /* metros y fósiles del mundo (más su jefe) para rescatar a su dinosaurio */
-  frutas:{meta:30,sube:10},                          /* frutas para ganar un corazón; cada corazón pide 10 más */
+  /* 22-dic: AYUDAS POR DIFICULTAD (solo carreras de un jugador). Antes en Extremo salían más ayudas por minuto que en Fácil.
+     vidas: tope de corazones · fruta: frutas para recuperar un corazón · sube: cuántas más pide el siguiente · maxF: corazones por fruta en una carrera
+     pierde: parte de la fruta juntada que se cae con cada golpe · hayFruta: parte de las filas de fruta que salen (las demás son huevos)
+     relic/power/poder: multiplican la probabilidad por fila de reliquia, power-ups y poderes · escudo: parte de los power-ups que son escudo · dura: duración de los poderes
+     lleno0→lleno1: parte de las filas de descanso que pasan a tener obstáculos, al empezar y tras "metros" (nunca durante el jefe)
+     huellas/garras: cuántas cuesta la vida o el escudo de reserva (0 = no hay) · recarga: segundos del escudo del Estegosaurio · revivir: precio de cada vez; al acabarse la lista no se puede más */
+  niveles:{
+   easy:   {vidas:4,fruta:60, sube:30,maxF:2,pierde:0,  hayFruta:.6, relic:.33,power:.85,poder:.75,escudo:.25,dura:1,  lleno0:0,  lleno1:.15,metros:4000,huellas:5, garras:3,recarga:45,revivir:[100,200,400]},
+   medium: {vidas:3,fruta:80, sube:40,maxF:2,pierde:.25,hayFruta:.45,relic:.17,power:.5, poder:.5, escudo:.2, dura:.9, lleno0:.1, lleno1:.4, metros:5000,huellas:8, garras:5,recarga:60,revivir:[200,500]},
+   hard:   {vidas:3,fruta:100,sube:50,maxF:1,pierde:.5, hayFruta:.3, relic:.07,power:.27,poder:.28,escudo:.15,dura:.8, lleno0:.2, lleno1:.6, metros:6000,huellas:12,garras:8,recarga:75,revivir:[500]},
+   extreme:{vidas:3,fruta:120,sube:60,maxF:1,pierde:1,  hayFruta:.25,relic:0,  power:.18,poder:.2, escudo:.1, dura:.7, lleno0:.3, lleno1:.75,metros:6000,huellas:0, garras:0,recarga:90,revivir:[]}},
   poderes:{prob:.04,vuelo:9,fuego:8,tormenta:6,lento:7,roca:12}, /* probabilidad por fila y segundos de cada poder */
   peligros:.11,                                      /* probabilidad de que una fila sea el peligro propio del mundo */
   powerUp:0.06, huevoDorado:0.04, reliquia:0.015, vidasMax:4, piezaPista:0.012,
@@ -28,7 +38,7 @@ const D={
   m1:{precio:500,mundo:0},m2:{precio:650,mundo:0},m4:{precio:750,mundo:0},m3:{precio:900,mundo:0},
   m5:{precio:1500,mundo:1,texto:"+1 huevo dorado por carrera"},
   m7:{precio:1700,mundo:1},m8:{precio:1900,mundo:1},
-  m6:{precio:2200,mundo:2,texto:"Escudo que se recarga cada 25 s"},
+  m6:{precio:2200,mundo:2,texto:"Escudo que se recarga solo"},
   m9:{precio:2500,mundo:2},
 
   m10:{precio:3800,mundo:3},

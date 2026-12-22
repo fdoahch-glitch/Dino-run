@@ -7,14 +7,14 @@ const TH={4:0,3:1,2:2,1:3,5:4};/* índice del dino → miniatura th0..th4 */
 const st=mk("style");st.textContent=`
 /* marcador de poderes */
 #pw{display:none!important}body.drL2On #pw:not(:empty){display:block!important}
-#drPod{position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + var(--hudH,29vw) + 8px);z-index:17;display:flex;flex-direction:column;gap:5px;pointer-events:none;opacity:0;transition:opacity .2s}#drPod.on{opacity:1}body.drJefe #drPod,body.drJefe #cb2{margin-top:38px}body.drJefe #drMeta{opacity:0!important}
+#drPod{position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + var(--hudH,29vw) + 8px);z-index:17;display:flex;flex-direction:column;gap:5px;pointer-events:none;opacity:0;transition:opacity .2s}#drPod.on{opacity:1}body.drJefe #drPod,body.drJefe #cb2{margin-top:38px}body.drJefe #drMeta{opacity:0!important}#drMeta{margin-top:42px}
 #drPod .pd{display:flex;align-items:center;gap:6px;height:34px;padding-right:9px;border-radius:17px;background:linear-gradient(#5c2f10ee,#36190aee);box-shadow:0 0 0 2px #d9a441,0 3px 6px #0007;animation:pdIn .25s cubic-bezier(.2,1.6,.4,1)}
 #drPod .pd img{width:38px;height:38px;margin:-2px 0 -2px -3px;flex:none}
 #drPod .pd i{display:block;width:52px;height:9px;border-radius:5px;background:#1c0c04;overflow:hidden;box-shadow:inset 0 0 0 1px #0008}
 #drPod .pd i b{display:block;height:100%;width:100%;border-radius:5px;background:linear-gradient(#fff08a,#f2a11c);transform-origin:0 50%}
 #drPod .pd.fin i b{background:linear-gradient(#ff9a7a,#e0301a)}#drPod .pd.fin img{animation:pdF .4s infinite alternate}
 #drPod .pd span{font:800 14px/1 DRBaloo,'Trebuchet MS',sans-serif;color:#fff4cf;text-shadow:0 1px 2px #000}
-#drPod .pd .ie{width:32px;text-align:center;font-size:20px;line-height:34px}
+#drPod .pd.casi{box-shadow:0 0 0 2px #ff6a7a,0 0 12px #ff5a6acc;animation:pdF .45s infinite alternate}#drPod .pd .ie{width:32px;text-align:center;font-size:20px;line-height:34px}
 @keyframes pdIn{from{transform:translateX(-30px) scale(.6);opacity:0}}@keyframes pdF{to{transform:scale(1.14)}}
 #drPops{position:fixed;left:0;right:0;top:38%;z-index:17;pointer-events:none;height:0}
 #drPops b{position:absolute;left:0;right:0;text-align:center;font:400 clamp(19px,6.2vw,30px)/1.1 DRLilita,'Trebuchet MS',sans-serif;-webkit-text-stroke:5px #2a1204;paint-order:stroke fill;animation:pops 1s ease-out forwards}
@@ -75,7 +75,7 @@ const filas={};
 function fila(k,ico){let f=filas[k];if(!f){f=filas[k]=mk("div","pd",(ico||'<img alt="" src="'+window.drIcoPoder(k)+'">')+(k==="racha"||k==="shield"?"":"<i><b></b></i>")+"<span></span>");f.b=f.querySelector("i b");f.s=f.querySelector("span:last-child")}if(!f.parentNode)pod.appendChild(f);return f}
 function pinta(){const d=window.drPodEstado&&window.drPodEstado();const on=!!d&&!document.body.classList.contains("drHomeOn");pod.classList.toggle("on",on);document.body.classList.toggle("drJefe",on&&!!(window.drBossOn&&window.drBossOn()));if(!on){if(meta.classList.contains("on")&&!d)meta.classList.remove("on");return}
  const ya={};for(const x of d.L){ya[x.k]=1;const f=fila(x.k);if(f.b)f.b.style.transform="scaleX("+x.p.toFixed(3)+")";const t=x.s?x.s+" s":"";if(f.s.textContent!==t)f.s.textContent=t;f.classList.toggle("fin",x.s>0&&x.s<=2)}
- if(d.fr>0){ya.fruta=1;const f=fila("fruta",'<span class="ie">🍎</span>');f.b.style.transform="scaleX("+(d.fr/d.meta).toFixed(3)+")";const t=d.fr+"/"+d.meta;if(f.s.textContent!==t)f.s.textContent=t}
+ if(d.fr>0){ya.fruta=1;const f=fila("fruta",'<span class="ie">🍎</span>');f.b.style.transform="scaleX("+(d.fr/d.meta).toFixed(3)+")";const t=d.fr+"/"+d.meta;if(f.s.textContent!==t)f.s.textContent=t;f.classList.toggle("casi",d.fr>=d.meta*.8)}
  if(d.racha>1){ya.racha=1;const f=fila("racha",'<span class="ie">🔥</span>'),t="Racha ×"+d.racha;if(f.s.textContent!==t)f.s.textContent=t}
  for(const k in filas)if(!ya[k]&&filas[k].parentNode)filas[k].remove()}
 window.drPop=(t,c)=>{while(pops.children.length>1)pops.firstChild.remove();const b=mk("b");b.textContent=t;b.style.color=c||"#fff";pops.appendChild(b);setTimeout(()=>b.remove(),1050)};

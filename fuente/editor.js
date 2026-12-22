@@ -256,7 +256,7 @@ function rEco(){const e=window.DR_CFG.economia,DN=window.drDinoNames?window.drDi
  ${((e.rescate||{}).fosiles||[]).map((v,i)=>num("rescate.fosiles."+i,v,1,"Fósiles para el dinosaurio de "+esc(WN[i]||("mundo "+(i+1))))).join("")}
  ${num("powerUp",e.powerUp*100,.5,"Power-up por fila (imán, ×2, escudo, doble salto)","%","pista|x2")}${num("huevoDorado",e.huevoDorado*100,.5,"Huevo dorado por fila","%","pista|gegg")}${num("reliquia",e.reliquia*100,.1,"Reliquia (+1 vida) por fila","%","pista|relic")}${num("piezaPista",(e.piezaPista||0)*100,.1,"Piedra especial por fila","%","pista|fossil")}${num("vidasMax",e.vidasMax,1,"Vidas máximas")}
  ${["easy","medium","hard","extreme"].map((d,i)=>num("mulMonedas."+d,e.mulMonedas[d],.05,"Monedas ×, "+["Fácil","Medio","Difícil","Extremo"][i])+num("mulPuntaje."+d,e.mulPuntaje[d],.05,"Puntaje ×, "+["Fácil","Medio","Difícil","Extremo"][i])).join("")}
- ${(e.revivir||[]).map((v,i)=>num("revivir."+i,v,10,"Revivir, vez "+(i+1),"🪙")).join("")}
+ ${["easy","medium","hard","extreme"].map((d,i)=>{const n=(e.niveles||{})[d]||{},t=["Fácil","Medio","Difícil","Extremo"][i];return num("niveles."+d+".fruta",n.fruta,5,"Frutas para 1 corazón, "+t)+num("niveles."+d+".maxF",n.maxF,1,"Corazones por fruta en una carrera, "+t)+num("niveles."+d+".lleno1",n.lleno1,.05,"Filas de descanso con obstáculos (0 a 1), "+t)}).join("")}
  </div><div class="msg"></div>`;
  fillThumbs();
  main.querySelectorAll("[data-p]").forEach(f=>f.onchange=()=>{const p=f.dataset.p,pc=/^(powerUp|huevoDorado|reliquia|piezaPista)$/.test(p);let v=+f.value||0;if(pc)v=v/100;const ks=p.split(".");
