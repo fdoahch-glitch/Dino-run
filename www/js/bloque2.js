@@ -516,9 +516,10 @@ window.drMonturaF=function(T){
  /* gira un hueso sobre un eje del marco de Alan (x=lado, y=arriba, z=adelante) */
  function rotW(b,ax,deg,root){root.updateMatrixWorld(true);b.getWorldQuaternion(_q);b.parent.getWorldQuaternion(_p);root.getWorldQuaternion(_r);_v.copy(ax).applyQuaternion(_r);
   _q.premultiply(new T.Quaternion().setFromAxisAngle(_v,deg*Math.PI/180));b.quaternion.copy(_p.invert().multiply(_q));b.updateMatrixWorld(true)}
- const P={S:.82,x:0,y:.67,z:.02,thigh:-78,splay:22,calf:100,lean:14,armF:-62,armD:42,elb:25,duckLean:30};
+ /* 22-dic: piernas abiertas a cada lado del lomo (muslo adelante y hacia afuera, pantorrilla colgando), manos en las riendas, con silla */
+ const P={S:.85,x:0,y:.72,z:.02,thigh:-50,splay:42,calf:62,lean:10,armF:-78,armD:48,elb:22,duckLean:30};
  function sit(m){const B=n=>m.getObjectByName(n);
-  for(const s of[1,-1]){const k=s>0?"L_":"R_";rotW(B(k+"Thigh"),X,P.thigh,m);rotW(B(k+"Thigh"),Y,-s*P.splay,m);rotW(B(k+"Calf"),X,P.calf,m);rotW(B(k+"Foot"),X,-20,m)}
+  for(const s of[1,-1]){const k=s>0?"L_":"R_";rotW(B(k+"Thigh"),X,P.thigh,m);rotW(B(k+"Thigh"),Y,s*P.splay,m);rotW(B(k+"Calf"),X,P.calf,m);rotW(B(k+"Foot"),X,-15,m)}
   rotW(B("Spine01"),X,P.lean,m);rotW(B("Spine02"),X,P.lean*.6,m);
   for(const s of[1,-1]){const k=s>0?"L_":"R_";rotW(B(k+"Upperarm"),Y,s*P.armF,m);rotW(B(k+"Upperarm"),X,P.armD,m);rotW(B(k+"Forearm"),X,-P.elb,m)}}
  function attach(dm,am){
@@ -526,12 +527,26 @@ window.drMonturaF=function(T){
   dm.updateMatrixWorld(true);
   sit(am);am.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=true;o.receiveShadow=false;o.userData.drShadowCaster=true}});
   const S=P.S,rig=new T.Group;rig.add(am);rig.scale.setScalar(S);am.updateMatrixWorld(true);const pv=new T.Vector3;am.getObjectByName("Pelvis").getWorldPosition(pv);
-  rig.position.set(P.x-pv.x*S,P.y-pv.y*S,P.z-pv.z*S);dm.add(rig);dm.updateMatrixWorld(true);hips.attach(rig);
+  rig.position.set(P.x-pv.x*S,P.y-pv.y*S,P.z-pv.z*S);
+  /* silla simple de cuero: asiento, tope delantero y trasero, y una cincha alrededor del tronco */
+  const lea=new T.MeshStandardMaterial({color:0x7a4a22,roughness:.7,metalness:0}),dk=new T.MeshStandardMaterial({color:0x4a2a10,roughness:.75,metalness:0});
+  const sad=new T.Group;sad.position.set(0,.72,P.z+.01);
+  const seat=new T.Mesh(new T.SphereGeometry(1,20,12),lea);seat.scale.set(.125,.03,.17);sad.add(seat);
+  const fr=new T.Mesh(new T.SphereGeometry(1,14,10),dk);fr.scale.set(.04,.04,.035);fr.position.set(0,.03,.14);sad.add(fr);
+  const bk=new T.Mesh(new T.SphereGeometry(1,14,10),lea);bk.scale.set(.1,.045,.03);bk.position.set(0,.025,-.16);sad.add(bk);
+  for(const o of[seat,fr,bk]){o.castShadow=true;o.userData.drShadowCaster=true;o.frustumCulled=false}
+  dm.add(rig);dm.add(sad);dm.updateMatrixWorld(true);hips.attach(rig);hips.attach(sad);
+  /* riendas: de cada mano al cuello del dino (se actualizan cada cuadro) */
+  const nk=dm.getObjectByName("Neck1")||dm.getObjectByName("Neck2"),hands=[am.getObjectByName("L_Hand"),am.getObjectByName("R_Hand")],cyl=new T.CylinderGeometry(1,1,1,5),rein=new T.MeshStandardMaterial({color:0x5a3416,roughness:.8});
+  const rs=hands.map(()=>{const m=new T.Mesh(cyl,rein);m.frustumCulled=false;m.userData.drShadowCaster=false;dm.add(m);return m});
+  const a=new T.Vector3,b=new T.Vector3,d=new T.Vector3,up=new T.Vector3(0,1,0),sx=[.06,-.06];
+  function reins(){if(!nk)return;for(let i=0;i<2;i++){if(!hands[i])continue;hands[i].getWorldPosition(a);dm.worldToLocal(a);nk.getWorldPosition(b);b.x+=sx[i]*.5;b.y+=.03;dm.worldToLocal(b);
+   d.subVectors(b,a);const L=d.length();rs[i].position.copy(a).addScaledVector(d,.5);rs[i].scale.set(.006,L,.006);rs[i].quaternion.setFromUnitVectors(up,d.normalize())}}
   /* inclinación extra al agacharse: se guardan la pose sentada y la pose inclinada de la columna */
   const sp=[am.getObjectByName("Spine01"),am.getObjectByName("Spine02")],b0=sp.map(b=>b.quaternion.clone());
   rotW(sp[0],X,P.duckLean,am);rotW(sp[1],X,P.duckLean*.6,am);const b1=sp.map(b=>b.quaternion.clone());sp.forEach((b,i)=>b.quaternion.copy(b0[i]));
   let w=0;
-  return{rig,rd(air,duck){const t=duck>0&&!air?1:0;w+=(t-w)*.2;if(w<.003)w=0;sp.forEach((b,i)=>b.quaternion.copy(b0[i]).slerp(b1[i],w))}}}
+  return{rig,rd(air,duck){const t=duck>0&&!air?1:0;w+=(t-w)*.2;if(w<.003)w=0;sp.forEach((b,i)=>b.quaternion.copy(b0[i]).slerp(b1[i],w));reins()}}}
  return{attach,P}};
 
 function gonGLB(){const d=glbDino(GKD,[1.85,1.62,1.4],-.3);d.g.scale.setScalar(.85);return d}function chiGLB(){return glbDino(CHD,[2.6,1.95,1.35],-.6)}function braGLB(){const d=sauro({skin:9213857,belly:13620175,stripe:5660778,s:.68,nk:1.8,w:1.08});return d}let inMenu=true,ended=true,runGold=0,runFos=0,runCh=0,chal=null,PORT=[];const ico=i=>PORT[i]?'<img src="'+PORT[i]+'" style="width:100%;border-radius:8px;display:block">':"<b>\u{1F996}</b>";const _st=start;start=function(){_st();ended=false;runGold=runFos=runCh=0;try{window.drOnStart&&window.drOnStart()}catch(e){}};const _die=die;die=function(){_die();window.drDeathSnap={e:eggsN,c:coinsN,g:runGold,f:runFos,b:bonus,d:dist};showDefeatMenu()};const _col=collect;collect=function(o){const k=o.k||"egg";if(k==="gegg")runGold++;if(k==="fossil")runFos++;if(k==="bone"||k==="gbone"){try{window.drBoneGot&&window.drBoneGot(k==="gbone",o)}catch(e){}}_col(o)};/* ===== MECÁNICAS DE MASCOTAS Y FÓSILES (dentro del módulo del juego) =====
