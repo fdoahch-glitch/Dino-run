@@ -67,3 +67,28 @@ function glbDino(fb,KEY){const fbD=fb(),g=new T.Group,holder=new T.Group;g.add(h
    R=gl._al;act=null;R.gk=null;if(g.parent===null&&!e.owner)return;holder.remove(fbD.g);holder.add(R.piv);play(state==="play"?"run":"idle");R.mix.update(0)
   }).catch(err=>{console.warn("GLB 3D",KEY,err);e.owner=null})}
  return D}
+/* Montura (22-dic): Alan protagonista (el GLB de pie, con su cara original) sentado sobre el Chilesaurio.
+   drMonturaF(T).attach(escenaDino, escenaAlan) sienta a Alan (huesos en pose fija) y lo cuelga del hueso "Hips" del dino:
+   así sube y baja con el correr, el salto y el agachado del Chilesaurio. rd(salto,agachado) inclina a Alan hacia adelante al agacharse. */
+window.drMonturaF=function(T){
+ const _q=new T.Quaternion,_p=new T.Quaternion,_r=new T.Quaternion,_v=new T.Vector3,X=new T.Vector3(1,0,0),Y=new T.Vector3(0,1,0);
+ /* gira un hueso sobre un eje del marco de Alan (x=lado, y=arriba, z=adelante) */
+ function rotW(b,ax,deg,root){root.updateMatrixWorld(true);b.getWorldQuaternion(_q);b.parent.getWorldQuaternion(_p);root.getWorldQuaternion(_r);_v.copy(ax).applyQuaternion(_r);
+  _q.premultiply(new T.Quaternion().setFromAxisAngle(_v,deg*Math.PI/180));b.quaternion.copy(_p.invert().multiply(_q));b.updateMatrixWorld(true)}
+ const P={S:.82,x:0,y:.67,z:.02,thigh:-78,splay:22,calf:100,lean:14,armF:-62,armD:42,elb:25,duckLean:30};
+ function sit(m){const B=n=>m.getObjectByName(n);
+  for(const s of[1,-1]){const k=s>0?"L_":"R_";rotW(B(k+"Thigh"),X,P.thigh,m);rotW(B(k+"Thigh"),Y,-s*P.splay,m);rotW(B(k+"Calf"),X,P.calf,m);rotW(B(k+"Foot"),X,-20,m)}
+  rotW(B("Spine01"),X,P.lean,m);rotW(B("Spine02"),X,P.lean*.6,m);
+  for(const s of[1,-1]){const k=s>0?"L_":"R_";rotW(B(k+"Upperarm"),Y,s*P.armF,m);rotW(B(k+"Upperarm"),X,P.armD,m);rotW(B(k+"Forearm"),X,-P.elb,m)}}
+ function attach(dm,am){
+  const hips=dm.getObjectByName("Hips");if(!hips||!am.getObjectByName("Pelvis"))return null;
+  dm.updateMatrixWorld(true);
+  sit(am);am.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=true;o.receiveShadow=false;o.userData.drShadowCaster=true}});
+  const S=P.S,rig=new T.Group;rig.add(am);rig.scale.setScalar(S);am.updateMatrixWorld(true);const pv=new T.Vector3;am.getObjectByName("Pelvis").getWorldPosition(pv);
+  rig.position.set(P.x-pv.x*S,P.y-pv.y*S,P.z-pv.z*S);dm.add(rig);dm.updateMatrixWorld(true);hips.attach(rig);
+  /* inclinación extra al agacharse: se guardan la pose sentada y la pose inclinada de la columna */
+  const sp=[am.getObjectByName("Spine01"),am.getObjectByName("Spine02")],b0=sp.map(b=>b.quaternion.clone());
+  rotW(sp[0],X,P.duckLean,am);rotW(sp[1],X,P.duckLean*.6,am);const b1=sp.map(b=>b.quaternion.clone());sp.forEach((b,i)=>b.quaternion.copy(b0[i]));
+  let w=0;
+  return{rig,rd(air,duck){const t=duck>0&&!air?1:0;w+=(t-w)*.2;if(w<.003)w=0;sp.forEach((b,i)=>b.quaternion.copy(b0[i]).slerp(b1[i],w))}}}
+ return{attach,P}};
