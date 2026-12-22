@@ -89,20 +89,22 @@
  const jefe=()=>{try{return window.drBossOn&&window.drBossOn()}catch(e){return false}};
  /* hay una regla por cada mundo; fuera de la pelea con el jefe */
  const PROB=[0,0,.2,.2,.2];/* probabilidad por fila de la regla que va por filas: Toqui, Loma Koken y Cerro Guido */
- const _sr=spawnRow;let ya=0;
+ const _sr=spawnRow;
+ /* cur = metros hasta la próxima fila: cada patrón largo la atrasa para que no se le monte otra fila y tape los 3 carriles */
  const fRegla=z=>{const p=POS(),f=Math.floor(R()*3);
   if(p===2){/* Toqui: seguidilla en un carril: salta, agáchate, salta */
-   const ks=R()<.5?["log","vine","log"]:["vine","log","vine"];ks.forEach((k,i)=>put(k,f,z+i*Math.max(9,speed*.62)));for(let i=0;i<4;i++)put("coin",f,z+3+i*1.3,2.6);return true}
+   const ks=R()<.5?["log","vine","log"]:["vine","log","vine"];ks.forEach((k,i)=>put(k,f,z+i*Math.max(9,speed*.62)));cur+=2*Math.max(9,speed*.62);for(let i=0;i<4;i++)put("coin",f,z+3+i*1.3,2.6);return true}
   if(p===3){/* Loma Koken: olas de géiseres, cada carril un compás distinto; siempre hay uno apagado */
    const ph=R()<.5?[0,.66,1.32]:[1.32,.66,0];for(let l=0;l<3;l++){const o=put2("hgeis",l,z,0);if(o){o.ph=ph[l];o.done=0;o.alt=0}}for(let i=0;i<4;i++)put("coin",f,z-3+i*1.9,.8);try{if(!window._drGeiTut){window._drGeiTut=1;toast("💦 ¡Géiseres con ritmo! Siempre hay un carril apagado",3)}}catch(e){}return true}
   if(p===4){/* Cerro Guido: derrumbe en cadena, tres filas de piedras con un camino libre que se mueve de a un carril */
-   let libre=f;for(let i=0;i<3;i++){for(let l=0;l<3;l++){if(l===libre)continue;const o=put2("hroca",l,z+i*Math.max(11,speed*.78),0);if(o){o.done=0;o.ph=R()*2}}libre=Math.max(0,Math.min(2,libre+(R()<.5?-1:1)))}
+   let libre=f;for(let i=0;i<3;i++){for(let l=0;l<3;l++){if(l===libre)continue;const o=put2("hroca",l,z+i*Math.max(11,speed*.78),0);if(o){o.done=0;o.ph=R()*2}}libre=Math.max(0,Math.min(2,libre+(R()<.5?-1:1)))}cur+=2*Math.max(11,speed*.78);
    try{if(!window._drDerTut){window._drDerTut=1;toast("🪨 ¡Derrumbe en cadena! Mira las sombras y sigue el camino libre",3)}}catch(e){}return true}
   return false};
  spawnRow=function(z){if(solo()&&dist>160&&!jefe()&&POS()>=2&&R()<PROB[POS()]*(1.5-DF[dif()||"easy"]*.5)){try{if(fRegla(z))return}catch(e){}}return _sr(z)};
 
  /* Hornitos: suelo caliente · Atacama: viento. Se calculan en cada cuadro, pegados al corredor */
- const reg={t:0,cd:12,fase:0,l:1,tipo:0,ph:0,gol:0,sig:0,tut:{}};
+ const tapado=l=>{const lejos=Math.max(16,speed*.9);for(const o of all)if(o.on&&(o.y1>0||(o.k&&o.k[0]==="h"))&&o.z>-2&&o.z<lejos&&Math.abs(o.baseX-LANES[l])<.4)return true;return false};/* ¿hay algo que golpee en ese carril dentro del próximo segundo? */
+ const reg={pisa:0,t:0,cd:12,fase:0,l:1,tipo:0,ph:0,gol:0,sig:0,tut:{}};
  const franja=new T.Mesh(new T.PlaneGeometry(2.3,60).rotateX(-PI/2),new T.MeshBasicMaterial({color:0xff5a1a,transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));franja.visible=false;franja.renderOrder=2;sc.add(franja);
  const viento=document.createElement("div");viento.id="drViento";viento.style.cssText="position:fixed;inset:0;z-index:54;pointer-events:none;opacity:0;transition:opacity .5s;background:repeating-linear-gradient(8deg,rgba(255,240,200,0) 0 38px,rgba(255,236,190,.42) 40px 43px,rgba(255,240,200,0) 44px 90px);mix-blend-mode:screen";document.body.appendChild(viento);
  const _fa=window.drFrameTick;
@@ -117,12 +119,13 @@
    else if(reg.fase===2&&reg.t>=2.4){reg.fase=0;reg.t=0;reg.cd=(12+R()*5)*F}
    const on=reg.fase>0;franja.visible=on;if(on){const x=LANES[reg.l]+drCurveAt(25,speed),warn=reg.fase===1;franja.position.set(x,.2,24);franja.material.opacity=warn?.28+.16*Math.sin(clock*18):.72+.18*Math.sin(clock*30);franja.material.color.setHex(warn?0xff3a1a:0xff8a2a);
     if(!warn){const F2=X();if(F2.chispa&&R()<dt*40)F2.chispa(x+(R()-.5)*1.8,.2,R()*6-1,0,2.5+R()*2,-1,R()<.5?"#ff8a2a":"#ffd04a",.5);
-     if(!reg.gol&&lane===reg.l&&py<.12&&inv<=0){reg.gol=1;try{toast("🔥 ¡Quema! Salta o cambia de carril",1.8)}catch(e){}hurt(null)}}}}
+     if(lane===reg.l&&py<.12)reg.pisa+=real;else reg.pisa=0;
+     if(!reg.gol&&reg.pisa>.35&&inv<=0&&[lane-1,lane+1].some(l=>l>=0&&l<=2&&!tapado(l))){reg.gol=1;try{toast("🔥 ¡Quema! Salta o cambia de carril",1.8)}catch(e){}hurt(null)}}}}
   else{/* ATACAMA: viento de costado; agacharse resiste */franja.visible=false;
    if(reg.fase===0&&reg.t>=reg.cd){reg.fase=1;reg.t=0;reg.l=R()<.5?-1:1;reg.gol=0;const S_=S();S_.aire&&S_.aire(500,1400,1.4,.09,.7);if(!reg.tut.w){reg.tut.w=1;toast("🌬️ ¡Viento! Agáchate para resistir o te empuja de carril",3.2)}}
    else if(reg.fase===1&&reg.t>=1.4){reg.fase=2;reg.t=0;reg.sig=0}
    else if(reg.fase===2){reg.sig-=real;if(reg.sig<=0){reg.sig=.9;if(duckT>0){const S_=S();S_.nota&&S_.nota(330,.12,.05,"triangle");try{window.drPop&&window.drPop("¡Resistes!","#ffe9a0")}catch(e){}}
-     else{const nl=lane+reg.l;let libre=nl>=0&&nl<=2;if(libre)for(const o of all)if(o.on&&o.y1>0&&o.z>0&&o.z<16&&Math.abs(o.baseX-LANES[nl])<.4){libre=false;break}
+     else{const nl=lane+reg.l;const libre=nl>=0&&nl<=2&&!tapado(nl);
       if(libre){lane=nl;const S_=S();S_.aire&&S_.aire(900,400,.25,.09,1);vib(20);const F2=X();if(F2.estalla)F2.estalla(px,1,.2,"#ecc98a",14,4)}}}
      if(reg.t>=3){reg.fase=0;reg.t=0;reg.cd=(11+R()*5)*F}}
    viento.style.opacity=reg.fase===1?.55:reg.fase===2?.9:0;if(reg.fase){viento.style.transform="scaleX("+reg.l+")";viento.style.backgroundPositionX=(clock*-900*reg.l)%90+"px"}}
