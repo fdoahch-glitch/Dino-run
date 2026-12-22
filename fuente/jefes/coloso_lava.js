@@ -15,7 +15,7 @@ const CFG={easy:{hp:10,gap:2.9,egg:1.9,mhp:3,mgap:3.2},medium:{hp:14,gap:2.5,egg
 const dif=()=>{try{return localStorage.getItem("dr2Difficulty")||"easy"}catch(e){return"easy"}};
 const LANES=[2.4,0,-2.4],ZC=28,ZM=17; /* distancia a la que pelea el Coloso grande / los pequeños */
 const C={on:false,mundo:MUNDO};window.drColoso=C;
-let M=null,U=null,pend=false,state="off",stT=0,t=0,hp=0,max=0,cfg=CFG.easy,ronda=0,atkT=0,egT=0,gT=0,hit=0,enojo=false,last=0,raf=0,d0=null,nAtk=0,forzar=false;
+let M=null,U=null,pend=false,state="off",stT=0,t=0,hp=0,max=0,cfg=CFG.easy,ronda=0,atkT=0,egT=0,gT=0,hit=0,enojo=false,f3=false,last=0,raf=0,d0=null,nAtk=0,forzar=false;
 let bombs=[],craters=[],warns=[],shots=[],fx=[],bar=null,fillEl=null,lava=1,lavaTo=1;
 const b64=id=>{const el=document.getElementById(id);if(!el)return null;return Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0)).buffer};
 function parse(id){const GL=window.GLTFLoaderLocal,bin=b64(id);if(!GL||!bin)return Promise.reject("sin "+id);return new Promise((r,j)=>{try{new GL().parse(bin,"",r,j)}catch(e){j(e)}})}
@@ -86,7 +86,7 @@ function secar(){try{const G=window.drGet();for(const k of["bone","gbone"])for(c
  if(u.clG){m.geometry=u.clG;m.material=u.clM;u.clG=u.clM=null}else{const e=m.getObjectByName("clHuevo");if(e)m.remove(e);(u.clVis||[]).forEach((v,i)=>{if(m.children[i])m.children[i].visible=v})}o.on=false;m.visible=false}}catch(e){}}
 function huevoMesh(T,oro){const g=new T.Group,e=new T.Mesh(M.eG,oro?M.eMG:M.eM),s=new T.Sprite(new T.SpriteMaterial({map:M.gotT,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));s.scale.setScalar(1.3);g.add(e,s);g.scale.setScalar(oro?2.8:2);return g}
 /* ---------- empezar / terminar ---------- */
-C.start=function(sinRondas){if(C.on||pend)return;const G=window.drGet&&window.drGet();if(!G)return;cfg=CFG[dif()]||CFG.easy;t=0;stT=0;hit=0;enojo=false;ronda=sinRondas?4:1;nAtk=0;d0=null;pend=true;mkBar();
+C.start=function(sinRondas){if(C.on||pend)return;const G=window.drGet&&window.drGet();if(!G)return;cfg=CFG[dif()]||CFG.easy;t=0;stT=0;hit=0;enojo=false;f3=false;ronda=sinRondas?4:1;nAtk=0;d0=null;pend=true;mkBar();
  const B=window.drPteroBoss;if(B)B.on=true; /* el resto del juego sabe que hay jefe (sin meteoritos ni T-Rex de frente) */
  load(G.T).then(m=>{pend=false;for(const X of[m.big,m.mini]){if(!X.g.parent)G.sc.add(X.g);quieto(X)}C.on=true;bar.style.display="block";
   if(sinRondas)entra(G);else{entraMini(G);toast("🌋 ¡Los guardianes del volcán de Hornitos! Apaga a los 3 Colosos pequeños con 💧 huevos de agua",3.4)}
@@ -128,9 +128,9 @@ function step(dt,ds,G,A){t+=dt;stT+=dt;if(!U)return;const g=U.g;
  else if(state==="in"){const k=Math.min(1,stT/3.4),e=1-(1-k)*(1-k);g.position.set(0,0,95-(95-ZC)*e);if(k>=1){state="fight";stT=0;atkT=2.2;egT=.6;gT=8;play("Furia",.25)}}
  else if(state==="fight"){
   g.position.set(Math.sin(t*.45)*1.3,0,ZC+Math.sin(t*.6)*1.2);g.rotation.y=-Math.sin(t*.45)*.06;
-  atkT-=dt;if(atkT<=0){atkT=cfg.gap*(enojo?.72:1);nAtk++;
-   if(nAtk%3===0){play("Pisoton",.15);setTimeout(()=>{if(!C.on||state!=="fight")return;const n=enojo?2:1;for(let i=0;i<n;i++){const l=carril(ZC-3,i===0);if(l>=0)crater(G,l,ZC-3,9,1.7)}for(let i=0;i<4;i++)chispa(G,{x:g.position.x,y:.6,z:ZC-2},"lava",1)},500)}
-   else{play("Lanzar",.12);setTimeout(()=>{if(C.on&&state==="fight")lanza(G,enojo&&Math.random()<.6?2:1,13,1,.95)},530)}}
+  atkT-=dt;if(atkT<=0){atkT=cfg.gap*(f3?.6:enojo?.72:1);nAtk++;
+   if(nAtk%3===0){play("Pisoton",.15);setTimeout(()=>{if(!C.on||state!=="fight")return;const n=enojo?2:1;for(let i=0;i<n;i++){const l=carril(ZC-3,i===0);if(l>=0)crater(G,l,ZC-3,9,1.7)}for(let i=0;i<4;i++)chispa(G,{x:g.position.x,y:.6,z:ZC-2},"lava",1);if(f3)setTimeout(()=>{if(!C.on||state!=="fight")return;play("Pisoton",.1);for(let i=0;i<2;i++){const l=carril(ZC-3,i===0);if(l>=0)crater(G,l,ZC-3,9,1.7)}},1150)},500)}
+   else{play("Lanzar",.12);setTimeout(()=>{if(C.on&&state==="fight")lanza(G,enojo&&Math.random()<.6?2:1,13,1,.95)},530);if(f3)for(const dly of[1150,1770])setTimeout(()=>{if(C.on&&state==="fight")lanza(G,2,13,1,.95)},dly)}}
   huevos(dt,A);
   if(stT>100){state="flee";stT=0;try{window.drBossFail&&window.drBossFail()}catch(e){}toast("El Coloso de Lava volvió a su volcán. ¡Vuelve a intentarlo!",2.6);g.rotation.y=Math.PI;play("Avanzar")}}
  else if(state==="dead"){lava=Math.max(0,lava-dt*.7);setLava(lava);if(stT<2&&Math.random()<dt*14)chispa(G,{x:g.position.x,y:2+Math.random()*3,z:g.position.z-1},"vapor",1);
@@ -141,7 +141,8 @@ function step(dt,ds,G,A){t+=dt;stT+=dt;if(!U)return;const g=U.g;
  for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.t+=dt/.6;const k=Math.min(1,s.t),tp=g.position,hy=U.h*.62;s.m.position.set(s.x0+(tp.x-s.x0)*k,s.y0+(tp.y+hy-s.y0)*k+Math.sin(k*Math.PI)*2.6,s.z0+(tp.z-1.2-s.z0)*k);s.m.rotation.z+=dt*9;
   if(k>=1){if(s.m.parent)s.m.parent.remove(s.m);shots.splice(i,1);if(pelea()){hp-=s.d;hit=.4;lavaTo=.15+.85*Math.max(0,hp)/max;setBar(null,hp/max);play("Golpe",.08);
    const p={x:tp.x,y:tp.y+hy,z:tp.z-1.5};chispa(G,p,"gota",8);chispa(G,p,"vapor",s.d>1?7:4);
-   if(state==="fight"&&!enojo&&hp<=max/2){enojo=true;setTimeout(()=>C.on&&state==="fight"&&play("Furia",.15),650);toast("🌋 ¡El Coloso se enfurece! Lanza más rápido y abre dos cráteres",3)}
+   if(state==="fight"&&!enojo&&hp<=max*2/3){enojo=true;setTimeout(()=>C.on&&state==="fight"&&play("Furia",.15),650);try{window.drFases.cambio("Coloso de Lava",2,"Lanza más rápido y abre dos cráteres")}catch(e){}}
+   else if(state==="fight"&&enojo&&!f3&&hp<=max/3){f3=true;setTimeout(()=>C.on&&state==="fight"&&play("Furia",.2),650);try{window.drFases.cambio("Coloso de Lava",3,"Lluvia de bombas en cadena y pisotones dobles")}catch(e){}}
    if(hp<=0)(state==="mfight"?apagaMini:win)(G)}}}
  /* bombas volcánicas */
  for(const b of bombs){if(!b.on)continue;b.tz-=ds;b.k+=dt/b.T;const k=Math.min(1,b.k),m=b.m,tx=LANES[b.l];
@@ -159,7 +160,7 @@ function step(dt,ds,G,A){t+=dt;stT+=dt;if(!U)return;const g=U.g;
 function limpiaAtaques(){for(const b of bombs){b.on=false;b.m.visible=false}for(const w of warns){w.on=false;w.m.visible=false}secar()}
 function apagaMini(G){state="mdead";stT=0;limpiaAtaques();U.mix.stopAllAction();U.cur=null;play("Derrumbe",.1);setBar("🌋 Coloso pequeño "+ronda+" de 3 · <span class=\"h\">¡Apagado!</span>",0);
  toast(ronda<3?"💧 ¡Apagaste al Coloso pequeño "+ronda+"! Sigue corriendo: faltan "+(3-ronda):"💧 ¡Apagaste al tercer Coloso pequeño!",2.6)}
-function win(G){state="dead";stT=0;limpiaAtaques();U.mix.stopAllAction();U.cur=null;play("Derrumbe",.1);setBar("🌋 Coloso de Lava · <span class=\"h\">¡Apagado!</span>",0);
+function win(G){try{window.drFases&&window.drFases.final()}catch(e){}state="dead";stT=0;limpiaAtaques();U.mix.stopAllAction();U.cur=null;play("Derrumbe",.1);setBar("🌋 Coloso de Lava · <span class=\"h\">¡Apagado!</span>",0);
  try{localStorage.setItem("drColosoWins",String((+(localStorage.getItem("drColosoWins")||0))+1))}catch(e){}
  try{window.drBossEsc&&window.drBossEsc()}catch(e){}setTimeout(()=>toast("💧 ¡Apagaste al Coloso de Lava! Arackar queda libre",3),2700)}
 /* ---------- pruebas ---------- */

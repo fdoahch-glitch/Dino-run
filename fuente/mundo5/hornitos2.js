@@ -52,7 +52,7 @@ function load(){if(loading)return loading;const g=G();if(!g)return Promise.rejec
   const bin=Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0)).buffer;new window.GLTFLoaderLocal().parse(bin,"",gl=>{K={};gl.scene.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingBox();K[o.name]=o.geometry;if(o.material&&o.material.map)KM[o.material.name]=o.material}});res(K)},rej)});
  return loading.then(()=>{build();return K})}
 const Z0=new Float32Array(16);/* matriz de escala 0: una instancia sin colocar no se ve en ningún lado */
-function IM(geo,mat,n,keep){const x=new T.InstancedMesh(geo,mat,n);x.frustumCulled=false;for(let i=0;i<n;i++)x.instanceMatrix.array.set(Z0,i*16);x.count=keep?n:0;x.userData.m5=1;if(keep)x.userData.keep=1;root.add(x);return x}
+function IM(geo,mat,n,keep){const x=new T.InstancedMesh(geo,mat,n);x.frustumCulled=false;for(let i=0;i<n;i++)x.instanceMatrix.array.set(Z0,i*16);x.count=keep?n:0;x.userData.m5=1;if(keep){x.userData.keep=1;x.renderOrder=3}root.add(x);return x}
 /* Humo del volcán: columna de partículas suaves y translúcidas que suben, se ensanchan y se desvanecen (se anima en el shader: 1 llamada) */
 let SM=null;
 function smoke(){const N=26,pos=new Float32Array(N*3),seed=new Float32Array(N);for(let i=0;i<N;i++)seed[i]=(i+rnd()*.6)/N;
@@ -65,11 +65,11 @@ function build(){const MT=mats();M5.mats=MT;root=new T.Group;root.name="drM5";ro
  TI=IM(K.pista_caliche,MT.pista,NTILE);TI.receiveShadow=true;
  M5.DN=IM(K.pista_costado,MT.suelo,NTILE);M5.DF=IM(K.pista_costado_far||K.pista_costado,MT.suelo,NTILE);M5.DE=IM(K.pista_deco,MT.deco,NTILE);
  M5.RI=IM(K.laguna,MT.agua,NTILE);M5.OR=IM(K.orilla,MT.orilla,NTILE);
- for(let i=0;i<NTILE;i++)tiles.push({z:ZMIN+12+i*TL});
+ for(let i=0;i<NTILE;i++)tiles.push({z:ZMIN+12+i*TL}); for(const m of[TI,M5.DN,M5.DF,M5.RI,M5.OR])m.renderOrder=2;/* el suelo se pinta después de los objetos: la GPU no gasta en lo tapado */
  const shM=new T.MeshBasicMaterial({map:shadowTex(),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
  let nsh=0;for(const r of RULES)if(r.sh)nsh+=r.n;M5.SH=IM(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),shM,nsh);M5.SH.renderOrder=1;
  for(const r of RULES){const geo=K[r.k];if(!geo)continue;const mat=/arbusto|junco|arbol|pino/.test(r.k)?MT.leaf:r.k==="arackar"?MT.dino:MT.prop;
-  const near=IM(geo,mat,r.n);near.castShadow=(/^roca/.test(r.k)&&!r.id)||r.k==="arackar";const it=[];for(let i=0;i<r.n;i++){const o={};spawn(r,o,ZMIN+rnd()*LOOP);it.push(o)}groups.push({r,near,it})}
+  const near=IM(geo,mat,r.n);near.castShadow=(/^roca/.test(r.k)&&!r.id)||r.k==="arackar";const it=[];for(let i=0;i<r.n;i++){const o={};spawn(r,o,ZMIN+rnd()*LOOP);it.push(o)}groups.push({r,near,it,rad:Math.max(window.drVista.radio(geo),(r.sh||0)*.9+.6)+(near.castShadow?5:0)})}
  /* paredes en capas (caliza, marga, toba) y volcán lejano con su pluma de ceniza, quietos al fondo, y la llanura verde al pie */
  const MP=[[-48,200,1.0,"pared_1"],[62,214,.9,"pared_2"],[-132,206,1.1,"pared_3"],[142,210,1.1,"pared_1"],[-240,214,1.0,"pared_2"],[250,220,1.1,"pared_3"]];
  const O0=new T.Object3D,byK={};for(const m of MP)(byK[m[3]]=byK[m[3]]||[]).push(m);
@@ -85,11 +85,11 @@ function spawn(r,o,z){let x=0;
  o.x=x;o.z=z;o.s=ru(r.s[0],r.s[1]);o.ry=rnd()*TAU;o.fl=rnd()<.5?-1:1}
 function groundAt(x,z){const p=tiles[0].z;let zl=((z-p)%TL+TL)%TL;if(zl>TL/2)zl-=TL;return gH(x,zl)}
 let O=null;
-function place(){if(!O)O=new T.Object3D;const dlw=window.drDLW||0,SH=M5.SH;let shk=0,tn=0,tf=0;
- for(const t of tiles){O.position.set(0,0,t.z);O.rotation.set(0,0,0);O.scale.set(1,1,1);O.updateMatrix();TI.setMatrixAt(tn+tf,O.matrix);
+function place(){if(!O)O=new T.Object3D;const dlw=window.drDLW||0,SH=M5.SH,V=window.drVista;let shk=0,tn=0,tf=0;
+ for(const t of V.orden(tiles)){if(!V.tramo(t.z,TL+2))continue;O.position.set(0,0,t.z);O.rotation.set(0,0,0);O.scale.set(1,1,1);O.updateMatrix();TI.setMatrixAt(tn+tf,O.matrix);
   if(t.z<FAR+12){M5.DN.setMatrixAt(tn,O.matrix);M5.DE.setMatrixAt(tn,O.matrix);M5.RI.setMatrixAt(tn,O.matrix);M5.OR.setMatrixAt(tn,O.matrix);tn++}else M5.DF.setMatrixAt(tf++,O.matrix)}
- TI.count=NTILE;M5.DN.count=M5.DE.count=M5.RI.count=M5.OR.count=tn;M5.DF.count=tf;for(const m of[TI,M5.DN,M5.DF,M5.DE,M5.RI,M5.OR])m.instanceMatrix.needsUpdate=true;
- for(const gr of groups){let c0=0;for(const o of gr.it){const z=o.z;if(z>(gr.r.maxZ||110)||z<(gr.r.minZ||-99))continue;const x=o.x+(o.x>0?1:-1)*dlw;
+ TI.count=tn+tf;M5.DN.count=M5.DE.count=M5.RI.count=M5.OR.count=tn;M5.DF.count=tf;for(const m of[TI,M5.DN,M5.DF,M5.DE,M5.RI,M5.OR])m.instanceMatrix.needsUpdate=true;
+ for(const gr of groups){let c0=0;for(const o of gr.it){const z=o.z;if(z>(gr.r.maxZ||110)||z<(gr.r.minZ||-99))continue;const x=o.x+(o.x>0?1:-1)*dlw;if(!V.ve(o.lago?o.x:x,z,gr.rad*o.s+1.5))continue;
    O.position.set(o.lago?o.x:x,o.lago?-.22:groundAt(x,z)-.05,z);O.rotation.set(0,o.ry,0);O.scale.set(o.s*o.fl,o.s,o.s);O.updateMatrix();gr.near.setMatrixAt(c0++,O.matrix);
    if(gr.r.sh&&z<FAR+30){const w=gr.r.sh*o.s;O.position.y+=.06;O.rotation.set(0,0,0);O.scale.set(w*1.15,1,w);O.position.x+=.35;O.position.z+=.45;O.updateMatrix();SH.setMatrixAt(shk++,O.matrix)}}
   gr.near.count=c0;gr.near.instanceMatrix.needsUpdate=true}
@@ -115,8 +115,7 @@ function skinCoins(g,on){const geo=K&&K.moneda_dino?(window.drBoostGeo?window.dr
 let lastT=0;
 window.drM5Step=function(ds){if(!M5.on||!M5.ready)return;const now=performance.now(),dt=lastT?Math.min(.05,(now-lastT)/1000):.016;lastT=now;
  for(const t of tiles){t.z-=ds;if(t.z<ZMIN)t.z+=LOOP}
- for(const gr of groups)for(const o of gr.it){o.z-=ds;if(o.lago){const y=-zlAt(o.z);o.x+=(rcx(y)-o.x)*Math.min(1,ds*.05)}if(o.z<ZMIN+4)spawn(gr.r,o,o.z+LOOP)}
- place()};
+ for(const gr of groups)for(const o of gr.it){o.z-=ds;if(o.lago){const y=-zlAt(o.z);o.x+=(rcx(y)-o.x)*Math.min(1,ds*.05)}if(o.z<ZMIN+4)spawn(gr.r,o,o.z+LOOP)}};/* se colocan al dibujar (hook), con la cámara de ese cuadro */
 /* qué se esconde del mundo 4 clásico mientras corres en Hornitos 2.0: suelo, pista, árboles, rocas, cerros, rayos de luz; el cielo y el sol quedan */
 function isClassic(o){if(o===root||o.userData.m2||o.userData.m3||o.userData.m4||o.userData.m5||o.name==="drM2")return false;
  if(o.isInstancedMesh)return true;
@@ -130,7 +129,7 @@ function skinObst(on){const g=G();if(!g||!g.pools)return;for(const k in OB){for(
   if(on&&!s&&K&&K[OB[k]]){const g2=K[OB[k]],b2=g2.boundingBox,s2=b2.getSize(new T.Vector3()),c2=b2.getCenter(new T.Vector3()),Z=OBS[k];
     let kx,ky,kz;if(k==="log"){kx=Z.x/s2.x;ky=kz=Z.y/s2.y}else{kx=kz=Z.x/Math.max(s2.x,s2.z);ky=Z.y/s2.y}
     const mesh=new T.Mesh(g2,M5.mats.prop);mesh.castShadow=true;mesh.userData.m5=1;{const B=window.DR_OBJ_BOOST||1;kx*=B;ky*=B;kz*=B}mesh.scale.set(kx,ky,kz);mesh.position.set(-c2.x*kx,-b2.min.y*ky,-c2.z*kz);
-    s={mesh};obst.set(o,s);o.m.add(mesh)}
+    const ext=window.drObstSkin&&window.drObstSkin(k,Z,"m5");const mm=ext||mesh;s={mesh:mm};obst.set(o,s);o.m.add(mm)}
   if(s)s.mesh.visible=on}}}
 function setOn(g,on){M5.on=on;if(on){if(root.parent!==g.sc)g.sc.add(root);place()}else if(root.parent)root.parent.remove(root);skinObst(on);skinCoins(g,on)}
 /* Antes de cada dibujo: apaga lo clásico y anota qué apagó; después del dibujo lo deja EXACTAMENTE como estaba.
@@ -151,7 +150,7 @@ function restore(){for(let i=0;i<OFF.length;i++)OFF[i].visible=true;OFF.length=0
 /* bruma más lejana solo mientras se dibuja Hornitos 2.0 (como Aysén 2.0): el fondo no se lava a blanco; se devuelve igual después */
 let FG=null,FN=0,FF=0;
 let hooked=false;function hook(){const R=window.drR;if(!R||hooked)return;hooked=true;const r0=R.render;
- R.render=function(s,c){try{const g=G();if(g&&s===g.sc){M5.cam=c;if(SM&&M5.on&&c&&c.fov){const sz=R.getDrawingBufferSize?R.getDrawingBufferSize(new T.Vector2()):null;if(sz){SM.material.uniforms.uScale.value=sz.y/(2*Math.tan(c.fov*Math.PI/360));SM.material.uniforms.uTime.value=performance.now()/1000}}if(M5.want&&g.WIN===M5.WIN&&!M5.ready)load().catch(e=>console.warn("M5",e));if(M5.ready)enforce(g);if(M5.on&&g.sc.fog){FG=g.sc.fog;FN=FG.near;FF=FG.far;FG.near=FN*2.4;FG.far=FF*2.6}}}catch(e){console.warn("M5",e)}try{return r0.call(this,s,c)}finally{if(OFF.length)restore();if(FG){FG.near=FN;FG.far=FF;FG=null}}}}
+ R.render=function(s,c){try{const g=G();if(g&&s===g.sc){M5.cam=c;if(SM&&M5.on&&c&&c.fov){const sz=R.getDrawingBufferSize?R.getDrawingBufferSize(new T.Vector2()):null;if(sz){SM.material.uniforms.uScale.value=sz.y/(2*Math.tan(c.fov*Math.PI/360));SM.material.uniforms.uTime.value=performance.now()/1000}}if(M5.want&&g.WIN===M5.WIN&&!M5.ready)load().catch(e=>console.warn("M5",e));if(M5.ready){enforce(g);if(M5.on){window.drVista.prep(c);place()}};if(M5.on&&g.sc.fog){FG=g.sc.fog;FN=FG.near;FF=FG.far;FG.near=FN*2.4;FG.far=FF*2.6}}}catch(e){console.warn("M5",e)}try{return r0.call(this,s,c)}finally{if(OFF.length)restore();if(FG){FG.near=FN;FG.far=FF;FG=null}}}}
 const iv=setInterval(()=>{if(window.drR&&G()){clearInterval(iv);hook();if(M5.want)load().catch(e=>console.warn("M5",e))}},300);
-M5.load=load;M5.count=()=>{let tri=0,calls=0;if(root)root.traverse(o=>{if(o.isMesh&&o.visible){const n=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;if(o.isInstancedMesh){if(o.count){tri+=n*o.count;calls++}}else{tri+=n;calls++}}});return{tri:Math.round(tri),calls}};
+M5.load=load;M5.sync=()=>{const g=G();if(g&&M5.ready){enforce(g);restore()}};M5.count=()=>{let tri=0,calls=0;if(root)root.traverse(o=>{if(o.isMesh&&o.visible){const n=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;if(o.isInstancedMesh){if(o.count){tri+=n*o.count;calls++}}else{tri+=n;calls++}}});return{tri:Math.round(tri),calls}};
 })();

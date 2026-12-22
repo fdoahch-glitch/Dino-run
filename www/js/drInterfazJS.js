@@ -889,13 +889,14 @@ gridScreen("mas","aMascotas","Mis mascotas","Mi colección de explorador",3,"pet
 /* GAME OVER */
 SK.push({name:"defeat",z:9e9,host:aScr("aDefeat"),on:aOn("aDefeat"),
  build(k){const H=$("aDefeat"),go=d=>()=>clickO(H,'.aH[data-h="'+d+'"]');const{fg}=skinBase(H,"defeat");H.classList.add("uiFull");
-  const c=kCol(fg);c.append(kHdr(null),kPlq("¡Game Over!"));
-  const p=el("div","kPanel");p.style.cssText="flex:1 1 0;align-items:center;justify-content:space-evenly;gap:calc(var(--u)*2);padding:calc(var(--u)*16) calc(var(--u)*13) calc(var(--u)*13)";
-  const res=el("div","rsB");p.style.justifyContent="space-between";p.style.padding="calc(var(--u)*12) calc(var(--u)*11) calc(var(--u)*11)";
+  /* 22-dic: el panel mide lo que ocupa su contenido (antes se estiraba y dejaba huecos); arriba, el cráneo de la lámina y abajo un dato para leer */
+  const c=kCol(fg);c.appendChild(kHdr(null));const hb=el("div","uiFlex"),im=Q(H,".aStage>img"),cr=crop(im&&im.src,[20,.6,62,13.6],"uiFade");cr.style.cssText+=";height:100%;max-width:100%";hb.style.marginBottom="calc(var(--u)*-3)";hb.appendChild(cr);c.append(hb,kPlq("¡Game Over!"));
+  const p=el("div","kPanel");p.style.cssText="flex:none;align-items:center;gap:calc(var(--u)*3)";
+  const res=el("div","rsB");p.style.padding="calc(var(--u)*11) calc(var(--u)*10) calc(var(--u)*10)";
   const sc=el("div","kTile",kI("ic_trofeo")+'<div><div class="l">Tu puntuación</div><div class="v">0</div></div>');sc.style.cssText="--th:calc(var(--u)*16);width:100%";p.append(sc,res);
   const b1=kB("o",'<span class="kBi">'+icon("retry")+"Volver a jugar</span>",go("dRetry")),b2=kB("p",'<span class="kBi">'+icon("plus")+'<span>Revivir<small>🪙 <span class="k">100</span> monedas</small></span></span>',go("dRev")),b3=kB("bl",'<span class="kBi">'+icon("home")+"Menú principal</span>",go("dHome"));
-  for(const b of[b1,b2,b3]){b.style.width="100%";b.style.setProperty("--bh","calc(var(--u)*17)");b.style.fontSize="calc(var(--u)*6.6)";p.appendChild(b)}c.appendChild(p);c.appendChild(el("div","uiPad"));k.v={sc:Q(sc,".v"),k:Q(b2,".k"),res,b2}},
- sync(k){const a=($("drDefeatScore")||{}).textContent||"0",cc=($("drReviveCost")||{}).textContent||"100";if(k.v.sc.textContent!==a)k.v.sc.textContent=a;if(k.v.k.textContent!==cc)k.v.k.textContent=cc;const qd=window.drReviveQueda?window.drReviveQueda():1;k.v.b2.style.display=qd>0?"":"none";if(window.drResPinta)window.drResPinta(k.v.res,true)}});
+  for(const b of[b1,b2,b3]){b.style.width="100%";b.style.setProperty("--bh","calc(var(--u)*17)");b.style.fontSize="calc(var(--u)*6.6)";p.appendChild(b)}c.appendChild(p);const da=el("div","rsD");c.append(da,el("div","uiPad"));k.v={sc:Q(sc,".v"),k:Q(b2,".k"),res,b2,da,cr,im}},
+ sync(k){const a=($("drDefeatScore")||{}).textContent||"0",cc=($("drReviveCost")||{}).textContent||"100";if(k.v.sc.textContent!==a)k.v.sc.textContent=a;if(k.v.k.textContent!==cc)k.v.k.textContent=cc;const qd=window.drReviveQueda?window.drReviveQueda():1;k.v.b2.style.display=qd>0?"":"none";if(window.drResPinta)window.drResPinta(k.v.res,true);if(k.v.im&&k.v.im.src)setCrop(k.v.cr,k.v.im.src);const rr=window.drRunRes||1;if(k.v.rr!==rr){k.v.rr=rr;k.v.da.textContent=window.drDato?window.drDato():""}}});
 
 /* NUEVO RÉCORD */
 SK.push({name:"record",z:9e9,host:aScr("aRecord"),on:aOn("aRecord"),hero3d:true,

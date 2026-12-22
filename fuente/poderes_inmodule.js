@@ -198,5 +198,6 @@
  /* lo que muestra el marcador */
  window.drPodEstado=()=>{if(!solo()||state!=="play")return null;const L=[];const a=(k,t)=>{if(t>0)L.push({k,p:Math.min(1,t/Math.max(.1,durs[k]||t)),s:Math.ceil(t)})};
   a("palas",vuelo);a("pfuego",fuego);a("ptorm",torm);a("plento",lento);a("proca",roca);if(shield)L.push({k:"shield",p:1,s:0});a("magnet",mag);a("x2",x2);a("dj",dj);return{L,fr,meta:frMeta,racha}};
+ window.drFx2={chispa,estalla,pop,vib,snd};/* para sensacion_inmodule.js y mundos_inmodule.js */
  window.drPrueba={vuelo:()=>vuelo,peligro:z=>filaPeligro(z||60),py:()=>py,set:o=>{if("lives"in o)lives=o.lives;if("inv"in o)inv=o.inv;if("dist"in o)dist=o.dist;if("runFos"in o)runFos=o.runFos;if("fr"in o)fr=o.fr},die:()=>die(),fila:z=>spawnRow(z),golpe:()=>{inv=0;hurt(null)},est:()=>({corazones,lives,coinsN,eggsN,runGold,fr,frMeta,racha,ts:window.drTS,inv,vuelo,fuego,dist,bonus,shield})};
 })();

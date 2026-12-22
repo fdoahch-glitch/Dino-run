@@ -15,7 +15,7 @@ const CFG={
  giant:{easy:{hp:10,gap:2.7,vel:23,sway:.7,bone:2.0},medium:{hp:14,gap:2.3,vel:26,sway:.9,bone:2.2},hard:{hp:18,gap:1.9,vel:29,sway:1.1,bone:2.4},extreme:{hp:24,gap:1.5,vel:32,sway:1.4,bone:2.6}}};
 const LANES=[2.4,0,-2.4],SM={h:4.8,z:15,id:"drArbolChicoGLB"},GI={h:14.4,z:25,id:"drArbolGLB"};
 const F={on:false,act:false};window.drArbolBoss=F;
-let M=null,MS={},pend=false,kind="small",state="in",stT=0,t=0,hp=0,max=0,cfg=null,sz=SM,atkT=2,boneT=1,gT=6,hit=0,enojo=false,last=0,raf=0,
+let M=null,MS={},pend=false,kind="small",state="in",stT=0,t=0,hp=0,max=0,cfg=null,sz=SM,atkT=2,boneT=1,gT=6,hit=0,enojo=false,f3=false,last=0,raf=0,
     shots=[],rocks=[],thr=null,hand=null,handRock=null,bar=null,fillEl=null,titleEl=null,seq=0,pendK=null,pendT=0,rockGeo=null,shake=0;
 const b64=id=>{const el=document.getElementById(id);if(!el)return null;return Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0)).buffer};
 const toast=(m,d)=>{try{(window.drToast||(()=>{}))(m,d)}catch(e){}};
@@ -51,7 +51,7 @@ function mkBar(){if(bar)return;const css=document.createElement("style");css.tex
 const setBar=()=>{if(fillEl)fillEl.style.width=Math.max(0,hp/max*100)+"%"};
 function boneMesh(T){const g=new T.Group,m=new T.MeshLambertMaterial({color:0xfff2d0,emissive:0x665533});for(const s of[-1,1])for(const z of[-.13,.13]){const b=new T.Mesh(new T.SphereGeometry(.24,10,8),m);b.position.set(s*.55,0,z);g.add(b)}g.add(new T.Mesh(new T.CylinderGeometry(.11,.11,1.1,8).rotateZ(Math.PI/2),m));return g}
 /* ---------- empezar / terminar un combate ---------- */
-function fight(k){if(F.on||pend)return;const G=window.drGet&&window.drGet();if(!G)return;kind=k;sz=k==="giant"?GI:SM;cfg=CFG[k][dif()]||CFG[k].easy;hp=max=cfg.hp;t=0;stT=0;state="in";atkT=3;boneT=1.4;gT=7;hit=0;enojo=false;thr=null;shake=0;pend=true;F.act=true;mkBar();
+function fight(k){if(F.on||pend)return;const G=window.drGet&&window.drGet();if(!G)return;kind=k;sz=k==="giant"?GI:SM;cfg=CFG[k][dif()]||CFG[k].easy;hp=max=cfg.hp;t=0;stT=0;state="in";atkT=3;boneT=1.4;gT=7;hit=0;enojo=false;f3=false;thr=null;shake=0;pend=true;F.act=true;mkBar();
  load(G.T,sz.id).then(m=>{pend=false;if(!F.act)return;if(M&&M!==m){M.g.visible=false;M.mix.stopAllAction();M.cur=null}M=m;if(!m.g.parent)G.sc.add(m.g);m.g.visible=true;m.g.position.set(0,0,95);m.g.rotation.set(0,0,0);m.piv.scale.setScalar(sz.h/m.H);m.g.scale.setScalar(1);
   m.mix.stopAllAction();m.cur=null;back();F.on=true;
   titleEl.textContent=k==="giant"?"🌳 Árbol Guardián · JEFE FINAL":"🌱 Arbolito guardián "+(seq+1)+" de 3";bar.style.display="block";setBar();bar.querySelector(".h").textContent="¡salta las rocas!";
@@ -76,7 +76,7 @@ function step(dt,G,A){t+=dt;stT+=dt;const g=M.g,T=G.T;
  else if(state==="fight"){
   g.position.set(Math.sin(t*cfg.sway)*2.4+Math.sin(t*cfg.sway*2.3)*.4,0,sz.z+Math.sin(t*.8)*1.5);g.rotation.z=Math.sin(t*cfg.sway)*.04;
   /* ataques: sobre todo lanzar rocas; de vez en cuando salta, abre la boca o grita */
-  atkT-=dt;if(atkT<=0&&!thr){atkT=cfg.gap*(enojo?.75:1);const r=Math.random();
+  atkT-=dt;if(atkT<=0&&!thr){atkT=cfg.gap*(f3?.66:enojo?.75:1);const r=Math.random();
    if(r<.72){act("Lanzar",.12);thr={t:0,ln:Math.random()<.65?A.lane():Math.floor(Math.random()*3),n:(enojo&&Math.random()<.6)?2:1}}
    else if(r<.84){act("Saltar",.1);shake=.0}
    else if(r<.93){act("Boca",.12)}
@@ -84,7 +84,7 @@ function step(dt,G,A){t+=dt;stT+=dt;const g=M.g,T=G.T;
   if(thr){thr.t+=dt;
    if(!handRock&&thr.t>.3){handRock=rockMesh(G);handRock.scale.multiplyScalar(.7);G.sc.add(handRock);handRock.visible=false}
    if(handRock&&thr.t>.33&&thr.t<1.0){handRock.visible=true;handPos(G,handRock.position);handRock.position.y+=.2}else if(handRock)handRock.visible=false;
-   if(thr.t>=1.0){const n=thr.n||1,ln=thr.ln;launch(G,A,ln);if(n>1)launch(G,A,(ln+1+Math.floor(Math.random()*2))%3);thr=null;if(handRock)handRock.visible=false}}
+   if(thr.t>=1.0){const n=thr.n||1,ln=thr.ln;launch(G,A,ln);if(n>1)launch(G,A,(ln+1+Math.floor(Math.random()*2))%3);if(f3&&kind==="giant")for(const [dly,d] of [[650,1],[1300,2]])setTimeout(()=>{if(F.on&&state==="fight")launch(G,A,(ln+d)%3)},dly);thr=null;if(handRock)handRock.visible=false}}
   boneT-=dt;if(boneT<=0){boneT=cfg.bone;A.put2("bone",Math.floor(Math.random()*3),70,.9)}
   gT-=dt;if(gT<=0){gT=10+Math.random()*4;A.put2("gbone",Math.floor(Math.random()*3),70,1)}
   if(stT>(kind==="giant"?95:60)){state="flee";stT=0;try{window.drBossFail&&window.drBossFail()}catch(e){}toast("El Árbol Guardián se escapó. ¡Vuelve a intentarlo!",2.4)}}
@@ -95,7 +95,8 @@ function step(dt,G,A){t+=dt;stT+=dt;const g=M.g,T=G.T;
  /* huesos lanzados por el jugador */
  for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.t+=dt/.55;const k=Math.min(1,s.t),tp=g.position,ty=sz.h*.5;s.m.position.set(s.x0+(tp.x-s.x0)*k,s.y0+(ty-s.y0)*k+Math.sin(k*Math.PI)*2.5,s.z0+(tp.z-s.z0)*k);s.m.rotation.z+=dt*14;s.m.rotation.x+=dt*6;
   if(k>=1){if(s.m.parent)s.m.parent.remove(s.m);shots.splice(i,1);if(state==="fight"){hp-=s.d;hit=.45;setBar();if(!thr)act("Golpe",.08);
-   if(kind==="giant"&&!enojo&&hp<=max/2){enojo=true;setTimeout(()=>F.on&&state==="fight"&&act("Gritar"),500);toast("🌳 ¡Furioso! El árbol ruge y lanza dos rocas a la vez",3)}
+   if(kind==="giant"&&!enojo&&hp<=max*2/3){enojo=true;setTimeout(()=>F.on&&state==="fight"&&act("Gritar"),500);try{window.drFases.cambio("Árbol Guardián",2,"El árbol ruge y lanza dos rocas a la vez")}catch(e){}}
+   else if(kind==="giant"&&enojo&&!f3&&hp<=max/3){f3=true;setTimeout(()=>F.on&&state==="fight"&&act("Gritar"),500);try{window.drFases.cambio("Árbol Guardián",3,"Ráfaga de rocas: una por carril, salta una tras otra")}catch(e){}}
    if(hp<=0)win()}}}
  /* rocas lanzadas: caen en arco y ruedan hacia Alan; se saltan */
  const px=A.px(),py=A.py?A.py():0;
@@ -106,7 +107,7 @@ function step(dt,G,A){t+=dt;stT+=dt;const g=M.g,T=G.T;
   if(!r.hit&&Math.abs(z)<.95&&Math.abs(x-px)<1.15&&py<1.5){r.hit=true;try{A.hurt(null)}catch(e){}}
   if(k>=1){r.on=false;m.visible=false}}
 }
-function win(){state="dead";stT=0;if(thr){thr=null;if(handRock)handRock.visible=false}for(const r of rocks){r.on=false;r.m.visible=false}
+function win(){try{window.drFases&&window.drFases.final()}catch(e){}state="dead";stT=0;if(thr){thr=null;if(handRock)handRock.visible=false}for(const r of rocks){r.on=false;r.m.visible=false}
  if(bar)bar.querySelector(".h").textContent="¡Derrotado!";act("Caer",.1);
  if(kind==="giant"){try{localStorage.setItem("drArbolWins",String((+(localStorage.getItem("drArbolWins")||0))+1))}catch(e){}
   try{window.drBossEscBase&&window.drBossEscBase()}catch(e){}toast("🏆 ¡Derrotaste al Árbol Guardián, el jefe final del Toqui!",3);F.act=false;seq=0;pendK=null}

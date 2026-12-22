@@ -377,6 +377,7 @@ s+='\n<script id="drTrexJS">\n'+open('/tmp/dr/build/trex/trex.js').read()+'\n</s
 #    Aparece en vez del jefe de los huesos cuando lo has derrotado 3 veces (localStorage drJefeHuesosWins). El jefe de los huesos no cambia.
 s+=glb('drJefeFinalGLB','/tmp/dr/build/jefes/ptero_jefe_final.glb')
 s+=glb('drBolaFuegoGLB','/tmp/dr/build/jefes/bola_fuego.glb')
+s+='\n<script id="drFasesJS">\n'+open('/tmp/dr/build/jefes/fases.js').read()+'\n</script>\n'
 s+='\n<script id="drJefeFinalJS">\n'+open('/tmp/dr/build/jefes/ptero_final.js').read()+'\n</script>\n'
 # 48c (20-dic) JEFE DEL MUNDO 3 (Toqui) "Árbol Guardián": modelo del usuario aligerado, con huesos y animaciones hechos en Blender (jefes/arbol/).
 #    3 árboles chicos seguidos y luego el gigante; lanzan rocas del Toqui 2.0. Lo activa mejoras_inmodule.js (WIN===2).
@@ -492,8 +493,10 @@ rep('b:()=>alanDino(()=>buildDino()),pk:{}}','b:()=>{let mt=0;try{mt=localStorag
 #  poderes_inmodule.js: medallones, poderes de los guardianes (alas, fuego, tormenta, tiempo lento, roca), fruta = corazón, ×2 real, un peligro por mundo.
 #  progreso_ui.js: marcador de poderes, metas al terminar, celebraciones y "El viaje de Alan" (Modo Historia).
 _a='window.drFichaCount=()=>{let n=0;for(let i=1;i<FD.length;i++)if(window.drFichaOK(i))n++;return n};'
-rep2(_a,_a+open('/tmp/dr/build/progreso_inmodule.js').read()+open('/tmp/dr/build/poderes_inmodule.js').read())
+rep2(_a,_a+open('/tmp/dr/build/progreso_inmodule.js').read()+open('/tmp/dr/build/poderes_inmodule.js').read()+open('/tmp/dr/build/sensacion_inmodule.js').read()+open('/tmp/dr/build/mundos_inmodule.js').read())
 s+='\n<script id="drProgresoJS">\n'+open('/tmp/dr/build/progreso_ui.js').read()+'\n</script>\n'
+#  (22-dic) la enredadera (agacharse) sale en todos los mundos, cada uno con su versión (mundos_inmodule.js)
+rep2('function put(kind,lane2,z,y){if(kind==="vine"&&WIN!==0&&WIN!==3)kind="log";','function put(kind,lane2,z,y){')
 #  el mundo siguiente ya no depende del puntaje (lo abre progreso_inmodule.js al terminar la carrera)
 rep2('if(s>=WG[window.drPos]&&window.drPos===SV.story-1','if(false&&window.drPos===SV.story-1')
 #  causa del "dinosaurio desbloqueado" falso: al abrir el juego se guardaba 0 fichas y la primera derrota celebraba las que ya estaban abiertas.
@@ -518,5 +521,30 @@ rep2('r<.55+window.DR_CFG.economia.reliquia&&lives<3','r<.55+(window.drAyudaP?wi
 rep2('if(Math.random()<window.DR_CFG.economia.powerUp*','if(Math.random()<(window.drAyudaP?window.drAyudaP("powerUp"):window.DR_CFG.economia.powerUp)*')
 rep2('put(["magnet","shield","x2","dj"][Math.floor(Math.random()*4)],f,z-7,.7)','put(window.drPUp?window.drPUp():"magnet",f,z-7,.7)')
 rep2('else if(action==="revive"){','else if(action==="revive"){if(window.drReviveQueda&&!window.drReviveQueda()){$("drDefeatHint").textContent="En esta dificultad ya no puedes revivir.";return}')
+# 61 (22-dic) AUDITORÍA: el escenario ya no se rompe al volver a un mundo, y cada cuadro manda menos trabajo a la GPU sin cambiar la imagen.
+#  vista.js: window.drVista decide qué árboles, rocas y tramos puede ver la cámara; va antes de los mundos de Blender, que lo usan.
+_a='\n<script id="drMundo2JS">'
+rep2(_a,'\n<script id="drVistaJS">\n'+open('/tmp/dr/build/vista.js').read()+'\n</script>\n'+_a)
+rep2('const DRB={value:new T.Vector4(0,0,20,0)};','const DRB=window.drBend={value:new T.Vector4(0,0,20,0)};')
+#  causa del "mundo destruido": la precarga anotaba los objetos con el mundo ANTERIOR todavía puesto; al primer dibujo ese mundo salía de la
+#  escena, quedaba apagado y ya nadie lo volvía a encender. Ahora primero se cambia el escenario y se devuelve todo lo que se tocó.
+rep2('sc.updateMatrixWorld(true);const draw=[],texs=new Set;','await window.drVista.mundo();sc.updateMatrixWorld(true);const draw=[],texs=new Set;')
+rep2('sc.traverse(o=>{saved.push([o,o.visible,o.frustumCulled,o.isInstancedMesh?o.count:0])});','{const ya=new Set,an=o=>{ya.add(o);saved.push([o,o.visible,o.frustumCulled,o.isInstancedMesh?o.count:0])};sc.traverse(an);for(const o of draw)if(!ya.has(o))an(o)}')
+#  dos mundos pueden compartir casilla: la precarga se repite al cambiar de mundo, no solo de casilla
+rep2('WIN+"|"+drWarmSig()','WIN+"|"+window.drPos+"|"+drWarmSig()',2)
+#  salir de la app durante el 3-2-1 dejaba la cuenta corriendo y la partida seguía sola: ahora vuelve a la pausa
+rep2('document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="play")doPause()});','const drPausaYa=window.drPausaYa=()=>{if(cdT){clearInterval(cdT);cdT=0;pz.classList.remove("cd")}if(state==="play")doPause()};document.addEventListener("visibilitychange",()=>{if(document.hidden)drPausaYa()});')
+#  si el teléfono quita la memoria gráfica (app en segundo plano) se rehacen los reflejos y la partida vuelve en pausa, no corriendo
+rep2('sc.environment=pm2.fromScene(new window.DRADD.RoomEnvironment(),.04).texture;pm2.dispose()}}catch(e){}','sc.environment=pm2.fromScene(new window.DRADD.RoomEnvironment(),.04).texture;pm2.dispose()}}catch(e){}\nwindow.drLuzNueva=()=>{if(!(window.DRADD&&window.DRADD.RoomEnvironment))return;const pm=new T.PMREMGenerator(R),v=sc.environment;sc.environment=pm.fromScene(new window.DRADD.RoomEnvironment(),.04).texture;pm.dispose();try{v&&v.dispose()}catch(e){}};')
+rep2('if(dr2WasPlayingBeforeContextLoss){paused=false;state="play";msg.hidden=true}','try{window.drLuzNueva&&window.drLuzNueva()}catch(e){console.warn("reflejos",e)}if(dr2WasPlayingBeforeContextLoss){state="play";msg.hidden=true;if(pz.hidden){paused=false;doPause()}else paused=true}')
+#  revivir cobraba bien, pero el aviso mostraba el precio de la PRÓXIMA vez (decía −200 al pagar 100)
+rep2('SV.coins=wallet-DR_REVIVE_COST;','const drPago=DR_REVIVE_COST;SV.coins=wallet-drPago;')
+rep2('toast("\\xA1A correr! \\u2212"+DR_REVIVE_COST+" monedas",2)','toast("\\xA1A correr! \\u2212"+drPago+" monedas",2)')
+# 62 (22-dic) CERRO GUIDO con escenario propio (mundo7/blender/kit_cerroguido2.py → cerroguido2_kit.glb). Antes repetía el de Loma Koken.
+#    Comparte la casilla 4 (reglas, premios y colores base) y se elige por la posición (window.drPos===4). Cielo de tarde fría, lila claro.
+rep2('try{window.drM6Step&&window.drM6Step(ds)}catch(e){}','try{window.drM6Step&&window.drM6Step(ds)}catch(e){}try{window.drM7Step&&window.drM7Step(ds)}catch(e){}')
+s+=glb('drMundo7Kit','/tmp/dr/build/mundo7/cerroguido2_kit.glb')
+s+='\n<script id="drMundo7JS">\n'+open('/tmp/dr/build/mundo7/cerroguido2.js').read()+'\n</script>\n'
+rep2('tD.setHex(W.day);tN.setHex(W.night)','tD.setHex(W===WD[4]&&window.drPos===4?0xb9c4ee:W.day);tN.setHex(W.night)',2)
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))
