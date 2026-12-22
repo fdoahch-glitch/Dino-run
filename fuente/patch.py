@@ -477,15 +477,15 @@ s+='\n<script id="drVanguardiaJS">\n'+open('/tmp/dr/build/jefes/vanguardia.js').
 #  b) en Fácil, durante el encuentro con el jefe, las filas de obstáculos salen más separadas (mejoras_inmodule.js: drBossRelax)
 rep2('cur+=(Math.max(15,speed*.85)+rnd(0,6))*drDifficultySpacing','cur+=(Math.max(15,speed*.85)+rnd(0,6))*drDifficultySpacing*(window.drBossRelax?window.drBossRelax():1)')
 #  c) los objetos que Alan recoge para atacar (huevos de agua, arpones, huesos, cristales...) salen 1,8x más grandes en la pista (drBossAPI.put2)
-# 56 (22-dic) ALAN SOBRE EL CHILESAURIO: el Alan protagonista (drChi_alan) sentado en el Chilesaurio (drChi_tripo) como un solo corredor "tripoM".
-#   Se elige en el inicio con "Cambiar dino" (héroe "chile", localStorage drHomeHero) y reemplaza a Alan en la carrera. Código: alan_inmodule.js (drMonturaF)
-rep('const CHI_H={alan:2.98,','const CHI_H={tripoM:2.8,alan:2.98,')
-rep('const el=document.getElementById("drChi_"+k),GL=window.GLTFLoaderLocal;if(!el||!GL)return null;','const el=document.getElementById("drChi_"+(k==="tripoM"?"tripo":k)),GL=window.GLTFLoaderLocal;if(!el||!GL)return null;')
-rep('let S=null,started=false,lc=null,tint=null;','let S=null,RR=null,started=false,lc=null,tint=null;')
-rep('if(S){S.step(a,duck);return}','if(S){S.step(a,duck);if(RR&&RR.rd)RR.rd(a,duck);return}')
-rep('const R=gl._dr;if(g.parent===null&&!e.owner)return;','const R=gl._dr;RR=R;if(k==="tripoM"&&!R.rdTry){R.rdTry=1;try{const ea=document.getElementById("drChi_alan"),GLa=window.GLTFLoaderLocal;const bin=(window.drB64?window.drB64(ea.textContent.trim()):Uint8Array.from(atob(ea.textContent.trim()),c=>c.charCodeAt(0))).buffer;new GLa().parse(bin,"",ga=>{try{const r=window.drMonturaF(T).attach(R.m,ga.scene);if(r){R.rd=r.rd;R.rider=r.rig}}catch(er){console.warn("montura",er)}},er=>console.warn("montura",er))}catch(er){console.warn("montura",er)}}if(g.parent===null&&!e.owner)return;')
-# Alan (SP[0]) se construye como la montura si el héroe elegido en el inicio es "chile"
+# 56 (22-dic) ALAN SOBRE EL CHILESAURIO: un solo GLB (fuente/dinos/n_chile_alan.glb) con Alan protagonista sentado cerca del cuello
+#   (piernas por fuera del lomo, brazos hacia el cuello) y los clips del chilesaurio (Idle/Run/Duck/Jump; al agacharse Alan se inclina).
+#   Hecho con fuente/dinos/herramientas/montura (place.html mide choques con el cuerpo; bake.cjs une ambos GLB). Corredor "tripoM".
+#   Se elige en Perfil > Correr con Alan (localStorage drHomeHero="chile") y reemplaza a Alan en la carrera y en el inicio.
+s+=glb('drChi_tripoM','/tmp/dr/build/dinos/n_chile_alan.glb')
+rep('const CHI_H={alan:2.98,','const CHI_H={tripoM:3.7,alan:2.98,')
+rep('S={tint(c){for(const mt of R.mats){mt.color.setHex(16777215);','S={tint(c){for(const mt of R.mats){if(/16111a8e/.test(mt.name))continue;mt.color.setHex(16777215);')
+rep('[1,2,3,4,5].includes(spI)','([1,2,3,4,5].includes(spI)||dino.chi==="tripoM")')
+# Alan (SP[0]) se construye montado si el héroe elegido es "chile"
 rep('b:()=>alanDino(()=>buildDino()),pk:{}}','b:()=>{let mt=0;try{mt=localStorage.getItem("drHomeHero")==="chile"}catch(e){}return mt?chiDino("tripoM",drPH):alanDino(()=>buildDino())},pk:{}}')
-
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))
