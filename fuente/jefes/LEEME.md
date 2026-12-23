@@ -34,3 +34,11 @@ Pruebas: `drJefeFinalSiempre="1"` (solo el gigante), `drJefeFinal.disparo()`, `.
 - Fácil: durante todo el encuentro con el jefe, filas de obstáculos 2,4× más separadas (`drBossRelax`, patch.py paso 58b).
 - El T-Rex que persigue no sale mientras dura el encuentro con los jefes.
 - Pruebas: `drVanguardia.prueba()`, `drVanguardia.estado()`, `drVanguardiaOff=true` la apaga.
+
+## Encuentro completo (23-dic): atacantes → 3 mini jefes → jefe máximo con entrada propia
+- **Atacantes** (`vanguardia.js`): desde el 12 % del camino al jefe, en la oleada y también **entre un jefe y otro** (cada jefe expone `entre()`). Son los modelos `*_mini.glb`/`arbol_chico.glb` (2,5 m).
+- **Mini jefes**: ya no usan el modelo de los atacantes. Son una copia del jefe (`window.drCopiaJefe(escena, tinte)`: misma geometría y texturas, material propio) de ~7 m, a 22 m de Alan. En Atacama, el pterodáctilo del bosque 2,2× más grande.
+- Entre mini jefes se corre 14-22 s; antes del jefe máximo, 24 s.
+- **Jefe máximo** (14,6-16 m; pterodáctilo 17 m de ala a ala): `entrada_inmodule.js` (`window.drEntrada`, patch.py paso 71): temblor 1,7 s → pausa con cámara cercana, rugido y nombre 3,6 s (se salta con un toque desde 0,8 s) → vuelve la cámara, pista despejada e invencible 1,6 s.
+- Sonido: definir `window.drRugido(nombre)` reemplaza el rugido provisional hecho con código.
+- `mejoras_inmodule.js` (`guardian`): el T-Rex que persigue ya no aparece durante el encuentro; antes, al irse, daba al jefe por escapado y se perdía el premio.

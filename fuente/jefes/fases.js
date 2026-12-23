@@ -12,6 +12,8 @@
  document.head.appendChild(css);
  const ban=document.createElement("div");ban.id="drFaseBan";document.body.appendChild(ban);
  window.drFases={
+  /* golpe del jugador al jefe: usa el efecto común (drSen.impacto) cuando exista */
+  golpe(g,alto,color,final){try{const n=N();n.impacto&&n.impacto(g.position.x,g.position.y+alto,g.position.z-1.5,color,final?2:1)}catch(e){}},
   cambio(nombre,fase,txt){try{ban.className="";ban.innerHTML="FASE "+fase+"<small>"+nombre+": "+txt+"</small>";void ban.offsetWidth;ban.className="on"+(fase===3?" f3":"");
    const s=S(),n=N();s.golpe&&s.golpe(90,28,.7,.26,"sine");s.aire&&s.aire(120,1100,1.0,.12,.8);if(fase===3){[0,3,7,10].forEach((k,i)=>s.nota&&s.nota(196*Math.pow(2,k/12),.35,.07,"sawtooth",.15+i*.09))}
    n.destello&&n.destello();n.sacude&&n.sacude(fase===3?.95:.7);n.pausa&&n.pausa(.3,.04);vib(fase===3?[80,40,80,40,200]:[70,40,140])}catch(e){}},

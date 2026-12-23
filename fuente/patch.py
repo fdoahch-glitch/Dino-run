@@ -495,7 +495,7 @@ rep('b:()=>alanDino(()=>buildDino()),pk:{}}','b:()=>{let mt=0;try{mt=localStorag
 #  poderes_inmodule.js: medallones, poderes de los guardianes (alas, fuego, tormenta, tiempo lento, roca), fruta = corazón, ×2 real, un peligro por mundo.
 #  progreso_ui.js: marcador de poderes, metas al terminar, celebraciones y "El viaje de Alan" (Modo Historia).
 _a='window.drFichaCount=()=>{let n=0;for(let i=1;i<FD.length;i++)if(window.drFichaOK(i))n++;return n};'
-rep2(_a,_a+open('/tmp/dr/build/progreso_inmodule.js').read()+open('/tmp/dr/build/poderes_inmodule.js').read()+open('/tmp/dr/build/sensacion_inmodule.js').read()+open('/tmp/dr/build/mundos_inmodule.js').read()+open('/tmp/dr/build/choques_inmodule.js').read())
+rep2(_a,_a+open('/tmp/dr/build/progreso_inmodule.js').read()+open('/tmp/dr/build/poderes_inmodule.js').read()+open('/tmp/dr/build/sensacion_inmodule.js').read()+open('/tmp/dr/build/mundos_inmodule.js').read()+open('/tmp/dr/build/choques_inmodule.js').read()+open('/tmp/dr/build/jefes/entrada_inmodule.js').read())
 s+='\n<script id="drProgresoJS">\n'+open('/tmp/dr/build/progreso_ui.js').read()+'\n</script>\n'
 #  (22-dic) la enredadera (agacharse) sale en todos los mundos, cada uno con su versión (mundos_inmodule.js)
 rep2('function put(kind,lane2,z,y){if(kind==="vine"&&WIN!==0&&WIN!==3)kind="log";','function put(kind,lane2,z,y){')
@@ -591,5 +591,7 @@ rep2('const g=dino.g,w=clock*speed*.55;if(window.drRexCatch&&window.drRexCatch.a
 rep2('function returnToOriginalHome(){hideDefeatMenu();endRun();paused=false;state="ready";','function returnToOriginalHome(){hideDefeatMenu();endRun();paused=false;state="ready";lane=1;py=0;vy=0;')
 #     sin tamaño de pantalla (al volver a la app) no se recalculan los carriles: darían un valor inválido
 rep2('function drFitLanes(){try{','function drFitLanes(){if(!(innerWidth>0&&innerHeight>0))return;try{')
+# 71 (23-dic) ENTRADA DEL JEFE MÁXIMO (jefes/entrada_inmodule.js): mientras dura la cámara cercana la carrera se congela (dt=0)
+rep2('function step(dt){dt*=window.drTS||1;','function step(dt){dt*=window.drEnt?0:window.drTS||1;')
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))

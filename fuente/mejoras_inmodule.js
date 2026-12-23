@@ -21,6 +21,7 @@
  const JEFES=["el Coloso de Lava de Hornitos","el Pterodáctilo de Fuego de Atacama","el Árbol Guardián del Valle del Toqui","el Golem de Agua de Loma Koken","el Guardián de Roca de Cerro Guido"];
  const POS=()=>window.drPos|0;
  window.drJefes=JEFES;window.drBossState=()=>({bossOn,bossDone,bossSeen,chSt,dist:Math.floor(dist),parts:parts.visible});
+ let guardian=false;/* true: pelea con los guardianes (atacantes, 3 mini jefes y jefe máximo), no la persecución antigua */
  let bossOn=false,bossDone=false,bossExt=false,bossSeen=false,bossWin=false;
  const bossDist=()=>{const a=E().jefeMetros||[1200,1400,1600,1800,2000];return a[POS()]||a[a.length-1]};
  window.drBossFail=()=>{bossOn=false};window.drBossOn=()=>bossOn;
@@ -45,10 +46,12 @@
  window.drFrameTick=dt=>{try{
   if(state!=="play")return;
   /* jefe */
-  if(!bossDone&&chSt===0&&dist>=bossDist()&&!(window.drL2&&window.drL2.on)&&(!window.drJefeSale||window.drJefeSale(POS()))){bossDone=true;bossOn=true;bossExt=false;bossSeen=false;if(window.drTrexFinal&&window.drTrexFinal.listo()){try{window.drTrexFinal.start()}catch(e){}return}const arranca=()=>{if(window.drGolemAgua&&POS()===3){try{window.drGolemAgua.start()}catch(e){}return true}if(window.drColoso&&POS()===0){try{window.drColoso.start()}catch(e){}return true}if(POS()===1&&window.drPteroBoss){try{window.drPteroBoss.start()}catch(e){}return true}if(POS()===2&&window.drArbolBoss){try{window.drArbolBoss.start()}catch(e){}return true}if(POS()===4&&window.drGolemBoss){try{window.drGolemBoss.start()}catch(e){}return true}return false};
+  if(!bossDone&&chSt===0&&dist>=bossDist()&&!(window.drL2&&window.drL2.on)&&(!window.drJefeSale||window.drJefeSale(POS()))){bossDone=true;bossOn=true;guardian=true;bossExt=false;bossSeen=false;if(window.drTrexFinal&&window.drTrexFinal.listo()){try{window.drTrexFinal.start()}catch(e){}return}const arranca=()=>{if(window.drGolemAgua&&POS()===3){try{window.drGolemAgua.start()}catch(e){}return true}if(window.drColoso&&POS()===0){try{window.drColoso.start()}catch(e){}return true}if(POS()===1&&window.drPteroBoss){try{window.drPteroBoss.start()}catch(e){}return true}if(POS()===2&&window.drArbolBoss){try{window.drArbolBoss.start()}catch(e){}return true}if(POS()===4&&window.drGolemBoss){try{window.drGolemBoss.start()}catch(e){}return true}return false};
    /* 21-dic: primero la oleada de ATACANTES que corren de frente, luego los 3 desafíos (mini jefes) y al final el jefe real (ver jefes/vanguardia.js) */
-   if(window.drVanguardia&&[0,1,2,3,4].includes(POS())&&window.drVanguardia.run(POS(),arranca))return;if(arranca())return;chT=0;fc=true;try{toast("⚠️ ¡Se acerca "+JEFES[POS()]+"! ¡Escapa para ganar un gran premio!",2.6)}catch(e){}}
-  if(bossOn){if(chSt===2&&!bossExt){bossExt=true;chD*=1.7}if(chSt>0)bossSeen=true;else if(bossSeen){bossOn=false;try{toast("El jefe se escapó. ¡Inténtalo en la próxima carrera!",2)}catch(e){}}}
+   if(window.drVanguardia&&[0,1,2,3,4].includes(POS())&&window.drVanguardia.run(POS(),arranca))return;if(arranca())return;guardian=false;chT=0;fc=true;try{toast("⚠️ ¡Se acerca "+JEFES[POS()]+"! ¡Escapa para ganar un gran premio!",2.6)}catch(e){}}
+  /* 23-dic: el T-Rex que persigue salía a mitad del encuentro y, al irse, el juego daba al guardián por escapado: se vencía al jefe máximo sin premio ni mundo nuevo */
+  if(bossOn&&guardian){chT=Math.max(chT,14);if(chSt===1)chSt=0}
+  else if(bossOn){if(chSt===2&&!bossExt){bossExt=true;chD*=1.7}if(chSt>0)bossSeen=true;else if(bossSeen){bossOn=false;try{toast("El jefe se escapó. ¡Inténtalo en la próxima carrera!",2)}catch(e){}}}
   /* partículas */
   const q=(localStorage.getItem("drQual")||"medio"),P=POS()===4?PHOJA:PCOL[WIN];/* Cerro Guido: hojas rojas de lenga que vuelan */
   if(!P||q==="bajo"){parts.visible=false;return}
