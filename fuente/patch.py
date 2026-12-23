@@ -570,5 +570,8 @@ s+='\n<script id="drIcos">\n'+open('/tmp/dr/build/poderes/iconos.js').read()+'</
 s,_n=re.subn(r'window\.DR_PETGLB=\{[^}]*\};',lambda m:open('/tmp/dr/build/mascotas/modelos.js').read().split('*/\n',1)[1].strip(),s); assert _n==1,_n
 _a=s.index('const PETGLB={'); _b=s.index('};',_a)+2
 s=s[:_a]+'const PETGLB={m1:["p_m1",{fly:1,h:.62}],m2:["p_m2",{h:.62}],m3:["p_m3",{h:.7}],m4:["p_m4",{h:.72}],m5:["p_m5",{h:.72}],m6:["p_m6",{h:.66}],m7:["p_m7",{h:.72}],m8:["p_m8",{h:.7}],m9:["p_m9",{h:.56}],m10:["p_m10",{h:.82}],m11:["p_m11",{h:.74}],m12:["p_m12",{h:.8}]};'+s[_b:]
+# 75 (23-dic) CIELOS: degradado, nubes, atardecer, estrellas y tormenta propios de cada mundo (cielo/cielo.js; textura de cielo/nubes.py)
+rep('sc.background.copy(cb);drFogObj.color.copy(cb);','sc.background.copy(cb);drFogObj.color.copy(cb);try{window.drCielo&&window.drCielo.paso(sc.background,drFogObj.color,nk,wxK,flash,sunM,moonM,drLin)}catch(e){console.warn("cielo",e)}')
+s+='\n<script id="drCieloJS">\nwindow.DR_NUBES="data:image/webp;base64,'+base64.b64encode(open('/tmp/dr/build/cielo/nubes.webp','rb').read()).decode()+'";\n'+open('/tmp/dr/build/cielo/cielo.js',encoding='utf-8').read()+'\n</script>\n'
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))

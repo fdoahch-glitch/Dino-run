@@ -1962,12 +1962,8 @@ function restore(){for(let i=0;i<OFF.length;i++)OFF[i].visible=true;OFF.length=0
 /* se aplica justo antes de cada dibujo de la escena (después de que el juego mueve todo) */
 /* bruma más lejana solo mientras se dibuja Hornitos 2.0 (como Aysén 2.0): el fondo no se lava a blanco; se devuelve igual después */
 let FG=null,FN=0,FF=0;
-/* 23-dic: paleta acercada al basalto con lava de los obstáculos (el suelo y las plantas, en paleta.py). El cielo y la bruma se entibian
-   un poco: multiplicadores r,g,b sobre el color del momento, así también sirven de noche y con tormenta. Se devuelven igual después. */
-const CIELO=[1.22,.95,.90],BRUMA=[1.5,.88,.78];let BG=null,B0=null,F0=null;
-const tibio=(c,m)=>c.setRGB(Math.min(1,c.r*m[0]),c.g*m[1],c.b*m[2],T.ColorManagement.workingColorSpace);
 let hooked=false;function hook(){const R=window.drR;if(!R||hooked)return;hooked=true;const r0=R.render;
- R.render=function(s,c){try{const g=G();if(g&&s===g.sc){M5.cam=c;if(SM&&M5.on&&c&&c.fov){const sz=R.getDrawingBufferSize?R.getDrawingBufferSize(new T.Vector2()):null;if(sz){SM.material.uniforms.uScale.value=sz.y/(2*Math.tan(c.fov*Math.PI/360));SM.material.uniforms.uTime.value=performance.now()/1000}}if(M5.want&&g.WIN===M5.WIN&&!M5.ready)load().catch(e=>console.warn("M5",e));if(M5.ready){enforce(g);if(M5.on){window.drVista.prep(c);place()}};if(M5.on&&g.sc.fog){FG=g.sc.fog;FN=FG.near;FF=FG.far;FG.near=FN*2.4;FG.far=FF*2.6;if(!B0){B0=new T.Color;F0=new T.Color}F0.copy(FG.color);tibio(FG.color,BRUMA);if(s.background&&s.background.isColor){BG=s.background;B0.copy(BG);tibio(BG,CIELO)}}}}catch(e){console.warn("M5",e)}try{return r0.call(this,s,c)}finally{if(OFF.length)restore();if(FG){FG.near=FN;FG.far=FF;FG.color.copy(F0);FG=null}if(BG){BG.copy(B0);BG=null}}}}
+ R.render=function(s,c){try{const g=G();if(g&&s===g.sc){M5.cam=c;if(SM&&M5.on&&c&&c.fov){const sz=R.getDrawingBufferSize?R.getDrawingBufferSize(new T.Vector2()):null;if(sz){SM.material.uniforms.uScale.value=sz.y/(2*Math.tan(c.fov*Math.PI/360));SM.material.uniforms.uTime.value=performance.now()/1000}}if(M5.want&&g.WIN===M5.WIN&&!M5.ready)load().catch(e=>console.warn("M5",e));if(M5.ready){enforce(g);if(M5.on){window.drVista.prep(c);place()}};if(M5.on&&g.sc.fog){FG=g.sc.fog;FN=FG.near;FF=FG.far;FG.near=FN*2.4;FG.far=FF*2.6}}}catch(e){console.warn("M5",e)}try{return r0.call(this,s,c)}finally{if(OFF.length)restore();if(FG){FG.near=FN;FG.far=FF;FG=null}}}}
 const iv=setInterval(()=>{if(window.drR&&G()){clearInterval(iv);hook();if(M5.want)load().catch(e=>console.warn("M5",e))}},300);
 M5.load=load;M5.sync=()=>{const g=G();if(g&&M5.ready){enforce(g);restore()}};M5.count=()=>{let tri=0,calls=0;if(root)root.traverse(o=>{if(o.isMesh&&o.visible){const n=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;if(o.isInstancedMesh){if(o.count){tri+=n*o.count;calls++}}else{tri+=n;calls++}}});return{tri:Math.round(tri),calls}};
 })();
@@ -3781,3 +3777,5 @@ M7.load=load;M7.sync=()=>{const g=G();if(g&&M7.ready){enforce(g);restore()}};M7.
 <script src="js/drObstKit.js"></script>
 <script src="js/drPodKit.js"></script>
 <script src="js/drIcos.js" id="drIcos"></script>
+
+<script src="js/drCieloJS.js" id="drCieloJS"></script>

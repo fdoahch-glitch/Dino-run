@@ -1,7 +1,7 @@
 """Paleta de Hornitos 2.0: acerca pasto, tierra y follaje al basalto con lava de los obstáculos.
 Lee el kit tal como sale de Blender (hornitos2_kit.glb) y escribe hornitos2_kit_paleta.glb, que es el que usa patch.py.
 Solo cambia COLORES (texturas 'pista', 'suelo' y 'follaje', y colores de vértice): mismas formas, tamaños y resolución,
-sin costo al jugar. El cielo se entibia aparte, en hornitos2.js (CIELO y BRUMA).
+sin costo al jugar. El cielo va aparte, en cielo/cielo.js.
 Uso: python3 fuente/mundo5/paleta.py [salida.glb] [fuerza]      (fuerza 1 = la elegida; 0 = colores de Blender)
 """
 import io, json, os, struct, sys
