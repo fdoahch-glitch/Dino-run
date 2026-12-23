@@ -340,7 +340,7 @@ s+='\n<script id="drMundo4JS">\n'+open('/tmp/dr/build/mundo4/toqui2.js').read()+
 # 50 (19-dic) MUNDO "Hornitos 2.0": el Mundo 4 (Humedal de Hornitos) con todo el escenario hecho en Blender (mundo5/blender/kit_hornitos2.py → hornitos2_kit.glb).
 #    Aparte de los mundos clásicos y de los otros 2.0 (que no cambian), con tarjeta propia en Mundos. scenery(ds) avisa a hornitos2.js cuánto avanzar.
 rep('try{window.drM4Step&&window.drM4Step(ds)}catch(e){}','try{window.drM4Step&&window.drM4Step(ds)}catch(e){}try{window.drM5Step&&window.drM5Step(ds)}catch(e){}')
-s+=glb('drMundo5Kit','/tmp/dr/build/mundo5/hornitos2_kit.glb')
+s+=glb('drMundo5Kit','/tmp/dr/build/mundo5/hornitos2_kit_paleta.glb')  # colores de mundo5/paleta.py sobre hornitos2_kit.glb (Blender)
 s+='\n<script id="drMundo5JS">\n'+open('/tmp/dr/build/mundo5/hornitos2.js').read()+'\n</script>\n'
 # 51 (19-dic) MUNDO "Magallanes 2.0": el Mundo 5 (Llanura de Magallanes) con todo el escenario hecho en Blender (mundo6/blender/kit_lomakoken3.py → lomakoken3_kit.glb; 23-dic: costa con el mar a la derecha).
 #    scenery(ds) avisa a magallanes2.js cuánto avanzar.
