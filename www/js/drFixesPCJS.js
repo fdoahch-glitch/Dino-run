@@ -328,12 +328,12 @@ window.drGuardarArchivo=function(nombre,texto,mime){mime=mime||"text/plain";
 /* ===== v37: botón Actualización (solo en la app Android) ===== */
 (function(){if(!window.DinoAndroid)return;const css=document.createElement("style");css.textContent="#drUpdBtn{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:40;border:1px solid #ffd84b99;border-radius:12px;background:#173d10d9;color:#fff3c8;font:800 10px 'Trebuchet MS',sans-serif;padding:4px 8px;display:none}body.drHomeOn #drUpdBtn{display:block}";document.head.appendChild(css);
  const b=document.createElement("button");b.id="drUpdBtn";b.type="button";b.textContent="⟳ Actualización";document.body.appendChild(b);
- let ocupado=false;const go=()=>{if(ocupado)return;ocupado=true;b.textContent="⟳ Buscando…";try{DinoAndroid.buscarActualizacion()}catch(e){ocupado=false}};
+ let ocupado=false;const go=()=>{if(ocupado)return;ocupado=window.drUpdOcupado=true;b.textContent="⟳ Buscando…";try{DinoAndroid.buscarActualizacion()}catch(e){ocupado=window.drUpdOcupado=false}};
  b.addEventListener("click",e=>{e.stopPropagation();go()});["pointerdown","pointerup"].forEach(t=>b.addEventListener(t,e=>e.stopPropagation()));
  const b2=setInterval(()=>{const x=document.getElementById("drUpdBtn2");if(!x)return;clearInterval(b2);x.hidden=false;x.addEventListener("click",go)},400);
  window.drUpdEstado=function(o){const set=t=>{b.textContent=t;const x=document.getElementById("drUpdBtn2");if(x)x.textContent=t};
   if(o.estado==="descargando")set("⟳ Descargando "+(o.pct|0)+"%");else if(o.estado==="instalando")set("⟳ Instalando…");
-  else{ocupado=false;const m=o.estado==="al-dia"?"Ya tienes la última versión ("+o.version+")":o.estado==="listo"?"¡Actualizado! Reiniciando…":"No se pudo actualizar: "+(o.msg||"sin conexión");set("⟳ Actualización");try{window.drToast&&window.drToast(m,3)}catch(_){}}};
+  else{ocupado=window.drUpdOcupado=false;const m=o.estado==="al-dia"?"Ya tienes la última versión ("+o.version+")":o.estado==="listo"?"¡Actualizado! Reiniciando…":"No se pudo actualizar: "+(o.msg||"sin conexión");set("⟳ Actualización");try{window.drToast&&window.drToast(m,3)}catch(_){}}};
  try{b.title="Versión "+DinoAndroid.version()}catch(e){}})();
 /* ===== v37: botón Atrás de Android ===== */
 window.drAtras=function(){try{const S=document.getElementById("dr2Settings");if(S&&!S.hidden){const c=document.getElementById("dr2Close");if(c)c.click();return true}
@@ -673,6 +673,8 @@ if(!A||typeof A.lanCrear!=="function"){
   const x=window.drNetX;try{if(x&&x.dialog)x.dialog(r==="crear"?"Crear sala":"Unirse a sala",m,"📶");else if(x)x.toast(m,4)}catch(_){}},true);
  return}
 const X=()=>window.drNetX;
+/* si el juego se recarga (actualización) la app podía seguir anunciando la sala anterior */
+try{A.lanCerrar()}catch(e){}
 const DIFS=[["easy","Fácil"],["medium","Normal"],["hard","Difícil"],["extreme","Extrema"]];
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const S={rol:"",con:false,salas:new Map,world:0,diff:"medium",riv:null,enSala:false,busT:0,dc:null,corriendo:false};
@@ -766,6 +768,11 @@ function empezar(){if(S.rol!=="host"||!S.con||!S.riv||!S.riv.enSala)return;const
  enviar({type:"avatar",sp:miSp(),name:miNombre()});enviar({type:"lan-go",world:S.world,seed,difficulty:S.diff,sp:miSp(),name:miNombre()});
  S.riv.enSala=false;correr(S.world,seed,S.diff)}
 
+/* sin conexión con el anfitrión: de vuelta a la lista de salas para reintentar */
+function volverABuscar(){setTimeout(()=>{if(S.rol==="guest"&&!S.con&&pantalla==="sala")abrirBuscar()},2500)}
+/* salir del duelo desde la pausa */
+window.drLanSalir=function(){if(!S.rol)return;cerrarTodo();S.corriendo=false;ocultar()};
+
 /* ---------- eventos que manda la app ---------- */
 window.drLanEv=function(js){let e;try{e=JSON.parse(js)}catch(_){return}
  if(e.t==="sala"){if(S.rol!=="buscar")return;let i=null;try{i=e.i?JSON.parse(e.i):null}catch(_){}const o=S.salas.get(e.id)||{};S.salas.set(e.id,{id:e.id,n:e.n||o.n||"Sala",ip:e.ip,p:e.p,i:i||o.i||null,t:Date.now()});if(pantalla==="buscar")pintarBuscar()}
@@ -773,16 +780,22 @@ window.drLanEv=function(js){let e;try{e=JSON.parse(js)}catch(_){return}
  else if(e.t==="conectado"){S.con=true;enlazar();if(S.rol==="host"){S.riv={name:"Jugador",sp:0,enSala:false};sala("¡Un jugador entró a tu sala!","ok")}else{sala("¡Conectado! Elige tu dinosaurio.","ok")}
   enviarYo();if(S.rol==="host")enviar({type:"lan-cfg",world:S.world,difficulty:S.diff,name:miNombre(),sp:miSp()})}
  else if(e.t==="cerrado"){const era=S.con;S.con=false;soltar();if(!era)return;
-  const x=X();if(S.corriendo&&x&&x.DRN.active){x.DRN.opp=Object.assign({},x.DRN.opp||{},{done:true,name:"Rival desconectado"})}
+  const x=X();if(S.corriendo&&x)try{x.rivalFuera()}catch(_){}
+  const llena=S.llena;S.llena=false;
   if(S.rol==="host"){S.riv=null;if(pantalla)sala("El otro jugador salió. Tu sala sigue visible.","err")}
-  else{S.riv=null;if(pantalla)sala("Se perdió la conexión con el anfitrión.","err");setTimeout(()=>{if(S.rol==="guest"&&!S.con&&pantalla==="sala")abrirBuscar()},2500)}}
- else if(e.t==="error"){const m=e.m||"Error de red";if(pantalla==="buscar"){const s=el.querySelector("#lnSt");if(s){s.textContent=m;s.className="lnSt err"}}else if(pantalla)sala(m,"err")}
+  else{S.riv=null;if(pantalla)sala(llena?"Esa sala ya está llena.":"Se perdió la conexión con el anfitrión.","err");volverABuscar()}}
+ else if(e.t==="error"){const m=e.m||"Error de red";if(pantalla==="buscar"){const s=el.querySelector("#lnSt");if(s){s.textContent=m;s.className="lnSt err"}}else if(pantalla){sala(m,"err");if(S.rol==="guest"&&!S.con)volverABuscar()}}
  else if(e.t==="msg"){let m;try{m=JSON.parse(e.d)}catch(_){return}recibir(m)}};
 function recibir(m){if(!m||typeof m!=="object")return;
  if(m.type==="lan-yo"){S.riv=Object.assign(S.riv||{},{name:String(m.name||"Rival").slice(0,14),sp:Number(m.sp)||0,enSala:!!m.enSala});const x=X();if(x)x.DRN.partnerName=S.riv.name;if(pantalla==="sala")sala();return}
  if(m.type==="lan-cfg"){if(S.rol==="guest"){if(Number.isInteger(m.world))S.world=m.world;if(m.difficulty)S.diff=m.difficulty;S.riv=Object.assign(S.riv||{},{name:String(m.name||S.riv&&S.riv.name||"Anfitrión").slice(0,14),sp:Number(m.sp)||0});if(pantalla==="sala")sala()}return}
  if(m.type==="lan-go"){if(S.rol==="guest"){S.world=m.world|0;S.diff=m.difficulty||"medium";correr(S.world,Number(m.seed)||1,S.diff)}return}
+ if(m.type==="lan-llena"){S.llena=true;return}
  if(m.type==="race-start")return;/* la carrera LAN la inicia "lan-go" */
+ /* ya volví a la sala: el rival terminó después. El resultado se dice en la sala (antes una ventana la tapaba y no dejaba jugar la revancha) */
+ if(!S.corriendo){if(m.type==="finish"){const x=X();if(!x)return;const os=Math.max(0,Number(m.score)||0),mi=Math.max(0,Number(x.DRN.mine)||0),nm=String(m.name||"Rival").slice(0,16);
+   x.DRN.opp=Object.assign({},x.DRN.opp||{},{score:os,done:true,name:nm});try{x.log()}catch(e){}if(pantalla==="sala")sala(nm+" terminó con "+os+" puntos y tú con "+mi+(mi===os?": ¡empate!":mi>os?": ¡ganaste!":". ¡Pide la revancha!"),"ok")}
+  if(m.type!=="avatar")return}
  if(m.type==="finish"){const x=X();if(x&&x.DRN.active&&!x.DRN.finished){/* yo sigo corriendo: solo aviso, el resultado sale cuando yo termine */
   const sc=Math.max(0,Number(m.score)||0),nm=String(m.name||"Rival").slice(0,16);x.DRN.opp=Object.assign({},x.DRN.opp||{},{score:sc,done:true,name:nm});try{x.toast("🏁 "+nm+" terminó con "+sc+" puntos. ¡Sigue corriendo!",2.6)}catch(e){}return}}
  const x=X();if(x)x.msg(m)}
@@ -809,6 +822,22 @@ setInterval(()=>{if(S.corriendo)botonResultado()},400);
 setInterval(()=>{if(!S.corriendo)return;const rc=document.getElementById("drRecord");if(rc&&!rc.hidden)rc.hidden=true;const dd=document.getElementById("drDefeat");if(dd&&!dd.hidden)dd.hidden=true;
  document.querySelectorAll("#aRecord.on,#aDefeat.on").forEach(e=>e.classList.remove("on"))},100);
 window.drLanEstado=()=>({rol:S.rol,con:S.con,riv:S.riv,world:S.world,diff:S.diff,pantalla,salas:[...S.salas.values()]});
+})();
+/* ===== VIDA DE LA APP (23-dic): botón Atrás de Android y pantalla encendida ===== */
+(function(){
+/* Atrás: en carrera pausa; en un menú abierto toca su propio botón de volver; solo desde el inicio sale de la app. Antes sacaba de la app desde cualquier menú. */
+const antes=window.drAtras,LBL=/^[\s‹←⬅✕×]*(volver|cerrar|cancelar|atrás)/i;
+function arriba(e){const r=e.getBoundingClientRect();if(!r.width||!r.height)return false;const h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return!!h&&(h===e||e.contains(h))}
+window.drAtras=function(){try{if(antes&&antes())return true;
+ const g=window.drGameState&&window.drGameState();if(g&&g.state==="play"&&!g.inMenu&&window.drPausaYa){window.drPausaYa();return true}
+ const sh=document.getElementById("drShop");if(sh&&sh.style.display==="block"&&window.drCloseShop){window.drCloseShop();return true}
+ for(const b of document.querySelectorAll(".kBack,.l2back,button,[role=button]")){if((b.matches(".kBack,.l2back")||LBL.test(b.getAttribute("aria-label")||b.textContent||""))&&!b.disabled&&arriba(b)){b.click();return true}}
+ }catch(e){console.warn(e)}return false};
+/* La app mantenía la pantalla encendida SIEMPRE, también en menús y en pausa. Ahora solo corriendo, cargando una carrera o en una sala de red. */
+const A=window.DinoAndroid;if(!A||typeof A.mantenerPantalla!=="function")return;let ult=null;
+setInterval(()=>{let q=true;try{const l=document.getElementById("drLoading"),n=window.drLanEstado&&window.drLanEstado(),b=document.getElementById("drBoot");
+ q=!!(b||(window.drRunning&&window.drRunning())||(l&&!l.hidden)||window.drReviveTimer||(n&&(n.con||n.rol==="host"))||window.drUpdOcupado)}catch(e){}
+ if(q!==ult){ult=q;try{A.mantenerPantalla(q)}catch(e){}}},1000);
 })();
 
 /* ================= EDITOR VISUAL (sin código) =================

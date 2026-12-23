@@ -291,7 +291,7 @@ def _edjs():
     return e[:i]+'\n})();\n'
 if EDITOR:
     rep('<title>','<title>Editor · ',1) if s.count('<title>')==1 else None
-s+='\n<script id="drFixesPCJS">\nwindow.DR_HAND="data:image/webp;base64,'+base64.b64encode(open('/tmp/dr/build/hand_anim.webp','rb').read()).decode()+'";\n'+open('/tmp/dr/build/fixes.js').read()+open('/tmp/dr/build/extremo.js').read()+open('/tmp/dr/build/ajustes.js').read()+(open('/tmp/dr/build/ajustes_editor.js').read() if EDITOR else '')+open('/tmp/dr/build/mejoras.js').read()+open('/tmp/dr/build/analizador.js').read()+open('/tmp/dr/build/lan.js').read()+_edjs()+'\n</script>\n'
+s+='\n<script id="drFixesPCJS">\nwindow.DR_HAND="data:image/webp;base64,'+base64.b64encode(open('/tmp/dr/build/hand_anim.webp','rb').read()).decode()+'";\n'+open('/tmp/dr/build/fixes.js').read()+open('/tmp/dr/build/extremo.js').read()+open('/tmp/dr/build/ajustes.js').read()+(open('/tmp/dr/build/ajustes_editor.js').read() if EDITOR else '')+open('/tmp/dr/build/mejoras.js').read()+open('/tmp/dr/build/analizador.js').read()+open('/tmp/dr/build/lan.js').read()+open('/tmp/dr/build/vida.js').read()+_edjs()+'\n</script>\n'
 # 43e (19-dic) arranque directo al inicio 3D: la pantalla de carga (#drBoot) ya no se quita cuando el juego arma el menú
 #    antiguo, sino cuando interfaz.js dibujó el inicio 3D completo (drBootUI) o falló WebGL; respaldo: 20 s.
 rep("window.drBootDone=function(){var b=document.getElementById('drBoot');if(b)b.remove();clearTimeout(window.__drBootWd)};",
@@ -495,7 +495,7 @@ rep('b:()=>alanDino(()=>buildDino()),pk:{}}','b:()=>{let mt=0;try{mt=localStorag
 #  poderes_inmodule.js: medallones, poderes de los guardianes (alas, fuego, tormenta, tiempo lento, roca), fruta = corazón, ×2 real, un peligro por mundo.
 #  progreso_ui.js: marcador de poderes, metas al terminar, celebraciones y "El viaje de Alan" (Modo Historia).
 _a='window.drFichaCount=()=>{let n=0;for(let i=1;i<FD.length;i++)if(window.drFichaOK(i))n++;return n};'
-rep2(_a,_a+open('/tmp/dr/build/progreso_inmodule.js').read()+open('/tmp/dr/build/poderes_inmodule.js').read()+open('/tmp/dr/build/sensacion_inmodule.js').read()+open('/tmp/dr/build/mundos_inmodule.js').read()+open('/tmp/dr/build/choques_inmodule.js').read())
+rep2(_a,_a+open('/tmp/dr/build/progreso_inmodule.js').read()+open('/tmp/dr/build/poderes_inmodule.js').read()+open('/tmp/dr/build/sensacion_inmodule.js').read()+open('/tmp/dr/build/mundos_inmodule.js').read()+open('/tmp/dr/build/choques_inmodule.js').read()+open('/tmp/dr/build/vida_inmodule.js').read())
 s+='\n<script id="drProgresoJS">\n'+open('/tmp/dr/build/progreso_ui.js').read()+'\n</script>\n'
 #  (22-dic) la enredadera (agacharse) sale en todos los mundos, cada uno con su versión (mundos_inmodule.js)
 rep2('function put(kind,lane2,z,y){if(kind==="vine"&&WIN!==0&&WIN!==3)kind="log";','function put(kind,lane2,z,y){')
@@ -591,5 +591,31 @@ rep2('const g=dino.g,w=clock*speed*.55;if(window.drRexCatch&&window.drRexCatch.a
 rep2('function returnToOriginalHome(){hideDefeatMenu();endRun();paused=false;state="ready";','function returnToOriginalHome(){hideDefeatMenu();endRun();paused=false;state="ready";lane=1;py=0;vy=0;')
 #     sin tamaño de pantalla (al volver a la app) no se recalculan los carriles: darían un valor inválido
 rep2('function drFitLanes(){try{','function drFitLanes(){if(!(innerWidth>0&&innerHeight>0))return;try{')
+# 70 (23-dic) VIDA DE LA APP Y RED (vida_inmodule.js, vida.js, lan.js): salir, volver, apagarse, batería, sonido y desconexiones
+#  a) la cuenta 3-2-1 de revivir seguía corriendo fuera de la app; y una carrera que empezaba mientras cargaba en segundo plano arrancaba sola al volver
+rep2('pz.classList.remove("cd")}if(state==="play")doPause()};document.addEventListener("visibilitychange",()=>{if(document.hidden)drPausaYa()});',
+ 'pz.classList.remove("cd")}if(window.drReviveTimer){clearInterval(window.drReviveTimer);window.drReviveTimer=null;const c=$("drReviveCountdown");if(c)c.remove();inv=Math.max(inv,1.4);paused=false}if(state==="play")doPause();try{window.drAnotaCarrera&&window.drAnotaCarrera()}catch(e){}};document.addEventListener("visibilitychange",()=>{if(document.hidden||(state==="play"&&!paused))drPausaYa()});')
+#  b) sonido: no se enciende solo si está apagado, en pausa o fuera de la app
+rep2('if(ac.state!=="running")ac.resume();return ac}','if(ac.state!=="running"&&(!window.drSonOK||window.drSonOK()))ac.resume();return ac}')
+rep2('if(!ac)return;if(document.hidden)ac.suspend();else ac.resume()});','if(ac&&window.drSonU)window.drSonU()});')
+#  c) en pausa y en el inicio (la carrera no se ve) el mundo se calcula 10 veces por segundo, no 60. No cambia ninguna imagen.
+rep2('step(paused?0:Math.min(.05,raw));','if((paused||(state!=="play"&&document.body.classList.contains("drHomeOn")))&&(window.drOcio=(window.drOcio|0)+1)%6);else step(paused?0:Math.min(.05,raw));')
+#  d) online: el anfitrión comparaba la contraseña con un dato vacío y rechazaba SIEMPRE al invitado
+rep2('DRN.onlineNonce=bytesB64u(randBytes(16));','DRN.nonce=DRN.onlineNonce=bytesB64u(randBytes(16));')
+#  e) rival desconectado: un solo camino para LAN y online, con resultado claro (antes: "Esperando que termine el rival…" para siempre)
+rep2('function hideRemoteModel(){','window.drRivalFuera=()=>{if(!DRN.active)return;const o=DRN.opp||{};if(o.done)return;DRN.opp=Object.assign({score:0,dist:0,lane:1,py:0},o,{done:true,fuera:true,name:o.name||DRN.partnerName||"Rival"});updateRemoteModel();if(DRN.finished)showNetResult();else toast("El rival se desconect\\xF3. \\xA1Sigue corriendo!",3)};function hideRemoteModel(){')
+rep2('if(m.type==="bye"){DRN.opp={...DRN.opp||{},done:true,name:"Rival desconectado"};showNetResult("El otro jugador se desconect\\xF3.")}','if(m.type==="bye")window.drRivalFuera()')
+rep2('dc.onclose=()=>{DRN.authed=false;onlineStatus("La conexi\\xF3n online se cerr\\xF3.")}','dc.onclose=()=>{if(DRN.dc!==dc)return;DRN.authed=false;onlineStatus("La conexi\\xF3n online se cerr\\xF3.");window.drRivalFuera()}')
+rep2('if(pc.connectionState==="failed"||pc.connectionState==="disconnected")onlineStatus("Conexi\\xF3n interrumpida: "+pc.connectionState)','if(DRN.pc!==pc)return;if(pc.connectionState==="failed"||pc.connectionState==="disconnected")onlineStatus("Conexi\\xF3n interrumpida: "+pc.connectionState);if(pc.connectionState==="failed")window.drRivalFuera()')
+rep2('||!DRN.opp.done||DRN.opp.name==="Rival desconectado")return;','||!DRN.opp.done||DRN.opp.fuera)return;')
+rep2('$c("drnResultState").textContent=DRN.opp&&DRN.opp.done?','$c("drnResultState").textContent=DRN.opp&&DRN.opp.fuera?"El rival se desconect\\xF3. \\xA1Ganaste la carrera!":DRN.opp&&DRN.opp.done?')
+#     online: al iniciar salía el menú de dificultad en vez de la carrera (solo LAN lo evitaba); y 20 s sin noticias = rival desconectado
+rep2('$c("hud").style.visibility=cb2.style.visibility="visible";start()}function startLocalTurn','$c("hud").style.visibility=cb2.style.visibility="visible";DRN.oppAt=performance.now();{const p=drDifficultyLaunch;drDifficultyLaunch=true;try{start()}finally{drDifficultyLaunch=p}}}function startLocalTurn')
+rep2('if(DRN.opp&&now-(DRN.oppAt||0)>5e3)hideRemoteModel()','if(DRN.opp&&now-(DRN.oppAt||0)>5e3)hideRemoteModel();if(DRN.mode==="online"&&!document.hidden&&now-DRN.oppAt>2e4)window.drRivalFuera()')
+#  f) duelo: sin "Reiniciar" en la pausa; "Menú" avisa al rival y cierra la conexión; el rival no puede reanudar mi carrera si estoy fuera de la app
+rep2('paused=false;pz.hidden=true;openMenu();reset();state="ready"}','paused=false;pz.hidden=true;openMenu();reset();state="ready";window.drNetSalir&&window.drNetSalir()}')
+rep2('const drOldDoPause=doPause;doPause=function(){const was=paused;drOldDoPause();','const drEnDuelo=()=>DRN.active&&(DRN.mode==="lan"||DRN.mode==="online");window.drNetSalir=()=>{if(!drEnDuelo())return;drNetSend({type:"bye"});DRN.active=false;setTimeout(()=>{window.drLanSalir&&window.drLanSalir();backHome()},120)};const drOldDoPause=doPause;doPause=function(){const was=paused;drOldDoPause();{const b=pz.querySelector("[data-a=re]");if(b)b.style.display=drEnDuelo()?"none":""}')
+rep2('else if(m.action==="resume"){if(paused&&!cdT)','else if(m.action==="resume"){if(paused&&!cdT&&!document.hidden)')
+rep2('window.drNetX={DRN,','window.drNetX={DRN,log:()=>drLogNet(),rivalFuera:()=>window.drRivalFuera(),')
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))
