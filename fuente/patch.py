@@ -318,6 +318,8 @@ s+='\n<script id="drUIRef">window.DR_UIREF='+_jj.dumps(_UR)+';</script>\n'
 rep('function backHome(){hideHub();','function backHome(){window.__drnBackT=Date.now();hideHub();try{const d=document.getElementById("aDefeat");if(d)d.classList.remove("on");const dd=document.getElementById("drDefeat");if(dd)dd.hidden=true}catch(_){}')
 rep('showDefeatMenu=function(){drShowDefeatOriginal();','showDefeatMenu=function(){if(Date.now()-(window.__drnBackT||0)<4000)return;drShowDefeatOriginal();')
 s+='\n<script id="drDioramaJS">\n'+open('/tmp/dr/build/diorama.js').read()+'\n</script>\n'
+# fósiles de la bitácora hechos en Blender (fosiles/*.py), por su lugar en DR_FOSILES; los que faltan salen de la lámina pintada
+s+='\n<script id="drFosilesImg">window.DR_FOSILES_IMG='+_json.dumps({k:'data:image/webp;base64,'+base64.b64encode(open('/tmp/dr/build/fosiles/'+f,'rb').read()).decode() for k,f in {0:'craneo.webp'}.items()})+'</script>\n'
 s+='\n<script id="drInterfazJS">\n'+open('/tmp/dr/build/interfaz.js').read()+'\n</script>\n'
 s+='\n<script id="drFichasNatJS">\n'+open('/tmp/dr/build/fichas.js').read()+'\n</script>\n'
 # 45 (13-dic) MUNDO DE PRUEBA "Aysén 2.0": todo el escenario modelado en Blender (mundo2/blender/kit_aysen2.py → aysen2_kit.glb).
@@ -330,20 +332,20 @@ s+='\n<script id="drMundo2JS">\n'+open('/tmp/dr/build/mundo2/mundo2.js').read()+
 rep('try{window.drM2Step&&window.drM2Step(ds)}catch(e){}','try{window.drM2Step&&window.drM2Step(ds)}catch(e){}try{window.drM3Step&&window.drM3Step(ds)}catch(e){}')
 s+=glb('drMundo3Kit','/tmp/dr/build/mundo3/atacama2_kit.glb')
 s+='\n<script id="drMundo3JS">\n'+open('/tmp/dr/build/mundo3/atacama2.js').read()+'\n</script>\n'
-# 47 (19-dic) MUNDO "Toqui 2.0": el Mundo 3 (Valle del Toqui) con todo el escenario hecho en Blender (mundo4/blender/kit_toqui2.py → toqui2_kit.glb).
+# 47 (19-dic) MUNDO "Toqui 2.0": el Mundo 3 (Valle del Toqui) con todo el escenario hecho en Blender (mundo4/blender/kit_toqui3.py → toqui3_kit.glb; 23-dic: cañón volcánico, sin río).
 #    Aparte de los mundos clásicos y de Aysén/Atacama 2.0 (que no cambian), con tarjeta propia en Mundos. scenery(ds) avisa a toqui2.js cuánto avanzar.
 rep('try{window.drM3Step&&window.drM3Step(ds)}catch(e){}','try{window.drM3Step&&window.drM3Step(ds)}catch(e){}try{window.drM4Step&&window.drM4Step(ds)}catch(e){}')
-s+=glb('drMundo4Kit','/tmp/dr/build/mundo4/toqui2_kit.glb')
+s+=glb('drMundo4Kit','/tmp/dr/build/mundo4/toqui3_kit.glb')
 s+='\n<script id="drMundo4JS">\n'+open('/tmp/dr/build/mundo4/toqui2.js').read()+'\n</script>\n'
 # 50 (19-dic) MUNDO "Hornitos 2.0": el Mundo 4 (Humedal de Hornitos) con todo el escenario hecho en Blender (mundo5/blender/kit_hornitos2.py → hornitos2_kit.glb).
 #    Aparte de los mundos clásicos y de los otros 2.0 (que no cambian), con tarjeta propia en Mundos. scenery(ds) avisa a hornitos2.js cuánto avanzar.
 rep('try{window.drM4Step&&window.drM4Step(ds)}catch(e){}','try{window.drM4Step&&window.drM4Step(ds)}catch(e){}try{window.drM5Step&&window.drM5Step(ds)}catch(e){}')
 s+=glb('drMundo5Kit','/tmp/dr/build/mundo5/hornitos2_kit.glb')
 s+='\n<script id="drMundo5JS">\n'+open('/tmp/dr/build/mundo5/hornitos2.js').read()+'\n</script>\n'
-# 51 (19-dic) MUNDO "Magallanes 2.0": el Mundo 5 (Llanura de Magallanes) con todo el escenario hecho en Blender (mundo6/blender/kit_magallanes2.py → magallanes2_kit.glb).
+# 51 (19-dic) MUNDO "Magallanes 2.0": el Mundo 5 (Llanura de Magallanes) con todo el escenario hecho en Blender (mundo6/blender/kit_lomakoken3.py → lomakoken3_kit.glb; 23-dic: costa con el mar a la derecha).
 #    scenery(ds) avisa a magallanes2.js cuánto avanzar.
 rep('try{window.drM5Step&&window.drM5Step(ds)}catch(e){}','try{window.drM5Step&&window.drM5Step(ds)}catch(e){}try{window.drM6Step&&window.drM6Step(ds)}catch(e){}')
-s+=glb('drMundo6Kit','/tmp/dr/build/mundo6/magallanes2_kit.glb')
+s+=glb('drMundo6Kit','/tmp/dr/build/mundo6/lomakoken3_kit.glb')
 s+='\n<script id="drMundo6JS">\n'+open('/tmp/dr/build/mundo6/magallanes2.js').read()+'\n</script>\n'
 # 48 (19-dic) T-Rex con esqueleto y MANDÍBULA real hecho en Blender (fuente/trex/blender/build_rex.py → trex.glb) y derrota amable:
 #    el T-Rex se pone de frente, toma al jugador con la mano y le giran pajaritos (o Alan de brazos cruzados); ya no se lo come.
@@ -418,7 +420,7 @@ def rep2(old,new,count=1):
 rep2('const WD=[{n:"Jungla','window.drSLOT=[3,1,2,4,4];window.drPos=0;function drGo(p){p=Math.max(0,Math.min(4,p|0));window.drPos=p;setWorld(window.drSLOT[p])}window.drGo=drGo;\nconst WD=[{n:"Jungla')
 # progreso guardado: migración del orden viejo (Aysén, Atacama, Toqui, Hornitos, Magallanes) al nuevo
 rep2('catch(e){return{}}})());const save=()=>','catch(e){return{}}})());(function(){if(SV.ord===2)return;try{const J=SV.jefes||{},o=SV.story|0,map={0:1,1:1,2:2,3:0,4:3},nj={};\n if(SV.ord!==1){const g=k=>J[k]|0;if(g(3))nj[0]=g(3);if(g(0)+g(1))nj[1]=g(0)+g(1);if(g(2))nj[2]=g(2);if(g(4))nj[3]=g(4);SV.jefes=nj;SV.story=o>=5?4:o>=3?3:o>=2?2:1;if(typeof SV.worldSel==="number")SV.worldSel=Math.min(map[SV.worldSel]!=null?map[SV.worldSel]:0,SV.story-1);if(Array.isArray(SV.rank))for(const r of SV.rank)if(r&&typeof r.w==="number")r.w=map[r.w]!=null?map[r.w]:0}\n }catch(e){}SV.ord=2})();const save=()=>')
-rep2('window.drWG=WG;window.drWN=WD.map(w=>w.n);','window.drWG=WG;window.drWNs=WD.map(w=>w.n);window.drWN=["Humedal de Hornitos","Quebrada del Tolar","Valle del Toqui","Loma Koken","Cerro Guido"];')
+rep2('window.drWG=WG;window.drWN=WD.map(w=>w.n);','window.drWG=WG;window.drWNs=WD.map(w=>w.n);')
 # arranque y entradas por posición
 rep2('setWorld(0);const CAMS=','drGo(0);const CAMS=')
 rep2('setWorld(Math.max(0,Math.min(WD.length-1,Number(world)||0)));','drGo(Number(world)||0);')
@@ -546,5 +548,11 @@ rep2('try{window.drM6Step&&window.drM6Step(ds)}catch(e){}','try{window.drM6Step&
 s+=glb('drMundo7Kit','/tmp/dr/build/mundo7/cerroguido2_kit.glb')
 s+='\n<script id="drMundo7JS">\n'+open('/tmp/dr/build/mundo7/cerroguido2.js').read()+'\n</script>\n'
 rep2('tD.setHex(W.day);tN.setHex(W.night)','tD.setHex(W===WD[4]&&window.drPos===4?0xb9c4ee:W.day);tN.setHex(W.night)',2)
+# 63 (23-dic) INFORME APROBADO: cada golpe quita UN corazón. Antes, con el T-Rex detrás (6 s tras el primer golpe), otro golpe terminaba la carrera
+#    aunque quedaran corazones. Ahora el T-Rex atrapa a Alan con el último corazón; en Extremo sigue atrapando al segundo golpe.
+rep2('if(drT.trex&&rexT>0&&chSt!==2){lives=0;','if(drT.trex&&rexT>0&&chSt!==2&&(lives<=1||drDifficulty==="extreme")){lives=0;')
+#    Aspectos: el color se pinta en la piel (conserva luces, rayas y escamas). Antes era una mezcla del 35 % casi blanca. No toca a Alan ni la montura.
+rep2('S={tint(c){for(const mt of R.mats){if(/16111a8e/.test(mt.name))continue;mt.color.setHex(16777215);if(c)mt.color.lerp(new T.Color(c[1]),.35)}}','S={tint(c){for(const mt of R.mats)if(!/16111a8e|cuero/.test(mt.name))window.drPiel(mt,c)}')
+rep2('function alanDino(fb){',open('/tmp/dr/build/piel_inmodule.js').read().replace('window.DR_FOTO_ASP',_json.dumps(_wb('aspecto.webp')))+'function alanDino(fb){')
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))

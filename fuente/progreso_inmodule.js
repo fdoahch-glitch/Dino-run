@@ -14,9 +14,13 @@
  /* --- migración de partidas anteriores: nadie pierde lo que ya tenía --- */
  SV.jefes=SV.jefes||{};SV.wm=n5(SV.wm);SV.wf=n5(SV.wf);SV.medX=SV.medX||{};SV.tut=SV.tut||{};
  if(!SV.dinos||typeof SV.dinos!=="object"){SV.dinos={};if(!PRUEBA)[0,150,500,1200,2500,4000].forEach((v,i)=>{if(i&&(SV.eggs|0)>=v)SV.dinos[i]=1})}
+ /* nombres de los mundos: se fijan aquí porque el arranque ya los usa (antes se definían al final y un dinosaurio bloqueado cortaba el inicio) */
+ window.drWN=["Humedal de Hornitos","Quebrada del Tolar","Valle del Toqui","Loma Koken","Cerro Guido"];
  const libre=i=>i===0||(i<6&&(PRUEBA||!!SV.dinos[i]));
  window.drDinoLibre=libre;
  const pinta=()=>{for(let i=0;i<DU.length;i++)DU[i]=libre(i)?0:1e9};pinta();
+ /* el dinosaurio elegido en modo prueba puede estar bloqueado en el progreso real: se parte con Alan */
+ if(!libre(spI))spI=0;
  const _ss=window.drEcoSync;window.drEcoSync=()=>{_ss&&_ss();pinta()};
  const jefeOK=p=>(SV.jefes[p]|0)>0,posDe=i=>DINO.indexOf(i),fmt=n=>Math.floor(n).toLocaleString("es-CL");
  window.drMundoReq=p=>({jefe:jefeOK(p),m:SV.wm[p],need:p<4?(REQ().mundo[p]||0):0});

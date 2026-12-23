@@ -13,7 +13,7 @@ function buy(id){var it=info(id),k=it[4];if(has(id)||bal(k)<it[3]||wlock(it))ret
  if(k=="c")V().coins-=it[3];else V().fosSp=(V().fosSp|0)+it[3];
  V().shopOwn.push(id);if(P.drSyncPets)P.drSyncPets();P.drSave();if(P.drShopChanged)P.drShopChanged();sel=id;draw()}
 function useSkin(id){if(P.drSkinSet&&P.drSkinSet(+id.slice(1)))draw()}
-function pic(it){if(it[1]=="ski")return '<div class="img" onclick="pick(&quot;'+it[0]+'&quot;)" style="background:radial-gradient(circle at 35% 30%,'+hx(it[8])+','+hx(it[7])+' 60%,#0004);display:flex;align-items:center;justify-content:center;line-height:1"><span style="font-size:300%;filter:drop-shadow(0 2px 3px #0008)">🦖</span></div>';
+function pic(it){if(it[1]=="ski")return '<div class="img skF" onclick="pick(&quot;'+it[0]+'&quot;)"><img alt="Dinosaurio '+it[2]+'" data-k="'+it[0].slice(1)+'" src="'+(P.drFotoPiel?P.drFotoPiel(+it[0].slice(1)):"")+'"></div>';
  return '<div class="img" onclick="pick(&quot;'+it[0]+'&quot;)"><img alt="'+it[2]+'" src="'+((function(){try{return parent.drEdShopImg&&parent.drEdShopImg(it[0])}catch(e){return null}})()||IMG[it[0]])+'"></div>'}
 function card(it){var o=has(it[0]),k=it[4],sh=bal(k)<it[3],wl=wlock(it),b;
  if(o){if(it[1]=="ski"){var s=skn(it[0]);b=s&&s.on?'<div class="own eq">✓ EN USO</div>':'<button class="buy" onclick="useSkin(&quot;'+it[0]+'&quot;)">USAR</button>'}
@@ -25,7 +25,7 @@ function setInfo(){var el=$("info"),it=sel&&info(sel);
  if(it&&it[1]==tab){var k=it[4],o=has(it[0]),h='<span><b>'+it[2]+'</b> · '+it[6];if(!o&&wlock(it))h+=' · Se abre al llegar al <b>Mundo '+((it[5]|0)+1)+'</b>';else if(!o&&bal(k)<it[3])h+=' · Te faltan <b>'+fmt(it[3]-bal(k))+' '+cu(k)+'</b>';el.innerHTML=h+'</span>';return}
  if(tab=="alm"){var r={c:0,f:0,g:0};IT.forEach(function(i){if(!has(i[0]))r[i[4]]+=i[3]});el.innerHTML='<span>Falta para completar todo: <b>'+fmt(r.c)+' 🪙</b> · <b>'+fmt(r.f)+' 🦴</b> · <b>'+fmt(r.g)+' 🌟</b></span>';return}
  var t=tot(tab),m=tab=="pie"?"Se compran con fósiles 🦴, que solo se descubren corriendo. ":tab=="ski"?"Se compran con huevos dorados 🌟 de la pista. ":"Se compran con monedas 🪙. ";
- el.innerHTML='<span>'+m+'Toca una tarjeta para ver su poder · Colección completa: <b>'+fmt(t.s)+' '+cu(tab=="pie"?"f":tab=="ski"?"g":"c")+'</b></span>'}
+ el.innerHTML='<span>'+m+(tab=="ski"?'Cambian el color de tu dinosaurio, también cuando lleva a Alan. No dan poderes':'Toca una tarjeta para ver su poder')+' · Colección completa: <b>'+fmt(t.s)+'\u00a0'+cu(tab=="pie"?"f":tab=="ski"?"g":"c")+'</b></span>'}
 function draw(){$("wc").textContent="🪙 "+fmt(bal("c"));$("wf").textContent="🦴 "+fmt(bal("f"))+"  🌟 "+fmt(bal("g"));
  var T=[["pet","Mascotas"],["acc","Accesorios"],["pie","Piezas"],["ski","Aspectos"],["alm","Almacén"]];
  $("nav").innerHTML='<button class="mej" onclick="try{parent.drProgreso([&quot;mej&quot;],&quot;⚡ Mejoras permanentes&quot;)}catch(e){}">⚡ Mejoras</button>'+T.map(function(x){return '<button class="'+(tab==x[0]?"on":"")+'" onclick="tab=&quot;'+x[0]+'&quot;;sel=null;draw()">'+x[1]+'</button>'}).join("");
@@ -34,7 +34,6 @@ function draw(){$("wc").textContent="🪙 "+fmt(bal("c"));$("wf").textContent="�
 (function(){var st=document.createElement("style");st.textContent=
 "#nav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;overflow:visible!important;gap:5px 6px!important}"+
 "#nav button{width:100%!important;min-width:0!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important;padding-left:12px!important;padding-right:12px!important}"+
-"#nav button.mej{background:linear-gradient(#ffd84b,#e99b16)!important;color:#54230d!important;border-color:#6b3410!important;text-shadow:none!important}"+
 ".tab{background:linear-gradient(#7a5226,#4f3315)!important;border-color:#3a230d!important;box-shadow:inset 0 0 0 3px #a8742f,inset 0 0 30px #0006!important}";
 document.head.appendChild(st)})();
 
@@ -63,11 +62,11 @@ document.head.appendChild(st)})();
 
 /* Aspectos: cada tarjeta muestra su nombre y qué hace (cambia el COLOR de tu dinosaurio en la carrera) */
 (function(){
- var st=document.createElement("style");st.textContent=".skN{position:absolute;left:0;right:0;bottom:5%;text-align:center;font:400 13px/1.05 DRLilita,sans-serif;color:#fff;-webkit-text-stroke:1.4px #0009;paint-order:stroke fill;text-shadow:0 2px 0 #0007;pointer-events:none}.img{position:relative}.skHd{grid-column:1/-1;text-align:center;font:700 12px/1.25 DRBaloo,sans-serif;color:#5a2a06;padding:2px 6px 4px}";
+ var st=document.createElement("style");st.textContent=".skN{position:absolute;left:0;right:0;bottom:5%;text-align:center;font:400 13px/1.05 DRLilita,sans-serif;color:#fff;-webkit-text-stroke:1.4px #0009;paint-order:stroke fill;text-shadow:0 2px 0 #0007;pointer-events:none}.img{position:relative}.img.skF{background:radial-gradient(circle at 50% 38%,#fff6d6,#e9c983 58%,#b98544)}.img.skF img{position:absolute;left:4%;top:9%;width:92%!important;height:66%!important;object-fit:contain!important;filter:drop-shadow(0 4px 3px #0006)}.skHd{grid-column:1/-1;text-align:center;font:700 12px/1.25 DRBaloo,sans-serif;color:#5a2a06;padding:2px 6px 4px}";
  document.head.appendChild(st);
  function fix(){try{var P=parent,S=P.drSkins?P.drSkins():[],g=document.getElementById("gw");if(!g)return;
   var cs=g.querySelectorAll('.it[id^="i_k"]');if(!cs.length)return;
-  cs.forEach(function(c){if(c.dataset.sk)return;c.dataset.sk=1;var s=S[+c.id.slice(3)],im=c.querySelector(".img");if(!s||!im)return;
+  cs.forEach(function(c){var f=c.querySelector("img[data-k]");if(f&&!f.getAttribute("src")&&P.drFotoPiel)f.src=P.drFotoPiel(+f.dataset.k);if(c.dataset.sk)return;c.dataset.sk=1;var s=S[+c.id.slice(3)],im=c.querySelector(".img");if(!s||!im)return;
    var b=document.createElement("b");b.className="skN";b.textContent=s.n;im.appendChild(b);var u=c.querySelector("button.buy:not([disabled])");if(u&&/USAR/.test(u.textContent))u.textContent="USAR COLOR"});
  }catch(e){}}
  setInterval(fix,500);
