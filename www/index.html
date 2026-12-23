@@ -25,7 +25,7 @@ const D={
  economia:{
   /* 22-dic: los mundos y dinosaurios se ganan por hitos, no por puntaje ni huevos sueltos (progreso_inmodule.js).
      Listas por posición: Hornitos, Quebrada del Tolar, Valle del Toqui, Loma Koken, Cerro Guido. La dificultad no multiplica los metros. */
-  mundoMetros:[5000,8000,12000,16000],               /* metros en el mundo (más vencer a su jefe) para abrir el siguiente */
+  /* 23-dic: el mundo siguiente se abre venciendo al guardián en Modo Historia, sin metros extra */
   rescate:{metros:[15000,25000,35000,45000,60000],fosiles:[10,14,18,22,26]}, /* metros y fósiles del mundo (más su jefe) para rescatar a su dinosaurio */
   /* 22-dic: AYUDAS POR DIFICULTAD (solo carreras de un jugador). Antes en Extremo salían más ayudas por minuto que en Fácil.
      vidas: tope de corazones · fruta: frutas para recuperar un corazón · sube: cuántas más pide el siguiente · maxF: corazones por fruta en una carrera
@@ -3202,7 +3202,7 @@ const iv=setInterval(()=>{const B=window.drPteroBoss;if(!B||!window.drBoneGot)re
 <script id="drTrexFinalJS">
 /* ===== PELEA FINAL · "Tiranosaurio Rex" (enfrentamiento final de todo el juego) =====
    Se activa cuando Alan ya venció a los 5 guardianes (Coloso de Lava, Pterodáctilo de Fuego, Árbol Guardián, Golem de Agua y
-   Guardián de Roca) y llega a la distancia del jefe en cualquier mundo. El T-Rex gigante usa el modelo de Blender con mandíbula
+   Guardián de Roca) y llega a la distancia del jefe en cualquier mundo del Modo Historia. El T-Rex gigante usa el modelo de Blender con mandíbula
    real (trex.js: drRexNew). Pelea (solo Alan, siempre queda un carril libre):
      1) Vienen T-Rex MÁS CHICOS de frente (con la mandíbula nueva), uno por carril a la vez, pocos al inicio. Alan no los salta:
         hay que cambiar de carril.
@@ -3550,7 +3550,8 @@ body[data-ui] .pfCol .kFoot .kB{font-size:calc(var(--u)*4.7)!important;padding-l
 #drVia{position:fixed;inset:0;z-index:2147483600;display:none}#drVia.on{display:block}
 #drVia .vL{width:100%;flex:1 1 0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:flex;flex-direction:column;gap:calc(var(--u)*3);padding:calc(var(--u)*1.5) calc(var(--u)*1.5) calc(var(--u)*6);box-sizing:border-box;scrollbar-width:none}
 #drVia .vC{flex:none;border-radius:calc(var(--u)*4);background:var(--k-inner) center/cover,#e6cf9f;box-shadow:0 0 0 calc(var(--u)*1.1) #6b3410,0 0 0 calc(var(--u)*1.7) #d9a441,0 calc(var(--u)*2) calc(var(--u)*3) #0008;padding:calc(var(--u)*3);display:grid;grid-template-columns:calc(var(--u)*25) 1fr;gap:calc(var(--u)*2.4);color:#4a2306}
-#drVia .vC.no{filter:saturate(.35) brightness(.86)}
+#drVia .vC.no{background:linear-gradient(#5b4632,#38291b);color:#f3dfb4}#drVia .vC.no h4{color:#ffe7a6}#drVia .vC.no h4 small{color:#d9b878}
+#drVia .vQ{width:100%;aspect-ratio:1;border-radius:calc(var(--u)*3);box-shadow:0 0 0 calc(var(--u)*.7) #2a1c10;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#7d6448,#2c1f13);font:400 calc(var(--u)*17)/1 DRLilita,sans-serif;color:#ffd84b;-webkit-text-stroke:calc(var(--u)*1.2) #2a1204;paint-order:stroke fill}
 #drVia .vI{position:relative;align-self:start}#drVia .vI>img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:calc(var(--u)*3);box-shadow:0 0 0 calc(var(--u)*.7) #6b3410}
 #drVia .vI .dn{position:absolute;right:calc(var(--u)*-1.4);bottom:calc(var(--u)*-1.4);width:calc(var(--u)*9);height:calc(var(--u)*9);border-radius:50%;display:grid;place-items:center;font-size:calc(var(--u)*5);background:#fff3d0;box-shadow:0 0 0 calc(var(--u)*.6) #6b3410}
 #drVia h4{margin:0;font:400 calc(var(--u)*5.6)/1.05 DRLilita,sans-serif;color:#7a3208}#drVia h4 small{display:block;font:800 calc(var(--u)*3.3)/1.2 DRBaloo,sans-serif;color:#8a5a20;text-transform:uppercase}
@@ -3578,14 +3579,14 @@ window.drMetaBanner=m=>{meta.innerHTML="<em>"+m.ic+"</em><div><b>"+m.t+"</b><sma
 window.drResPinta=(box,conTotales)=>{const r=window.drRunRes;if(!r){if(box.childNodes.length)box.textContent="";box._r=null;return}if(box._r===r)return;box._r=r;const kI=K().kI;
  let h="";if(conTotales)h+='<div class="g3">'+[["ic_huevo","Huevos",r.h],["ic_amonite","Fósiles",r.f],["ic_monedas","Monedas",r.c]].map(x=>'<div class="kTile rsT">'+kI(x[0])+'<div><div class="l">'+x[1]+'</div><div class="v">+'+fmt(x[2])+"</div></div></div>").join("")+"</div>";
  if(r.diario)h+='<div class="rsN">📅 Reto diario: tu mejor marca de hoy es '+fmt(r.diario.best)+" m</div>";
- h+=r.metas.slice(0,2).map(m=>'<div class="rsM"><em>'+m.ic+"</em><b>"+m.t+"</b><span>"+(m.k==="ext"?"":fmt(m.v)+" / "+fmt(m.n))+'</span><i><u style="width:'+Math.min(100,m.v/m.n*100).toFixed(1)+'%"></u></i></div>').join("");
- if(!r.metas.length)h+='<div class="rsN">'+(window.DR_MODO_PRUEBA?"Modo prueba: todo está abierto":"✓ Completaste todo en este mundo")+"</div>";box.innerHTML=h};
+ h+=r.metas.slice(0,2).map(m=>'<div class="rsM"><em>'+m.ic+"</em><b>"+m.t+"</b><span>"+(m.k==="ext"||m.k==="hist"?"":fmt(m.v)+" / "+fmt(m.n))+'</span><i><u style="width:'+Math.min(100,m.v/m.n*100).toFixed(1)+'%"></u></i></div>').join("");
+ if(!r.metas.length)h+='<div class="rsN">'+(window.DR_MODO_PRUEBA&&!window.drHist?"Modo prueba: todo está abierto":"✓ Completaste todo en este mundo")+"</div>";box.innerHTML=h};
 
 /* ---------- celebraciones ---------- */
 const cel=mk("div");cel.id="drCel";let ahora=null;
 const TAP=e=>{for(const v of["pointerdown","pointerup","pointermove","touchstart","touchend","click","keydown"])e.addEventListener(v,x=>x.stopPropagation())};TAP(cel);
 function celebra(o){ahora=o;const k=K();cel.innerHTML='<div class="ry"></div>';const c=mk("div","cx");
- const im=mk("div","im",o.k==="dino"?'<img alt="" src="'+k.ukU("th"+TH[o.d])+'">':o.k==="mundo"?'<img alt="" src="'+k.urU("wd"+o.p)+'">':"☠️");
+ const im=mk("div","im",o.k==="dino"?'<img alt="" src="'+k.ukU("th"+TH[o.d])+'">':o.k==="mundo"?'<img alt="" src="'+k.urU("wd"+o.p)+'">':o.k==="final"?"🏆":"☠️");
  c.append(mk("h2","",o.t),im,mk("h3","",o.s),mk("p","",o.l));const fin=()=>{cel.classList.remove("on");ahora=null};
  if(o.k==="dino")c.append(k.kB("g","📖 Ver su ficha",()=>{fin();window.drOpenFicha&&window.drOpenFicha(o.d)}));c.append(k.kB("o","¡Seguir!",fin));cel.appendChild(c);cel.classList.add("on");
  try{navigator.vibrate&&navigator.vibrate([40,40,40,40,120])}catch(e){}}
@@ -3596,18 +3597,26 @@ const via=mk("div","uiSkin");via.id="drVia";TAP(via);
 function li(ok,t){return'<li class="'+(ok?"ok":"")+'"><span>'+(ok?"✅":"⬜")+"</span><span>"+t+"</span></li>"}
 window.drViaje=function(){const k=K();if(!k||!window.drCapitulo)return;via.innerHTML="";const bg=mk("div","uiBg");bg.appendChild(k.kBg());const fg=mk("div","uiFg");via.append(bg,fg);const c=k.kCol(fg),cierra=()=>via.classList.remove("on");
  c.append(k.kHdr(cierra),k.kPlq("El viaje de Alan","Modo Historia",21));const L=mk("div","vL");c.appendChild(L);
- L.appendChild(mk("div","vT","Los guardianes tienen atrapados a los dinosaurios de Chile. Ayuda a Alan a rescatarlos, uno por mundo."));
- let actual=null;for(let p=0;p<5;p++){const x=window.drCapitulo(p),a=x.abierto,d=mk("div","vC"+(a?"":" no"));
-  d.innerHTML='<div class="vI"><img alt="" src="'+k.urU("wd"+p)+'"><span class="dn">'+(x.dinoOK?"✅":"🔒")+'</span></div><div><h4><small>Capítulo '+(p+1)+"</small>"+x.mundo+"</h4>"+(a?"<ul>"+li(x.jefeOK,"Vence al "+x.jefe+(x.jefeOK?"":" (a los "+fmt(x.jefeM)+" m)"))+(p<4?li(x.m>=x.mMundo,"Camino al mundo siguiente: "+fmt(Math.min(x.m,x.mMundo))+" / "+fmt(x.mMundo)+" m"):"")+li(x.dinoOK,"Rescata al "+x.dinoN+(x.dinoOK?"":": "+fmt(Math.min(x.m,x.mDino))+" / "+fmt(x.mDino)+" m y "+Math.min(x.f,x.fDino)+" / "+x.fDino+" fósiles"))+li(x.jefeOK,"Poder: "+x.poder)+li(x.extremo,"Medalla ☠️: vence al jefe en Extremo")+"</ul>":'<ul><li><span>🔒</span><span>'+window.drMundoTxt(p)+"</span></li></ul>")+"</div>";
-  if(a){const b=mk("div","vB");b.appendChild(k.kB(x.jefeOK&&x.dinoOK?"bl":"g",x.jefeOK&&x.dinoOK?"Volver a jugar":"Jugar capítulo "+(p+1),()=>{cierra();const h=$("drHome");if(h)h.style.display="none";window.drCapituloIr(p)}));d.appendChild(b);if(!actual||!(x.jefeOK&&x.dinoOK))actual=d}
-  L.appendChild(d)}
- const j=(window.drSV||{}).jefes||{},n=[0,1,2,3,4].filter(i=>(j[i]|0)>0).length,g=(window.drSV||{}).rexFinal;
- const f=mk("div","vC"+(n<5?" no":""));f.innerHTML='<div class="vI"><img alt="" src="'+k.ukU("ic_trex")+'" style="object-fit:contain;background:#7a2a12"></div><div><h4><small>Final</small>Tiranosaurio Rex</h4><ul>'+li(n>=5,"Vence a los 5 guardianes: "+n+" / 5")+li(!!g,"Gana la pelea final (1.000 monedas y 5 huevos dorados)")+"</ul></div>";L.appendChild(f);
+ L.appendChild(mk("div","vT","Los dinosaurios de Chile están atrapados. Ayuda a Alan a encontrarlos: cada capítulo revela el siguiente."));
+ /* 23-dic: SIN ADELANTOS. Se ven los capítulos ya ganados y el actual; todo lo que falta es una sola tarjeta misteriosa,
+    sin nombre, imagen ni cantidad. La pelea final recién se nombra cuando se gana. */
+ const cap=window.drCap(),g=!!(window.drSV||{}).rexFinal;
+ /* Alan parte corriendo desde el inicio y recién ahí empieza la carrera */
+ const ir=p=>{cierra();let ya=0;const f=()=>{if(ya)return;ya=1;const h=$("drHome");if(h)h.style.display="none";window.drCapituloIr(p)},D=window.drDioGet&&window.drDioGet();try{if(D&&D.play&&D.play(f)){setTimeout(f,2400);return}}catch(e){}f()};
+ const boton=(d,c,t,p)=>{const b=mk("div","vB");b.appendChild(k.kB(c,t,()=>ir(p)));d.appendChild(b)};
+ let actual=null;for(let p=0;p<=Math.min(4,cap);p++){const x=window.drCapitulo(p,true),d=mk("div","vC");
+  d.innerHTML='<div class="vI"><img alt="" src="'+k.urU("wd"+p)+'"><span class="dn">'+(x.dinoOK?"✅":"🔒")+'</span></div><div><h4><small>Capítulo '+(p+1)+(p===cap?" · Estás aquí":"")+"</small>"+x.mundo+"</h4><ul>"+li(x.jefeOK,"Vence al "+x.jefe+(x.jefeOK?"":" (a los "+fmt(x.jefeM)+" m)"))+li(x.dinoOK,"Rescata al "+x.dinoN+(x.dinoOK?"":": "+fmt(Math.min(x.m,x.mDino))+" / "+fmt(x.mDino)+" m y "+Math.min(x.f,x.fDino)+" / "+x.fDino+" fósiles"))+(x.jefeOK?li(true,"Poder: "+x.poder)+li(x.extremo,"Medalla ☠️: véncelo en Extremo"):"")+"</ul></div>";
+  boton(d,x.jefeOK?"bl":"g",x.jefeOK?"Volver a jugar":"Jugar capítulo "+(p+1),p);if(p===cap)actual=d;L.appendChild(d)}
+ const f=mk("div","vC"+(g?"":" no"));
+ if(g)f.innerHTML='<div class="vI"><img alt="" src="'+k.ukU("ic_trex")+'" style="object-fit:contain;background:#7a2a12"></div><div><h4><small>Final</small>Tiranosaurio Rex</h4><ul>'+li(true,"Ganaste la pelea final")+"</ul></div>";
+ else if(cap===5){f.innerHTML='<div class="vI"><div class="vQ">?</div></div><div><h4><small>Final</small>El último desafío</h4><ul><li><span>⚔️</span><span>Algo muy grande espera a Alan. Premio: 1.000 monedas y 5 huevos dorados.</span></li></ul></div>';boton(f,"o","Enfrentar el desafío",4);actual=f}
+ else f.innerHTML='<div class="vI"><div class="vQ">?</div></div><div><h4><small>Próximo capítulo</small>¿Qué habrá más allá?</h4><ul><li><span>🔒</span><span>Vence al guardián de este capítulo para descubrirlo.</span></li></ul></div>';
+ L.appendChild(f);
  const D=(window.drSV||{}).diario,hoy=window.drHoy&&window.drHoy(),mio=D&&D.d===hoy?D:null,dd=mk("div","vD");dd.appendChild(k.kB("p",'<span>📅 Reto diario<small>'+(mio?"Tu marca de hoy: "+fmt(mio.best)+" m"+(mio.ok?" ✓":""):"Misma pista todo el día · 1.000 m = premio")+"</small></span>",()=>{cierra();const h=$("drHome");if(h)h.style.display="none";window.drDiarioIr()}));L.insertBefore(dd,L.children[1]);
  via.classList.add("on");if(actual)setTimeout(()=>{L.scrollTop=Math.max(0,actual.offsetTop-L.offsetTop-60)},60)};
 
 /* ---------- Configuración: modo prueba / progreso real ---------- */
-function ajustes(){const r=$("drAdvRow");if(!r||$("drPru"))return;const real=!window.DR_MODO_PRUEBA,b=mk("button");b.type="button";b.id="drPru";b.textContent=real?"🔓 Volver al modo prueba (todo abierto)":"🗺️ Jugar con progreso real (desde cero)";
+function ajustes(){const r=$("drAdvRow");if(!r||$("drPru"))return;const real=!window.DR_MODO_PRUEBA,b=mk("button");b.type="button";b.id="drPru";b.textContent=real?"🔓 Volver al modo prueba (Carrera rápida con todo abierto)":"🗺️ Jugar con progreso real (desde cero)";
  b.onclick=()=>{try{localStorage.setItem("drModo",real?"prueba":"real")}catch(e){}location.reload()};r.insertAdjacentElement("afterend",b)}
 
 function monta(){document.body.append(pod,pops,meta,via,cel);setInterval(pinta,100);

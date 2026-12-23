@@ -27,10 +27,10 @@
  /* 21-dic: en dificultad Fácil, mientras dura el encuentro con los jefes (atacantes, mini jefes y gigante) salen menos obstáculos en la pista: más espacio entre filas */
  window.drBossRelax=()=>bossOn&&dif()==="easy"?2.4:1;
  window.drBossEsc=()=>{if(!bossOn)return false;bossOn=false;bossWin=true;SV.jefes=SV.jefes||{};const first=!SV.jefes[POS()];const J=E().jefePremio||{monedas:150,oro:1,primeraMonedas:400,primeraOro:3};
-  const c=first?(J.primeraMonedas||400):(J.monedas||150),g=first?(J.primeraOro||3):(J.oro||1);coinsN+=c;runGold+=g;SV.jefes[POS()]=(SV.jefes[POS()]|0)+1;
+  const c=first?(J.primeraMonedas||400):(J.monedas||150),g=first?(J.primeraOro||3):(J.oro||1);coinsN+=c;runGold+=g;SV.jefes[POS()]=(SV.jefes[POS()]|0)+1;try{window.drHistGana&&window.drHistGana(POS())}catch(e){console.warn(e)}
   try{toast("🏆 ¡Venciste a "+JEFES[POS()]+"! +"+c+" monedas y +"+g+" 🌟",2.6)}catch(e){}beep(1400,.25);return true};
- /* pelea final contra el T-Rex: se habilita al vencer a los 5 guardianes y mientras no se haya ganado (SV.rexFinal) */
- window.drFinalListo=()=>{const j=SV.jefes||{};return !SV.rexFinal&&[0,1,2,3,4].every(i=>(j[i]|0)>0)};
+ /* pelea final contra el T-Rex: solo en Modo Historia, con los 5 guardianes vencidos y mientras no se haya ganado (SV.rexFinal) */
+ window.drFinalListo=()=>!!window.drHist&&window.drCarreraSolo()&&!SV.rexFinal&&window.drCap()===5;
  window.drFinalWin=()=>{SV.rexFinal=1;coinsN+=1000;runGold+=5;save()};
  window.drBossEscBase=window.drBossEsc; /* el premio del jefe sin envolturas (lo usa el Árbol Guardián) */
  /* --- partículas por mundo (el Mundo 1 ya tiene polen) --- */
@@ -45,7 +45,7 @@
  window.drFrameTick=dt=>{try{
   if(state!=="play")return;
   /* jefe */
-  if(!bossDone&&chSt===0&&dist>=bossDist()&&!(window.drL2&&window.drL2.on)){bossDone=true;bossOn=true;bossExt=false;bossSeen=false;if(window.drTrexFinal&&window.drTrexFinal.listo()){try{window.drTrexFinal.start()}catch(e){}return}const arranca=()=>{if(window.drGolemAgua&&POS()===3){try{window.drGolemAgua.start()}catch(e){}return true}if(window.drColoso&&POS()===0){try{window.drColoso.start()}catch(e){}return true}if(POS()===1&&window.drPteroBoss){try{window.drPteroBoss.start()}catch(e){}return true}if(POS()===2&&window.drArbolBoss){try{window.drArbolBoss.start()}catch(e){}return true}if(POS()===4&&window.drGolemBoss){try{window.drGolemBoss.start()}catch(e){}return true}return false};
+  if(!bossDone&&chSt===0&&dist>=bossDist()&&!(window.drL2&&window.drL2.on)&&(!window.drJefeSale||window.drJefeSale(POS()))){bossDone=true;bossOn=true;bossExt=false;bossSeen=false;if(window.drTrexFinal&&window.drTrexFinal.listo()){try{window.drTrexFinal.start()}catch(e){}return}const arranca=()=>{if(window.drGolemAgua&&POS()===3){try{window.drGolemAgua.start()}catch(e){}return true}if(window.drColoso&&POS()===0){try{window.drColoso.start()}catch(e){}return true}if(POS()===1&&window.drPteroBoss){try{window.drPteroBoss.start()}catch(e){}return true}if(POS()===2&&window.drArbolBoss){try{window.drArbolBoss.start()}catch(e){}return true}if(POS()===4&&window.drGolemBoss){try{window.drGolemBoss.start()}catch(e){}return true}return false};
    /* 21-dic: primero la oleada de ATACANTES que corren de frente, luego los 3 desafíos (mini jefes) y al final el jefe real (ver jefes/vanguardia.js) */
    if(window.drVanguardia&&[0,1,2,3,4].includes(POS())&&window.drVanguardia.run(POS(),arranca))return;if(arranca())return;chT=0;fc=true;try{toast("⚠️ ¡Se acerca "+JEFES[POS()]+"! ¡Escapa para ganar un gran premio!",2.6)}catch(e){}}
   if(bossOn){if(chSt===2&&!bossExt){bossExt=true;chD*=1.7}if(chSt>0)bossSeen=true;else if(bossSeen){bossOn=false;try{toast("El jefe se escapó. ¡Inténtalo en la próxima carrera!",2)}catch(e){}}}

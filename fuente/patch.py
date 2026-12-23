@@ -554,5 +554,12 @@ rep2('if(drT.trex&&rexT>0&&chSt!==2){lives=0;','if(drT.trex&&rexT>0&&chSt!==2&&(
 #    Aspectos: el color se pinta en la piel (conserva luces, rayas y escamas). Antes era una mezcla del 35 % casi blanca. No toca a Alan ni la montura.
 rep2('S={tint(c){for(const mt of R.mats){if(/16111a8e/.test(mt.name))continue;mt.color.setHex(16777215);if(c)mt.color.lerp(new T.Color(c[1]),.35)}}','S={tint(c){for(const mt of R.mats)if(!/16111a8e|cuero/.test(mt.name))window.drPiel(mt,c)}')
 rep2('function alanDino(fb){',open('/tmp/dr/build/piel_inmodule.js').read().replace('window.DR_FOTO_ASP',_json.dumps(_wb('aspecto.webp')))+'function alanDino(fb){')
+# 64 (23-dic) CARRERA RÁPIDA Y MODO HISTORIA SIN ADELANTOS. "Jugar Solo" pasa a "Carrera rápida": siempre se elige entre los mundos ya abiertos
+#    (el botón Mundos abre la misma lista) y nunca abre mundos nuevos. window.drHist = la carrera es del Modo Historia (progreso_inmodule.js).
+rep2('else if(a==="solo"){drHome.style.display="none";if(window.drPlaySaved&&window.drPlaySaved())return;window.drWorldPickOn=false;drLevelScreen.style.display="flex"}','else if(a==="solo"){window.drOpenWorlds()}')
+rep2('window.drOpenWorlds=function(){window.drWorldPickOn=true;','window.drOpenWorlds=function(){window.drWorldPickOn=false;window.drHist=false;window.drDiario=null;')
+rep2('"Jugar Solo","Jugar Solo"','"Carrera r\\xE1pida","Carrera r\\xE1pida"')
+rep2('\\u25B6 Jugar Solo</button>','\\u25B6 Carrera r\\xE1pida</button>')
+rep2('! Toca Jugar Solo para correr"','! Toca Carrera r\\xE1pida para correr"')
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))

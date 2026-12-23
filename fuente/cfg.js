@@ -6,7 +6,7 @@ const D={
  economia:{
   /* 22-dic: los mundos y dinosaurios se ganan por hitos, no por puntaje ni huevos sueltos (progreso_inmodule.js).
      Listas por posición: Hornitos, Quebrada del Tolar, Valle del Toqui, Loma Koken, Cerro Guido. La dificultad no multiplica los metros. */
-  mundoMetros:[5000,8000,12000,16000],               /* metros en el mundo (más vencer a su jefe) para abrir el siguiente */
+  /* 23-dic: el mundo siguiente se abre venciendo al guardián en Modo Historia, sin metros extra */
   rescate:{metros:[15000,25000,35000,45000,60000],fosiles:[10,14,18,22,26]}, /* metros y fósiles del mundo (más su jefe) para rescatar a su dinosaurio */
   /* 22-dic: AYUDAS POR DIFICULTAD (solo carreras de un jugador). Antes en Extremo salían más ayudas por minuto que en Fácil.
      vidas: tope de corazones · fruta: frutas para recuperar un corazón · sube: cuántas más pide el siguiente · maxF: corazones por fruta en una carrera

@@ -1,6 +1,6 @@
 /* ===== PELEA FINAL · "Tiranosaurio Rex" (enfrentamiento final de todo el juego) =====
    Se activa cuando Alan ya venció a los 5 guardianes (Coloso de Lava, Pterodáctilo de Fuego, Árbol Guardián, Golem de Agua y
-   Guardián de Roca) y llega a la distancia del jefe en cualquier mundo. El T-Rex gigante usa el modelo de Blender con mandíbula
+   Guardián de Roca) y llega a la distancia del jefe en cualquier mundo del Modo Historia. El T-Rex gigante usa el modelo de Blender con mandíbula
    real (trex.js: drRexNew). Pelea (solo Alan, siempre queda un carril libre):
      1) Vienen T-Rex MÁS CHICOS de frente (con la mandíbula nueva), uno por carril a la vez, pocos al inicio. Alan no los salta:
         hay que cambiar de carril.
