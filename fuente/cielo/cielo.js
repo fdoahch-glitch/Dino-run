@@ -11,12 +11,12 @@ const P=[
  {n:"Toqui",      d:["#d9f4ee","#69cdf0","#2b93e2"],b:"#b9d9df",nl:"#ffffff",ns:"#a9c4dc",c:1,  k:["#3f6f98","#1f3f7c","#0e1d4e"]},
  {n:"Loma Koken", d:["#ffe3d6","#86cdf2","#3a8fdc"],b:"#d9e6ec",nl:"#fffdfa",ns:"#c3b9d6",c:.9, k:["#4c6aa4","#25397f","#101a50"]},
  {n:"Cerro Guido",d:["#ffd6cc","#a5b8f2","#5a7fe0"],b:"#d8d6ee",nl:"#fff6f4",ns:"#c4a6d2",c:.8, k:["#6a5aa6","#33357f","#151a50"]}];
-const TARDE={h:"#ff9a52",m:"#e58aa0",nl:"#ffd9a8",ns:"#b56a86"},LLUVIA={h:"#8f9ba3",m:"#59656e",z:"#39434c",nl:"#98a2a9",ns:"#4a545c"};
+const TARDE={h:"#ff9a52",m:"#e58aa0",nl:"#ffd9a8",ns:"#b56a86"},LLUVIA={h:"#8f9ba3",m:"#59656e",z:"#39434c",nl:"#98a2a9",ns:"#4a545c"},LLUVIAN={h:"#4a5c86",m:"#2c3b66",z:"#18223f",nl:"#66759c",ns:"#2b3557"};/* de día y de noche */
 const C=window.drCielo={P,malla:null,forzar:null};
 let T=null,U=null,t0=0,av=0;
 const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255),mix=(a,b,k)=>[0,1,2].map(i=>a[i]+(b[i]-a[i])*k);
 for(const p of P){for(const k of["d","k"])p[k]=p[k].map(hex);for(const k of["b","nl","ns"])p[k]=hex(p[k])}
-for(const o of[TARDE,LLUVIA])for(const k in o)o[k]=hex(o[k]);
+for(const o of[TARDE,LLUVIA,LLUVIAN])for(const k in o)o[k]=hex(o[k]);
 function crear(g,lin){T=g.T;
  const pos=[],uv=[],ix=[],N=64,M=20,E0=-.35,E1=Math.PI/2;
  for(let j=0;j<=M;j++)for(let i=0;i<=N;i++){const a=(i/N-.5)*2*Math.PI,e=E0+(E1-E0)*j/M;pos.push(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e));uv.push(i/N*4,e/(Math.PI/4))}
@@ -52,8 +52,8 @@ C.paso=(bg,br,nk,wk,fl,sol,luna,lin)=>{const g=window.drGet&&window.drGet();if(!
  const w0=g.WIN===4?(window.drPos===4?4:3):g.WIN===3?0:g.WIN===1?1:2,p=P[w0],ta=4*nk*(1-nk),n2=nk*nk*(3-2*nk);
  let H=mix(p.d[0],p.k[0],n2),M=mix(p.d[1],p.k[1],n2),Z=mix(p.d[2],p.k[2],n2),L=mix(p.nl,[.50,.55,.78],n2),S=mix(p.ns,[.20,.23,.46],n2),B=mix(p.b,mix(p.k[0],p.k[1],.4),n2);
  H=mix(H,TARDE.h,ta*.85);M=mix(M,TARDE.m,ta*.6);L=mix(L,TARDE.nl,ta*.7);S=mix(S,TARDE.ns,ta*.7);B=mix(B,TARDE.h,ta*.4);
- const o=1-.62*n2,os=c=>c.map(x=>x*o),w=wk*.94;
- H=mix(H,os(LLUVIA.h),w);M=mix(M,os(LLUVIA.m),w);Z=mix(Z,os(LLUVIA.z),w);L=mix(L,os(LLUVIA.nl),w);S=mix(S,os(LLUVIA.ns),w);B=mix(B,os(LLUVIA.h),w);
+ const os=k=>mix(LLUVIA[k],LLUVIAN[k],n2),w=wk*.94;
+ H=mix(H,os("h"),w);M=mix(M,os("m"),w);Z=mix(Z,os("z"),w);L=mix(L,os("nl"),w);S=mix(S,os("ns"),w);B=mix(B,os("h"),w);
  if(fl>0){const k=Math.min(.6,fl*4),W=[1,1,1];H=mix(H,W,k);M=mix(M,W,k);Z=mix(Z,W,k*.8);L=mix(L,W,k);S=mix(S,W,k*.7);B=mix(B,W,k)}
  const s=(u,c)=>U[u].value.set(c[0],c[1],c[2]);s("uH",H);s("uM",M);s("uZ",Z);s("uL",L);s("uS",S);
  const as=nk<.5||!luna?sol:luna;U.uSol.value.copy(as.position).normalize();s("uSc",nk<.5?mix([1,.96,.80],TARDE.nl,ta):[.72,.80,1]);
