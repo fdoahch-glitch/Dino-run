@@ -342,6 +342,9 @@ s+='\n<script id="drMundo4JS">\n'+open('/tmp/dr/build/mundo4/toqui2.js').read()+
 rep('try{window.drM4Step&&window.drM4Step(ds)}catch(e){}','try{window.drM4Step&&window.drM4Step(ds)}catch(e){}try{window.drM5Step&&window.drM5Step(ds)}catch(e){}')
 s+=glb('drMundo5Kit','/tmp/dr/build/mundo5/hornitos2_kit_paleta.glb')  # colores de mundo5/paleta.py sobre hornitos2_kit.glb (Blender)
 s+='\n<script id="drMundo5JS">\n'+open('/tmp/dr/build/mundo5/hornitos2.js').read()+'\n</script>\n'
+# 50b (23-dic) CIELOS: degradado, nubes, atardecer, estrellas y tormenta propios de cada mundo (cielo/cielo.js; textura de cielo/nubes.py)
+rep('sc.background.copy(cb);drFogObj.color.copy(cb);','sc.background.copy(cb);drFogObj.color.copy(cb);try{window.drCielo&&window.drCielo.paso(sc.background,drFogObj.color,nk,wxK,flash,sunM,moonM,drLin)}catch(e){console.warn("cielo",e)}')
+s+='\n<script id="drCieloJS">\nwindow.DR_NUBES="data:image/webp;base64,'+base64.b64encode(open('/tmp/dr/build/cielo/nubes.webp','rb').read()).decode()+'";\n'+open('/tmp/dr/build/cielo/cielo.js',encoding='utf-8').read()+'\n</script>\n'
 # 51 (19-dic) MUNDO "Magallanes 2.0": el Mundo 5 (Llanura de Magallanes) con todo el escenario hecho en Blender (mundo6/blender/kit_lomakoken3.py → lomakoken3_kit.glb; 23-dic: costa con el mar a la derecha).
 #    scenery(ds) avisa a magallanes2.js cuánto avanzar.
 rep('try{window.drM5Step&&window.drM5Step(ds)}catch(e){}','try{window.drM5Step&&window.drM5Step(ds)}catch(e){}try{window.drM6Step&&window.drM6Step(ds)}catch(e){}')
@@ -570,8 +573,5 @@ s+='\n<script id="drIcos">\n'+open('/tmp/dr/build/poderes/iconos.js').read()+'</
 s,_n=re.subn(r'window\.DR_PETGLB=\{[^}]*\};',lambda m:open('/tmp/dr/build/mascotas/modelos.js').read().split('*/\n',1)[1].strip(),s); assert _n==1,_n
 _a=s.index('const PETGLB={'); _b=s.index('};',_a)+2
 s=s[:_a]+'const PETGLB={m1:["p_m1",{fly:1,h:.62}],m2:["p_m2",{h:.62}],m3:["p_m3",{h:.7}],m4:["p_m4",{h:.72}],m5:["p_m5",{h:.72}],m6:["p_m6",{h:.66}],m7:["p_m7",{h:.72}],m8:["p_m8",{h:.7}],m9:["p_m9",{h:.56}],m10:["p_m10",{h:.82}],m11:["p_m11",{h:.74}],m12:["p_m12",{h:.8}]};'+s[_b:]
-# 75 (23-dic) CIELOS: degradado, nubes, atardecer, estrellas y tormenta propios de cada mundo (cielo/cielo.js; textura de cielo/nubes.py)
-rep('sc.background.copy(cb);drFogObj.color.copy(cb);','sc.background.copy(cb);drFogObj.color.copy(cb);try{window.drCielo&&window.drCielo.paso(sc.background,drFogObj.color,nk,wxK,flash,sunM,moonM,drLin)}catch(e){console.warn("cielo",e)}')
-s+='\n<script id="drCieloJS">\nwindow.DR_NUBES="data:image/webp;base64,'+base64.b64encode(open('/tmp/dr/build/cielo/nubes.webp','rb').read()).decode()+'";\n'+open('/tmp/dr/build/cielo/cielo.js',encoding='utf-8').read()+'\n</script>\n'
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))

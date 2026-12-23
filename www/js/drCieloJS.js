@@ -3,7 +3,7 @@ window.DR_NUBES="data:image/webp;base64,UklGRgKJBQBXRUJQVlA4TPaIBQAv/8f/ABmHkSQ5
 /* ===== CIELOS (23-dic) =====
    Un cielo propio para cada mundo: degradado, nubes de algodón que avanzan despacio, atardecer, noche con estrellas y tormenta.
    Es una sola malla y una sola textura (cielo/nubes.py). Se dibuja al fondo, después del suelo y los cerros, así que solo
-   pinta los píxeles donde se ve cielo. El juego lo llama una vez por cuadro con paso() (patch.py, paso 75).
+   pinta los píxeles donde se ve cielo. El juego lo llama una vez por cuadro con paso() (patch.py, paso 50b).
    La bruma toma el color del horizonte para que el paisaje lejano se funda con el cielo. */
 (()=>{
 /* por posición del mundo: colores de día [horizonte, medio, alto], bruma, luz y sombra de nube, cantidad de nubes (0..1) y noche */
