@@ -571,12 +571,15 @@ s,_n=re.subn(r'window\.DR_PETGLB=\{[^}]*\};',lambda m:open('/tmp/dr/build/mascot
 _a=s.index('const PETGLB={'); _b=s.index('};',_a)+2
 s=s[:_a]+'const PETGLB={m1:["p_m1",{fly:1,h:.62}],m2:["p_m2",{h:.62}],m3:["p_m3",{h:.7}],m4:["p_m4",{h:.72}],m5:["p_m5",{h:.72}],m6:["p_m6",{h:.66}],m7:["p_m7",{h:.72}],m8:["p_m8",{h:.7}],m9:["p_m9",{h:.56}],m10:["p_m10",{h:.82}],m11:["p_m11",{h:.74}],m12:["p_m12",{h:.8}]};'+s[_b:]
 # 75 (23-dic) RAZONES PARA VOLVER (regreso/): misiones de hoy, racha que se gana corriendo, retos de la semana, cofres, temporadas y eventos.
+#    explorador.js: objetos especiales, cofres que se abren en 3D y libreta de campo (temporada 1).
 #    Reemplaza la pantalla antigua de Misiones; la parte de la carrera va al final del módulo, después de los poderes.
 _i=s.index('/* ===== MISIONES DIARIAS + RACHA (mismo dise'); _j=s.index('/* ===== VIDA EN LAS PANTALLAS: Mi Perfil',_i); s=s[:_i]+s[_j:]
 _a=open('/tmp/dr/build/mundos_inmodule.js').read()
 rep2(_a,_a+open('/tmp/dr/build/regreso/regreso_inmodule.js').read())
 s+=glb('drRegKit','/tmp/dr/build/regreso/regreso_kit.glb')
 s+='\n<script id="drRegIco">\n'+open('/tmp/dr/build/regreso/iconos.js').read()+'</script>\n'
+s+=glb('drExpKit','/tmp/dr/build/regreso/explorador_kit.glb')
+s+='\n<script id="drExploradorJS">\n'+open('/tmp/dr/build/regreso/explorador.js').read()+'\n</script>\n'
 s+='\n<script id="drRegresoJS">\n'+open('/tmp/dr/build/regreso/regreso.js').read()+'\n</script>\n'
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))

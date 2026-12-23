@@ -51,9 +51,10 @@ const D={
   jefeMetros:[1200,1400,1600,1800,2000],jefePremio:{monedas:150,oro:1,primeraMonedas:400,primeraOro:3},
   retos:{monedas:200,oro:2},                         /* cada reto de la semana */
   /* 23-dic: misiones, racha, temporada y eventos (fuente/regreso). Ningún premio da vidas.
-     rachaMetros: lo que hay que correr para que cuente el día · nivelBase/nivelSube: ámbar que pide cada nivel de temporada · ambarDia: tope diario por correr
+     rachaMetros: lo que hay que correr para que cuente el día · nivelUno: ámbar del primer nivel · nivelBase/nivelSube: ámbar que pide cada uno de los siguientes · ambarDia: tope diario por correr
+     temporada1: día en que termina la temporada del Explorador (después siguen las estaciones) · eventos: 1 enciende los eventos con fecha (hoy apagados)
      eventoFila: probabilidad de que una fila traiga el objeto del evento · evento: cuántos hay que juntar para cada uno de sus 4 premios */
-  regreso:{rachaMetros:500,nivelBase:300,nivelSube:20,ambarDia:60,eventoFila:.16,evento:[25,75,150,300]},preguntaMonedas:100,
+  regreso:{temporada1:"2027-04-21",eventos:0,rachaMetros:500,nivelUno:100,nivelBase:300,nivelSube:20,ambarDia:60,eventoFila:.16,evento:[25,75,150,300]},preguntaMonedas:100,
   premios:{bitacora:{monedas:1000,oro:10},piezas:{monedas:2000,oro:20},fichas:{monedas:1500,oro:15}}
  },
  tienda:{
@@ -3785,10 +3786,175 @@ M7.load=load;M7.sync=()=>{const g=G();if(g&&M7.ready){enforce(g);restore()}};M7.
 <script src="js/drRegKit.js"></script>
 <script src="js/drRegIco.js" id="drRegIco"></script>
 
+<script src="js/drExpKit.js"></script>
+<script id="drExploradorJS">
+/* ===== TEMPORADA 1, EL EXPLORADOR (23-dic): objetos especiales, cofres fosilizados que se abren en 3D y la libreta de campo =====
+   Los premios los reparte regreso.js; aquí está lo que el jugador guarda y mira. Modelos: explorador_kit.glb (blender/kit_explorador.py).
+   Guardado (dentro de drSV): cof {p: cofres sin abrir [{t,k,d}], n: ganados por tipo} · obj {id: fecha} · lib páginas de la libreta [{t,x,f,s}]. */
+(function(){
+const S=()=>window.drSV||null,$=i=>document.getElementById(i),K=()=>window.drKit,ICO=k=>(window.DR_REG_ICO||{})[k]||"";
+const save=()=>{try{window.drSave&&window.drSave()}catch(e){}},vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}},snd=(n,t,d)=>{try{window.drFx2.snd(n,t||"triangle",d||.09)}catch(e){}};
+const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e},esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const quieto=()=>matchMedia("(prefers-reduced-motion:reduce)").matches,prueba=()=>!!window.DR_MODO_PRUEBA;
+/* id, nombre, para qué sirve de verdad, de dónde sale (n = nivel de la temporada 1; sin n = solo en cofres) */
+const OBJ=[
+ ["libreta","Libreta de campo","En la libreta se anota todo: el lugar, la fecha y un dibujo de cada hallazgo. Un fósil sin anotaciones pierde gran parte de su valor. ¡En esta puedes escribir!",1],
+ ["lupa","Lupa","Muestra detalles que el ojo no alcanza a ver, como las líneas de crecimiento de un hueso o las marcas de un diente.",3],
+ ["brocha","Brocha de excavación","Quita la arena sin rayar el fósil. Se usa al final, cuando el hueso ya asoma.",6],
+ ["brujula","Brújula","Sirve para ubicarse en terreno y para medir hacia dónde están inclinadas las capas de roca.",8],
+ ["sombrero","Sombrero de explorador","En el desierto se trabaja muchas horas bajo el sol. El ala ancha protege la cara y el cuello.",11],
+ ["martillo","Martillo geológico","Un lado es plano para golpear y el otro es una punta para abrir la roca siguiendo sus capas.",12],
+ ["cantimplora","Cantimplora","Lo primero que se guarda en la mochila. Muchos fósiles aparecen en lugares donde casi no hay agua.",14],
+ ["pantalon","Pantalón de explorador","De tela gruesa y con muchos bolsillos, para arrodillarse sobre la roca y tener las herramientas a mano.",18],
+ ["mochila","Mochila de expedición","Lleva herramientas, comida, abrigo y papel para envolver los fósiles en el viaje de vuelta.",19],
+ ["pala","Pala","Retira la tierra suelta que cubre la capa donde están los fósiles. Cerca del hueso ya no se usa."],
+ ["cincel","Cincel","Se golpea con el martillo para separar la roca del fósil, de a poquito y con mucha paciencia."],
+ ["mapa","Mapa del terreno","Los mapas geológicos muestran la edad de las rocas. Así se sabe dónde vale la pena buscar dinosaurios."],
+ ["cuerda","Cuerda","Sirve para bajar por una quebrada con seguridad y para marcar en cuadrados la zona de excavación."],
+ ["botas","Botas de terreno","Firmes en el tobillo y con suela gruesa, para caminar durante horas entre piedras."],
+ ["binoculares","Binoculares","Permiten revisar un cerro desde lejos y elegir por dónde subir."],
+ ["farol","Farol","Ilumina el campamento. Con luz de costado también se notan mejor las huellas fósiles muy gastadas."]];
+const info=id=>{const o=OBJ.find(x=>x[0]===id)||[id,"Objeto",""];return{id,n:o[1],tx:o[2],niv:o[3],ico:ICO("ex_"+id)}};
+function st(){const s=S();if(!s)return null;if(!s.cof)s.cof={p:[],n:{1:0,2:0,3:0}};if(!s.obj)s.obj={};if(!Array.isArray(s.lib))s.lib=[];return s}
+const mio=id=>{const s=st();return!!(s&&s.obj[id])},tengo=id=>prueba()||mio(id);
+const soloCofre=()=>OBJ.filter(o=>!o[3]).map(o=>o[0]);
+function gana(id){const s=st();if(s.obj[id])return false;s.obj[id]=Date.now();return true}
+const total=()=>{const s=st();return s?(s.cof.n[1]|0)+(s.cof.n[2]|0)+(s.cof.n[3]|0):0},cierres=()=>{const s=st();return s?s.cof.p.length:0};
+
+/* ---------- estilos ---------- */
+const css=document.createElement("style");css.textContent=`
+#drObj,#drLib,#drCof{position:fixed;inset:0;z-index:2147483643;display:none}#drObj.on,#drLib.on,#drCof.on{display:block}
+#drObj .oP{width:100%;flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+#drObj .oL{flex:1 1 0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:none;display:flex;flex-direction:column;gap:calc(var(--u)*3);padding:calc(var(--u)*1.5)}#drObj .oL::-webkit-scrollbar{display:none}
+#drObj h4{margin:0;font:400 calc(var(--u)*6)/1.05 DRLilita,sans-serif;color:#7a3208;display:flex;justify-content:space-between;align-items:baseline;gap:calc(var(--u)*2)}#drObj h4 small{font:800 calc(var(--u)*3.7)/1.1 DRBaloo,sans-serif;color:#8a4a14;text-align:right}
+#drObj .oC{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--u)*2)}
+#drObj .oK{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:calc(var(--u)*1);padding:calc(var(--u)*1.6) calc(var(--u)*1);border-radius:calc(var(--u)*3);background:radial-gradient(circle at 50% 34%,#fff6d8,#e2c188);box-shadow:inset 0 0 0 calc(var(--u)*.6) #a8662c,0 calc(var(--u)*.8) calc(var(--u)*1.4) #0004;text-align:center;color:#4a2306}
+#drObj .oK.hay{background:radial-gradient(circle at 50% 34%,#fffbe0,#ffc84a);box-shadow:inset 0 0 0 calc(var(--u)*.9) #e0561c,0 calc(var(--u)*.8) calc(var(--u)*1.8) #0005}#drObj .oK>img{width:96%;display:block;filter:drop-shadow(0 3px 3px #0005)}#drObj .oK.no>img{filter:grayscale(.7) brightness(.75)}
+#drObj .oK b{font:800 calc(var(--u)*3.5)/1.08 DRBaloo,sans-serif;min-height:calc(var(--u)*7.6);display:grid;place-items:center}#drObj .oK span{font:700 calc(var(--u)*3.2)/1.15 DRBaloo,sans-serif}#drObj .oK .kB{--bh:calc(var(--u)*9.5);width:100%;font-size:calc(var(--u)*4);padding:0 calc(var(--u)*.6)}
+#drObj .oG{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--u)*2)}
+#drObj .oI{position:relative;border:0;margin:0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.6);padding:calc(var(--u)*1.4) calc(var(--u)*.8) calc(var(--u)*1.6);border-radius:calc(var(--u)*3);background:radial-gradient(circle at 50% 38%,#7f9a5c,#3d5230);box-shadow:inset 0 0 0 calc(var(--u)*.7) #6b3512,0 calc(var(--u)*.7) calc(var(--u)*1.2) #0005;color:#fff;font:800 calc(var(--u)*3.5)/1.08 DRBaloo,sans-serif;text-shadow:0 1px 2px #000,0 0 3px #000;cursor:pointer;touch-action:manipulation}
+#drObj .oI img{width:78%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 3px 3px #0007)}#drObj .oI span{min-height:calc(var(--u)*7.6);display:grid;place-items:center}#drObj .oI:active{transform:scale(.97)}
+#drObj .oI.lk{background:radial-gradient(circle at 50% 38%,#6a6456,#37332a)}#drObj .oI.lk img{filter:brightness(0) opacity(.45)}#drObj .oI i{position:absolute;right:calc(var(--u)*1.4);top:calc(var(--u)*1.4);font-style:normal;font-size:calc(var(--u)*4.6);line-height:1}
+#drObj .oT{margin:0;text-align:center;font:700 calc(var(--u)*3.7)/1.25 DRBaloo,sans-serif;color:#5a2c08}
+/* cofre u objeto en grande */
+#drCof{background:radial-gradient(circle at 50% 38%,#4b8f34,#1c4415 60%,#0c2208);overflow:hidden}
+#drCof .ry{position:absolute;left:50%;top:38%;width:240vmax;height:240vmax;margin:-120vmax;background:repeating-conic-gradient(#ffe27a30 0 9deg,#0000 9deg 20deg);animation:coRy 40s linear infinite;opacity:.18;transition:opacity .5s}#drCof.ab .ry{opacity:1}@keyframes coRy{to{transform:rotate(1turn)}}
+#drCof canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#drCof .cT{position:absolute;left:0;right:0;top:max(env(safe-area-inset-top),calc(var(--u)*4));pointer-events:none;text-align:center;padding:calc(var(--u)*2) calc(var(--u)*8)}#drCof h2{margin:0;font:400 calc(var(--u)*10)/1.05 DRLilita,sans-serif;color:#ffe14a;-webkit-text-stroke:calc(var(--u)*1.7) #5a2a06;paint-order:stroke fill}#drCof .cT p{margin:calc(var(--u)*1) 0 0;font:800 calc(var(--u)*4.6)/1.2 DRBaloo,sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000}
+#drCof .cB{position:absolute;left:0;right:0;bottom:max(env(safe-area-inset-bottom),calc(var(--u)*5));display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*3);padding:0 calc(var(--u)*7);pointer-events:none}#drCof .cB>*{pointer-events:auto}
+#drCof .cB .kB{--bh:calc(var(--u)*17);width:min(100%,calc(var(--u)*72));font-size:calc(var(--u)*7)}#drCof .cB .kB.s{--bh:calc(var(--u)*13);font-size:calc(var(--u)*5.6);width:min(80%,calc(var(--u)*56))}
+#drCof ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*2)}#drCof li{display:flex;align-items:center;gap:calc(var(--u)*1.6);padding:calc(var(--u)*1.2) calc(var(--u)*4);border-radius:99px;background:#2a1608f0;box-shadow:0 0 0 2px #d9a441;color:#ffe9a8;font:800 calc(var(--u)*4.7)/1.2 DRBaloo,sans-serif;animation:coIn .45s backwards cubic-bezier(.2,1.5,.35,1)}#drCof li img{height:calc(var(--u)*9);margin:calc(var(--u)*-1) 0}@keyframes coIn{from{transform:scale(.3);opacity:0}}
+#drCof .cD{margin:0;padding:calc(var(--u)*4) calc(var(--u)*5);border-radius:calc(var(--u)*4);background:#2a1608ee;box-shadow:0 0 0 2px #d9a441;color:#fff2cc;font:700 calc(var(--u)*4.6)/1.3 DRBaloo,sans-serif;text-align:center}
+#drCof .cCar{position:absolute;left:0;right:0;top:38%;text-align:center;color:#ffe9a8;font:800 calc(var(--u)*5)/1 DRBaloo,sans-serif}
+/* libreta de campo */
+#drLib .lP{position:relative;width:100%;flex:1 1 0;min-height:0;display:flex;flex-direction:column;border-radius:calc(var(--u)*3.4);background:linear-gradient(90deg,#5c2c0c,#8a4a1c 5%,#a35a26 50%,#8a4a1c 95%,#5c2c0c);box-shadow:0 calc(var(--u)*2) calc(var(--u)*4) #0009,inset 0 0 0 calc(var(--u)*.5) #3a1a06;padding:calc(var(--u)*3) calc(var(--u)*3) calc(var(--u)*3) calc(var(--u)*7);box-sizing:border-box}
+#drLib .lP:before{content:"";position:absolute;left:calc(var(--u)*2);top:4%;bottom:4%;width:calc(var(--u)*7);z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,#f2e2b4 0 26%,#7e6a48 30% 40%,#0000 43%) 0 0/100% calc(var(--u)*10)}
+#drLib .lH{flex:1 1 0;min-height:0;display:flex;flex-direction:column;background:var(--k-inner) center/cover,#f3e2b8;border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*3) calc(var(--u)*4) calc(var(--u)*2.4) calc(var(--u)*8);box-shadow:calc(var(--u)*.8) calc(var(--u)*.8) 0 #d8c08a,calc(var(--u)*1.5) calc(var(--u)*1.5) 0 #bda06a;color:#3c1f08}
+#drLib .lF{display:flex;justify-content:space-between;font:800 calc(var(--u)*3.7)/1.2 DRBaloo,sans-serif;color:#8a4a14}
+#drLib input,#drLib textarea{width:100%;box-sizing:border-box;border:0;outline:0;background:none;color:#3c1f08;padding:0;margin:0;user-select:text;-webkit-user-select:text;touch-action:pan-y;border-radius:0}
+#drLib input{font:400 calc(var(--u)*7)/1.3 DRLilita,sans-serif;color:#7a3208;border-bottom:calc(var(--u)*.6) solid #b9854a;padding:calc(var(--u)*1) 0}
+#drLib textarea{flex:1 1 0;min-height:0;resize:none;font:700 calc(var(--u)*5)/calc(var(--u)*8) DRBaloo,sans-serif;background:repeating-linear-gradient(#0000 0 calc(var(--u)*7.6),#8a5a2a66 calc(var(--u)*7.6) calc(var(--u)*8)) local;margin-top:calc(var(--u)*1.4)}#drLib ::placeholder{color:#8a6a40;opacity:1}
+#drLib .lS{flex:none;display:flex;gap:calc(var(--u)*2);min-height:calc(var(--u)*17);align-items:center;justify-content:flex-end}#drLib .lS img{height:calc(var(--u)*17);filter:drop-shadow(0 2px 2px #0005)}#drLib .lS img:nth-child(odd){transform:rotate(-7deg)}#drLib .lS img:nth-child(even){transform:rotate(6deg)}
+#drLib .lE{flex:none;width:100%}#drLib .lE p{margin:0 0 calc(var(--u)*1);font:800 calc(var(--u)*4)/1.15 DRBaloo,sans-serif;color:#fffbe6;text-shadow:0 1px 3px #000,0 0 6px #000;text-align:center}#drLib .lE div{display:flex;gap:calc(var(--u)*1.6);overflow-x:auto;scrollbar-width:none;touch-action:pan-x;padding:calc(var(--u)*1)}
+#drLib .lE button{flex:none;width:calc(var(--u)*15);height:calc(var(--u)*15);border:0;border-radius:calc(var(--u)*3);background:#fff2ccd9;box-shadow:inset 0 0 0 calc(var(--u)*.6) #a8662c;padding:calc(var(--u)*1)}#drLib .lE button.on{background:#c6ec84;box-shadow:inset 0 0 0 calc(var(--u)*.9) #4f8a1a}#drLib .lE img{width:100%;height:100%;object-fit:contain;display:block}
+#drLib .lN{flex:none;width:100%;display:grid;grid-template-columns:1fr 1.7fr 1fr;gap:calc(var(--u)*2);align-items:center}#drLib .lN .kB{--bh:calc(var(--u)*12.5);width:100%;font-size:calc(var(--u)*5);padding:0 calc(var(--u)*1)}#drLib .lN .kB:disabled{opacity:.45}
+#drLib .lZ{display:none}#drLib.esc .kHdr,#drLib.esc .kPlq,#drLib.esc .lE,#drLib.esc .lN,#drLib.esc .lS,#drLib.esc .lB{display:none!important}#drLib.esc .lP{flex:none;height:var(--alto)}#drLib.esc .lZ{display:block;position:absolute;right:calc(var(--u)*5);bottom:calc(var(--u)*4);z-index:3}#drLib.esc .lZ .kB{--bh:calc(var(--u)*12);width:calc(var(--u)*32);font-size:calc(var(--u)*5.4)}
+@media(prefers-reduced-motion:reduce){#drCof .ry{animation:none}}
+`;document.head.appendChild(css);
+const capa=(id,rot)=>{const r=mk("div","uiSkin");r.id=id;r.style.position="fixed";r.setAttribute("role","dialog");r.setAttribute("aria-label",rot);for(const v of["pointerdown","pointerup","pointermove","touchstart","touchend","touchmove","keydown","keyup","wheel","click"])r.addEventListener(v,e=>e.stopPropagation());return r};
+function marco(r,volver,tit,sub){const k=K(),bg=mk("div","uiBg"),fg=mk("div","uiFg");bg.appendChild(k.kBg());r.append(bg,fg);const c=k.kCol(fg);c.append(k.kHdr(volver),k.kPlq(tit,sub,19));document.body.appendChild(r);return c}
+
+/* ---------- pantalla "Objetos especiales" ---------- */
+const CN={1:"Cofre de Arenisca",2:"Cofre de Ammonites",3:"Cofre del Depredador"};
+let oR=null,oL=null;
+function pintaObj(){const s=st();if(!s||!oL)return;const k=K(),n=total(),p=cierres(),y=oL.scrollTop;oL.innerHTML="";
+ oL.appendChild(mk("h4","","Mis cofres<small>Has ganado "+n+(p?" · "+p+" por abrir":"")+"</small>"));const C=mk("div","oC");
+ for(const t of[1,2,3]){const q=s.cof.p.filter(x=>x.t===t).length,d=mk("div","oK"+(q?" hay":s.cof.n[t]?"":" no"),'<img alt="" src="'+ICO("cof"+t)+'"><b>'+CN[t]+"</b><span>"+(q?q+" por abrir":s.cof.n[t]?"Ganados: "+s.cof.n[t]:"Aún no ganas")+"</span>");
+  if(q)d.appendChild(k.kB("o noBite","Abrir",()=>verCofre(t)));else if(prueba())d.appendChild(k.kB("p noBite","Probar",()=>verCofre(t,true)));C.appendChild(d)}
+ oL.appendChild(C);if(!n)oL.appendChild(mk("p","oT","Los cofres se ganan en Misiones: con las misiones de hoy, los retos de la semana, la racha y la temporada."));
+ const h=OBJ.filter(o=>tengo(o[0])).length;oL.appendChild(mk("h4","","Equipo de explorador<small>"+h+" de "+OBJ.length+"</small>"));const G=mk("div","oG");
+ for(const o of OBJ){const a=info(o[0]),ok=tengo(o[0]),b=mk("button","oI"+(ok?"":" lk"),'<img alt="" src="'+a.ico+'"><span>'+a.n+"</span>"+(ok?"":"<i>🔒</i>"));b.type="button";
+  b.onclick=()=>{vib(10);if(ok)verObjeto(a.id);else k.openCard(oR,{img:"",title:a.n,lines:["Todavía no lo tienes.",a.niv?"Se gana en el nivel "+a.niv+" de la temporada del Explorador.":"Sale en los cofres. Mientras más grande el cofre, más objetos trae."]})};G.appendChild(b)}
+ oL.appendChild(G);oL.scrollTop=y}
+window.drOpenObj=function(){if(!K()||!st())return false;if(!oR){oR=capa("drObj","Objetos especiales");const c=marco(oR,()=>oR.classList.remove("on"),"Objetos especiales","Lo que ganas como explorador"),p=mk("div","kPanel oP");oL=mk("div","oL");p.appendChild(oL);c.append(p,mk("div","uiPad"))}oR.classList.add("on");oL.scrollTop=0;pintaObj();return true};
+window.drObjCnt=()=>{const p=cierres();return OBJ.filter(o=>tengo(o[0])).length+" de "+OBJ.length+(p?" · "+p+(p===1?" cofre":" cofres")+" por abrir":" conseguidos")};
+
+/* ---------- visor 3D: el cofre o el objeto en grande, girando ---------- */
+const BIS=.49,T=()=>window.THREE;/* BIS: eje de la bisagra, igual que en kit_explorador.py */
+let KIT=null,espera=null,cR=null,R=null,scn,cam,mesa,tapa,cofG,luz,brillo,mon,M4,raf=0,tA=0,fase="",tF=0,rot=0,vel=0,drag=null,OB=[],alAbrir=null;
+function kit(cb){if(KIT)return cb(KIT);if(espera)return espera.push(cb);espera=[cb];const e=$("drExpKit"),GL=window.GLTFLoaderLocal||window.DR_GLTFLoader,fin=k=>{KIT=k;const L=espera;espera=null;L.forEach(f=>f(k))};if(!e||!GL)return fin(null);
+ const tx=e.textContent.trim(),b=(window.drB64?window.drB64(tx):Uint8Array.from(atob(tx),c=>c.charCodeAt(0))).buffer;new GL().parse(b,"",g=>{const k={};g.scene.traverse(o=>{if(o.isMesh)k[o.name]=o.geometry});fin(k)},er=>{console.warn("explorador",er);fin(null)})}
+let mA,mB;const malla=n=>{const g=new(T().Group)();if(KIT[n])g.add(new(T().Mesh)(KIT[n],mA));if(KIT[n+"_g"])g.add(new(T().Mesh)(KIT[n+"_g"],mB));return g};
+function gl(cv){const t=T();try{R=new t.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:"high-performance"})}catch(e){console.warn("explorador GL",e);return false}
+ R.outputColorSpace=t.SRGBColorSpace;R.toneMapping=t.ACESFilmicToneMapping;R.toneMappingExposure=1.15;R.setClearColor(0,0);
+ mA=new t.MeshStandardMaterial({vertexColors:true,roughness:.62,metalness:0});mB=new t.MeshBasicMaterial({vertexColors:true,toneMapped:false});
+ scn=new t.Scene();cam=new t.PerspectiveCamera(30,1,.1,60);scn.add(new t.HemisphereLight(0xfff6e0,0x6a7a48,1.9));const s=new t.DirectionalLight(0xffe9c4,2.9);s.position.set(-3,5,5);scn.add(s);const r=new t.DirectionalLight(0xbfe0ff,1.1);r.position.set(4,2,-4);scn.add(r);
+ luz=new t.PointLight(0xffb93a,0,6,1.4);luz.position.set(0,.35,.1);
+ const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d"),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,"#fff6c8ff");g.addColorStop(.3,"#ffd45a99");g.addColorStop(1,"#ffb02000");x.fillStyle=g;x.fillRect(0,0,128,128);const tx=new t.CanvasTexture(c);tx.colorSpace=t.SRGBColorSpace;
+ brillo=new t.Sprite(new t.SpriteMaterial({map:tx,transparent:true,depthWrite:false,blending:t.AdditiveBlending,opacity:0}));brillo.position.set(0,.3,.1);brillo.scale.setScalar(3);
+ const sh=new t.Mesh(new t.PlaneGeometry(4,3),new t.MeshBasicMaterial({map:(()=>{const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d"),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,"#0009");g.addColorStop(1,"#0000");x.fillStyle=g;x.fillRect(0,0,128,128);return new t.CanvasTexture(c)})(),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=-.7;scn.add(sh);
+ mesa=new t.Group();scn.add(mesa);M4=new t.Object3D();mon=null;return true}
+function encuadre(){const w=cR.clientWidth,h=cR.clientHeight,d=Math.min(window.devicePixelRatio||1,2.5);if(!w||!h)return;if(R.getPixelRatio()!==d)R.setPixelRatio(d);const s=R.getSize(new(T().Vector2)());if(Math.abs(s.x-w)>1||Math.abs(s.y-h)>1)R.setSize(w,h,false);
+ cam.aspect=w/h;const f=Math.tan(cam.fov*Math.PI/360),obj=fase==="obj",z=Math.max((obj?1.35:1.55)/(f*cam.aspect),(obj?2.4:2.9)/f);cam.position.set(0,obj?.9:z*.2,z);const v=f*z;cam.lookAt(0,-v*(obj?.12:.09)+(obj?0:.1),0);cam.updateProjectionMatrix()}
+/* lluvia de monedas: una sola llamada de dibujo */
+function monedas(n){const t=T();mon=new t.InstancedMesh(new t.CylinderGeometry(.1,.1,.03,18),new t.MeshStandardMaterial({color:0xffc62e,roughness:.35,metalness:.25,emissive:0x5a3000}),n);mon.frustumCulled=false;mon.d=Array.from({length:n},(_,i)=>{const a=Math.random()*6.28,v=.5+Math.random()*1.5;return{x:(Math.random()-.5)*.9,y:-.1,z:(Math.random()-.5)*.5,vx:Math.cos(a)*v,vy:3.2+Math.random()*2.6,vz:Math.sin(a)*v*.7,r:Math.random()*6,w:4+Math.random()*7,t0:i*.022}});cofG.parent.add(mon)}
+const suave=t=>t<0?0:t>1?1:t*t*(3-2*t),rebote=t=>{if(t<=0)return 0;if(t>=1)return 1;const c=1.9;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+function cuadro(now){raf=0;if(!cR||!cR.classList.contains("on")||!R)return;raf=requestAnimationFrame(cuadro);const dt=Math.min((now-tA)/1000||0,.05);tA=now;paso(dt);encuadre();R.render(scn,cam)}
+function paso(dt){tF+=dt;
+ if(fase==="obj"||fase==="gira"){if(!drag){vel+=(.75-vel)*Math.min(1,dt*2);rot+=vel*dt}mesa.rotation.y=Math.PI+rot;mesa.position.y=Math.sin(tF*1.8)*.05;return}
+ if(!cofG)return;
+ if(fase==="abre"){const q=quieto()?.3:1.25,a=suave(tF/q);rot=rotA+(rotB-rotA)*a;mesa.rotation.y=Math.PI+rot;mesa.position.y=Math.sin(Math.min(1,tF/q)*Math.PI)*.35;const s=tF>q&&tF<q+.45?1:0;mesa.rotation.z=s?Math.sin(tF*70)*.035:0;tapa.rotation.x=s?Math.abs(Math.sin(tF*46))*.07:0;if(s&&!paso.v){paso.v=1;vib([18,30,18,30,18]);snd([196,220,247],"triangle",.07)}
+  if(tF>q+.45){fase="abierto";tF=0;paso.v=0;monedas(34);vib([40,30,90]);snd([523,659,784,1047],"triangle",.11);cR.classList.add("ab");const L=alAbrir();OB=L.filter(x=>x.o).map((x,i,A)=>{const g=malla("ex_"+x.o);g.p={i,n:A.length};g.scale.setScalar(.001);mesa.parent.add(g);return g})}return}
+ if(fase==="abierto"){tapa.rotation.x=rebote(tF/.55)*1.36;mesa.rotation.y=Math.PI+Math.sin(tF*.7)*.3*suave(tF/1.5);luz.intensity=2.6*suave(tF/.5)*(1+.08*Math.sin(tF*9));brillo.material.opacity=.5*suave(tF/.4);
+  if(mon){for(let i=0;i<mon.d.length;i++){const m=mon.d[i],t=tF-m.t0;if(t<0||m.y<-6){M4.scale.setScalar(0)}else{m.vy-=9.8*dt;m.x+=m.vx*dt;m.y+=m.vy*dt;m.z+=m.vz*dt;m.r+=m.w*dt;M4.scale.setScalar(1);M4.position.set(m.x,m.y,m.z);M4.rotation.set(m.r,m.r*.7,0)}M4.updateMatrix();mon.setMatrixAt(i,M4.matrix)}mon.instanceMatrix.needsUpdate=true;if(tF>4){mon.removeFromParent();mon.geometry.dispose();mon.dispose();mon=null}}
+  for(const g of OB){const{i,n}=g.p,k=rebote((tF-.45-i*.35)/.7),x=(i-(n-1)/2)*1.15;g.scale.setScalar(Math.max(.001,k*(n>1?.54:.66)));g.position.set(x*k,.1+k*1.36+Math.sin(tF*2+i)*.05,.75*k);g.rotation.y=Math.PI+Math.sin(tF*1.3+i)*.7}
+  if(listo&&tF>(OB.length?.9+OB.length*.35:.8)){const f=listo;listo=null;f()}}}
+let rotA=0,rotB=0,listo=null;
+function visor(tit,sub,arma){const k=K();if(!k||!T())return false;if(cR)cierra3();cR=capa("drCof",tit);cR.append(mk("div","ry"),mk("canvas"),mk("div","cT","<h2>"+tit+"</h2>"+(sub?"<p>"+sub+"</p>":"")),mk("div","cCar","Cargando…"),mk("div","cB"));document.body.appendChild(cR);cR.classList.add("on");const yo=cR,cv=cR.querySelector("canvas"),pie=cR.querySelector(".cB");
+ cv.onpointerdown=e=>{drag={x:e.clientX};try{cv.setPointerCapture(e.pointerId)}catch(_){}};cv.onpointermove=e=>{if(!drag)return;const d=e.clientX-drag.x;drag.x=e.clientX;rot+=d*.012;vel=Math.max(-9,Math.min(9,d*.7))};cv.onpointerup=cv.onpointercancel=()=>{drag=null};
+ setTimeout(()=>kit(K3=>{if(cR!==yo)return;const c=cR.querySelector(".cCar");if(!K3||!gl(cv)){c.textContent="";arma(pie,false);return}c.remove();fase="";tF=0;rot=0;vel=0;OB=[];cofG=null;arma(pie,true);tA=performance.now();if(!raf)raf=requestAnimationFrame(cuadro)}),40);return true}
+function cierra3(){if(!cR)return;if(raf){cancelAnimationFrame(raf);raf=0}if(R){try{R.dispose();R.forceContextLoss()}catch(e){}}R=scn=cam=mesa=tapa=cofG=mon=null;OB=[];listo=alAbrir=null;fase="";drag=null;cR.remove();cR=null;if(oR&&oR.classList.contains("on"))pintaObj()}
+document.addEventListener("visibilitychange",()=>{if(!R)return;if(document.hidden){if(raf){cancelAnimationFrame(raf);raf=0}}else if(!raf){tA=performance.now();raf=requestAnimationFrame(cuadro)}});
+/* abre el siguiente cofre de ese tipo; en modo prueba se puede mirar sin ganar nada */
+function verCofre(t,demo){const s=st();if(!demo&&!s.cof.p.some(x=>x.t===t))return false;
+ return visor(CN[t],demo?"Muestra del modo prueba: no entrega premios":"Arrástralo para girarlo",(pie,ok)=>{const k=K();
+  if(ok){const t3=T();cofG=new t3.Group();cofG.add(malla("cof"+t));tapa=new t3.Group();tapa.position.z=BIS;const m=malla("cof"+t+"_t");m.position.z=-BIS;tapa.add(m);cofG.add(tapa,luz,brillo);mesa.add(cofG);fase="gira"}
+  const premio=()=>{if(demo)return[{tx:"Monedas",i:"🪙"},{tx:"Huevos dorados",i:"🌟"}].concat((t===3?["mapa","botas"]:t===2?["binoculares"]:["farol"]).map(o=>({o,tx:info(o).n})));const i=s.cof.p.findIndex(x=>x.t===t),c=s.cof.p.splice(i,1)[0],L=window.drRegreso.abreCofre(c.t,c.k);save();return L};
+  const muestra=L=>{cR.querySelector("h2").textContent=demo?"¡Así se abre!":"¡Mira lo que salió!";const u=mk("ul");L.forEach((x,i)=>{const l=mk("li","",(x.o?'<img alt="" src="'+ICO("ex_"+x.o)+'">':"<span>"+x.i+"</span>")+"<span>"+x.tx+"</span>");l.style.animationDelay=i*.12+"s";u.appendChild(l)});pie.innerHTML="";pie.appendChild(u);const q=demo?0:s.cof.p.filter(x=>x.t===t).length;if(q)pie.appendChild(k.kB("o","Abrir otro ("+q+")",()=>verCofre(t)));pie.appendChild(k.kB(q?"s":"g","Volver",cierra3));try{const l=window.drLogrosCheck&&window.drLogrosCheck();if(l&&l.length){save();window.drAviso(l)}}catch(_){}};
+  const abre=()=>{pie.innerHTML="";cR.querySelector("h2").textContent="";const sb=cR.querySelector(".cT p");if(sb)sb.remove();const L=premio();if(!ok)return muestra(L);alAbrir=()=>L;listo=()=>muestra(L);const v=Math.PI*2;rot=((rot%v)+v)%v;rotA=rot;rotB=quieto()?(rot>Math.PI?v:0):v*2;fase="abre";tF=0};
+  pie.append(k.kB("o","Abrir cofre",abre),k.kB("s","Volver",cierra3))})}
+function verObjeto(id){const a=info(id);return visor(a.n,"",(pie,ok)=>{const k=K();if(ok){const g=malla("ex_"+id);g.scale.setScalar(1.02);mesa.add(g);fase="obj"}else cR.appendChild(Object.assign(mk("img"),{alt:"",src:a.ico,style:"position:absolute;left:15%;top:22%;width:70%"}));pie.appendChild(mk("p","cD",a.tx));if(id==="libreta")pie.appendChild(k.kB("o","✍️ Escribir",()=>{cierra3();libreta()}));pie.appendChild(k.kB(id==="libreta"?"s":"g","Volver",cierra3))})}
+
+/* ---------- libreta de campo: páginas que escribe el jugador; se guardan solas en el teléfono ---------- */
+const MAXP=60,MAXT=1500;let lR=null,pg=0,E={},gT=0;
+const fecha=f=>new Date(f).toLocaleDateString("es-CL",{day:"numeric",month:"long",year:"numeric"});
+const nueva=()=>({t:"",x:"",f:Date.now(),s:[]});
+/* sellos: los fósiles que ya encontró y su equipo */
+const sellos=()=>{const L=[];const F=window.DR_FOSILES_IMG||{};for(const i in F)if(window.drFosHas&&window.drFosHas(+i))L.push(["f"+i,F[i]]);OBJ.forEach(o=>{if(tengo(o[0]))L.push(["o"+o[0],ICO("ex_"+o[0])])});return L};
+function guardaP(ya){const s=st(),p=s.lib[pg];if(!p)return;p.t=E.t.value.slice(0,40);p.x=E.x.value.slice(0,MAXT);clearTimeout(gT);if(ya)save();else gT=setTimeout(save,700)}
+function pintaL(){const s=st();if(!s.lib.length)s.lib.push(nueva());pg=Math.max(0,Math.min(pg,s.lib.length-1));const p=s.lib[pg];E.f.innerHTML="<span>"+fecha(p.f)+"</span><span>Página "+(pg+1)+" de "+s.lib.length+"</span>";E.t.value=p.t;E.x.value=p.x;E.x.scrollTop=0;pintaS();
+ const k=K(),b=(c,t,f,off)=>{const x=k.kB(c,t,f);x.disabled=!!off;return x},ult=pg===s.lib.length-1;E.n.innerHTML="";E.n.append(b("s","◀",()=>{guardaP(1);pg--;pintaL()},pg===0),p.t||p.x||p.s.length||!ult?b("g","Nueva página",()=>{guardaP(1);if(s.lib.length>=MAXP)return;const u=s.lib[s.lib.length-1];if(u.t||u.x||u.s.length)s.lib.push(nueva());pg=s.lib.length-1;pintaL();save()},s.lib.length>=MAXP):b("g","Escribir",()=>E.x.focus()),b("s","▶",()=>{guardaP(1);pg++;pintaL()},ult));
+ E.b.style.display=s.lib.length>1||p.t||p.x?"":"none"}
+function pintaS(){const p=st().lib[pg],L=sellos(),M=Object.fromEntries(L);E.s.innerHTML="";for(const q of p.s)if(M[q])E.s.appendChild(Object.assign(mk("img"),{alt:"",src:M[q]}));E.s.style.display=p.s.some(q=>M[q])?"":"none";
+ const y=E.e.scrollLeft;E.e.innerHTML="";for(const[q,u]of L){const b=mk("button",p.s.includes(q)?"on":"",'<img alt="Dibujo" src="'+u+'">');b.type="button";b.onclick=()=>{vib(8);const i=p.s.indexOf(q);if(i>=0)p.s.splice(i,1);else{if(p.s.length>=3)p.s.shift();p.s.push(q)}guardaP(1);pintaS()};E.e.appendChild(b)}E.e.scrollLeft=y}
+function libreta(){if(!K()||!st())return false;if(!lR){lR=capa("drLib","Libreta de campo");const cerrar=()=>{guardaP(1);const s=st();s.lib=s.lib.filter((p,i)=>p.t||p.x||p.s.length);save();lR.classList.remove("on")},c=marco(lR,cerrar,"Mi libreta","Escribe tus descubrimientos"),k=K();
+  const P=mk("div","lP"),H=mk("div","lH");E.f=mk("div","lF");E.t=mk("input");E.t.maxLength=40;E.t.placeholder="Ponle un título";E.t.setAttribute("aria-label","Título de la página");E.x=mk("textarea");E.x.maxLength=MAXT;E.x.placeholder="¿Qué encontraste hoy? ¿Dónde? ¿Cómo era?";E.x.setAttribute("aria-label","Texto de la página");E.s=mk("div","lS");H.append(E.f,E.t,E.x,E.s);const z=mk("div","lZ");z.appendChild(k.kB("g noBite","✓ Listo",()=>{}));P.append(H,z);
+  const W=mk("div","lE","<p>Pega dibujos de tus hallazgos (hasta 3)</p>");E.e=mk("div");W.appendChild(E.e);E.n=mk("div","lN");E.b=k.kB("s","🗑 Borrar esta página",()=>k.openCard(lR,{title:"¿Borrar esta página?",lines:["Lo que escribiste en ella no se puede recuperar."],btns:[{c:"o",t:"Borrar",f:()=>{const s=st();s.lib.splice(pg,1);save();pintaL()}}]}));E.b.style.cssText="--bh:calc(var(--u)*9.5);font-size:calc(var(--u)*4.2);width:62%;flex:none";E.b.classList.add("lB");c.append(P,W,E.n,E.b,mk("div","uiPad"));
+  /* al escribir, la hoja sube y ocupa la mitad de arriba: el teclado nunca tapa el texto */
+  let H0=0,tB=0;for(const i of[E.t,E.x]){i.addEventListener("input",()=>guardaP());i.addEventListener("focus",()=>{clearTimeout(tB);if(!lR.classList.contains("esc"))H0=innerHeight;lR.style.setProperty("--alto",Math.round(H0*.47)+"px");lR.classList.add("esc")});i.addEventListener("blur",()=>{tB=setTimeout(()=>{lR.classList.remove("esc");guardaP(1);pintaL()},120)})}
+  z.addEventListener("pointerdown",e=>{e.preventDefault();E.t.blur();E.x.blur()});E.t.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();E.x.focus()}});addEventListener("pagehide",()=>{if(lR.classList.contains("on"))guardaP(1)});document.addEventListener("visibilitychange",()=>{if(document.hidden&&lR.classList.contains("on"))guardaP(1)})}
+ pg=1e9;lR.classList.add("on");pintaL();return true}
+window.drOpenLib=()=>{if(tengo("libreta"))return libreta();window.drOpenObj();return false};
+window.drExp={OBJ,info,mio,tengo,gana,soloCofre,st,total,cierres,CN,verCofre,verObjeto,cierra3,/* pruebas */paso:d=>{paso(d);encuadre();R.render(scn,cam)},para:()=>{cancelAnimationFrame(raf);raf=1},fase:()=>fase};
+})();
+
+</script>
+
 <script id="drRegresoJS">
 /* ===== RAZONES PARA VOLVER (23-dic): misiones de hoy, racha de días, retos de la semana, cofres, temporada y eventos =====
    Reemplaza la pantalla antigua de Misiones (y los retos semanales que estaban escondidos en el Ranking). Todo vive en el teléfono, sin servidor.
-   - Nada de esto regala vidas ni corazones: los premios son monedas, huevos dorados, piezas, títulos y estelas (adorno).
+   - Nada de esto regala vidas ni corazones: los premios son monedas, huevos dorados, objetos de explorador, piezas, títulos y estelas (adorno).
+   - Los cofres ganados se guardan en «Objetos especiales» y se abren ahí, en 3D (explorador.js).
    - Los números están en cfg.js (economia.regreso). La parte que corre dentro de la carrera está en regreso_inmodule.js.
    Guardado (dentro de drSV): dm misiones de hoy · dly racha · hoy metros del día · sm semana · tems temporadas por id · evs eventos por id ·
    estelas/estela · titulos. Las temporadas y los eventos se guardan por id: si el reloj del teléfono cambia, no se pierde nada. */
@@ -3804,31 +3970,35 @@ const finde=()=>{const w=ahora().getDay();return w===0||w===6};
 function rng(seed){let x=(seed%2147483646)+1;return()=>{x=x*16807%2147483647;return(x-1)/2147483646}}
 const hash=t=>{let h=7;for(const c of String(t))h=(h*31+c.charCodeAt(0))%2147483629;return h};
 
-/* ---------- temporadas: las cuatro estaciones de Chile ---------- */
+/* ---------- temporadas ----------
+   La primera es la del Explorador y dura hasta la fecha de cfg.js (economia.regreso.temporada1). Después siguen las cuatro estaciones de Chile, de unos tres meses. */
+const T1={k:"e",n:"El Explorador",ic:"🧭",tit:"Explorador Fundador",est:"pisadas",estN:"Estela de huellas de dinosaurio",col:["#e0952c","#5c3410"],
+ pista:{1:"libreta",3:"lupa",6:"brocha",8:"brujula",11:"sombrero",12:"martillo",14:"cantimplora",18:"pantalon",19:"mochila"}};/* objeto que da cada nivel */
+const finT1=()=>{const p=String(CF().temporada1||"2027-04-21").split("-");return new Date(+p[0],p[1]-1,+p[2])};
 const TEM=[
  {k:"v",m:12,n:"Verano de Fósiles",ic:"☀️",tit:"Explorador del Verano",est:"arena",estN:"Estela de arena dorada",col:["#ffcf5a","#c9661a"]},
  {k:"o",m:3,n:"Otoño de Lengas",ic:"🍂",tit:"Explorador del Otoño",est:"hojas",estN:"Estela de hojas de lenga",col:["#ff9a5a","#9c2f14"]},
  {k:"i",m:6,n:"Invierno Austral",ic:"❄️",tit:"Explorador del Invierno",est:"nieve",estN:"Estela de nieve",col:["#a8e2ff","#2a66a8"]},
  {k:"p",m:9,n:"Primavera de Nidos",ic:"🌸",tit:"Explorador de la Primavera",est:"petalos",estN:"Estela de pétalos",col:["#ffb6d0","#b03a78"]}];
-function temporada(d){d=d||ahora();const L=[];for(let y=d.getFullYear()-1;y<=d.getFullYear();y++)for(const t of[TEM[1],TEM[2],TEM[3],TEM[0]])L.push([new Date(y,t.m-1,21),t]);
+function temporada(d){d=d||ahora();const f1=finT1();if(d<f1)return Object.assign({id:"1e",y:1,fin:f1,quedan:Math.max(1,nDia(f1)-nDia(d)),titulo:T1.tit},T1);const L=[];for(let y=d.getFullYear()-1;y<=d.getFullYear();y++)for(const t of[TEM[1],TEM[2],TEM[3],TEM[0]])L.push([new Date(y,t.m-1,21),t]);
  let i=0;while(i<L.length-1&&L[i+1][0]<=d)i++;const[ini,t]=L[i],fin=new Date(ini.getFullYear(),ini.getMonth()+3,21),y=fin.getFullYear();
  return Object.assign({id:y+t.k,y,ini,fin,quedan:Math.max(1,nDia(fin)-nDia(d)),titulo:t.tit+" "+y},t)}
-const porId=id=>{const t=TEM.find(x=>x.k===id.slice(-1)),y=+id.slice(0,-1);return t&&Object.assign({id,y,titulo:t.tit+" "+y},t)};
+const porId=id=>{if(id==="1e")return Object.assign({id,y:1,titulo:T1.tit},T1);const t=TEM.find(x=>x.k===id.slice(-1)),y=+id.slice(0,-1);return t&&Object.assign({id,y,titulo:t.tit+" "+y},t)};
 /* 20 niveles gratis. Cada nivel pide un poco más de ámbar que el anterior. */
-const NIV=20,pide=n=>(+CF().nivelBase||300)+(+CF().nivelSube||20)*n;/* n = 0..19 */
+const NIV=20,pide=n=>n?(+CF().nivelBase||300)+(+CF().nivelSube||20)*n:+CF().nivelUno||100;/* n = 0..19; el primero es corto para que la libreta llegue pronto */
 const nivel=p=>{let n=0;while(n<NIV&&p>=pide(n)){p-=pide(n);n++}return{n,p,q:n<NIV?pide(n):0}};
-const premioN=(t,n)=>n===20?{cofre:3,titulo:t.titulo}:n===10?{estela:t.est,n:t.estN}:n===15?{cofre:2}:n===5?{cofre:1}:n%4===2?{oro:n>10?4:3}:n%4===0?{oro:n>10?5:3}:{mon:100+Math.floor(n/2)*20};
+const premioN=(t,n)=>t.pista&&t.pista[n]?{obj:t.pista[n]}:n===20?{cofre:3,titulo:t.titulo}:n===10?{estela:t.est,n:t.estN}:n===15?{cofre:2}:n===5?{cofre:1}:n%4===2?{oro:n>10?4:3}:n%4===0?{oro:n>10?5:3}:{mon:100+Math.floor(n/2)*20};
 
-/* ---------- eventos: fechas fijas del año, cada uno con su objeto en la pista ---------- */
+/* ---------- eventos: fechas fijas del año, cada uno con su objeto en la pista ----------
+   APAGADOS por ahora (cfg.js, economia.regreso.eventos): la primera temporada es solo la del Explorador. */
 const EVT=[
- {k:"nido",de:[12,18],a:[1,6],n:"Fiesta del Nido",o:"huevo festivo",os:"huevos festivos",tit:"Guardián de la Fiesta",tx:"Los nidos se adornan para el fin de año. Busca los huevos festivos en la pista."},
  {k:"verano",de:[2,1],a:[2,14],n:"Expedición de Verano",o:"caracola",os:"caracolas",tit:"Buscador de Caracolas",tx:"El mar antiguo dejó caracolas en todas las rutas. Júntalas mientras corres."},
  {k:"huella",de:[5,15],a:[6,1],n:"Mes del Patrimonio Fósil",o:"huella",os:"huellas",tit:"Guardián del Patrimonio",tx:"Celebra los hallazgos de Chile: encuentra las losas con huellas de dinosaurio."},
  {k:"copo",de:[7,1],a:[7,15],n:"Nevazón Austral",o:"cristal de hielo",os:"cristales de hielo",tit:"Corredor de la Nevazón",tx:"El frío del sur llegó a la pista. Atrapa los cristales de hielo."},
  {k:"volantin",de:[9,10],a:[9,24],n:"Fiestas de Septiembre",o:"volantín",os:"volantines",tit:"Maestro del Volantín",tx:"¡Volantines al viento! Atrápalos antes de que se los lleve la primavera."},
  {k:"noche",de:[10,24],a:[11,2],n:"Noche de los Huesos",o:"calabaza",os:"calabazas",tit:"Señor de los Huesos",tx:"Algo se mueve entre los huesos. Junta las calabazas si te atreves."}];
 const vuelta=(e,y)=>{const ini=new Date(y,e.de[0]-1,e.de[1]),cruza=e.a[0]<e.de[0];return{ini,fin:new Date(y+(cruza?1:0),e.a[0]-1,e.a[1]+1)}};
-function evento(d){d=d||ahora();let prox=null;for(const y of[d.getFullYear()-1,d.getFullYear(),d.getFullYear()+1])for(const e of EVT){const v=vuelta(e,y);
+function evento(d){if(!CF().eventos)return null;d=d||ahora();let prox=null;for(const y of[d.getFullYear()-1,d.getFullYear(),d.getFullYear()+1])for(const e of EVT){const v=vuelta(e,y);
   if(d>=v.ini&&d<v.fin)return Object.assign({on:true,id:v.ini.getFullYear()+e.k,quedan:nDia(v.fin)-nDia(d),ico:"ev_"+e.k},e);
   if(v.ini>d&&(!prox||v.ini<prox.ini))prox=Object.assign({on:false,ini:v.ini,faltan:nDia(v.ini)-nDia(d),ico:"ev_"+e.k},e)}return prox}
 window.drEvento=()=>{const e=evento();return e&&e.on?e:null};
@@ -3878,27 +4048,31 @@ function st(){const s=S();if(!s)return null;const d=hoy(),w=sem(d);let n=false;
    for(let i=1;i<=q;i++)if(!x.got.includes(i)){x.got.push(i);da(premioN(t,i),id+i);c++}if(q)av.push("🏕️ <b>Terminó «"+t.n+"»</b><br>Llegaste al nivel "+q+(c?". Te entregamos "+pl(c,"premio pendiente","premios pendientes"):""))}
   if(av.length&&window.drAviso)window.drAviso(av)}
  if(n)save();return s}
-const cierra=id=>{const t=porId(id);return new Date(t.y,(t.m+2)%12,21)};
+const cierra=id=>{if(id==="1e")return finT1();const t=porId(id);return new Date(t.y,(t.m+2)%12,21)};
 const mision=m=>({ic:pdef(m.k).ic,tx:pdef(m.k).t(m.n),p:Math.min(m.p,m.n),n:m.n,ok:m.p>=m.n});
 const reto=x=>{if(x.s){const q=SUMA[x.s];return{ic:q.ic,tx:q.tx(x.n),p:Math.min(x.p,x.n),n:x.n,ok:x.p>=x.n}}const T=TPL.find(q=>q.t===x.t);return{ic:x.t==="jefe"?"⚔️":"🎯",tx:T.tx(x.v,x.m),p:x.ok?1:0,n:1,ok:!!x.ok,uno:1}};
 /* racha: se puede faltar un día por vuelta de 7 sin perderla */
 function racha(s){const d=hoy(),y=s.dly,gap=d-y.last;if(y.got===d)return{i:y.n-1,hecho:true};const sigue=gap===1||(gap===2&&!y.des);return{i:sigue?y.n%7:0,hecho:false,sigue,gap,listo:s.hoy.m>=META(),pierde:!sigue&&y.tot>1&&y.last>0}}
 
 /* ---------- premios y cofres ---------- */
-const COF={1:{n:"Cofre del Explorador",i:"cof1",mon:[120,200],oro:[0,1],po:.35,pz:.03},2:{n:"Cofre de la Semana",i:"cof2",mon:[350,600],oro:[4,7],po:1,pz:.15},3:{n:"Cofre de Temporada",i:"cof3",mon:[900,1400],oro:[10,16],po:1,pz:.4}};
-const COFN={1:"Cofre de madera",2:"Cofre de plata",3:"Cofre real"};
-/* el contenido sale de una semilla fija: cerrar y abrir el juego no lo cambia */
-function abreCofre(t,clave){const c=COF[t],r=rng(hash(clave+"c"+t)),s=S();r();const o={cofre:t,mon:Math.round((c.mon[0]+r()*(c.mon[1]-c.mon[0]))/10)*10,oro:r()<c.po?Math.max(1,Math.round(c.oro[0]+r()*(c.oro[1]-c.oro[0]))):0};
- if(r()<c.pz){s.shopOwn=s.shopOwn||[];const f=[];for(let i=1;i<=10;i++)if(!s.shopOwn.includes("z"+i))f.push("z"+i);if(f.length){o.pieza=f[Math.floor(r()*f.length)];s.shopOwn.push(o.pieza)}else o.oro+=3}
- s.coins=(s.coins|0)+o.mon;s.gold=(s.gold|0)+o.oro;return o}
+const X=()=>window.drExp;
+/* po: probabilidad de huevos dorados · ob: objetos de explorador (menos de 1 = probabilidad) · pz: probabilidad de una pieza especial */
+const COF={1:{i:"cof1",mon:[120,200],oro:[0,1],po:.35,ob:.35,pz:.03},2:{i:"cof2",mon:[350,600],oro:[4,7],po:1,ob:1,pz:.15},3:{i:"cof3",mon:[900,1400],oro:[10,16],po:1,ob:2,pz:.4}};
+const COFN=window.drExp.CN;
+/* se abre desde «Objetos especiales». El contenido sale de una semilla fija: cerrar y abrir el juego no lo cambia */
+function abreCofre(t,clave){const c=COF[t],r=rng(hash(clave+"c"+t)),s=S(),L=[];r();const mon=Math.round((c.mon[0]+r()*(c.mon[1]-c.mon[0]))/10)*10;let oro=r()<c.po?Math.max(1,Math.round(c.oro[0]+r()*(c.oro[1]-c.oro[0]))):0;
+ const po=[],nO=c.ob<1?(r()<c.ob?1:0):c.ob;for(let i=0;i<nO;i++){const f=X().soloCofre().filter(o=>!X().mio(o));if(f.length){const o=f[Math.floor(r()*f.length)];X().gana(o);L.push({o,tx:X().info(o).n})}else oro+=3}
+ if(r()<c.pz){s.shopOwn=s.shopOwn||[];const f=[];for(let i=1;i<=10;i++)if(!s.shopOwn.includes("z"+i))f.push("z"+i);if(f.length){const z=f[Math.floor(r()*f.length)];s.shopOwn.push(z);po.push({i:"💎",tx:piezaN(z)})}else oro+=3}
+ s.coins=(s.coins|0)+mon;s.gold=(s.gold|0)+oro;L.push(...po,{i:"🪙",tx:fmt(mon)+" monedas"});if(oro)L.push({i:"🌟",tx:pl(oro,"huevo dorado","huevos dorados")});return L}
 const piezaN=id=>{const it=(window.drShopIT||[]).find(x=>x[0]===id);return it?it[2]:"Pieza especial"};
 /* entrega un premio {mon, oro, cofre, titulo, estela} y devuelve lo que hay que mostrar */
 function da(p,clave){const s=S(),v={L:[]};if(p.mon){s.coins=(s.coins|0)+p.mon;v.L.push("🪙 "+fmt(p.mon)+" monedas")}if(p.oro){s.gold=(s.gold|0)+p.oro;v.L.push("🌟 "+pl(p.oro,"huevo dorado","huevos dorados"))}
- if(p.cofre){const o=abreCofre(p.cofre,clave);v.cofre=p.cofre;v.L.push("🪙 "+fmt(o.mon)+" monedas");if(o.oro)v.L.push("🌟 "+pl(o.oro,"huevo dorado","huevos dorados"));if(o.pieza)v.L.push("💎 "+piezaN(o.pieza))}
+ if(p.cofre){const q=X().st().cof;q.p.push({t:p.cofre,k:String(clave)});q.n[p.cofre]=(q.n[p.cofre]|0)+1;v.cofre=p.cofre;v.L.push("Guardado en Objetos especiales")}
+ if(p.obj){v.obj=p.obj;if(X().gana(p.obj))v.L.push(X().info(p.obj).n);else{s.gold=(s.gold|0)+5;v.L.push("🌟 5 huevos dorados (ya tenías este objeto)")}}
  if(p.titulo){if(!s.titulos.includes(p.titulo))s.titulos.push(p.titulo);v.L.push("🏷️ Título «"+p.titulo+"»")}
  if(p.estela){if(s.estelas.includes(p.estela)){s.gold=(s.gold|0)+10;v.L.push("🌟 10 huevos dorados (ya tenías la estela)")}else{s.estelas.push(p.estela);s.estela=p.estela;v.L.push("✨ "+p.n)}}
  return v}
-const corto=p=>[p.mon?"🪙 "+fmt(p.mon):"",p.oro?"🌟 "+p.oro:"",p.cofre?COFN[p.cofre]:"",p.estela?"✨ "+p.n:"",p.titulo?"🏷️ Título":""].filter(Boolean).join(" · ");
+const corto=p=>[p.mon?"🪙 "+fmt(p.mon):"",p.oro?"🌟 "+p.oro:"",p.cofre?COFN[p.cofre]:"",p.obj?X().info(p.obj).n:"",p.estela?"✨ "+p.n:"",p.titulo?"🏷️ Título":""].filter(Boolean).join(" · ");
 function ambar(n){const s=S(),t=s.tems[temporada().id];if(!t||n<=0)return 0;const a=nivel(t.p).n;t.p+=n;const b=nivel(t.p).n;return b>a?b:0}
 
 /* ---------- al terminar cada carrera (lo llama el juego) ---------- */
@@ -3921,9 +4095,9 @@ window.drTitulosExtra=()=>(S()||{}).titulos||[];
 const cobra={
  racha(s){const q=racha(s);if(q.hecho||!q.listo)return;const y=s.dly;y.n=q.i+1;y.des=q.sigue&&q.gap===2?1:y.n===1?0:y.des|0;y.tot=q.sigue?(y.tot|0)+1:1;y.max=Math.max(y.max|0,y.tot);y.last=y.got=hoy();for(const x of s.sm.list)if(x.s==="dias")x.p++;ambar(20);return[da(RACHA[q.i],"r"+hoy()),"Día "+y.n+" de racha",20]},
  mis(s,i){const m=s.dm.list[i];if(!m||m.c||m.p<m.n)return;m.c=true;s.coins=(s.coins|0)+m.rw;ambar(AMB[m.tier]);return[null,"+"+m.rw+" 🪙",AMB[m.tier]]},
- cofd(s){if(s.dm.chest||!s.dm.list.every(m=>m.c))return;s.dm.chest=true;ambar(20);return[da({cofre:1},"d"+hoy()),COF[1].n,20]},
+ cofd(s){if(s.dm.chest||!s.dm.list.every(m=>m.c))return;s.dm.chest=true;ambar(20);return[da({cofre:1},"d"+hoy()),COFN[1],20]},
  sem(s,i){const x=s.sm.list[i],P=window.DR_CFG.economia.retos||{};if(!x||x.c||!reto(x).ok)return;x.c=1;s.coins=(s.coins|0)+(+P.monedas||0);s.gold=(s.gold|0)+(+P.oro||0);ambar(60);return[null,"+"+fmt(P.monedas)+" 🪙  +"+(P.oro|0)+" 🌟",60]},
- cofs(s){if(s.sm.chest||s.sm.list.filter(x=>x.c).length<SEM_OK)return;s.sm.chest=1;ambar(100);return[da({cofre:2},"s"+s.sm.w),COF[2].n,100]},
+ cofs(s){if(s.sm.chest||s.sm.list.filter(x=>x.c).length<SEM_OK)return;s.sm.chest=1;ambar(100);return[da({cofre:2},"s"+s.sm.w),COFN[2],100]},
  niv(s,i){const T=temporada(),t=s.tems[T.id];if(t.got.includes(i)||nivel(t.p).n<i)return;t.got.push(i);return[da(premioN(T,i),T.id+i),"Nivel "+i+" de temporada",0]},
  evt(s,i){const e=window.drEvento();if(!e)return;const x=s.evs[e.id],m=metasE(e)[i];if(!x||!m||x.n<m.n||x.got.includes(i))return;x.got.push(i);ambar(100);return[da(m.p,e.id+i),e.n,100]}};
 function porCobrar(){const s=st();if(!s)return{h:0,s:0,t:0};const q=racha(s),T=temporada(),t=s.tems[T.id],nv=nivel(t.p).n,e=window.drEvento(),x=e&&s.evs[e.id];let ev=0;if(x)metasE(e).forEach((m,i)=>{if(x.n>=m.n&&!x.got.includes(i))ev++});
@@ -3952,6 +4126,7 @@ const css=document.createElement("style");css.textContent=`
 #drMis .cf{display:grid;grid-template-columns:calc(var(--u)*24) 1fr;gap:calc(var(--u)*2.4);align-items:center}#drMis .cf>img{width:100%;filter:drop-shadow(0 3px 3px #0006)}#drMis .cf.no>img{filter:grayscale(.55) brightness(.8)}
 #drMis .cf>div{display:flex;flex-direction:column;gap:calc(var(--u)*1.4);min-width:0}
 #drMis .hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(150deg,var(--a),var(--b))}#drMis .hero h4,#drMis .hero h4 small{color:#fff;text-shadow:0 2px 3px #0009}#drMis .hero p{text-shadow:0 1px 3px #000c,0 0 5px #0008}#drMis .hero .cf>img{filter:drop-shadow(0 4px 5px #0008)}
+#drMis .hero .eq{display:flex;justify-content:space-between}#drMis .hero .eq img{width:19%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 3px 3px #0007)}
 #drMis .via{display:flex;gap:calc(var(--u)*1.8);overflow-x:auto;scrollbar-width:none;touch-action:pan-x pan-y;margin:0 calc(var(--u)*-1);padding:calc(var(--u)*1)}
 #drMis .nv{position:relative;flex:none;width:calc(var(--u)*23);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:calc(var(--u)*1);min-height:calc(var(--u)*37);box-sizing:border-box;padding:calc(var(--u)*1.4);border-radius:calc(var(--u)*3);background:#fff6dcd9;box-shadow:inset 0 0 0 calc(var(--u)*.5) #c98a3a;font:800 calc(var(--u)*3.3)/1.1 DRBaloo,sans-serif;text-align:center}
 #drMis .nv u{text-decoration:none;font:400 calc(var(--u)*4.4)/1 DRLilita,sans-serif;color:#7a3208}#drMis .nv em{font-style:normal;font-size:calc(var(--u)*9);line-height:calc(var(--u)*13)}#drMis .nv img{height:calc(var(--u)*13)}#drMis .nv.ok{background:#b9e07a;box-shadow:inset 0 0 0 calc(var(--u)*.5) #4f8a1a}#drMis .nv.ya{background:#ffe9a0;box-shadow:inset 0 0 0 calc(var(--u)*.9) #e0561c}
@@ -3963,11 +4138,11 @@ const css=document.createElement("style");css.textContent=`
 #drMis .cofA .ry{position:absolute;left:50%;top:40%;width:240vmax;height:240vmax;margin:-120vmax;background:repeating-conic-gradient(#ffe27a2e 0 9deg,#0000 9deg 20deg);animation:cRy 36s linear infinite;opacity:0;transition:opacity .4s}#drMis .cofA.ab .ry{opacity:1}
 #drMis .cofA .cx{position:relative;width:calc(var(--u)*84);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*3)}
 #drMis .cofA h2{margin:0;font:400 calc(var(--u)*9)/1.05 DRLilita,sans-serif;color:#ffe14a;-webkit-text-stroke:calc(var(--u)*1.5) #5a2a06;paint-order:stroke fill;text-align:center}
-#drMis .cofA .im{width:calc(var(--u)*66);height:calc(var(--u)*66);filter:drop-shadow(0 10px 14px #000a)}#drMis .cofA .im.t{animation:rgT .16s linear infinite alternate}@keyframes rgT{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg) translateY(-4px)}}#drMis .cofA.ab .im{animation:cIn .5s cubic-bezier(.2,1.6,.35,1)}
+#drMis .cofA .im{width:calc(var(--u)*66);height:calc(var(--u)*66);filter:drop-shadow(0 10px 14px #000a)}#drMis .cofA.ab .im{animation:cIn .5s cubic-bezier(.2,1.6,.35,1)}
 #drMis .cofA .gr{font-size:calc(var(--u)*34);line-height:1.2}
 #drMis .cofA li{list-style:none;padding:calc(var(--u)*1.6) calc(var(--u)*5);border-radius:99px;background:#2a1608e6;box-shadow:0 0 0 2px #d9a441;color:#ffe9a8;font:800 calc(var(--u)*5)/1.2 DRBaloo,sans-serif;text-align:center;animation:cIn .45s backwards cubic-bezier(.2,1.5,.35,1)}#drMis .cofA ul{margin:0;padding:0;display:flex;flex-direction:column;gap:calc(var(--u)*2);align-items:center}
-#drMis .cofA .kB{width:80%}
-@media(prefers-reduced-motion:reduce){#drMis .cofA .ry,#drMis .cofA .im.t{animation:none}}
+#drMis .cofA .kB{width:80%;--bh:calc(var(--u)*15)}
+@media(prefers-reduced-motion:reduce){#drMis .cofA .ry{animation:none}}
 `;document.head.appendChild(css);
 
 /* ---------- pantalla ---------- */
@@ -3979,7 +4154,7 @@ const B=(cl,tx,a,i,off)=>'<button type="button" class="kB '+cl+(/ c$/.test(cl)?"
 const bar=(p,n,c)=>'<div class="bar '+(c||"")+'"><i style="width:'+Math.min(100,p/Math.max(1,n)*100).toFixed(1)+'%"></i><span>'+fmt(p)+" / "+fmt(n)+"</span></div>";
 const fila=(q,c,pr,a,i)=>'<div class="m'+(c?" dn":"")+'"><em>'+q.ic+"</em><div><b>"+q.tx+"</b>"+(q.uno?"":bar(q.p,q.n))+'</div><div><div class="pr">'+pr+"</div>"+(c?B("s c","Cobrado","",0,1):q.ok?B("o c","¡Cobrar!",a,i):B("s c",q.uno?"Pendiente":"En curso","",0,1))+"</div></div>";
 const resta=()=>{const n=ahora(),m=new Date(n);m.setHours(24,0,0,0);const q=Math.max(1,Math.round((m-n)/6e4));return Math.floor(q/60)+" h "+q%60+" min"};
-const cofreH=(t,ok,ya,tx,p,n,a)=>'<div class="rgC"><div class="cf'+(ok||ya?"":" no")+'">'+img(COF[t].i+(ya?"a":""))+"<div><h4>"+COF[t].n+"</h4><p>"+tx+"</p>"+bar(p,n)+"</div></div>"+(ya?B("s w","✓ Cofre abierto","",0,1):ok?B("o w","Abrir cofre",a):"")+"</div>";
+const cofreH=(t,ok,ya,tx,p,n,a)=>'<div class="rgC"><div class="cf'+(ok||ya?"":" no")+'">'+img(COF[t].i)+"<div><h4>"+COFN[t]+"</h4><p>"+tx+"</p>"+bar(p,n)+"</div></div>"+(ya?B("s w","✓ Cofre recibido","",0,1):ok?B("o w","Recibir cofre",a):"")+"</div>";
 const eventoH=s=>{const e=evento();if(!e)return"";if(!e.on)return'<div class="rgC"><div class="cf no">'+img(e.ico)+"<div><h4>"+e.n+"</h4><p>Próximo evento: empieza en "+pl(e.faltan,"día","días")+".</p></div></div></div>";
  const x=s.evs[e.id]||{n:0,got:[]},M=metasE(e),sig=M.find(m=>x.n<m.n)||M[3];
  return'<div class="rgC hero" style="--a:#e2553a;--b:#7a1c3c"><h4>'+e.n+"<small>Queda"+(e.quedan===1?" ":"n ")+pl(e.quedan,"día","días")+'</small></h4><div class="cf">'+img(e.ico)+"<div><p>"+e.tx+"</p>"+bar(Math.min(x.n,sig.n),sig.n,"am")+"</div></div></div>"+
@@ -3990,27 +4165,28 @@ const V={
   '<div class="rgC"><h4>Racha de días<small>🔥 '+pl(s.dly.last>=hoy()-2&&!q.pierde?s.dly.tot|0:0,"día seguido","días seguidos")+'</small></h4><div class="ds">'+RACHA.map((r,i)=>{const ok=q.hecho?i<=q.i:i<q.i,ya=!q.hecho&&i===q.i;return'<div class="d'+(ok?" ok":ya?" ya":"")+'">Día '+(i+1)+(ok?"<em>✅</em>":r.cofre?img(COF[r.cofre].i):"<em>"+(r.oro?"🌟":"🪙")+"</em>")+"<span>"+(r.cofre?"Cofre":r.mon+(r.oro?"<br>+"+r.oro+"🌟":""))+"</span></div>"}).join("")+"</div>"+
   (q.hecho?"<p>✅ Hoy ya cumpliste. Vuelve mañana para el día "+((q.i+1)%7+1)+".</p>":(q.listo?B("o w","Cobrar día "+(q.i+1),"racha"):bar(Math.min(s.hoy.m,META()),META())+"<p>Corre "+fmt(META())+" m hoy para sumar el día.</p>"))+"<p>Puedes faltar un día por semana sin perder la racha.</p></div>"+
   '<div class="rgC"><h4>Misiones de hoy<small>Nuevas en '+resta()+"</small></h4>"+s.dm.list.map((m,i)=>fila(mision(m),m.c,"🪙 "+m.rw+" · 🟠 "+AMB[m.tier],"mis",i)).join("")+"</div>"+
-  cofreH(1,c===3,s.dm.chest,"Cobra las 3 misiones para abrirlo. Trae monedas y, a veces, huevos dorados o una pieza especial.",c,3,"cofd")+
+  cofreH(1,c===3,s.dm.chest,"Cobra las 3 misiones y es tuyo. Trae monedas y, a veces, un objeto de explorador.",c,3,"cofd")+
   '<div class="rgC"><h4>Reto diario<small>'+(D?"Tu marca: "+fmt(D.best)+" m":"")+"</small></h4><p>"+(D&&D.ok?"✅ Premio de hoy ganado. Puedes seguir mejorando tu marca.":"La misma pista durante todo el día. Llega a 1.000 m y gana 150 monedas y 1 huevo dorado.")+"</p>"+B("p w","Jugar el reto","reto")+"</div>"},
  s(s){const P=window.DR_CFG.economia.retos||{},c=s.sm.list.filter(x=>x.c).length,q=7-((hoy()-4)%7);
   return'<div class="rgC"><h4>Retos de la semana<small>Queda'+(q===1?" ":"n ")+pl(q,"día","días")+"</small></h4>"+s.sm.list.map((x,i)=>fila(reto(x),x.c,"🪙 "+fmt(P.monedas)+" · 🌟 "+(P.oro|0)+"<br>🟠 60","sem",i)).join("")+"</div>"+
-  cofreH(2,c>=SEM_OK,s.sm.chest,"Cobra "+SEM_OK+" de los 5 retos. Trae más monedas y siempre huevos dorados.",Math.min(c,SEM_OK),SEM_OK,"cofs")},
- t(s){const T=temporada(),t=s.tems[T.id],N=nivel(t.p),E={};TEM.forEach(x=>E[x.est]=x.estN);
-  return'<div class="rgC hero" style="--a:'+T.col[0]+";--b:"+T.col[1]+'"><h4>'+T.ic+" "+T.n+"<small>Queda"+(T.quedan===1?" ":"n ")+pl(T.quedan,"día","días")+'</small></h4><p>Nivel '+N.n+" de "+NIV+". Junta ámbar 🟠 corriendo y cumpliendo misiones, retos y eventos.</p>"+(N.n<NIV?bar(N.p,N.q,"am"):bar(1,1,"am"))+"<p>"+(finde()?"🎉 ¡Fin de semana! El ámbar por correr vale el doble.":"Sábado y domingo, el ámbar por correr vale el doble.")+" Hoy: "+s.hoy.amb+" de "+(+CF().ambarDia||60)*(finde()?2:1)+' por correr.</p></div><div class="rgC"><h4>Premios<small>Gratis para todos</small></h4><div class="via">'+
-  Array.from({length:NIV},(_,k)=>{const i=k+1,p=premioN(T,i),c=t.got.includes(i),ok=N.n>=i;return'<div class="nv'+(c?" ok":ok?" ya":"")+'"><u>Nivel '+i+"</u>"+(p.cofre?img(COF[p.cofre].i):"<em>"+(p.estela?"✨":p.oro?"🌟":"🪙")+"</em>")+"<span>"+(p.estela?p.n:p.titulo?COFN[3]+" y título":p.cofre?COFN[p.cofre]:p.oro?p.oro+" huevos dorados":p.mon+" monedas")+"</span>"+(c?B("s c","✓","",0,1):ok?B("o c","Cobrar","niv",i):B("s c","🔒","",0,1))+"</div>"}).join("")+"</div></div>"+eventoH(s)+
-  '<div class="rgC"><h4>Tu estela</h4><p>'+(s.estelas.length?"El rastro que dejas al correr. Hay una distinta en cada estación.":"Gana en el nivel 10 la «"+T.estN+"». Cada estación trae una distinta que solo se gana en sus tres meses.")+"</p>"+(s.estelas.length?'<div class="es">'+[["","Sin estela"]].concat(s.estelas.map(k=>[k,E[k]||k])).map(x=>B((s.estela||"")===x[0]?"g":"s",x[1],"est",x[0])).join("")+"</div>":"")+"</div>"}};
+  cofreH(2,c>=SEM_OK,s.sm.chest,"Cobra "+SEM_OK+" de los 5 retos. Trae un objeto de explorador, huevos dorados y más monedas.",Math.min(c,SEM_OK),SEM_OK,"cofs")},
+ t(s){const T=temporada(),t=s.tems[T.id],N=nivel(t.p),E={};TEM.concat(T1).forEach(x=>E[x.est]=x.estN);const ab=X().cierres();
+  return'<div class="rgC hero" style="--a:'+T.col[0]+";--b:"+T.col[1]+'"><h4>'+T.ic+" "+T.n+"<small>Queda"+(T.quedan===1?" ":"n ")+pl(T.quedan,"día","días")+"</small></h4>"+(T.pista?'<div class="eq">'+["sombrero","libreta","lupa","mochila","martillo"].map(o=>img("ex_"+o)).join("")+"</div><p>Consigue el equipo de un verdadero explorador de fósiles.</p>":"")+"<p>Nivel "+N.n+" de "+NIV+". Junta ámbar 🟠 corriendo y cumpliendo misiones y retos.</p>"+(N.n<NIV?bar(N.p,N.q,"am"):bar(1,1,"am"))+"<p>"+(finde()?"🎉 ¡Fin de semana! El ámbar por correr vale el doble.":"Sábado y domingo, el ámbar por correr vale el doble.")+" Hoy: "+s.hoy.amb+" de "+(+CF().ambarDia||60)*(finde()?2:1)+' por correr.</p></div><div class="rgC"><h4>Premios<small>Gratis para todos</small></h4><div class="via">'+
+  Array.from({length:NIV},(_,k)=>{const i=k+1,p=premioN(T,i),c=t.got.includes(i),ok=N.n>=i;return'<div class="nv'+(c?" ok":ok?" ya":"")+'"><u>Nivel '+i+"</u>"+(p.obj?img("ex_"+p.obj):p.cofre?img(COF[p.cofre].i):"<em>"+(p.estela?"✨":p.oro?"🌟":"🪙")+"</em>")+"<span>"+(p.obj?X().info(p.obj).n:p.estela?p.n:p.titulo?COFN[3]+" y título":p.cofre?COFN[p.cofre]:p.oro?p.oro+" huevos dorados":p.mon+" monedas")+"</span>"+(c?B("s c","✓","",0,1):ok?B("o c","Cobrar","niv",i):B("s c","🔒","",0,1))+"</div>"}).join("")+"</div></div>"+'<div class="rgC"><div class="cf">'+img("cof2")+"<div><h4>Objetos especiales</h4><p>"+(ab?"Tienes "+pl(ab,"cofre","cofres")+" por abrir.":"Tus cofres y tu equipo de explorador.")+"</p>"+B((ab?"o":"p")+" c",ab?"Abrir cofres":"Ver","obj")+"</div></div></div>"+eventoH(s)+
+  '<div class="rgC"><h4>Tu estela</h4><p>'+(s.estelas.length?"El rastro que dejas al correr. Cada temporada trae una distinta.":"Gana en el nivel 10 la «"+T.estN+"». Cada temporada trae una distinta que solo se gana mientras dura.")+"</p>"+(s.estelas.length?'<div class="es">'+[["","Sin estela"]].concat(s.estelas.map(k=>[k,E[k]||k])).map(x=>B((s.estela||"")===x[0]?"g":"s",x[1],"est",x[0])).join("")+"</div>":"")+"</div>"}};
 function tabs(){const n=porCobrar();cab.innerHTML=TB.map(t=>'<button type="button" class="kB noBite '+(t[0]===tab?"g":"")+'" data-a="tab" data-i="'+t[0]+'">'+t[1]+(n[t[0]]?"<em>"+n[t[0]]+"</em>":"")+"</button>").join("")}
 function pinta(arriba){const s=st();if(!s||!L)return;const y=L.scrollTop,v=L.querySelector(".via"),x=v?v.scrollLeft:-1;tabs();L.innerHTML=V[tab](s)+'<p class="tm">🪙 '+fmt(s.coins)+" · 🌟 "+fmt(s.gold)+"</p>";L.scrollTop=arriba?0:y;
  const w=L.querySelector(".via");if(w){if(x>=0&&!arriba)w.scrollLeft=x;else{const c=w.querySelector(".ya")||w.children[Math.min(NIV-1,nivel(s.tems[temporada().id].p).n)];if(c)w.scrollLeft=Math.max(0,c.offsetLeft-w.offsetLeft-60)}}}
 function fx(t,a){const o=root.querySelector(".fx");if(o)o.remove();const e=mk("div","fx",t+(a?"<small>+"+a+" 🟠 ámbar</small>":""));root.appendChild(e);setTimeout(()=>e.remove(),1450)}
 const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
-function muestra(v,t,a){const c=mk("div","cofA"),x=mk("div","cx");c.append(mk("div","ry"),x);x.appendChild(mk("h2","",t));const im=v.cofre?mk("img","im t"):mk("div","gr",v.L.some(q=>q[0]==="✨")?"✨":"🎁");if(v.cofre){im.alt="";im.src=ICO(COF[v.cofre].i)}x.appendChild(im);root.appendChild(c);
- const lista=()=>{c.classList.add("ab");if(v.cofre){im.classList.remove("t");im.src=ICO(COF[v.cofre].i+"a")}vib([30,40,90]);const u=mk("ul");v.L.concat(a?["🟠 "+a+" de ámbar"]:[]).forEach((q,i)=>{const l=mk("li","",q);l.style.animationDelay=i*.13+"s";u.appendChild(l)});x.append(u,K().kB("o","¡Seguir!",()=>c.remove()))};
- if(v.cofre){vib([20,60,20,60,20]);setTimeout(lista,950)}else lista()}
+function muestra(v,t,a){const c=mk("div","cofA ab"),x=mk("div","cx"),k=K(),u=mk("ul"),im=v.cofre?ICO(COF[v.cofre].i):v.obj?ICO("ex_"+v.obj):"";c.append(mk("div","ry"),x);x.append(mk("h2","",v.cofre?"¡Ganaste un cofre!":t),im?Object.assign(mk("img","im"),{alt:"",src:im}):mk("div","gr",v.L.some(q=>q[0]==="✨")?"✨":"🎁"));
+ (v.cofre?[COFN[v.cofre]]:[]).concat(v.L,a?["🟠 "+a+" de ámbar"]:[]).forEach((q,i)=>{const l=mk("li","",q);l.style.animationDelay=i*.13+"s";u.appendChild(l)});x.appendChild(u);vib([30,40,90]);
+ if(v.cofre)x.appendChild(k.kB("o","Abrirlo ahora",()=>{c.remove();X().verCofre(v.cofre)}));else if(v.obj==="libreta")x.appendChild(k.kB("o","✍️ Escribir en mi libreta",()=>{c.remove();window.drOpenLib()}));x.appendChild(k.kB(v.cofre||v.obj==="libreta"?"s":"o",v.cofre?"Guardarlo":"¡Seguir!",()=>c.remove()));root.appendChild(c)}
 const jugar=f=>{root.classList.remove("on");const h=$("drHome");if(h)h.style.display="none";f()};
 root.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,i=b.dataset.i,s=st();if(!s)return;
  if(a==="tab"||a==="ir"){tab=i;pinta(true);if(a==="ir"){const p=[...L.querySelectorAll(".hero")][1];if(p)L.scrollTop=p.offsetTop-L.offsetTop-8}return}
  if(a==="reto")return jugar(()=>window.drDiarioIr());
+ if(a==="obj"){window.drOpenObj();return}
  if(a==="est"){s.estela=i;save();return pinta()}
  const r=cobra[a]&&cobra[a](s,+i);if(!r)return;save();if(r[0])muestra(r[0],r[1],r[2]);else{fx(r[1],r[2]);vib([20,40,30])}
  try{const l=window.drLogrosCheck&&window.drLogrosCheck();if(l&&l.length){save();window.drAviso(l)}}catch(_){}pinta();punto()});
@@ -4021,7 +4197,7 @@ window.drCloseMis=cierra2;
 /* número rojo en el botón Misiones del inicio (interfaz.js lo copia desde aquí) */
 function punto(){const b=[...document.querySelectorAll('#drStage [data-dr="mis"]')][0];if(!b)return;const n=porCobrar(),t=n.h+n.s+n.t;let d=b.querySelector(".drMisDot");if(!t){if(d)d.remove();return}if(!d){d=mk("span","drMisDot");b.appendChild(d)}if(d.textContent!==String(t))d.textContent=t}
 setInterval(()=>{const h=document.body.classList.contains("drHomeOn");if(h&&!root.classList.contains("on"))punto()},3000);setTimeout(punto,2500);
-window.drRegreso={st,temporada,evento,nivel,premioN,porCobrar,racha,cobra,pinta,metasE};/* pruebas */
+window.drRegreso={abreCofre,da,pide,st,temporada,evento,nivel,premioN,porCobrar,racha,cobra,pinta,metasE};/* pruebas */
 })();
 
 </script>

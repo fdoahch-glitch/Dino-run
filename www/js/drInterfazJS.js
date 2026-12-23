@@ -829,10 +829,11 @@ const cnt=id=>{const s=$(id),a=s?s.querySelectorAll(".drT"):[];let n=0;for(const
 SK.push({name:"cole",z:9e9,host:aScr("aColeccion"),on:aOn("aColeccion"),
  build(k){const H=$("aColeccion"),go=d=>()=>clickO(H,'.aH[data-h="'+d+'"]');const{fg}=skinBase(H,"cole");H.classList.add("uiFull");
   const c=kCol(fg);c.append(kHdr(go("cBack")),kPlq("Mi Colección","de Explorador",20));const L=el("div","kList");L.style.cssText="flex:1 1 0;justify-content:space-evenly;margin:0";k.sub={};
-  for(const r of[["cAcc","ic_mochila","Accesorios","","aAccesorios","conseguidos"],["cPie","ic_cristal","Piezas<br>especiales","bl","aPiezas","conseguidas"],["cMas","ic_trex","Mis mascotas","o","aMascotas","conseguidas"]]){
-   const b=kB("kBig "+r[3],kI(r[1])+'<span>'+r[2]+'<small data-c="'+r[4]+'" data-w="'+r[5]+'"></small></span>',go(r[0]),r[2].replace("<br>"," "));b.style.cssText="--bh:calc(var(--u)*34);font-size:calc(var(--u)*8.2)";L.appendChild(b)}
+  for(const r of[["cAcc","ic_mochila","Accesorios","","aAccesorios","conseguidos"],["cPie","ic_cristal","Piezas<br>especiales","bl","aPiezas","conseguidas"],["cMas","ic_trex","Mis mascotas","o","aMascotas","conseguidas"],["cObj","ex_cof","Objetos<br>especiales","g","obj",""]]){
+   const b=kB("kBig "+r[3],(r[4]==="obj"?'<img alt="" class="icCof">':kI(r[1]))+'<span>'+r[2]+'<small data-c="'+r[4]+'" data-w="'+r[5]+'"></small></span>',r[4]==="obj"?()=>window.drOpenObj&&window.drOpenObj():go(r[0]),r[2].replace("<br>"," "));b.style.cssText="--bh:calc(var(--u)*22.5);font-size:calc(var(--u)*6.6)";L.appendChild(b)}
   c.appendChild(L);const tb=$("drTb");if(tb){const t=kB("p","🛒 Tienda",()=>tb.click());t.style.cssText="--bh:calc(var(--u)*15);font-size:calc(var(--u)*6);width:70%";c.appendChild(t)}c.appendChild(el("div","uiPad"));k.L=L},
- sync(k){for(const s of k.L.querySelectorAll("small[data-c]")){const v=cnt(s.dataset.c),t=v?v+" "+s.dataset.w:"";if(s.textContent!==t)s.textContent=t}}});
+ sync(k){const ic=Q(k.L,".icCof");if(ic&&!ic.src&&window.DR_REG_ICO)ic.src=window.DR_REG_ICO.cof2;/* los íconos se cargan después de esta pantalla */
+  for(const s of k.L.querySelectorAll("small[data-c]")){const v=s.dataset.c==="obj"?(window.drObjCnt?window.drObjCnt():""):cnt(s.dataset.c),t=v?(v+" "+s.dataset.w).trim():"";if(s.textContent!==t)s.textContent=t}}});
 
 /* BITÁCORA, ACCESORIOS, PIEZAS y MASCOTAS: pantallas nativas (13-dic). Cada elemento usa su dibujo pintado, a tamaño grande y
    sin recortes; al tocarlo se abre una ficha con la imagen completa y datos reales. La lógica sigue siendo la del juego. */
@@ -868,8 +869,8 @@ SK.push({name:"bita",z:9e9,host:aScr("aBitacora"),on:aOn("aBitacora"),
   p.appendChild(el("div","kSub","Mis Fósiles"));const fg2=el("div","bfG");k.fo=[];
   FOSN().forEach((f,i)=>{const b=btn("bfI",'<img alt="" src=""><span>'+f.n+"</span><i>🔒</i>",()=>{const has=window.drFosHas?window.drFosHas(i):true,n=window.drFosCount?window.drFosCount(i):0;
    openCard(k.s,{img:fosIc(i),lock:!has,title:f.n,lines:has?[f.t,FOSX[i]||"",n?"Lo has encontrado "+n+(n===1?" vez":" veces")+" en la pista.":"Desbloqueado por el modo prueba."]:["Aún no lo encuentras.","Búscalo en la pista: los fósiles brillan sobre el camino."]})},f.n);fg2.appendChild(b);k.fo.push(b)});p.appendChild(fg2);
-  c.appendChild(el("div","kTile bfFoot",'<div><div class="l">¡Descubre, colecciona y completa tu bitácora!</div></div>'));c.appendChild(el("div","uiPad"))},
- sync(k){ORDF.forEach((fi,i)=>{const b=k.dn[i],ok=window.drFichaOK?window.drFichaOK(fi):true,w=window.drFichaWait?Math.ceil(window.drFichaWait(fi)/60):0;b.classList.toggle("lk",!ok);b.classList.toggle("sel",ok);
+  const ft=el("div","kTile bfFoot",'<div><div class="l"></div></div>');ft.addEventListener("click",()=>{if(window.drExp&&window.drExp.tengo("libreta"))window.drOpenLib()});k.ft=Q(ft,".l");c.appendChild(ft);c.appendChild(el("div","uiPad"))},
+ sync(k){const lb=window.drExp&&window.drExp.tengo("libreta")?"✍️ Escribir en mi libreta de campo":"¡Descubre, colecciona y completa tu bitácora!";if(k.ft.textContent!==lb)k.ft.textContent=lb;ORDF.forEach((fi,i)=>{const b=k.dn[i],ok=window.drFichaOK?window.drFichaOK(fi):true,w=window.drFichaWait?Math.ceil(window.drFichaWait(fi)/60):0;b.classList.toggle("lk",!ok);b.classList.toggle("sel",ok);
    const st=Q(b,".bdSt"),t=ok?"":Math.round((window.drDinoPct?window.drDinoPct(fi):0)*100)+" %";if(st.textContent!==t)st.textContent=t});
   k.fo.forEach((b,i)=>{const has=window.drFosHas?window.drFosHas(i):true;b.classList.toggle("lk",!has);const im=Q(b,"img");if(!im.dataset.s){const u=fosIc(i);if(u){im.src=u;im.dataset.s="1"}}})}});
 

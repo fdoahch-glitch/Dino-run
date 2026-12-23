@@ -32,9 +32,10 @@ const D={
   jefeMetros:[1200,1400,1600,1800,2000],jefePremio:{monedas:150,oro:1,primeraMonedas:400,primeraOro:3},
   retos:{monedas:200,oro:2},                         /* cada reto de la semana */
   /* 23-dic: misiones, racha, temporada y eventos (fuente/regreso). Ningún premio da vidas.
-     rachaMetros: lo que hay que correr para que cuente el día · nivelBase/nivelSube: ámbar que pide cada nivel de temporada · ambarDia: tope diario por correr
+     rachaMetros: lo que hay que correr para que cuente el día · nivelUno: ámbar del primer nivel · nivelBase/nivelSube: ámbar que pide cada uno de los siguientes · ambarDia: tope diario por correr
+     temporada1: día en que termina la temporada del Explorador (después siguen las estaciones) · eventos: 1 enciende los eventos con fecha (hoy apagados)
      eventoFila: probabilidad de que una fila traiga el objeto del evento · evento: cuántos hay que juntar para cada uno de sus 4 premios */
-  regreso:{rachaMetros:500,nivelBase:300,nivelSube:20,ambarDia:60,eventoFila:.16,evento:[25,75,150,300]},preguntaMonedas:100,
+  regreso:{temporada1:"2027-04-21",eventos:0,rachaMetros:500,nivelUno:100,nivelBase:300,nivelSube:20,ambarDia:60,eventoFila:.16,evento:[25,75,150,300]},preguntaMonedas:100,
   premios:{bitacora:{monedas:1000,oro:10},piezas:{monedas:2000,oro:20},fichas:{monedas:1500,oro:15}}
  },
  tienda:{

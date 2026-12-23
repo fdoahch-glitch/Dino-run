@@ -6,9 +6,9 @@
  const haloM=new T.SpriteMaterial({map:lz(128,g=>{const r=g.createRadialGradient(64,64,6,64,64,62);r.addColorStop(0,"#fffa");r.addColorStop(.5,"#ffe9a077");r.addColorStop(1,"#ffe9a000");g.fillStyle=r;g.fillRect(0,0,128,128)}),transparent:true,depthWrite:false});
  const mat=new T.MeshPhongMaterial({vertexColors:true,shininess:50,specular:0x444444,emissive:0x241c14}),matB=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});
  const giros=[];mkp("evt",4,()=>{const g=new T.Group,s=new T.Sprite(haloM),h=new T.Group;s.scale.setScalar(2.5);s.position.y=.25;h.position.y=.3;h.scale.setScalar(.95);g.add(s,h);giros.push(h);return g},0,0,1.4);
- let KIT=null,puesto="";(()=>{const el=document.getElementById("drRegKit"),GL=window.GLTFLoaderLocal;if(!el||!GL)return;const b=(window.drB64?window.drB64(el.textContent.trim()):Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0))).buffer;
-  new GL().parse(b,"",gl=>{KIT={};gl.scene.traverse(o=>{if(o.isMesh)KIT[o.name]=o})},e=>console.warn("kit regreso",e))})();
- const viste=()=>{const e=EV(),k=e?e.k:"";if(!KIT||k===puesto)return;puesto=k;for(const h of giros){h.clear();for(const s of["","_g"]){const o=KIT["ev_"+k+s];if(!o)continue;const m=o.clone();m.material=s?matB:mat;m.position.set(0,0,0);h.add(m)}}};
+ let KIT=null,puesto="",pido=0;/* el kit se lee solo si hay un evento activo */const trae=()=>{if(pido)return;pido=1;const el=document.getElementById("drRegKit"),GL=window.GLTFLoaderLocal;if(!el||!GL)return;const b=(window.drB64?window.drB64(el.textContent.trim()):Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0))).buffer;
+  new GL().parse(b,"",gl=>{KIT={};gl.scene.traverse(o=>{if(o.isMesh)KIT[o.name]=o})},e=>console.warn("kit regreso",e))};
+ const viste=()=>{const e=EV(),k=e?e.k:"";if(k)trae();if(!KIT||k===puesto)return;puesto=k;for(const h of giros){h.clear();for(const s of["","_g"]){const o=KIT["ev_"+k+s];if(!o)continue;const m=o.clone();m.material=s?matB:mat;m.position.set(0,0,0);h.add(m)}}};
  /* en una fila libre del carril elegido: nunca queda metido dentro de un obstáculo */
  const libre=(l,z)=>{for(const o of all)if(o.on&&o.y1!==0&&Math.abs(o.z-z)<4&&Math.abs((o.baseX==null?o.x:o.baseX)-LANES[l])<1)return false;return true};
  const _sr=spawnRow;spawnRow=function(z){_sr(z);if(!puesto||!solo()||dist<60||(window.drBossOn&&window.drBossOn()))return;const c=(window.DR_CFG.economia.regreso||{}).eventoFila;if(Math.random()>=(c==null?.16:+c))return;
@@ -20,7 +20,8 @@
  let limpio=-1;window.drSinGolpe=()=>Math.floor(limpio>=0?limpio:dist);const _hu=hurt;hurt=function(){const L=lives,r=_hu.apply(this,arguments);if(lives<L&&limpio<0)limpio=dist;return r};
  const _rr=window.drReviveReset;window.drReviveReset=function(){_rr&&_rr();limpio=-1;junto=0;viste()};
  /* --- estela de temporada: hasta 70 hojas, copos, pétalos o granos en una sola llamada de dibujo --- */
- const DIB={arena:g=>{const r=g.createRadialGradient(32,32,2,32,32,26);r.addColorStop(0,"#fff6c0");r.addColorStop(.4,"#ffc83a");r.addColorStop(1,"#ffb02000");g.fillStyle=r;g.fillRect(0,0,64,64)},
+ const DIB={pisadas:g=>{g.fillStyle="#ffc24a";g.shadowColor="#5a2c06";g.shadowBlur=5;g.translate(32,34);g.beginPath();g.ellipse(0,9,9,11,0,0,7);g.fill();for(const a of[-.62,0,.62]){g.save();g.rotate(a);g.beginPath();g.moveTo(-5.5,2);g.quadraticCurveTo(-6,-16,0,-30);g.quadraticCurveTo(6,-16,5.5,2);g.fill();g.restore()}},
+  arena:g=>{const r=g.createRadialGradient(32,32,2,32,32,26);r.addColorStop(0,"#fff6c0");r.addColorStop(.4,"#ffc83a");r.addColorStop(1,"#ffb02000");g.fillStyle=r;g.fillRect(0,0,64,64)},
   hojas:g=>{g.translate(32,32);g.rotate(.7);g.fillStyle="#d8481c";g.beginPath();g.moveTo(0,-26);g.bezierCurveTo(20,-12,18,12,0,24);g.bezierCurveTo(-18,12,-20,-12,0,-26);g.fill();g.strokeStyle="#ffb45a";g.lineWidth=3;g.beginPath();g.moveTo(0,-20);g.lineTo(0,30);g.moveTo(0,-4);g.lineTo(9,-11);g.moveTo(0,8);g.lineTo(-9,0);g.stroke()},
   nieve:g=>{g.translate(32,32);g.strokeStyle="#ffffff";g.shadowColor="#6ac8ff";g.shadowBlur=6;g.lineWidth=4.5;g.lineCap="round";for(let i=0;i<6;i++){g.rotate(Math.PI/3);g.beginPath();g.moveTo(0,0);g.lineTo(0,-25);g.moveTo(-7,-20);g.lineTo(0,-13);g.lineTo(7,-20);g.stroke()}},
   petalos:g=>{g.translate(32,32);g.rotate(-.5);const r=g.createLinearGradient(0,-26,0,26);r.addColorStop(0,"#fff0f6");r.addColorStop(1,"#ff6fa8");g.fillStyle=r;g.beginPath();g.moveTo(0,26);g.bezierCurveTo(-26,6,-18,-26,0,-18);g.bezierCurveTo(18,-26,26,6,0,26);g.fill()}};
