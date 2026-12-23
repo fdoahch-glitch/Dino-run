@@ -140,7 +140,7 @@ def proca(o):
 
 PODERES = [magnet, shield, x2, dj, palas, pfuego, ptorm, plento, proca]
 
-def iconos(hechos, carpeta, px=144):
+def iconos(hechos, carpeta, px=144, margen=1.08):
     sc = bpy.context.scene
     w = bpy.data.worlds.new('i'); sc.world = w; w.use_nodes = True
     bg = w.node_tree.nodes['Background']; bg.inputs['Color'].default_value = (1, .96, .88, 1); bg.inputs['Strength'].default_value = .9
@@ -157,7 +157,7 @@ def iconos(hechos, carpeta, px=144):
                 if ob: ob.hide_render = m != n
         pts = [v.co for ob in g if ob for v in ob.data.vertices]
         lo = V(*[min(p[i] for p in pts) for i in range(3)]); hi = V(*[max(p[i] for p in pts) for i in range(3)])
-        cen = (lo + hi) / 2; cam.ortho_scale = max(hi.x - lo.x, hi.z - lo.z) * 1.08; c.location = cen + d * 20
+        cen = (lo + hi) / 2; cam.ortho_scale = max(hi.x - lo.x, hi.z - lo.z) * margen; c.location = cen + d * 20
         sc.render.filepath = os.path.join(carpeta, n + '.png'); bpy.ops.render.render(write_still=True)
     for _, g in hechos:
         for ob in g:

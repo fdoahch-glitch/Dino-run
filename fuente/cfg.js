@@ -30,7 +30,11 @@ const D={
    costosPor:{iman:[250,600,1400,2800,5000],x2:[400,1000,2200,4200,7000],salto:[300,800,1800,3400,5800],suerte:[600,1500,3200,6000,9500],escudo:[700,1900,4500],alas:[900,2200,4500,8000],poder:[700,1700,3600,6500]},
    pasos:{iman:.2,x2:.2,salto:.2,suerte:.1,escudo:1,alas:.15,poder:.15},max:{escudo:3,alas:4,poder:4}},
   jefeMetros:[1200,1400,1600,1800,2000],jefePremio:{monedas:150,oro:1,primeraMonedas:400,primeraOro:3},
-  retos:{monedas:200,oro:3,bonoOro:5},preguntaMonedas:100,
+  retos:{monedas:200,oro:2},                         /* cada reto de la semana */
+  /* 23-dic: misiones, racha, temporada y eventos (fuente/regreso). Ningún premio da vidas.
+     rachaMetros: lo que hay que correr para que cuente el día · nivelBase/nivelSube: ámbar que pide cada nivel de temporada · ambarDia: tope diario por correr
+     eventoFila: probabilidad de que una fila traiga el objeto del evento · evento: cuántos hay que juntar para cada uno de sus 4 premios */
+  regreso:{rachaMetros:500,nivelBase:300,nivelSube:20,ambarDia:60,eventoFila:.16,evento:[25,75,150,300]},preguntaMonedas:100,
   premios:{bitacora:{monedas:1000,oro:10},piezas:{monedas:2000,oro:20},fichas:{monedas:1500,oro:15}}
  },
  tienda:{
