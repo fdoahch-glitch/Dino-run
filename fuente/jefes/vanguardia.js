@@ -78,7 +78,7 @@ function vigila(){const G=window.drGet&&window.drGet(),A=window.drBossAPI,S=wind
 V.suelto=function(n){const G=window.drGet&&window.drGet(),p=window.drPos|0;if(!G||!W[p]||pend)return;cfg=CFG[dif()]||CFG.easy;preparar(G,p).then(()=>{if(V.on||pend)return;w=W[p];cola=n||1;spT=0;if(state==="off")state="pista";
   if(primera){primera=false;toast(w.e+" ¡Cuidado, un atacante de frente! "+COMO(),2.4)}arrancar()}).catch(e=>console.warn("atacantes",e))};
 /* ---------- bucle ---------- */
-function loop(now){raf=0;if(state==="off")return;raf=requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;const G=window.drGet&&window.drGet(),A=window.drBossAPI;if(!G||!A)return;
+function loop(now){raf=0;if(state==="off")return;raf=requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000)*(window.drTS||1);last=now;const G=window.drGet&&window.drGet(),A=window.drBossAPI;if(!G||!A)return;/* drTS: el tiempo lento también frena a los atacantes */
  if(G.state!=="play"&&G.state!=="ready"){if(V.on)V.stop();else limpia();return}
  if(G.paused){d0=A.dist();return}
  const d=A.dist();let ds=d0==null?0:d-d0;d0=d;if(!(ds>=0&&ds<8))ds=0;step(dt,ds,G,A)}
@@ -87,7 +87,7 @@ function carril(G,A){const sp=A.speed(),tc=Z0/(sp+cfg.vz),z=sp*tc,oc=new Set,mal
  for(const k of DURO)for(const o of G.pools[k]||[]){if(!o.on)continue;const l=LANES.findIndex(x=>Math.abs(x-o.baseX)<.6);if(l<0)continue;if(Math.abs(o.z-z)<8)oc.add(l);if((k==="vine"||k==="anky")&&o.z>z-8&&o.z<Z0)mal.add(l)}
  for(const b of pool)if(b.on&&Math.abs((b.z/(sp+cfg.vz)-tc)*sp)<11)oc.add(b.l);
  const lib=[0,1,2].filter(l=>!oc.has(l)&&new Set([...oc,l]).size<3);if(!lib.length)return -1;const bien=lib.filter(l=>!mal.has(l)),L=bien.length?bien:lib,me=A.lane();
- if(L.includes(me)&&Math.random()<.55)return me;return L[Math.floor(Math.random()*L.length)]}
+ if(L.includes(me)&&(V.alFrente||Math.random()<.55))return me;/* alFrente: lo pide el tutorial */return L[Math.floor(Math.random()*L.length)]}
 function lanza(G,A){const b=pool.find(x=>!x.on);if(!b)return false;const l=carril(G,A);if(l<0)return false;
  b.on=true;b.l=l;b.z=Z0;b.y=0;b.hit=false;b.aire=false;b.pt=0;b.ph=Math.random()*6;b.a.time=Math.random()*b.k.clip.duration;b.a.timeScale=b.k.c.v;b.g.visible=true;return true}
 function step(dt,ds,G,A){t+=dt;stT+=dt;spT-=dt;
