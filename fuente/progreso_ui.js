@@ -41,7 +41,7 @@ body.drMetaOn #drPod{margin-top:58px}body.drMetaOn #drTT{top:calc(env(safe-area-
 .rsN{font:800 calc(var(--u)*4)/1.15 DRBaloo,sans-serif;color:#2f6a10;text-align:center}
 /* textos que se salían de su marco */
 body[data-ui] .pfSt .kTile .v[data-n="5"]{font-size:calc(var(--u)*4.7)!important}body[data-ui] .pfSt .kTile .v[data-n="6"]{font-size:calc(var(--u)*4)!important}
-body[data-ui] .pfCol .kFoot .kB{font-size:calc(var(--u)*5.2)!important;padding-left:calc(var(--u)*2)!important;padding-right:calc(var(--u)*5)!important;gap:calc(var(--u)*1.6)!important}
+body[data-ui] .pfCol .kFoot .kB{font-size:calc(var(--u)*4.7)!important;padding-left:calc(var(--u)*1.6)!important;padding-right:calc(var(--u)*4)!important;gap:calc(var(--u)*1)!important}body[data-ui] .pfCol .kFoot .kB img{height:calc(var(--bh)*.76)!important}
 .kDn .bdSt{top:63%!important;font-size:calc(var(--u)*3.6)!important}
 /* tarjetas de mundos */
 .kWd2 .wD{font-size:calc(var(--u)*3.1)!important;line-height:1.12!important;white-space:normal!important;padding-right:calc(var(--u)*5)}.kWd2.cerr .wIc img{filter:grayscale(.85) brightness(.6)}
