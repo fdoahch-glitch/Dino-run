@@ -306,7 +306,7 @@ window.drGuardarArchivo=function(nombre,texto,mime){mime=mime||"text/plain";
  const bl=new Blob([texto],{type:mime}),u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=nombre;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},4000)};
 /* ===== engranaje con Avanzado, nitidez nativa y analizador de FPS ===== */
 (function(){const css=document.createElement("style");css.textContent=
- "#dr2Settings:not(.drAdv)>div:not(.dr2Head):not(#drQGroup),#dr2Settings:not(.drAdv)>.dr2Group:not(#drQGroup),#dr2Settings:not(.drAdv)>.dr2Actions,#dr2Settings:not(.drAdv)>p.dr2Note{display:none!important}"+
+ "#dr2Settings:not(.drAdv)>div:not(.dr2Head):not(#drQGroup):not(#drSenGroup),#dr2Settings:not(.drAdv)>.dr2Group:not(#drQGroup):not(#drSenGroup),#dr2Settings:not(.drAdv)>.dr2Actions,#dr2Settings:not(.drAdv)>p.dr2Note{display:none!important}"+
  "#drAdvRow button{flex:1;padding:9px 10px;border:2px solid #d5b56b;border-radius:10px;background:#31583a;color:#fffbe6;font-weight:800;font-size:14px}#dr2Settings.drAdv #drAdvBtn{background:#6a4a12}"+
  "#dr2Settings label.dr2Row:has(#dr2Dynamic),#dr2Settings label.dr2Row:has(#dr2MinResolution),#dr2Settings label.dr2Row:has(#dr2FPSLimit),#dr2Settings label.dr2Row:has(#dr2MobileUnlock),#dr2Settings label.dr2Row:has(#dr2Resolution){display:none!important}";
  document.head.appendChild(css);

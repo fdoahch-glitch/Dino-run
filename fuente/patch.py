@@ -47,7 +47,7 @@ for a,b in [('Exquirla','Esquirla'),('P\\u00fallida','Pulida'),('Púllida','Puli
 # 13b (quitado: era solo para PC)
 rep('if(spI===0||spI===6||!SP[spI]||!SP[spI].b)spI=1;','if(spI===6||!SP[spI]||!SP[spI].b)spI=0;')
 # 14 visibilidad robusta (al inicio del <head>) + selector directo de dino
-rep('<head><meta charset="utf-8">','<head><meta charset="utf-8">\n<script id="drVisFix">'+open('/tmp/dr/build/prelude.js').read()+'</script>\n<script id="drMedidor">'+open('/tmp/dr/build/medidor.js').read()+'</script>')
+rep('<head><meta charset="utf-8">','<head><meta charset="utf-8">\n<script id="drVisFix">'+open('/tmp/dr/build/prelude.js').read()+'</script>\n<script id="drVibraJS">'+open('/tmp/dr/build/vibra.js').read()+'</script>\n<script id="drMedidor">'+open('/tmp/dr/build/medidor.js').read()+'</script>')
 rep('function setSp(i,quiet){','window.drSetSp=i=>setSp(i);function setSp(i,quiet){')
 # 15 configuración global + economía balanceada + ajustes
 import json as _json
@@ -570,5 +570,15 @@ s+='\n<script id="drIcos">\n'+open('/tmp/dr/build/poderes/iconos.js').read()+'</
 s,_n=re.subn(r'window\.DR_PETGLB=\{[^}]*\};',lambda m:open('/tmp/dr/build/mascotas/modelos.js').read().split('*/\n',1)[1].strip(),s); assert _n==1,_n
 _a=s.index('const PETGLB={'); _b=s.index('};',_a)+2
 s=s[:_a]+'const PETGLB={m1:["p_m1",{fly:1,h:.62}],m2:["p_m2",{h:.62}],m3:["p_m3",{h:.7}],m4:["p_m4",{h:.72}],m5:["p_m5",{h:.72}],m6:["p_m6",{h:.66}],m7:["p_m7",{h:.72}],m8:["p_m8",{h:.7}],m9:["p_m9",{h:.56}],m10:["p_m10",{h:.82}],m11:["p_m11",{h:.74}],m12:["p_m12",{h:.8}]};'+s[_b:]
+# 70 (23-dic) SENSACIÓN EN CADA ACCIÓN (sensacion_inmodule.js, vibra.js)
+#  a) la sacudida es un temblor suave (drTiembla) y se apaga en tiempo real: durante la pausa de un golpe ya no queda congelada
+rep2('function step(dt){dt*=window.drTS||1;','function step(dt){const dtR=dt;dt*=window.drTS||1;')
+rep2('if(shake>0)shake-=dt;','if(shake>0)shake-=dtR;')
+rep2('+curveHere+rnd(-k,k),CC.y+rnd(-k,k),CC.z)','+curveHere+window.drTiembla(0,k),CC.y+window.drTiembla(1,k),CC.z)')
+#  b) Configuración: "Vibración del teléfono" y "Movimiento de cámara" a la vista. Este último estaba en Avanzado con el texto al revés
+#     ("Reducir vibración" marcado = con vibración).
+rep2('  <label class="dr2Row"><span class="dr2Label">Reducir vibración de cámara</span><input id="dr2Shake" type="checkbox"></label>\n','')
+rep2(' <div class="dr2Group" id="drQGroup">',' <div class="dr2Group" id="drSenGroup"><h3>Sensación al jugar</h3>\n  <label class="dr2Row"><span class="dr2Label">Vibración del teléfono<span class="dr2Sub">Saltos, monedas, golpes y botones</span></span><input id="drVibraOn" type="checkbox" checked></label>\n  <label class="dr2Row"><span class="dr2Label">Movimiento de cámara<span class="dr2Sub">Acompaña los saltos y tiembla con los golpes</span></span><input id="dr2Shake" type="checkbox"></label>\n </div>\n <div class="dr2Group" id="drQGroup">')
+s+='\n<script id="drVibraUI">(function(){const c=document.getElementById("drVibraOn"),V=window.drVibra;if(!c||!V)return;c.checked=V.on;c.addEventListener("change",()=>{V.pon(c.checked);if(c.checked)try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}})})();</script>\n'
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))
