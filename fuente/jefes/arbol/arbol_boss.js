@@ -13,7 +13,7 @@ const dif=()=>{try{return localStorage.getItem("dr2Difficulty")||"easy"}catch(e)
 const CFG={
  small:{easy:{hp:4,gap:3.4,vel:21,sway:.8,bone:2.0},medium:{hp:6,gap:2.9,vel:24,sway:1,bone:2.2},hard:{hp:9,gap:2.4,vel:27,sway:1.3,bone:2.4},extreme:{hp:12,gap:2.0,vel:30,sway:1.6,bone:2.6}},
  giant:{easy:{hp:10,gap:2.7,vel:23,sway:.7,bone:2.0},medium:{hp:14,gap:2.3,vel:26,sway:.9,bone:2.2},hard:{hp:18,gap:1.9,vel:29,sway:1.1,bone:2.4},extreme:{hp:24,gap:1.5,vel:32,sway:1.4,bone:2.6}}};
-const LANES=[2.4,0,-2.4],SM={h:4.8,z:15,id:"drArbolChicoGLB"},GI={h:14.4,z:25,id:"drArbolGLB"};
+const LANES=window.drLanes=window.drLanes||[2.4,0,-2.4]/* el MISMO arreglo del juego: en el teléfono los carriles se ensanchan (≈3,56) */,SM={h:4.8,z:15,id:"drArbolChicoGLB"},GI={h:14.4,z:25,id:"drArbolGLB"};
 const F={on:false,act:false};window.drArbolBoss=F;
 let M=null,MS={},pend=false,kind="small",state="in",stT=0,t=0,hp=0,max=0,cfg=null,sz=SM,atkT=2,boneT=1,gT=6,hit=0,enojo=false,f3=false,last=0,raf=0,
     shots=[],rocks=[],thr=null,hand=null,handRock=null,bar=null,fillEl=null,titleEl=null,seq=0,pendK=null,pendT=0,rockGeo=null,shake=0;
@@ -104,7 +104,7 @@ function step(dt,G,A){t+=dt;stT+=dt;const g=M.g,T=G.T;
   const z=r.z0+(-2-r.z0)*k,x=r.x0+(r.tx-r.x0)*Math.min(1,k*1.3);let y;
   if(k<KL){const u=k/KL;y=r.y0+(.85-r.y0)*u*u+Math.sin(u*Math.PI)*2.2}else{const u=(k-KL)/(1-KL);y=.85+Math.abs(Math.sin(u*9))*.18}
   m.position.set(x,y,z);m.rotation.x+=dt*(k<KL?4:10);m.rotation.z+=dt*3;
-  if(!r.hit&&Math.abs(z)<.95&&Math.abs(x-px)<1.15&&py<1.5){r.hit=true;try{A.hurt(null)}catch(e){}}
+  if(!r.hit&&Math.abs(z)<.95&&Math.abs(x-px)<1.15&&py<1.5){r.hit=true;try{A.hurt(null,"una roca del árbol|salta o cambia de carril")}catch(e){}}
   if(k>=1){r.on=false;m.visible=false}}
 }
 function win(){try{window.drFases&&window.drFases.final()}catch(e){}state="dead";stT=0;if(thr){thr=null;if(handRock)handRock.visible=false}for(const r of rocks){r.on=false;r.m.visible=false}

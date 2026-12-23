@@ -12,7 +12,7 @@
 const siempre=()=>{try{return localStorage.getItem("drJefeFinalSiempre")==="1"}catch(e){return false}};
 const CFG={easy:{hp:10,gap:2.6,vel:24,sway:.8,bone:2.0},medium:{hp:14,gap:2.2,vel:27,sway:1,bone:2.2},hard:{hp:18,gap:1.8,vel:30,sway:1.3,bone:2.4},extreme:{hp:24,gap:1.45,vel:33,sway:1.6,bone:2.6}};
 const dif=()=>{try{return localStorage.getItem("dr2Difficulty")||"easy"}catch(e){return"easy"}};
-const LANES=[2.4,0,-2.4];
+const LANES=window.drLanes=window.drLanes||[2.4,0,-2.4]/* el MISMO arreglo del juego: en el teléfono los carriles se ensanchan (≈3,56) */;
 const F={on:false};window.drJefeFinal=F;
 let nAt3=0,lv=null,lvOn=false,M=null,pend=false,state="in",stT=0,t=0,hp=0,max=0,cfg=CFG.easy,atkT=2,boneT=1,gT=6,hit=0,enojo=false,f3=false,last=0,raf=0,shots=[],balls=[],puffs=[],bar=null,fillEl=null;
 const b64=id=>{const el=document.getElementById(id);if(!el)return null;return Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0)).buffer};
@@ -110,7 +110,7 @@ function step(dt,G,A){t+=dt;stT+=dt;const g=M.g;leafStep(dt);
   const f=1+.12*Math.sin((t+b.ph)*31)+.08*Math.sin((t+b.ph)*17);m.userData.l.scale.set(f,f*1.05,f);m.userData.h.scale.setScalar(1.15-.15*Math.sin((t+b.ph)*23));m.userData.h.rotation.z+=dt*5;m.userData.l.rotation.z-=dt*3;m.userData.s.material.opacity=.75+.25*Math.sin((t+b.ph)*29);
   m.rotation.set(.2,0,0); /* la cola de llamas mira hacia el jefe */
   b.pt-=dt;if(b.pt<=0){b.pt=.045;puff(G,b)}
-  if(!b.hit&&Math.abs(m.position.z)<.9&&Math.abs(m.position.x-px)<1.05&&py<1.5){b.hit=true;try{A.hurt(null)}catch(e){}}
+  if(!b.hit&&Math.abs(m.position.z)<.9&&Math.abs(m.position.x-px)<1.05&&py<1.5){b.hit=true;try{A.hurt(null,"una bola de fuego|salta o cambia de carril")}catch(e){}}
   if(k>=1){b.on=false;m.visible=false}}
  for(const p of puffs){if(!p.on)continue;p.t+=dt;const k=p.t/.38;if(k>=1){p.on=false;p.s.visible=false;continue}p.s.position.y+=dt*1.2;p.s.position.z+=dt*6;p.s.scale.multiplyScalar(1-dt*1.6)}
 }

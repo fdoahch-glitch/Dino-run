@@ -18,7 +18,7 @@ const MUNDO=4; /* índice WIN de Loma Koken / Magallanes en el juego (si se reor
 const CFG={easy:{hp:10,gap:2.9,arp:1.9,mhp:3,mgap:3.2},medium:{hp:14,gap:2.5,arp:2.1,mhp:4,mgap:2.8},hard:{hp:18,gap:2.1,arp:2.3,mhp:5,mgap:2.4},extreme:{hp:24,gap:1.7,arp:2.5,mhp:6,mgap:2}};
 const dif=()=>{try{return localStorage.getItem("dr2Difficulty")||"easy"}catch(e){return"easy"}};
 const tieneHueso=()=>{try{const s=window.drSV;return!!(s&&s.shopOwn&&s.shopOwn.indexOf("z9")>=0)}catch(e){return false}};
-const LANES=[2.4,0,-2.4],ZC=29,ZM=16,EST_X=19; /* distancia del grande / de los pequeños; x del estuario (drM6 rcx ≈ 20,5) */
+const LANES=window.drLanes=window.drLanes||[2.4,0,-2.4]/* el MISMO arreglo del juego: en el teléfono los carriles se ensanchan (≈3,56) */,ZC=29,ZM=16,EST_X=19; /* distancia del grande / de los pequeños; x del estuario (drM6 rcx ≈ 20,5) */
 const C={on:false,mundo:MUNDO};window.drGolemAgua=C;
 let M=null,U=null,pend=false,state="off",stT=0,t=0,hp=0,max=0,cfg=CFG.easy,ronda=0,atkT=0,arT=0,gT=0,hit=0,enojo=false,f3=false,last=0,raf=0,d0=null,nAtk=0;
 let rocas=[],chorros=[],olas=[],amos=[],warns=[],shots=[],fx=[],bar=null,fillEl=null,brillo=1;
@@ -180,7 +180,7 @@ function step(dt,ds,G,A){t+=dt;stT+=dt;if(!U)return;const g=U.g;
    if(state==="fight"&&!enojo&&hp<=max*2/3){enojo=true;setTimeout(()=>C.on&&state==="fight"&&play("Furia",.15),650);try{window.drFases.cambio("Golem de Agua",2,"Ataca más rápido y manda dos olas")}catch(e){}}
    else if(state==="fight"&&enojo&&!f3&&hp<=max/3){f3=true;setTimeout(()=>C.on&&state==="fight"&&play("Furia",.2),650);try{window.drFases.cambio("Golem de Agua",3,"Olas en cadena y golpes dobles: lee el chorro")}catch(e){}}
    if(hp<=0)(state==="mfight"?venceMini:win)(G)}}}
- const lane=A.lane(),py=A.py?A.py():0;
+ const enC=l=>Math.abs(LANES[l]-A.px())<1.2,py=A.py?A.py():0;
  /* rocas de agua: caen con aviso y revientan en un chorro */
  for(const r of rocas){if(!r.on)continue;r.tz-=ds;r.k+=dt/r.T;const k=Math.min(1,r.k),m=r.m,tx=LANES[r.l];
   m.position.set(r.x0+(tx-r.x0)*k,r.y0+(.5-r.y0)*k+Math.sin(k*Math.PI)*5,r.z0+(r.tz-r.z0)*k);r.in.rotation.x+=dt*4;r.in.rotation.y+=dt*3;
@@ -189,18 +189,18 @@ function step(dt,ds,G,A){t+=dt;stT+=dt;if(!U)return;const g=U.g;
  /* chorros: columna de agua que sube y baja (no se salta: cambia de carril) */
  for(const c of chorros){if(!c.on)continue;c.t+=dt;c.z-=ds;const L=1.5,k=c.t/L,h=k<.2?k/.2:k<.75?1:1-(k-.75)/.25;const hh=Math.max(.01,h*3.6);c.col.scale.set(1+.08*Math.sin(t*20),hh,1+.08*Math.cos(t*17));c.cr.position.y=hh;c.cr.scale.setScalar((1.4+.5*Math.sin(t*13))*Math.min(1,h*1.5));c.cr.material.opacity=Math.min(1,h*1.4);c.m.position.set(LANES[c.l],0,c.z);
   if(Math.random()<dt*8)gotas(G,{x:LANES[c.l],y:h*3*c.sz,z:c.z},"gota",1);
-  if(!c.hit&&h>.4&&Math.abs(c.z)<.9*c.sz&&lane===c.l){c.hit=true;try{A.hurt(null)}catch(e){}}
+  if(!c.hit&&h>.4&&Math.abs(c.z)<.9*c.sz&&enC(c.l)){c.hit=true;try{A.hurt(null,"un chorro de agua|cambia de carril")}catch(e){}}
   if(k>=1||c.z<-9){c.on=false;c.m.visible=false}}
  /* olas: corren por el carril hacia Alan (no se saltan) */
  for(const o of olas){if(!o.on)continue;o.t+=dt;o.z-=ds+o.v*dt;const gr=Math.min(1,.2+o.t*2.5);o.m.scale.set(1,gr*(1+.06*Math.sin(t*9)),1);o.m.position.set(LANES[o.l],0,o.z);
   if(Math.random()<dt*10)gotas(G,{x:LANES[o.l],y:1.7*gr,z:o.z-.6},"espuma",1);
-  if(!o.hit&&Math.abs(o.z)<1.1&&lane===o.l){o.hit=true;try{A.hurt(null)}catch(e){}}
+  if(!o.hit&&Math.abs(o.z)<1.1&&enC(o.l)){o.hit=true;try{A.hurt(null,"una ola|cambia de carril")}catch(e){}}
   if(o.z<-10){o.on=false;o.m.visible=false}}
  /* amonites: caen al carril y ruedan hacia Alan (se pueden saltar) */
  for(const a of amos){if(!a.on)continue;const m=a.m,tx=LANES[a.l];
   if(!a.rod){a.tz-=ds;a.k+=dt/.9;const k=Math.min(1,a.k);m.position.set(a.x0+(tx-a.x0)*k,a.y0+(.75-a.y0)*k+Math.sin(k*Math.PI)*4,a.z0+(a.tz-a.z0)*k);m.rotation.x+=dt*6;if(k>=1){a.rod=true;a.z=a.tz;gotas(G,{x:tx,y:.5,z:a.z},"espuma",3)}}
   else{a.z-=ds+6*dt;m.position.set(tx,.75,a.z);m.rotation.x-=dt*(ds/Math.max(dt,1e-3)+6)/.75;
-   if(!a.hit&&Math.abs(a.z)<.8&&lane===a.l&&py<1.1){a.hit=true;try{A.hurt(null)}catch(e){}}
+   if(!a.hit&&Math.abs(a.z)<.8&&enC(a.l)&&py<1.1){a.hit=true;try{A.hurt(null,"un amonite rodante|salta")}catch(e){}}
    if(a.z<-9){a.on=false;m.visible=false}}}
  for(const f of fx){if(!f.on)continue;f.t+=dt;const k=f.t/f.life;if(k>=1){f.on=false;f.s.visible=false;continue}
   f.s.position.x+=f.v.x*dt;f.s.position.y+=f.v.y*dt;f.s.position.z+=f.v.z*dt-ds;if(f.tipo==="gota")f.v.y-=18*dt;

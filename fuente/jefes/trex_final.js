@@ -14,7 +14,7 @@
 (function(){
 const CFG={easy:{hp:16,gap:3.6,egg:1.6,rock:7},medium:{hp:22,gap:3.1,egg:1.8,rock:6.2},hard:{hp:28,gap:2.6,egg:2,rock:5.4},extreme:{hp:36,gap:2.2,egg:2.2,rock:4.6}};
 const dif=()=>{try{return localStorage.getItem("dr2Difficulty")||"easy"}catch(e){return"easy"}};
-const LANES=[2.4,0,-2.4],ZC=30,GS=4.8,SPAWN=78,NMINI=4;
+const LANES=window.drLanes=window.drLanes||[2.4,0,-2.4]/* el MISMO arreglo del juego: en el teléfono los carriles se ensanchan (≈3,56) */,ZC=30,GS=4.8,SPAWN=78,NMINI=4;
 let ZCv=ZC;const F={on:false};F.zc=v=>{ZCv=v};window.drTrexFinal=F;
 /* tipos de objeto (daño y color de chispa) */
 const TIPOS={agua:{n:"💧 Huevo de agua",d:1,c:0x5ab8ff},hueso:{n:"🦴 Arpón de hueso",d:1.5,c:0xfff0c8},roca:{n:"🪨 Roca del guardián",d:2,c:0x9ab0b8},
@@ -127,13 +127,13 @@ function step(dt,ds,G,A){t+=dt;stT+=dt;const g=gi.g;
  /* crías de T-Rex: vienen de frente (hay que cambiar de carril) */
  for(const r of minis){if(!r.on)continue;r.z-=ds+r.sp*dt;r.g.position.set(LANES[r.l],0,r.z);
   r.r.anim(t*11+r.l*2,.55+.45*Math.sin(t*4+r.l));
-  if(!r.hit&&r.z<1.3&&r.z>-1.4&&A.lane()===r.l){r.hit=true;try{A.hurt(null)}catch(e){}}
+  if(!r.hit&&r.z<1.3&&r.z>-1.4&&Math.abs(LANES[r.l]-A.px())<1.3){r.hit=true;try{A.hurt(null,"una cría de T-Rex|cambia de carril")}catch(e){}}
   if(r.z<-10){r.on=false;r.g.visible=false}}
  /* rocas del cielo */
  for(const k of rocks){if(!k.on)continue;k.t+=dt;k.z-=ds;const tx=LANES[k.l];
   if(k.w){k.w.m.position.set(tx,.2,k.z);const s=.5+.8*Math.min(1,k.t/1.1);k.w.m.scale.set(s,1,s);k.w.m.material.opacity=.4+.4*Math.abs(Math.sin(t*10))}
   const f=Math.min(1,k.t/1.1);k.m.position.set(tx,24*(1-f*f)+.9,k.z);k.m.rotation.x+=dt*4;
-  if(k.t>=1.1&&!k.hit){k.hit=true;chispa(G,{x:tx,y:.8,z:k.z},0xb0a090,6,"humo");if(Math.abs(k.z)<1.3&&A.lane()===k.l){try{A.hurt(null)}catch(e){}}}
+  if(k.t>=1.1&&!k.hit){k.hit=true;chispa(G,{x:tx,y:.8,z:k.z},0xb0a090,6,"humo");if(Math.abs(k.z)<1.3&&Math.abs(LANES[k.l]-A.px())<1.3){try{A.hurt(null,"una roca del cielo|sal del círculo")}catch(e){}}}
   if(k.t>1.1&&k.w){k.w.on=false;k.w.m.visible=false;k.w=null}
   if(k.t>2.6||k.z<-9){k.on=false;k.m.visible=false;if(k.w){k.w.on=false;k.w.m.visible=false}}}
  for(const f of fx){if(!f.on)continue;f.t+=dt;const k=f.t/f.life;if(k>=1){f.on=false;f.s.visible=false;continue}

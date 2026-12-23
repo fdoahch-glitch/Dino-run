@@ -11,14 +11,14 @@
    Justicia: al elegir carril se calcula qué obstáculos habrá donde se crucen con el jugador; siempre queda un carril libre.
    Pruebas: drVanguardia.prueba() (oleada ya), drVanguardia.suelto(n) (n atacantes sueltos ya), drVanguardia.estado(). */
 (function(){
-const LANES=[2.4,0,-2.4];
+const LANES=window.drLanes=window.drLanes||[2.4,0,-2.4]/* el MISMO arreglo del juego: en el teléfono los carriles se ensanchan (≈3,56) */;
 /* por posición de mundo: modelo, medida mayor en metros, animación y su ritmo, color del polvo, y si vuela */
 const W={
- 0:{id:"drColosoMiniGLB",d:2.5,clip:"Avanzar",v:1.9,polvo:"255,150,70",n:"Colosos pequeños",e:"🌋"},
- 1:{id:"drJefeFinalGLB",d:3.3,clip:"Aleteo",v:1.5,vuela:1,polvo:"255,150,60",n:"pterodáctilos de fuego",e:"🔥"},
- 2:{id:"drArbolChicoGLB",d:2.5,clip:"Correr",v:1.25,polvo:"150,140,130",n:"arbolitos guardianes",e:"🌳"},
- 3:{id:"drGolemAguaMiniGLB",d:2.5,clip:"Avanzar",v:1.9,polvo:"190,230,255",n:"golems de agua",e:"💧"},
- 4:{id:"drGolemMiniGLB",d:2.5,clip:"Correr",v:1.25,polvo:"205,180,140",n:"guardianes de roca",e:"🪨"}};
+ 0:{id:"drColosoMiniGLB",d:2.5,clip:"Avanzar",v:1.9,polvo:"255,150,70",n:"Colosos pequeños",u:"un Coloso pequeño|salta o cambia de carril",e:"🌋"},
+ 1:{id:"drJefeFinalGLB",d:3.3,clip:"Aleteo",v:1.5,vuela:1,polvo:"255,150,60",n:"pterodáctilos de fuego",u:"un pterodáctilo de fuego|agáchate",e:"🔥"},
+ 2:{id:"drArbolChicoGLB",d:2.5,clip:"Correr",v:1.25,polvo:"150,140,130",n:"arbolitos guardianes",u:"un arbolito guardián|salta o cambia de carril",e:"🌳"},
+ 3:{id:"drGolemAguaMiniGLB",d:2.5,clip:"Avanzar",v:1.9,polvo:"190,230,255",n:"golems de agua",u:"un golem de agua|salta o cambia de carril",e:"💧"},
+ 4:{id:"drGolemMiniGLB",d:2.5,clip:"Correr",v:1.25,polvo:"205,180,140",n:"guardianes de roca",u:"un guardián de roca|salta o cambia de carril",e:"🪨"}};
 /* n, gap, vz: oleada antes de los 3 desafíos · cada: segundos entre atacantes sueltos · par: probabilidad de que vengan de a dos */
 const CFG={easy:{n:6,gap:1.9,vz:9,cada:[20,28],par:0},medium:{n:8,gap:1.6,vz:11,cada:[15,22],par:.2},hard:{n:10,gap:1.3,vz:13,cada:[12,18],par:.4},extreme:{n:12,gap:1.05,vz:15,cada:[9,14],par:.55}};
 const NMAX=4,Z0=78,DURO=["log","boulder","stump","anky","vine"];
@@ -102,7 +102,7 @@ function step(dt,ds,G,A){t+=dt;stT+=dt;spT-=dt;
    if(b.aire&&y<.05){for(let i=0;i<3;i++)puff(x,.3,b.z,1.7)}b.aire=y>.05;b.pt-=dt;if(!b.aire&&b.pt<=0){b.pt=.16;puff(x,.22,b.z+.5,1)}}
   b.y=y;b.g.position.set(x,0,b.z);b.piv.position.y=y;b.piv.rotation.x=inc;b.a.timeScale=b.aire?c.v*.35:c.v;b.mix.update(dt);
   b.av.visible=b.z>34;b.av.position.y=(c.vuela?y+1.6:y+c.d+1)+Math.sin(t*9)*.15;b.so.position.y=.07;b.so.scale.set(c.d*(1.05-y*.08),1,c.d*(.8-y*.08));
-  if(!b.hit&&Math.abs(b.z)<1.1&&Math.abs(x-px)<1.15&&(c.vuela?!ag&&py<2.6:py<1.35)){b.hit=true;hits++;try{A.hurt(null)}catch(e){}}
+  if(!b.hit&&Math.abs(b.z)<1.1&&Math.abs(x-px)<1.15&&(c.vuela?!ag&&py<2.6:py<1.35)){b.hit=true;hits++;try{A.hurt(null,c.u)}catch(e){}}
   if(b.z<-7){b.on=false;b.g.visible=false;setBar()}}
  for(const q of puffs){if(q.t>=.55)continue;q.t+=dt;q.s.position.z-=ds;const k=q.t/.55;if(k>=1){q.t=9;q.s.visible=false;continue}q.s.position.y+=dt*.9;q.s.scale.setScalar(q.e*(.6+k*1.3));q.s.material.opacity=.55*(1-k)}}
 /* ---------- pruebas ---------- */

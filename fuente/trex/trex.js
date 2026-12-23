@@ -25,7 +25,9 @@ window.drRexNew=function(T){
  parse("drTrex").then(gl=>{
   const m=gl.scene;m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;[].concat(o.material).forEach(x=>{x.fog=false;x.metalness=0;x.roughness=Math.max(x.roughness,.85);x.envMapIntensity=.25;if(x.map){void 0}x.needsUpdate=true})}});compartir(m);pv.add(m);
   mix=new T.AnimationMixer(m);
-  for(const c of gl.animations){
+  /* 23-dic: cada clip con su propia copia de los datos. En el GLB, "Mandibula" y "Tomar" comparten las pistas iguales y makeClipAdditive
+     resta la pose base DENTRO de esa memoria: "Tomar" quedaba con la cadera en 0 y el T-Rex (y Alan en su mano) se hundían en el suelo */
+  for(const c of gl.animations.map(c=>c.clone())){
    c.tracks=c.tracks.filter(t=>!/\.scale$/.test(t.name));
    if(c.name==="Mandibula"){T.AnimationUtils.makeClipAdditive(c);A.Mand=mix.clipAction(c);A.Mand.blendMode=T.AdditiveAnimationBlendMode}
    else A[c.name]=mix.clipAction(c)}
@@ -52,8 +54,8 @@ window.drCatchPreload=precargar;
 
 window.drCatchInstall=function(C,X){
  const T=X.T,v1=new T.Vector3,v2=new T.Vector3;
- let p0=null,d0=null,H0=1,pmix=null,pact=null,ave=null,variante="",hasBones=false,head=null,cbDone=false,aves=[];
- const SFIN=.75;
+ let p0=null,d0=null,H0=1,pmix=null,pact=null,ave=null,variante="",hasBones=false,montado=false,head=null,cbDone=false,aves=[];
+ const SFIN=.75,MZ=-.4,MR=.3;/* MZ, MR: dónde y con qué giro queda el Chilesaurio cuando Alan va montado */
  function alturaAlan(d){/* alto real (mundo) del dino en el estado actual, sin contar la animación */
   d.updateMatrixWorld(true);const b=new T.Box3();let n=0;d.traverse(o=>{if(o.isSkinnedMesh){try{o.geometry.computeBoundingBox()}catch(e){}if(o.geometry.boundingBox){const bb=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);b.union(bb);n++}}});
   if(!n)b.setFromObject(d);return Math.max(.4,b.max.y-Math.min(b.min.y,d.position.y))}
@@ -66,10 +68,13 @@ window.drCatchInstall=function(C,X){
   p0=X.chase()>.02?{x:g.position.x,z:g.position.z}:{x:X.px()*.4,z:-4.9};
   const d=dino.g;d0={x:d.position.x,y:d.position.y,z:d.position.z,sx:d.scale.x,sy:d.scale.y,sz:d.scale.z,rx:d.rotation.x,ry:d.rotation.y,rz:d.rotation.z};
   H0=alturaAlan(d);
-  head=d.getObjectByName("Head");hasBones=!!(d.getObjectByName("L_Upperarm")&&d.getObjectByName("R_Upperarm"));
+  const mon=d.getObjectByName("BoneRoot"),cue=d.getObjectByName("NeckTwist02");montado=!!(mon&&d.getObjectByName("Hips"));/* Alan sentado sobre el Chilesaurio */
+  head=montado&&cue&&cue.children.find(o=>/^Head/.test(o.name))||d.getObjectByName("Head");hasBones=!!(d.getObjectByName("L_Upperarm")&&d.getObjectByName("R_Upperarm"));
   variante=hasBones&&POSES&&Math.random()<.5?"Cruzado":"Mareado";
   pmix=pact=null;
-  if(hasBones&&POSES&&POSES[variante]){pmix=new T.AnimationMixer(d);pact=pmix.clipAction(POSES[variante]);pact.play();pact.setEffectiveWeight(0)}
+  if(hasBones&&POSES&&POSES[variante]){pmix=new T.AnimationMixer(d);let cl=POSES[variante];
+   if(montado){cl=cl.clone();cl.tracks=cl.tracks.filter(t=>/^[LR]_(Clavicle|Upperarm|Forearm|Hand|Elbow|Thumb|Index|Mid|Ring|Pinky)\w*\.quaternion$/.test(t.name))}/* solo los brazos: sigue sentado y no se toca al dino */
+   pact=pmix.clipAction(cl);pact.play();pact.setEffectiveWeight(0)}
   aves=[];ave=null;
   if(variante==="Mareado"&&BIRDS){ave=new T.Group;
    for(let i=0;i<3;i++){const b=BIRDS.getObjectByName("Ave"+i);if(b){const c=b.clone(true);c.userData.alaL=c.getObjectByName("AlaL");c.userData.alaR=c.getObjectByName("AlaR");ave.add(c);aves.push({o:c,ph:i*2.094,star:false})}}
@@ -87,7 +92,7 @@ window.drCatchInstall=function(C,X){
   if(!C.busy)return;
   const rexM=X.rexM(),dino=X.dino(),g=rexM.g,d=dino.g,now=performance.now(),t=(now-C.t0)/1000;
   if(!d0){g.visible=true;rexM.anim(now/100,.15);return}
-  const S=(g.scale&&g.scale.x)||1,tx=d0.x,tz=d0.z+(window.__ZO!=null?window.__ZO:.8)*S;
+  const S=(g.scale&&g.scale.x)||1,tx=d0.x+(montado?.9:0),tz=d0.z+(window.__ZO!=null?window.__ZO:montado?1.5:.8)*S;
   let open=.3,k=0;
   g.rotation.set(0,Math.PI,0);
   if(t<.55){/* llega corriendo de frente, rugiendo con la boca bien abierta */
@@ -99,18 +104,22 @@ window.drCatchInstall=function(C,X){
    open=t<1.5?.35+.25*Math.sin(t*14):.12+.1*Math.sin(t*3.1);
    g.rotation.x=(window.__LX!=null?window.__LX:.4)*k;g.rotation.z=0;
    rexM.anim(now/100,open);g.updateMatrixWorld(true);
-   const sf=1+(SFIN-1)*k,Hs=H0*sf/Math.max(.001,d0.sy)*d0.sy;
-   if(rexM.hand(v1)){
+   const sf=1+(SFIN-1)*k;let Hs=H0*sf;
+   if(montado){/* el Chilesaurio queda parado en la pista, de frente; el T-Rex lo sujeta desde atrás */
+    d.position.set(d0.x,Math.max(0,d0.y)*(1-k),d0.z+(MZ-d0.z)*k);d.scale.set(d0.sx*sf,d0.sy*sf,d0.sz*sf);d.rotation.set(0,(Math.PI+MR)*k+d0.ry*(1-k),0);Hs=2.2*sf}
+   else    if(rexM.hand(v1)){
     /* Alan cuelga de la mano (la espalda en la mano), mirando a la cámara */
     d.position.set(d0.x+(v1.x-d0.x)*k,d0.y+(v1.y-.64*Hs-d0.y)*k,d0.z+(v1.z-.12*Hs-d0.z)*k);
-    d.scale.set(d0.sx*sf,d0.sy*sf,d0.sz*sf);d.rotation.set(0,Math.PI*k+d0.ry*(1-k),0);
-    if(pact){pact.setEffectiveWeight(k);pmix.update(dt)}
+    /* nunca bajo la pista, sea cual sea el corredor */
+    if(d.position.y<0)d.position.y=0;
+    d.scale.set(d0.sx*sf,d0.sy*sf,d0.sz*sf);d.rotation.set(0,Math.PI*k+d0.ry*(1-k),0)}
+   {if(pact){pact.setEffectiveWeight(k);pmix.update(dt)}
     if(!C.bit&&k>.97){C.bit=true;X.shake(.22);X.beep(520,.07,"triangle");setTimeout(()=>X.beep(780,.07,"triangle"),90)}
     if(ave&&k>.5){ave.visible=true;
      if(head)head.getWorldPosition(v2);else v2.set(d.position.x,d.position.y+Hs,d.position.z);
      const bs=Hs*.72*clamp((k-.5)*2,0,1),R0=Hs*.27;
      for(const a of aves){const ang=t*(a.star?-2.4:2.8)+a.ph,o=a.o;
-      o.position.set(v2.x+Math.cos(ang)*R0*(a.star?.8:1),v2.y+Hs*.14+Math.sin(t*5+a.ph)*Hs*.02,v2.z+Math.sin(ang)*R0*(a.star?.8:1)*.9);
+      o.position.set(v2.x+Math.cos(ang)*R0*(a.star?.8:1),v2.y+Hs*.24+Math.sin(t*5+a.ph)*Hs*.02,v2.z+Math.sin(ang)*R0*(a.star?.8:1)*.9);
       if(a.star){o.scale.setScalar(bs*1.6*(.8+.25*Math.sin(t*9+a.ph)));o.rotation.set(0,Math.PI,t*3)}
       else{o.scale.setScalar(bs);o.rotation.set(0,-ang,0);const f=Math.sin(t*20+a.ph)*.8;if(o.userData.alaL){o.userData.alaL.rotation.z=f;o.userData.alaR.rotation.z=-f}}}}
    }}

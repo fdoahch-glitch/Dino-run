@@ -109,7 +109,7 @@
   for(let i=0;i<5;i++)put("coin",f,z-3+i*1.9,.8);
   if(!SV.tut["h"+p]){SV.tut["h"+p]=1;avisoH=1.6}}
  let avisoH=0;
- const pega=()=>hurt(null);
+ const PQ=["un charco de lava|salta o cambia de carril","","unas raíces|salta o cambia de carril","un géiser|pasa cuando el chorro baja","una roca del derrumbe|no pises el círculo rojo"],pega=()=>hurt(null,PQ[POS()]);
  function peligros(dt){const v=Math.max(8,speed);
   rayaT.offset.x=(rayaT.offset.x+dt*1.9)%1;chorroT.offset.y=(chorroT.offset.y-dt*2.6)%1;brilloM.opacity=.45+.14*Math.sin(clock*5);
   const k=HK[POS()];for(const o of pools[k]){if(!o.on||o.z>120)continue;const u=o.m.userData,ax=Math.abs(o.x-px),az=Math.abs(o.z);

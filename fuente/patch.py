@@ -495,7 +495,7 @@ rep('b:()=>alanDino(()=>buildDino()),pk:{}}','b:()=>{let mt=0;try{mt=localStorag
 #  poderes_inmodule.js: medallones, poderes de los guardianes (alas, fuego, tormenta, tiempo lento, roca), fruta = corazón, ×2 real, un peligro por mundo.
 #  progreso_ui.js: marcador de poderes, metas al terminar, celebraciones y "El viaje de Alan" (Modo Historia).
 _a='window.drFichaCount=()=>{let n=0;for(let i=1;i<FD.length;i++)if(window.drFichaOK(i))n++;return n};'
-rep2(_a,_a+open('/tmp/dr/build/progreso_inmodule.js').read()+open('/tmp/dr/build/poderes_inmodule.js').read()+open('/tmp/dr/build/sensacion_inmodule.js').read()+open('/tmp/dr/build/mundos_inmodule.js').read())
+rep2(_a,_a+open('/tmp/dr/build/progreso_inmodule.js').read()+open('/tmp/dr/build/poderes_inmodule.js').read()+open('/tmp/dr/build/sensacion_inmodule.js').read()+open('/tmp/dr/build/mundos_inmodule.js').read()+open('/tmp/dr/build/choques_inmodule.js').read())
 s+='\n<script id="drProgresoJS">\n'+open('/tmp/dr/build/progreso_ui.js').read()+'\n</script>\n'
 #  (22-dic) la enredadera (agacharse) sale en todos los mundos, cada uno con su versión (mundos_inmodule.js)
 rep2('function put(kind,lane2,z,y){if(kind==="vine"&&WIN!==0&&WIN!==3)kind="log";','function put(kind,lane2,z,y){')
@@ -570,5 +570,21 @@ s+='\n<script id="drIcos">\n'+open('/tmp/dr/build/poderes/iconos.js').read()+'</
 s,_n=re.subn(r'window\.DR_PETGLB=\{[^}]*\};',lambda m:open('/tmp/dr/build/mascotas/modelos.js').read().split('*/\n',1)[1].strip(),s); assert _n==1,_n
 _a=s.index('const PETGLB={'); _b=s.index('};',_a)+2
 s=s[:_a]+'const PETGLB={m1:["p_m1",{fly:1,h:.62}],m2:["p_m2",{h:.62}],m3:["p_m3",{h:.7}],m4:["p_m4",{h:.72}],m5:["p_m5",{h:.72}],m6:["p_m6",{h:.66}],m7:["p_m7",{h:.72}],m8:["p_m8",{h:.7}],m9:["p_m9",{h:.56}],m10:["p_m10",{h:.82}],m11:["p_m11",{h:.74}],m12:["p_m12",{h:.8}]};'+s[_b:]
+# 68 (23-dic) CHOQUES "SIN OBSTÁCULO" (choques_inmodule.js; T-Rex y Alan hundidos: trex/trex.js; arcos: mundos_inmodule.js bajaArco)
+#  a) los jefes y atacantes usan el MISMO arreglo de carriles del juego: en el teléfono el carril lateral está en 3,56 y ellos dibujaban en 2,4
+rep2('const LANES=[2.4,0,-2.4];const SPAN=160','const LANES=window.drLanes=window.drLanes||[2.4,0,-2.4];const SPAN=160')
+rep2('hurt:o=>hurt(o),','hurt:(o,q)=>hurt(o,q),')
+#  b) el obstáculo golpeado ya no desaparece: queda a la vista, corrido a un lado, y no vuelve a golpear
+rep2('if(inv>0)return;if(o){o.on=false;o.m.visible=false}if(shield)','if(inv>0)return;if(o){o.gol=1;o.gt=0;o.gs=0}if(shield)')
+rep2('if(inVisibleRange){o.m.position.x=o.x;','if(inVisibleRange){o.m.position.x=o.x+(o.gol?window.drEmpuja(o,dt):0);')
+rep2('if(window.drL2.p1dead||!o.on||','if(window.drL2.p1dead||!o.on||o.gol||')
+rep2('if(!o)return;o.on=true;','if(!o)return;o.on=true;o.gol=o.gs=0;')
+rep2('if(!o)return null;o.on=true;','if(!o)return null;o.on=true;o.gol=o.gs=0;')
+#     (la mascota que rompe troncos también pasa el motivo del golpe)
+rep2('const _hu=hurt;hurt=function(o){','const _hu=hurt;hurt=function(o,q){')
+rep2('return _hu(o)','return _hu(o,q)')
+#  c) el meteorito dice su nombre al golpear
+rep2('Math.abs(px-o.x)<1.3&&py<1.4)hurt(null)','Math.abs(px-o.x)<1.3&&py<1.4)hurt(null,"un meteorito|sal del círculo")')
+rep2('Math.abs(px-LANES[r.lane])<1.25&&py<1.5)hurt(null)','Math.abs(px-LANES[r.lane])<1.25&&py<1.5)hurt(null,"una roca que cayó del cielo|cambia de carril")')
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))

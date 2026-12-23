@@ -14,7 +14,7 @@
  const _col=collect;collect=function(o){const k=o&&o.k;_col(o);try{if(k==="magnet")mag=12*window.drUpgMul("iman");else if(k==="x2")x2=12*window.drUpgMul("x2");else if(k==="dj")dj=30*window.drUpgMul("salto");else if(k==="shield"&&window.drUpgLv("escudo")>0)shExtra=window.drUpgLv("escudo")}catch(e){}};
  /* escudo mejorado: aguanta golpes extra según el nivel */
  let shExtra=0,runHits=0;
- const _hurt=hurt;hurt=function(o){const L=lives,had=shield;_hurt(o);if(had&&!shield&&shExtra>0&&inv>0&&lives===L){shExtra--;shield=true;try{toast("🛡️ ¡Escudo reforzado! Le quedan "+(shExtra+1)+" golpes",1.4)}catch(e){}}if(lives<L)runHits++};
+ const _hurt=hurt;hurt=function(o,q){const L=lives,had=shield;_hurt(o,q);if(had&&!shield&&shExtra>0&&inv>0&&lives===L){shExtra--;shield=true;try{toast("🛡️ ¡Escudo reforzado! Le quedan "+(shExtra+1)+" golpes",1.4)}catch(e){}}if(lives<L)runHits++};
  /* --- jefe por mundo --- */
  /* 20-dic: mundos ORDENADOS POR AÑO DE HALLAZGO. Posición (window.drPos) 0 Hornitos, 1 Atacama, 2 Toqui, 3 Loma Koken, 4 Cerro Guido.
     Todo lo que es progreso (desbloqueo, jefes ganados, ranking) va por posición; el escenario/colores por "casilla" WIN (drSLOT). */
