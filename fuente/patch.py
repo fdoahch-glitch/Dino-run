@@ -62,7 +62,6 @@ rep('if(Math.random()<.1)put2("gegg"','if(Math.random()<window.DR_CFG.economia.h
 rep('else if(r<.58&&lives<3)put("relic"','else if(r<.55+window.DR_CFG.economia.reliquia&&lives<3)put("relic"')
 rep('lives=Math.min(5,lives+1);beep(700','lives=Math.min(window.DR_CFG.economia.vidasMax,lives+1);beep(700')
 rep('const score=()=>Math.floor(dist)+eggsN*10+bonus','const score=()=>Math.floor((Math.floor(dist)+eggsN*10+bonus)*(window.drDifMul?window.drDifMul("mulPuntaje"):1))')
-rep('if(SV.coins<pr2)toast("Te faltan monedas");else{SV.coins-=pr2;','if(c==="k"){if(window.drSkinBuy&&window.drSkinBuy(i))toast("\\xA1Comprado!")}else if(SV.coins<pr2)toast("Te faltan monedas");else{SV.coins-=pr2;')
 rep('if(p==="m5")eggsN=Math.round(eggsN*1.1)','if(p==="m5"){}')
 rep('if(p==="m13")eggsN=Math.round(eggsN*1.2)','if(p==="m13"){}')
 rep('if(p==="m15")eggsN=Math.round(eggsN*1.1)','if(p==="m15"){}')
@@ -551,9 +550,6 @@ rep2('tD.setHex(W.day);tN.setHex(W.night)','tD.setHex(W===WD[4]&&window.drPos===
 # 63 (23-dic) INFORME APROBADO: cada golpe quita UN corazón. Antes, con el T-Rex detrás (6 s tras el primer golpe), otro golpe terminaba la carrera
 #    aunque quedaran corazones. Ahora el T-Rex atrapa a Alan con el último corazón; en Extremo sigue atrapando al segundo golpe.
 rep2('if(drT.trex&&rexT>0&&chSt!==2){lives=0;','if(drT.trex&&rexT>0&&chSt!==2&&(lives<=1||drDifficulty==="extreme")){lives=0;')
-#    Aspectos: el color se pinta en la piel (conserva luces, rayas y escamas). Antes era una mezcla del 35 % casi blanca. No toca a Alan ni la montura.
-rep2('S={tint(c){for(const mt of R.mats){if(/16111a8e/.test(mt.name))continue;mt.color.setHex(16777215);if(c)mt.color.lerp(new T.Color(c[1]),.35)}}','S={tint(c){for(const mt of R.mats)if(!/16111a8e|cuero/.test(mt.name))window.drPiel(mt,c)}')
-rep2('function alanDino(fb){',open('/tmp/dr/build/piel_inmodule.js').read().replace('window.DR_FOTO_ASP',_json.dumps(_wb('aspecto.webp')))+'function alanDino(fb){')
 # 67 (23-dic) CARRERA RÁPIDA Y MODO HISTORIA SIN ADELANTOS. "Jugar Solo" pasa a "Carrera rápida": siempre se elige entre los mundos ya abiertos
 #    (el botón Mundos abre la misma lista) y nunca abre mundos nuevos. window.drHist = la carrera es del Modo Historia (progreso_inmodule.js).
 rep2('else if(a==="solo"){drHome.style.display="none";if(window.drPlaySaved&&window.drPlaySaved())return;window.drWorldPickOn=false;drLevelScreen.style.display="flex"}','else if(a==="solo"){window.drOpenWorlds()}')
@@ -581,5 +577,18 @@ s+='\n<script id="drRegIco">\n'+open('/tmp/dr/build/regreso/iconos.js').read()+'
 s+=glb('drExpKit','/tmp/dr/build/regreso/explorador_kit.glb')
 s+='\n<script id="drExploradorJS">\n'+open('/tmp/dr/build/regreso/explorador.js').read()+'\n</script>\n'
 s+='\n<script id="drRegresoJS">\n'+open('/tmp/dr/build/regreso/regreso.js').read()+'\n</script>\n'
+# 76 (23-dic) ROPA DE ALAN (ropa/): prendas de Blender que Alan se pone de verdad, y el Ropero donde se prueban y se compran.
+#    Reemplaza los accesorios antiguos, que solo se pintaban sobre el dibujo del menú.
+_i=s.index('var ORD=["a4","a5","a3","a2","a1"];'); _i=s.rindex('(function(){',0,_i); _j=s.index('/* ===== MUNDOS: candado, meta y',_i); s=s[:_i]+s[_j:]
+rep2('a1 a2 a3 a4 a5 z1 z2','a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 z1 z2')
+s+=glb('drRopaKit','/tmp/dr/build/ropa/ropa_kit.glb')
+#    ropa.js va antes del módulo del juego: así Alan ya aparece vestido
+_i=s.index('<script type="module"'); s=s[:_i]+'<script id="drRopaIco">\n'+open('/tmp/dr/build/ropa/iconos.js').read()+'</script>\n<script id="drRopaJS">\n'+open('/tmp/dr/build/ropa/ropa.js').read()+'\n</script>\n'+s[_i:]
+#    Adiós a los "Aspectos" (colores del dinosaurio): se quitan de la ficha, de la tienda antigua y de la pintura de los modelos.
+_n=len(s); s=_re2.sub(r'const SKN=\[\["Original"\],.*?\]\];','const SKN=[["Original"]];',s,count=1); assert len(s)<_n
+_i=s.index('<h4>Skins</h4>'); _j=s.index('<h4>Mascota</h4>',_i); s=s[:_i]+s[_j:]
+_i=s.index('SKN.forEach((k,i)=>{if(i&&!SV.skO.includes(i))r.push('); _j=s.index('PETS.forEach(',_i); s=s[:_i]+s[_j:]
+rep2('else if(d.k!==void 0){const i=+d.k;if(SV.skO.includes(i)){SV.sk=i;setSp(spI,true)}else toast("Comp\\xE1rala en la Tienda")}','')
+rep2('S={tint(c){for(const mt of R.mats){if(/16111a8e/.test(mt.name))continue;mt.color.setHex(16777215);if(c)mt.color.lerp(new T.Color(c[1]),.35)}}','S={tint(){}')
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))

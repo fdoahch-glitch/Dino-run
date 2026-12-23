@@ -103,23 +103,29 @@ function racha(s){const d=hoy(),y=s.dly,gap=d-y.last;if(y.got===d)return{i:y.n-1
 
 /* ---------- premios y cofres ---------- */
 const X=()=>window.drExp;
-/* po: probabilidad de huevos dorados · ob: objetos de explorador (menos de 1 = probabilidad) · pz: probabilidad de una pieza especial */
-const COF={1:{i:"cof1",mon:[120,200],oro:[0,1],po:.35,ob:.35,pz:.03},2:{i:"cof2",mon:[350,600],oro:[4,7],po:1,ob:1,pz:.15},3:{i:"cof3",mon:[900,1400],oro:[10,16],po:1,ob:2,pz:.4}};
+/* po: probabilidad de huevos dorados · ob: objetos de explorador (menos de 1 = probabilidad) · pz: probabilidad de una pieza especial · fo: fósiles */
+const COF={1:{i:"cof1",mon:[120,200],oro:[0,1],po:.35,ob:.35,pz:.03,fo:1},2:{i:"cof2",mon:[350,600],oro:[4,7],po:1,ob:1,pz:.15,fo:3},3:{i:"cof3",mon:[900,1400],oro:[10,16],po:1,ob:2,pz:.4,fo:6}};
 const COFN=window.drExp.CN;
 /* se abre desde «Objetos especiales». El contenido sale de una semilla fija: cerrar y abrir el juego no lo cambia */
 function abreCofre(t,clave){const c=COF[t],r=rng(hash(clave+"c"+t)),s=S(),L=[];r();const mon=Math.round((c.mon[0]+r()*(c.mon[1]-c.mon[0]))/10)*10;let oro=r()<c.po?Math.max(1,Math.round(c.oro[0]+r()*(c.oro[1]-c.oro[0]))):0;
  const po=[],nO=c.ob<1?(r()<c.ob?1:0):c.ob;for(let i=0;i<nO;i++){const f=X().soloCofre().filter(o=>!X().mio(o));if(f.length){const o=f[Math.floor(r()*f.length)];X().gana(o);L.push({o,tx:X().info(o).n})}else oro+=3}
  if(r()<c.pz){s.shopOwn=s.shopOwn||[];const f=[];for(let i=1;i<=10;i++)if(!s.shopOwn.includes("z"+i))f.push("z"+i);if(f.length){const z=f[Math.floor(r()*f.length)];s.shopOwn.push(z);po.push({i:"💎",tx:piezaN(z)})}else oro+=3}
- s.coins=(s.coins|0)+mon;s.gold=(s.gold|0)+oro;L.push(...po,{i:"🪙",tx:fmt(mon)+" monedas"});if(oro)L.push({i:"🌟",tx:pl(oro,"huevo dorado","huevos dorados")});return L}
+ s.coins=(s.coins|0)+mon;s.gold=(s.gold|0)+oro;L.push(...po);if(c.fo&&window.drFosDa){const q=window.drFosDa(c.fo,r);L.push({i:"🦴",tx:pl(c.fo,"fósil","fósiles")+": "+q.join(", ")})}L.push({i:"🪙",tx:fmt(mon)+" monedas"});if(oro)L.push({i:"🌟",tx:pl(oro,"huevo dorado","huevos dorados")});return L}
 const piezaN=id=>{const it=(window.drShopIT||[]).find(x=>x[0]===id);return it?it[2]:"Pieza especial"};
-/* entrega un premio {mon, oro, cofre, titulo, estela} y devuelve lo que hay que mostrar */
+/* fragmentos de pieza 🧩: al juntar los que pide cfg.js (economia.fragmentos) se arma la siguiente pieza que falta. Con las 10 completas valen huevos dorados */
+const FRAG=()=>+((window.DR_CFG.economia||{}).fragmentos)||6;
+function fragmento(n){const s=S(),f=()=>{for(let i=1;i<=10;i++)if(!(s.shopOwn=s.shopOwn||[]).includes("z"+i))return"z"+i};if(!f()){s.gold=(s.gold|0)+2*n;return"🌟 "+pl(2*n,"huevo dorado","huevos dorados")+" (ya tienes todas las piezas)"}
+ s.frag=(s.frag|0)+n;if(s.frag>=FRAG()){s.frag-=FRAG();const z=f();s.shopOwn.push(z);return"💎 ¡Armaste una pieza! "+piezaN(z)}return"🧩 "+pl(n,"fragmento de pieza","fragmentos de pieza")+" ("+s.frag+" de "+FRAG()+")"}
+window.drFrag=()=>({n:(S()||{}).frag|0,de:FRAG()});
+/* entrega un premio {mon, oro, frag, cofre, titulo, estela} y devuelve lo que hay que mostrar */
 function da(p,clave){const s=S(),v={L:[]};if(p.mon){s.coins=(s.coins|0)+p.mon;v.L.push("🪙 "+fmt(p.mon)+" monedas")}if(p.oro){s.gold=(s.gold|0)+p.oro;v.L.push("🌟 "+pl(p.oro,"huevo dorado","huevos dorados"))}
  if(p.cofre){const q=X().st().cof;q.p.push({t:p.cofre,k:String(clave)});q.n[p.cofre]=(q.n[p.cofre]|0)+1;v.cofre=p.cofre;v.L.push("Guardado en Objetos especiales")}
+ if(p.frag)v.L.push(fragmento(p.frag));
  if(p.obj){v.obj=p.obj;if(X().gana(p.obj))v.L.push(X().info(p.obj).n);else{s.gold=(s.gold|0)+5;v.L.push("🌟 5 huevos dorados (ya tenías este objeto)")}}
  if(p.titulo){if(!s.titulos.includes(p.titulo))s.titulos.push(p.titulo);v.L.push("🏷️ Título «"+p.titulo+"»")}
  if(p.estela){if(s.estelas.includes(p.estela)){s.gold=(s.gold|0)+10;v.L.push("🌟 10 huevos dorados (ya tenías la estela)")}else{s.estelas.push(p.estela);s.estela=p.estela;v.L.push("✨ "+p.n)}}
  return v}
-const corto=p=>[p.mon?"🪙 "+fmt(p.mon):"",p.oro?"🌟 "+p.oro:"",p.cofre?COFN[p.cofre]:"",p.obj?X().info(p.obj).n:"",p.estela?"✨ "+p.n:"",p.titulo?"🏷️ Título":""].filter(Boolean).join(" · ");
+const corto=p=>[p.mon?"🪙 "+fmt(p.mon):"",p.oro?"🌟 "+p.oro:"",p.frag?"🧩 "+p.frag:"",p.cofre?COFN[p.cofre]:"",p.obj?X().info(p.obj).n:"",p.estela?"✨ "+p.n:"",p.titulo?"🏷️ Título":""].filter(Boolean).join(" · ");
 function ambar(n){const s=S(),t=s.tems[temporada().id];if(!t||n<=0)return 0;const a=nivel(t.p).n;t.p+=n;const b=nivel(t.p).n;return b>a?b:0}
 
 /* ---------- al terminar cada carrera (lo llama el juego) ---------- */
@@ -142,9 +148,9 @@ window.drTitulosExtra=()=>(S()||{}).titulos||[];
 const cobra={
  racha(s){const q=racha(s);if(q.hecho||!q.listo)return;const y=s.dly;y.n=q.i+1;y.des=q.sigue&&q.gap===2?1:y.n===1?0:y.des|0;y.tot=q.sigue?(y.tot|0)+1:1;y.max=Math.max(y.max|0,y.tot);y.last=y.got=hoy();for(const x of s.sm.list)if(x.s==="dias")x.p++;ambar(20);return[da(RACHA[q.i],"r"+hoy()),"Día "+y.n+" de racha",20]},
  mis(s,i){const m=s.dm.list[i];if(!m||m.c||m.p<m.n)return;m.c=true;s.coins=(s.coins|0)+m.rw;ambar(AMB[m.tier]);return[null,"+"+m.rw+" 🪙",AMB[m.tier]]},
- cofd(s){if(s.dm.chest||!s.dm.list.every(m=>m.c))return;s.dm.chest=true;ambar(20);return[da({cofre:1},"d"+hoy()),COFN[1],20]},
+ cofd(s){if(s.dm.chest||!s.dm.list.every(m=>m.c))return;s.dm.chest=true;ambar(20);return[da({cofre:1,frag:1},"d"+hoy()),COFN[1],20]},
  sem(s,i){const x=s.sm.list[i],P=window.DR_CFG.economia.retos||{};if(!x||x.c||!reto(x).ok)return;x.c=1;s.coins=(s.coins|0)+(+P.monedas||0);s.gold=(s.gold|0)+(+P.oro||0);ambar(60);return[null,"+"+fmt(P.monedas)+" 🪙  +"+(P.oro|0)+" 🌟",60]},
- cofs(s){if(s.sm.chest||s.sm.list.filter(x=>x.c).length<SEM_OK)return;s.sm.chest=1;ambar(100);return[da({cofre:2},"s"+s.sm.w),COFN[2],100]},
+ cofs(s){if(s.sm.chest||s.sm.list.filter(x=>x.c).length<SEM_OK)return;s.sm.chest=1;ambar(100);return[da({cofre:2,frag:2},"s"+s.sm.w),COFN[2],100]},
  niv(s,i){const T=temporada(),t=s.tems[T.id];if(t.got.includes(i)||nivel(t.p).n<i)return;t.got.push(i);return[da(premioN(T,i),T.id+i),"Nivel "+i+" de temporada",0]},
  evt(s,i){const e=window.drEvento();if(!e)return;const x=s.evs[e.id],m=metasE(e)[i];if(!x||!m||x.n<m.n||x.got.includes(i))return;x.got.push(i);ambar(100);return[da(m.p,e.id+i),e.n,100]}};
 function porCobrar(){const s=st();if(!s)return{h:0,s:0,t:0};const q=racha(s),T=temporada(),t=s.tems[T.id],nv=nivel(t.p).n,e=window.drEvento(),x=e&&s.evs[e.id];let ev=0;if(x)metasE(e).forEach((m,i)=>{if(x.n>=m.n&&!x.got.includes(i))ev++});
@@ -212,11 +218,11 @@ const V={
   '<div class="rgC"><h4>Racha de días<small>🔥 '+pl(s.dly.last>=hoy()-2&&!q.pierde?s.dly.tot|0:0,"día seguido","días seguidos")+'</small></h4><div class="ds">'+RACHA.map((r,i)=>{const ok=q.hecho?i<=q.i:i<q.i,ya=!q.hecho&&i===q.i;return'<div class="d'+(ok?" ok":ya?" ya":"")+'">Día '+(i+1)+(ok?"<em>✅</em>":r.cofre?img(COF[r.cofre].i):"<em>"+(r.oro?"🌟":"🪙")+"</em>")+"<span>"+(r.cofre?"Cofre":r.mon+(r.oro?"<br>+"+r.oro+"🌟":""))+"</span></div>"}).join("")+"</div>"+
   (q.hecho?"<p>✅ Hoy ya cumpliste. Vuelve mañana para el día "+((q.i+1)%7+1)+".</p>":(q.listo?B("o w","Cobrar día "+(q.i+1),"racha"):bar(Math.min(s.hoy.m,META()),META())+"<p>Corre "+fmt(META())+" m hoy para sumar el día.</p>"))+"<p>Puedes faltar un día por semana sin perder la racha.</p></div>"+
   '<div class="rgC"><h4>Misiones de hoy<small>Nuevas en '+resta()+"</small></h4>"+s.dm.list.map((m,i)=>fila(mision(m),m.c,"🪙 "+m.rw+" · 🟠 "+AMB[m.tier],"mis",i)).join("")+"</div>"+
-  cofreH(1,c===3,s.dm.chest,"Cobra las 3 misiones y es tuyo. Trae monedas y, a veces, un objeto de explorador.",c,3,"cofd")+
+  cofreH(1,c===3,s.dm.chest,"Cobra las 3 misiones y ganas el cofre y <b>1 fragmento de pieza 🧩</b>. Trae monedas, 1 fósil y, a veces, un objeto de explorador.",c,3,"cofd")+
   '<div class="rgC"><h4>Reto diario<small>'+(D?"Tu marca: "+fmt(D.best)+" m":"")+"</small></h4><p>"+(D&&D.ok?"✅ Premio de hoy ganado. Puedes seguir mejorando tu marca.":"La misma pista durante todo el día. Llega a 1.000 m y gana 150 monedas y 1 huevo dorado.")+"</p>"+B("p w","Jugar el reto","reto")+"</div>"},
  s(s){const P=window.DR_CFG.economia.retos||{},c=s.sm.list.filter(x=>x.c).length,q=7-((hoy()-4)%7);
   return'<div class="rgC"><h4>Retos de la semana<small>Queda'+(q===1?" ":"n ")+pl(q,"día","días")+"</small></h4>"+s.sm.list.map((x,i)=>fila(reto(x),x.c,"🪙 "+fmt(P.monedas)+" · 🌟 "+(P.oro|0)+"<br>🟠 60","sem",i)).join("")+"</div>"+
-  cofreH(2,c>=SEM_OK,s.sm.chest,"Cobra "+SEM_OK+" de los 5 retos. Trae un objeto de explorador, huevos dorados y más monedas.",Math.min(c,SEM_OK),SEM_OK,"cofs")},
+  cofreH(2,c>=SEM_OK,s.sm.chest,"Cobra "+SEM_OK+" de los 5 retos. Ganas el cofre y <b>2 fragmentos de pieza 🧩</b>. Trae un objeto de explorador, 3 fósiles, huevos dorados y monedas.",Math.min(c,SEM_OK),SEM_OK,"cofs")},
  t(s){const T=temporada(),t=s.tems[T.id],N=nivel(t.p),E={};TEM.concat(T1).forEach(x=>E[x.est]=x.estN);const ab=X().cierres();
   return'<div class="rgC hero" style="--a:'+T.col[0]+";--b:"+T.col[1]+'"><h4>'+T.ic+" "+T.n+"<small>Queda"+(T.quedan===1?" ":"n ")+pl(T.quedan,"día","días")+"</small></h4>"+(T.pista?'<div class="eq">'+["sombrero","libreta","lupa","mochila","martillo"].map(o=>img("ex_"+o)).join("")+"</div><p>Consigue el equipo de un verdadero explorador de fósiles.</p>":"")+"<p>Nivel "+N.n+" de "+NIV+". Junta ámbar 🟠 corriendo y cumpliendo misiones y retos.</p>"+(N.n<NIV?bar(N.p,N.q,"am"):bar(1,1,"am"))+"<p>"+(finde()?"🎉 ¡Fin de semana! El ámbar por correr vale el doble.":"Sábado y domingo, el ámbar por correr vale el doble.")+" Hoy: "+s.hoy.amb+" de "+(+CF().ambarDia||60)*(finde()?2:1)+' por correr.</p></div><div class="rgC"><h4>Premios<small>Gratis para todos</small></h4><div class="via">'+
   Array.from({length:NIV},(_,k)=>{const i=k+1,p=premioN(T,i),c=t.got.includes(i),ok=N.n>=i;return'<div class="nv'+(c?" ok":ok?" ya":"")+'"><u>Nivel '+i+"</u>"+(p.obj?img("ex_"+p.obj):p.cofre?img(COF[p.cofre].i):"<em>"+(p.estela?"✨":p.oro?"🌟":"🪙")+"</em>")+"<span>"+(p.obj?X().info(p.obj).n:p.estela?p.n:p.titulo?COFN[3]+" y título":p.cofre?COFN[p.cofre]:p.oro?p.oro+" huevos dorados":p.mon+" monedas")+"</span>"+(c?B("s c","✓","",0,1):ok?B("o c","Cobrar","niv",i):B("s c","🔒","",0,1))+"</div>"}).join("")+"</div></div>"+'<div class="rgC"><div class="cf">'+img("cof2")+"<div><h4>Objetos especiales</h4><p>"+(ab?"Tienes "+pl(ab,"cofre","cofres")+" por abrir.":"Tus cofres y tu equipo de explorador.")+"</p>"+B((ab?"o":"p")+" c",ab?"Abrir cofres":"Ver","obj")+"</div></div></div>"+eventoH(s)+

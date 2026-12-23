@@ -8,3 +8,8 @@
 - Reglas: ningún premio da vidas ni corazones, todo es gratis y nada necesita servidor (usa la fecha del teléfono). Los cofres ganados se guardan sin abrir; su contenido sale de una semilla fija.
 - En el modo prueba todos los objetos se ven abiertos y «Probar» muestra cómo se abre un cofre sin entregar premios.
 - Para probar otra fecha en la consola: `window.drAhora=()=>new Date(2027,8,15)` y después `drOpenMis("t")`. Ganchos: `window.drRegreso`, `window.drExp`.
+
+## Fósiles y piezas especiales: cómo se ganan
+- **Fósiles 🦴**: en la pista, en los cofres (Arenisca 1, Ammonites 3, Depredador 6) y venciendo guardianes (3 la primera vez, 1 después: `jefeFosiles`).
+- **Piezas**: con fragmentos 🧩 (las 3 misiones del día dan 1, el cofre de la semana 2; 6 arman una: `fragmentos`), con puntaje, en los cofres, en la pista o compradas con fósiles. Con las 10 completas, cada pieza armada da 2 🌟.
+- La explicación para el jugador está en `interfaz.js` (`comoFosil`, `comoPieza`).

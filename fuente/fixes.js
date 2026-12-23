@@ -47,7 +47,9 @@ const iconURL=i=>{const c=icons()[i];return c?c.toDataURL("image/png"):""};
 
 /* ---------- elección de fósil (los no descubiertos salen más) ---------- */
 function found(){const s=SV();if(!s)return [];if(!Array.isArray(s.fosFound)||s.fosFound.length!==FOS.length)s.fosFound=FOS.map((_,i)=>(s.fosFound&&s.fosFound[i])|0);return s.fosFound}
-function pick(){const F=found();let tot=0;const w=FOS.map((f,i)=>{const v=(1/Math.max(1,f.r))*(F[i]?1:3);tot+=v;return v});let r=Math.random()*tot;for(let i=0;i<w.length;i++){r-=w[i];if(r<=0)return i}return 0}
+function pick(rnd){const F=found();let tot=0;const w=FOS.map((f,i)=>{const v=(1/Math.max(1,f.r))*(F[i]?1:3);tot+=v;return v});let r=(rnd||Math.random)()*tot;for(let i=0;i<w.length;i++){r-=w[i];if(r<=0)return i}return 0}
+/* entrega n fósiles (cofres y guardianes): suman a la bitácora y al saldo 🦴. Devuelve los nombres; «¡nuevo!» si no estaba en la bitácora */
+window.drFosDa=(n,rnd)=>{const s=SV();if(!s||!(n>0))return[];const L=[];for(let k=0;k<n;k++){const i=pick(rnd),F=found(),nw=!F[i];F[i]=(F[i]|0)+1;s.fos=(s.fos|0)+1;if(nw){s.fosNew=Array.isArray(s.fosNew)?s.fosNew:[];if(!s.fosNew.includes(i))s.fosNew.push(i)}L.push(FOS[i].n+(nw?" (¡nuevo!)":""))}return[...new Set(L)]};
 window.drFosHas=i=>!!window.DR_MODO_PRUEBA||((found()[i]|0)>0);
 window.drFosCount=i=>found()[i]|0;window.drPieInfo=id=>{const p=PIE.find(x=>x[0]===id);return p?{name:p[1],pts:p[2],fos:PIE_F[id]}:null};
 /* Mi Perfil: "Huellas fósiles" = huellas encontradas en la pista; "Minerales prehistóricos" = piezas minerales que tienes (antes siempre 0) */

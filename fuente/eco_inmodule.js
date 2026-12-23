@@ -1,8 +1,8 @@
 /* ===== ECONOMÍA BALANCEADA (lee window.DR_CFG.economia) ===== */
 (()=>{const E=()=>window.DR_CFG.economia;
  const dif=()=>{try{return localStorage.getItem("dr2Difficulty")||"easy"}catch(e){return"easy"}};
- const sync=()=>{const e=E();(e.aspectosOro||[]).forEach((v,i)=>{if(SKN[i]&&i>0)SKN[i][4]=+v||0})};
- sync();window.drEcoSync=sync;
+ /* los colores de dinosaurio ("Aspectos") se quitaron el 23-dic: a quien compró alguno se le devuelven sus huevos dorados */
+ if((SV.skO||[]).length>1||SV.sk){if(!window.DR_MODO_PRUEBA)for(const i of SV.skO||[])SV.gold=(SV.gold|0)+([0,15,30,50,80,120][i]||0);SV.skO=[0];SV.sk=0;save()}
  window.drDifMul=k=>{const t=E()[k]||{};return +t[dif()]||1};
  /* monedas según dificultad (al terminar la carrera) */
  const _er=endRun;endRun=function(){if(!ended){coinsN=Math.round(coinsN*window.drDifMul("mulMonedas"));const p=SV.petSel;const g=p==="m5"?1:p==="m13"?2:p==="m15"?3:0;if(g){runGold+=g}}return _er()};
@@ -24,10 +24,6 @@
  window.drReviveReset=()=>{rv=0;try{DR_REVIVE_COST=window.drReviveNext()}catch(e){}};
  /* Estegosaurio: escudo que se recarga solo (segundos por dificultad en cfg.js) */
  let shT=0;setInterval(()=>{if(state!=="play"||paused||SV.petSel!=="m6"){shT=0;return}if(shield){shT=0;return}if(++shT>=(window.drNivel().recarga||25)){shT=0;shield=true;try{toast("🛡️ Tu Estegosaurio recargó el escudo",1.6)}catch(e){}}},1000);
- /* aspectos con huevos dorados */
- window.drSkinBuy=i=>{const pr=SKN[i]&&SKN[i][4];if(!(i>0)||SV.skO.includes(i))return false;if((SV.gold|0)<pr){toast("Te faltan huevos dorados");return false}SV.gold-=pr;SV.skO.push(i);save();return true};
- window.drSkinSet=i=>{if(!(i===0||SV.skO.includes(i)))return false;SV.sk=i;try{setSp(spI,true)}catch(e){}save();return true};
- window.drSkins=()=>SKN.map((k,i)=>({i,n:k[0],c:k[1]||0,c2:k[2]||0,pr:k[4]||0,own:i===0||SV.skO.includes(i),on:SV.sk===i}));
 })();
 /* ===== GANCHOS PARA EL EDITOR VISUAL ===== */
 (()=>{window.drSetWorld=i=>{try{window.drGo(i)}catch(e){console.warn(e)}};
@@ -50,5 +46,5 @@
  const NOM={};const nm=id=>{const it=(window.drShopIT||[]).find(x=>x[0]===id);return it?it[2]:id};
  const _sr=spawnRow;spawnRow=function(z){_sr(z);try{const p=+((window.DR_CFG.economia||{}).piezaPista||0);if(p>0&&Math.random()<p){const o=put2("pieza",Math.floor(Math.random()*3),z+6,1.1);if(o){const own=SV.shopOwn||[];const free=[];for(let i=1;i<=10;i++)if(!own.includes("z"+i))free.push("z"+i);o.pid=free.length?free[Math.floor(Math.random()*free.length)]:null}}}catch(e){}};
  const _co=collect;collect=function(o){if(o&&o.k==="pieza"){o.on=false;o.m.visible=false;beep(1200,.25,"triangle");const id=o.pid;SV.shopOwn=SV.shopOwn||[];
-   if(id&&!SV.shopOwn.includes(id)){SV.shopOwn.push(id);toast("💎 ¡Encontraste una pieza especial: "+nm(id)+"!",2.6)}else{runGold+=2;toast("💎 Pieza repetida: +2 huevos dorados",2)}save();return}return _co(o)};
+   if(id&&!SV.shopOwn.includes(id)){SV.shopOwn.push(id);toast("💎 ¡Encontraste una pieza especial: "+nm(id)+"!",2.6);try{window.drShopChanged&&window.drShopChanged()}catch(e){}}else{runGold+=2;toast("💎 Pieza repetida: +2 huevos dorados",2)}save();return}return _co(o)};
 })();

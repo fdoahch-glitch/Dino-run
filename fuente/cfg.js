@@ -25,7 +25,8 @@ const D={
   mulMonedas:{easy:1,medium:1.25,hard:1.5,extreme:2},
   mulPuntaje:{easy:1,medium:1.25,hard:1.5,extreme:2},
   revivir:[100,200,400],
-  aspectosOro:[0,15,30,50,80,120],                  /* precio en huevos dorados: Original, Ámbar, Glaciar, Volcán, Noche, Dorado */
+  /* piezas especiales: cuántos fragmentos 🧩 forman una · jefeFosiles: fósiles por vencer a un guardián [la primera vez, después] */
+  fragmentos:6,jefeFosiles:[3,1],
   mejoras:{costos:[300,800,1800,3500,6000],
    costosPor:{iman:[250,600,1400,2800,5000],x2:[400,1000,2200,4200,7000],salto:[300,800,1800,3400,5800],suerte:[600,1500,3200,6000,9500],escudo:[700,1900,4500],alas:[900,2200,4500,8000],poder:[700,1700,3600,6500]},
    pasos:{iman:.2,x2:.2,salto:.2,suerte:.1,escudo:1,alas:.15,poder:.15},max:{escudo:3,alas:4,poder:4}},
@@ -39,16 +40,18 @@ const D={
   premios:{bitacora:{monedas:1000,oro:10},piezas:{monedas:2000,oro:20},fichas:{monedas:1500,oro:15}}
  },
  tienda:{
+  /* ropa de Alan. moneda: c = monedas 🪙 · g = huevos dorados 🌟 */
   a1:{precio:800},a2:{precio:1000},a3:{precio:1200},a4:{precio:1400},a5:{precio:1600},
-  m1:{precio:500,mundo:0},m2:{precio:650,mundo:0},m4:{precio:750,mundo:0},m3:{precio:900,mundo:0},
+  a6:{precio:900},a7:{precio:25,moneda:"g"},a8:{precio:1100},a9:{precio:40,moneda:"g"},a10:{precio:2600},a11:{precio:80,moneda:"g"},a12:{precio:1800},
+  m1:{precio:500,mundo:0},m2:{precio:650,mundo:0},m4:{precio:750,mundo:0},m3:{precio:900,mundo:0,nombre:"Velocirráptor"},
   m5:{precio:1500,mundo:1,texto:"+1 huevo dorado por carrera"},
-  m7:{precio:1700,mundo:1},m8:{precio:1900,mundo:1},
+  m7:{precio:1700,mundo:1,nombre:"Parasaurolofo"},m8:{precio:1900,mundo:1,nombre:"Paquicefalosaurio"},
   m6:{precio:2200,mundo:2,texto:"Escudo que se recarga solo"},
   m9:{precio:2500,mundo:2},
 
   m10:{precio:3800,mundo:3},
 
-  m11:{precio:6500,mundo:4},m12:{precio:8000,mundo:4}
+  m11:{precio:6500,mundo:4},m12:{precio:8000,mundo:4,nombre:"Tiranosaurio Rex"}
  },
  grafica:{auto:true},
  visual:{},
