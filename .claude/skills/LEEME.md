@@ -46,6 +46,8 @@ Copiadas sin modificar su contenido; se leyeron enteras antes de instalarlas. No
 | `threejs-qa-release` | Probar el juego y revisar capturas antes de publicar | mismo repo |
 | `threejs-aaa-graphics-builder` | Materiales, luces, cielos y nota visual de 10 categorías | mismo repo |
 | `threejs-aaa-vfx-builder` | Efectos: explosiones, escudos, estelas, rayos | mismo repo |
+| `game-bosses` | Jefes con ataques que se entienden y se pueden esquivar, y cambios de fase | [MengTo/Skills](https://github.com/MengTo/Skills) (`e822e1e`) |
+| `threejs-asset-pipeline` | Achicar modelos GLB con gltf-transform | [cloudai-x/threejs-skills](https://github.com/cloudai-x/threejs-skills) (`9dd1234`) |
 
 Licencia MIT en todas. El `LICENSE` está en cada carpeta, salvo en `skill-optimizer`: su repo
 declara MIT en `plugin.json` (autor "ClaudeSmith"), pero no trae el texto de la licencia.
@@ -60,6 +62,10 @@ declara MIT en `plugin.json` (autor "ClaudeSmith"), pero no trae el texto de la 
   `game-ui-ux` y `create-game-assets` en su lugar, y no busques claves de API.
 - El inspector de `threejs-qa-release` necesita `@playwright/test` y `pngjs`, instalados fuera del repo.
   Úsalo sin `--manifest`, porque ese formato lo explica una skill no instalada.
+- `threejs-asset-pipeline` apunta a three r188 y su comando `optimize` recorta texturas y simplifica mallas
+  por defecto. Aquí no se baja la calidad: usa `--simplify false`, no achiques texturas, guarda el original
+  y compara capturas. Antes de comprimir, comprueba que el juego cargue ese formato.
+- `game-bosses` usa un duelo cuerpo a cuerpo como ejemplo: toma el método, no sus números.
 - `skill-optimizer` aconseja descripciones largas, pero la descripción se carga siempre: mantenlas cortas.
 - De `context-compression` no se copió el script de ejemplo: solo simula una evaluación.
 
