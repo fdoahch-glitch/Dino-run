@@ -2,7 +2,9 @@
 IT.forEach(function(i){var c=T[i[0]];if(c){if(c.precio!=null)i[3]=+c.precio;if(c.mundo!=null)i[5]=+c.mundo;if(c.nombre)i[2]=c.nombre;if(c.texto)i[6]=c.texto}});
 /* la ropa de Alan viene de ropa/ropa.js: mismos precios e íconos que el Ropero */
 var RP=parent.drRopa;if(RP){IT=IT.filter(function(i){return i[1]!="acc"});var Z=IT.findIndex(function(i){return i[1]=="pie"});RP.R.filter(function(r){return !r.o}).forEach(function(r,j){IT.splice(Z+j,0,[r.id,"acc",r.n,r.p,r.m,0,r.tx]);IMG[r.id]=(parent.DR_ROPA_ICO||{})[r.id]})}
-CAT.acc="Ropa de Alan";})();
+CAT.acc="Ropa de Alan";
+/* mascotas y piezas: las tarjetas hechas en Blender (tienda/) reemplazan a los dibujos */
+var TJ=parent.DR_TARJETAS||{};for(var id in TJ)IMG[id]=TJ[id]})();
 function cu(k){return k=="c"?"🪙":k=="g"?"🌟":"🦴"}
 function bal(k){var v=V();return k=="c"?(v.coins|0):k=="g"?(v.gold|0):((v.fos|0)-(v.fosSp|0))}
 function has(id){return V().shopOwn.indexOf(id)>=0}
@@ -11,7 +13,7 @@ function buy(id){var it=info(id),k=it[4];if(has(id)||bal(k)<it[3]||wlock(it))ret
  if(k=="c")V().coins-=it[3];else if(k=="g")V().gold-=it[3];else V().fosSp=(V().fosSp|0)+it[3];
  V().shopOwn.push(id);if(P.drSyncPets)P.drSyncPets();P.drSave();if(P.drShopChanged)P.drShopChanged();sel=id;draw()}
 /* nombre en español sobre la madera de la tarjeta (los dibujos traían nombres en inglés o mal escritos) y precio siempre a la vista */
-function pic(it){var ro=it[1]=="acc";return '<div class="img'+(ro?" ropa":it[1]=="pie"?" pie":"")+'" onclick="'+(ro&&tab=="alm"?'ropero(&quot;'+it[0]+'&quot;)':'pick(&quot;'+it[0]+'&quot;)')+'"><img alt="'+it[2]+'" src="'+((function(){try{return parent.drEdShopImg&&parent.drEdShopImg(it[0])}catch(e){return null}})()||IMG[it[0]])+'"><span class="nm"><span>'+it[2].replace("T-Rex",'<span style="white-space:nowrap">T-Rex</span>')+'</span></span>'+(tab=="alm"?"":'<span class="pz">'+fmt(it[3])+' '+cu(it[4])+'</span>')+'</div>'}
+function pic(it){var ro=it[1]=="acc";return '<div class="img'+(ro?" ropa":(it[1]=="pie"?" pie":"")+((parent.DR_TARJETAS||{})[it[0]]?" tj":""))+'" onclick="'+(ro&&tab=="alm"?'ropero(&quot;'+it[0]+'&quot;)':'pick(&quot;'+it[0]+'&quot;)')+'"><img alt="'+it[2]+'" src="'+((function(){try{return parent.drEdShopImg&&parent.drEdShopImg(it[0])}catch(e){return null}})()||IMG[it[0]])+'"><span class="nm"><span>'+it[2].replace("T-Rex",'<span style="white-space:nowrap">T-Rex</span>')+'</span></span>'+(tab=="alm"?"":'<span class="pz">'+fmt(it[3])+' '+cu(it[4])+'</span>')+'</div>'}
 function ropero(id){if(P.drOpenRop)P.drOpenRop(id,draw)}
 function card(it){var o=has(it[0]),k=it[4],sh=bal(k)<it[3],wl=wlock(it),b;
  if(o)b=it[1]=="pet"&&P.drEquipPet?(P.drPetSel&&P.drPetSel()==it[0]?'<div class="own eq">✓ EQUIPADA</div>':'<button class="buy" onclick="eqp(&quot;'+it[0]+'&quot;)">EQUIPAR</button>'):'<div class="own">✓ TUYO</div>';
@@ -62,7 +64,7 @@ document.head.appendChild(st)})();
  ".nm{position:absolute;left:2%;right:2%;bottom:1%;height:29%;padding:0 2%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:9%/34%;background:linear-gradient(#9a5a26,#6a3410);box-shadow:inset 0 0 0 2px #c98a3a,0 1px 2px #0008;color:#fff;font:400 var(--nf,11px)/1 DRLilita,sans-serif;-webkit-text-stroke:.6px #3a1706;paint-order:stroke fill;text-shadow:0 1px 0 #3a1706;pointer-events:none;overflow:hidden}"+
  ".pz{position:absolute;right:-1px;top:-1px;padding:.28em .5em;border-radius:0 0 0 .7em;background:linear-gradient(#ffe27a,#f0a21c);box-shadow:0 1px 3px #0009;color:#4a2306;font:800 calc(var(--fs,14px)*.92)/1 DRBaloo,sans-serif;white-space:nowrap;pointer-events:none}"+
  ".img.ropa{background:radial-gradient(circle at 50% 38%,#fff6d6,#e9c983 58%,#b98544)}.img.ropa img{position:absolute;left:8%;top:5%;width:84%!important;height:70%!important;object-fit:contain!important;filter:drop-shadow(0 3px 2px #0005)}"+
- ".pie .nm{height:36%}.mini .pie .nm,.mini .nm{height:30%;font-size:calc(var(--lk,18px)*.27)}";document.head.appendChild(st)})();
+ ".pie .nm{height:36%}.img.tj .nm{height:23%}.img.pie.tj .nm{height:29%}.mini .pie .nm,.mini .nm{height:30%;font-size:calc(var(--lk,18px)*.27)}";document.head.appendChild(st)})();
 /* en pantallas chicas las tarjetas no se achican hasta cortar el nombre: quedan 3 por fila y la lista se desliza */
 (function(){var f0=fit;fit=function(el,n,btn){f0(el,n,btn);var gw=$("gw"),W=el.clientWidth,g=parseFloat(el.style.getPropertyValue("--gap"))||6;
  gw.classList.remove("desliza");if(btn&&el.children[0]&&el.children[0].clientWidth<84){var w=Math.floor((W-2*g-2)/3);
