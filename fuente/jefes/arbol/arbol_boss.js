@@ -92,7 +92,7 @@ function step(dt,G,A){t+=dt;stT+=dt;const g=M.g,T=G.T;
   boneT-=dt;if(boneT<=0){boneT=cfg.bone;A.put2("bone",Math.floor(Math.random()*3),70,.9)}
   gT-=dt;if(gT<=0){gT=10+Math.random()*4;A.put2("gbone",Math.floor(Math.random()*3),70,1)}
   if(stT>(kind==="giant"?95:60)){state="flee";stT=0;try{window.drBossFail&&window.drBossFail()}catch(e){}toast("El Árbol Guardián se escapó. ¡Vuelve a intentarlo!",2.4)}}
- else if(state==="dead"){if(stT>2.1)g.position.y-=dt*1.6;if(stT>3.4){endFight();if(!pendK)F.act=false}}
+ else if(state==="dead"){if(stT>(kind==="giant"?2.5:2.1))g.position.y-=dt*(kind==="giant"?1.5+(stT-2.5)*5:1.6); /* el gigante vuelve a la tierra */if(stT>(kind==="giant"?4.6:3.4)){endFight();if(!pendK)F.act=false}}
  else if(state==="flee"){g.rotation.y=Math.PI;g.position.z+=dt*14;if(stT>2.6)F.stop()}
  if(hit>0){hit-=dt;M.piv.scale.setScalar(sz.h/M.H*(1+.05*Math.sin(hit*40)))}
  /* el suelo tiembla un poco cuando salta o grita */
@@ -114,7 +114,8 @@ function step(dt,G,A){t+=dt;stT+=dt;const g=M.g,T=G.T;
 function win(){try{window.drFases&&window.drFases.final()}catch(e){}state="dead";stT=0;if(thr){thr=null;if(handRock)handRock.visible=false}for(const r of rocks){r.on=false;r.m.visible=false}
  if(bar)bar.querySelector(".h").textContent="¡Derrotado!";act("Caer",.1);
  if(kind==="giant"){try{localStorage.setItem("drArbolWins",String((+(localStorage.getItem("drArbolWins")||0))+1))}catch(e){}
-  try{window.drBossEscBase&&window.drBossEscBase()}catch(e){}toast("🏆 ¡Derrotaste al Árbol Guardián, el jefe final del Toqui!",3);F.act=false;seq=0;pendK=null}
+  try{window.drBossEscBase&&window.drBossEscBase()}catch(e){}try{window.drEntrada.derrota({g:M.g,h:GI.h,ancho:15,foco:.52,nombre:"Árbol Guardián",color:"#3c7a14",libre:"El Chilesaurio queda libre",mundo:2})}catch(e){console.warn(e)}
+  F.act=false;seq=0;pendK=null}
  else{seq++;if(seq<3){pendK="small";pendT=16+Math.random()*6;toast("🌳 ¡Derrotaste al "+["primer","segundo","tercer"][seq-1]+" árbol menor! Sigue corriendo: faltan "+(3-seq),2.8)}
   else{pendK="giant";pendT=24;toast("🌳 ¡Derrotaste a los 3 árboles menores! Sigue corriendo... algo grande anda cerca",3)}}}
 /* ---------- enganches con el juego ---------- */

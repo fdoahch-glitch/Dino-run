@@ -165,7 +165,8 @@ function apagaMini(G){state="mdead";stT=0;limpiaAtaques();U.mix.stopAllAction();
  toast(ronda<3?"💧 ¡Apagaste al Coloso menor "+ronda+"! Sigue corriendo: faltan "+(3-ronda):"💧 ¡Apagaste al tercer Coloso menor!",2.6)}
 function win(G){try{window.drFases&&window.drFases.final()}catch(e){}state="dead";stT=0;limpiaAtaques();U.mix.stopAllAction();U.cur=null;play("Derrumbe",.1);setBar("🌋 Coloso de Lava · <span class=\"h\">¡Apagado!</span>",0);
  try{localStorage.setItem("drColosoWins",String((+(localStorage.getItem("drColosoWins")||0))+1))}catch(e){}
- try{window.drBossEsc&&window.drBossEsc()}catch(e){}setTimeout(()=>toast("💧 ¡Apagaste al Coloso de Lava! Arackar queda libre",3),2700)}
+ try{window.drBossEsc&&window.drBossEsc()}catch(e){}
+ try{window.drEntrada.derrota({g:U.g,h:15.5,ancho:15,foco:.66,nombre:"Coloso de Lava",color:"#c4310c",libre:"Arackar queda libre",mundo:0})}catch(e){console.warn(e)}}
 /* ---------- pruebas ---------- */
 C.prueba=()=>{C.stop();C.start()};
 C.saltarRondas=()=>{if(!C.on)return C.start(true);if(["min","mfight","mdead","pausa","espera"].includes(state)){limpiaAtaques();quieto(M.mini);entra(window.drGet())}};

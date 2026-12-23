@@ -218,7 +218,8 @@ function venceMini(G){state="mdead";stT=0;limpiaAtaques();U.mix.stopAllAction();
  toast(ronda<3?"🦴 ¡Venciste al golem menor "+ronda+"! Sigue corriendo: faltan "+(3-ronda):"🦴 ¡Venciste al tercer golem menor!",2.6)}
 function win(G){try{window.drFases&&window.drFases.final()}catch(e){}state="dead";stT=0;limpiaAtaques();U.mix.stopAllAction();U.cur=null;play("Caer",.1);setBar("🌊 Golem de Agua · <span class=\"h\">¡Vencido!</span>",0);
  try{localStorage.setItem("drGolemAguaWins",String((+(localStorage.getItem("drGolemAguaWins")||0))+1))}catch(e){}
- try{window.drBossEsc&&window.drBossEsc()}catch(e){}setTimeout(()=>toast("🌊 ¡El Golem de Agua volvió al estuario! Gonkoken queda libre",3),2700)}
+ try{window.drBossEsc&&window.drBossEsc()}catch(e){}
+ try{window.drEntrada.derrota({g:U.g,h:14.6,ancho:15,foco:.66,nombre:"Golem de Agua",color:"#0b4fc4",libre:"Gonkoken queda libre",mundo:3})}catch(e){console.warn(e)}}
 /* ---------- pruebas ---------- */
 C.prueba=()=>{C.stop();C.start()};
 C.saltarRondas=()=>{if(!C.on)return C.start(true);if(["min","mfight","mdead","pausa","espera"].includes(state)){limpiaAtaques();quieto(M.mini);entra(window.drGet())}};
