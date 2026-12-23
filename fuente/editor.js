@@ -55,7 +55,7 @@ function measure(S){const st=document.querySelector(S.sel);if(!st)return null;ap
  undo.reverse().forEach(f=>f());applyScreen(S);return out}
 
 /* ---------- MUNDOS: objetos de la pista y del escenario ---------- */
-const TRACK={log:"Tronco (obstáculo)",boulder:"Roca (obstáculo)",vine:"Enredadera",stump:"Tocón",anky:"Anquilosaurio",raptor:"Raptor",meteor:"Meteorito",crater:"Cráter",egg:"Huevo",gegg:"Huevo dorado",xegg:"Huevo podrido",coin:"Moneda",food:"Comida",fossil:"Fósil",relic:"Reliquia (+1 vida)",magnet:"Imán",shield:"Escudo",x2:"Puntos ×2",dj:"Doble salto",pieza:"Piedra especial"};
+const TRACK={log:"Tronco (obstáculo)",boulder:"Roca (obstáculo)",vine:"Enredadera",stump:"Tocón",anky:"Esqueleto fósil",raptor:"Raptor",meteor:"Meteorito",crater:"Cráter",egg:"Huevo",gegg:"Huevo dorado",xegg:"Huevo podrido",coin:"Moneda",food:"Comida",fossil:"Fósil",relic:"Reliquia (+1 vida)",magnet:"Imán",shield:"Escudo",x2:"Puntos ×2",dj:"Doble salto",pieza:"Piedra especial"};
 const SCEN={pino:"Pino",arbol:"Árbol",seco:"Árbol seco",arbusto1:"Arbusto 1",arbusto2:"Arbusto 2",tronco:"Tronco caído",tocon:"Tocón",tronco_sap:"Tronco con savia",roca1:"Roca 1",roca2:"Roca 2",roca3:"Roca 3",roca4:"Roca 4",Plant_1:"Planta 1",Plant_3:"Planta 3",Plant_4:"Planta 4"};
 const glbCache={};
 function parseGLB(id){if(glbCache[id])return glbCache[id];const d=AS().get(id),GL=window.GLTFLoaderLocal;if(!d||!GL)return Promise.reject(new Error("sin archivo"));
