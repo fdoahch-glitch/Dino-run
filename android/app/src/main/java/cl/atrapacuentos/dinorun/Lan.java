@@ -351,6 +351,9 @@ final class Lan {
     /** Cierre definitivo (la pantalla del juego se destruye): también termina el hilo de envío. */
     void destruir() { cerrar(); envio.shutdown(); }
 
+    /** Corta solo al jugador conectado; la sala sigue abierta (mientras se espera al rival que perdió la red). */
+    void soltar() { try { envio.execute(() -> { Socket c = sock; if (c != null) { try { c.close(); } catch (Exception ignored) { } } }); } catch (java.util.concurrent.RejectedExecutionException ignored) { } }
+
     synchronized void cerrar() {
         gen++;
         buscando = false;

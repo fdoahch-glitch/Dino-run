@@ -10,7 +10,8 @@ module.exports=()=>{const bc=new BroadcastChannel('lan');const me=Math.random().
   if(m.a==='msg'&&peer)ev({t:'msg',d:m.d});
   if(m.a==='fin'&&peer){peer=null;ev({t:'cerrado'})}};
  setInterval(()=>{if(sala&&!peer)bc.postMessage({a:'faro',id:me,n:sala.n,i:sala.i})},300);
- window.DinoAndroid={version:()=>'prueba',buscarActualizacion(){K.upd=1},guardarArchivo:()=>'',pedirHz(){},hzSoportados:()=>'60',mantenerPantalla:v=>K.pant.push(v),
-  lanCrear(n,i){cerrar();sala={n,i}},lanActualizar(n,i){if(sala)sala={n,i}},lanBuscar(){cerrar();busca=true},lanUnirse(ip,p){busca=false;setTimeout(()=>bc.postMessage({a:'unir',to:p,f:me}),50)},
+ window.DinoAndroid={version:()=>K.ver||'prueba',buscarActualizacion(){K.upd=1},guardarArchivo:()=>'',pedirHz(){},hzSoportados:()=>'60',mantenerPantalla:v=>K.pant.push(v),
+  lanCrear(n,i){cerrar();sala={n,i}},lanActualizar(n,i){if(sala)sala={n,i}},lanBuscar(){cerrar();busca=true},lanUnirse(ip,p){busca=false;if(K.sinRed)return ev({t:'error',m:'No se pudo entrar a la sala. ¿Siguen en la misma Wi-Fi?'});setTimeout(()=>bc.postMessage({a:'unir',to:p,f:me}),50)},lanSoltar(){K.log.push('soltar');if(peer){bc.postMessage({a:'fin',to:peer});ev({t:'cerrado'})}peer=null},
   lanEnviar(t){if(peer)bc.postMessage({a:'msg',to:peer,d:t})},lanCerrar(){cerrar()}};
- window.__cortar=()=>{if(peer)bc.postMessage({a:'fin',to:peer});if(peer)ev({t:'cerrado'});peer=null}};
+ /* sinRed: el teléfono queda sin Wi-Fi hasta __A.sinRed=0 */
+ window.__cortar=(vuelve)=>{K.sinRed=vuelve?0:1;if(peer)bc.postMessage({a:'fin',to:peer});if(peer)ev({t:'cerrado'});peer=null}};

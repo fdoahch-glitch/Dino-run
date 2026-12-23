@@ -439,6 +439,7 @@ public class Juego extends Activity {
         }
         @JavascriptInterface public void lanEnviar(String texto) { lan.enviar(texto); }
         @JavascriptInterface public void lanCerrar() { lan.cerrar(); }
+        @JavascriptInterface public void lanSoltar() { lan.soltar(); }
         @JavascriptInterface public String guardarArchivo(String nombre, String texto, String mime) {
             String r = guardar(nombre, texto, mime == null ? "text/plain" : mime);
             ui.post(() -> Toast.makeText(Juego.this, r, Toast.LENGTH_LONG).show());

@@ -16,6 +16,8 @@ public static void main(String[] a)throws Exception{
  // rival que desaparece (Wi-Fi caida / telefono apagado): el socket queda abierto y mudo
  h.web.ev.clear();Socket mudo=new Socket("127.0.0.1",p);esp(h,"conectado",2000);long t0=System.currentTimeMillis();boolean c=esp(h,"cerrado",13000);ok("rival mudo (se queda sin Wi-Fi o se apaga): se detecta",c,(System.currentTimeMillis()-t0)/1000.0+" s");
  h.web.ev.clear();g.web.ev.clear();Gu.unirse("127.0.0.1",p);ok("y el mismo rival puede volver a entrar",esp(g,"conectado",2000)&&esp(h,"conectado",2000)&&!esp(g,"cerrado",800),"");
+ h.web.ev.clear();g.web.ev.clear();llama(H,"soltar");ok("soltar: sale el jugador y la sala sigue abierta",esp(g,"cerrado",2000)&&esp(h,"cerrado",2000)&&H.servidor!=null&&!H.servidor.isClosed(),"");
+ g.web.ev.clear();h.web.ev.clear();Gu.unirse("127.0.0.1",p);ok("y se puede volver a entrar",esp(g,"conectado",2500)&&esp(h,"conectado",2500),"");
  Gu.cerrar();Thread.sleep(1300);llama(H,"dormir");Thread.sleep(1300);ok("app en segundo plano: la sala deja de anunciar",hilos("lan-faro")==0&&h.N.reg==0,hilos("lan-faro")+" faros");
  llama(H,"despertar");Thread.sleep(300);ok("al volver se anuncia otra vez",hilos("lan-faro")==1&&h.N.reg==1,"");
  Gu.buscar();Thread.sleep(300);llama(Gu,"dormir");Thread.sleep(1300);ok("buscando en segundo plano: se detiene",hilos("lan-oido")==0&&g.N.bus==0,hilos("lan-oido")+" escuchas");g.web.ev.clear();llama(Gu,"despertar");ok("al volver encuentra la sala",esp(g,"\"sala\"",3000),"");

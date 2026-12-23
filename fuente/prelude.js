@@ -32,3 +32,12 @@ window.drExtSave=function(){try{localStorage.setItem("drExt",JSON.stringify(wind
 window.drExtOn=(function(){try{return localStorage.getItem("drQual")==="extremo"}catch(e){return false}})();
 /* tope de cuadros por segundo que usa medidor.js: 60 salvo en Extremo */
 window.drFpsCap=window.drExtOn?window.drExt.fps:60;
+
+/* Azar de los duelos (23-dic): cada tirada del juego tiene su propia serie, sacada de la semilla de la carrera. En un duelo los dos teléfonos
+   reciben los mismos números aunque dibujen a distinto ritmo; fuera de un duelo es el azar de siempre. DR_RED_V: huella del juego (la pone patch.py). */
+(function(){let S=1,N={};
+ const H=window.drAzarH=(k,n)=>{let h=(2166136261^S)>>>0;k+=":"+n;for(let i=0;i<k.length;i++)h=Math.imul(h^k.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;h=Math.imul(h,3266489909);h^=h>>>16;return(h>>>0)/4294967296};
+ window.drAzarIni=s=>{S=s>>>0;N={}};
+ window.drAzar=k=>{if(!window.drEnDuelo||!window.drEnDuelo())return Math.random();return H(k,N[k]=(N[k]|0)+1)};
+ window.DR_RED_V="@@HUELLA@@";
+})();

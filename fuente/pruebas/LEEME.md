@@ -4,4 +4,6 @@
 - `red-android/`: ejecuta el `Lan.java` real con sockets de verdad y las clases de Android simuladas:
   `javac -d /tmp/o -cp json.jar $(find fuente/pruebas/red-android -name '*.java') android/app/src/main/java/cl/atrapacuentos/dinorun/Lan.java && java -cp /tmp/o:json.jar cl.atrapacuentos.dinorun.Prueba` (json.jar = org.json de Maven).
 
+El duelo se prueba con los casos `lanPista…` (misma pista en los 5 mundos), `lanSalida`, `lanVersion`, `lanVuelve` y `lanColado`.
+
 No miden consumo de batería, temperatura ni FPS: eso solo se ve en un teléfono.

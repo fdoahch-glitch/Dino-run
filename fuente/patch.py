@@ -617,5 +617,47 @@ rep2('paused=false;pz.hidden=true;openMenu();reset();state="ready"}','paused=fal
 rep2('const drOldDoPause=doPause;doPause=function(){const was=paused;drOldDoPause();','const drEnDuelo=()=>DRN.active&&(DRN.mode==="lan"||DRN.mode==="online");window.drNetSalir=()=>{if(!drEnDuelo())return;drNetSend({type:"bye"});DRN.active=false;setTimeout(()=>{window.drLanSalir&&window.drLanSalir();backHome()},120)};const drOldDoPause=doPause;doPause=function(){const was=paused;drOldDoPause();{const b=pz.querySelector("[data-a=re]");if(b)b.style.display=drEnDuelo()?"none":""}')
 rep2('else if(m.action==="resume"){if(paused&&!cdT)','else if(m.action==="resume"){if(paused&&!cdT&&!document.hidden)')
 rep2('window.drNetX={DRN,','window.drNetX={DRN,log:()=>drLogNet(),rivalFuera:()=>window.drRivalFuera(),')
+# 71 (23-dic) DUELO JUSTO (duelo_inmodule.js, prelude.js, lan.js): misma pista, salida sincronizada, control de versión y reconexión LAN
+#  a) pista: cada tirada que decide algo de la carrera usa la semilla del duelo (drAzar)
+_DU='window.drEnDuelo&&window.drEnDuelo()'
+rep2('function drSeedRandom(){drRandState=DRN.seed>>>0||1}','let drFilaD=0;function drSeedRandom(){window.drAzarIni(DRN.seed);drFilaD=0}')
+rep2('{const old=Math.random;Math.random=drNextRandom;try{return drSpawnRowOriginal(z)}','{const old=Math.random;drRandState=Math.floor(window.drAzarH("fila",++drFilaD)*4294967295)||1;Math.random=drNextRandom;try{return drSpawnRowOriginal(z)}')
+rep2('cur+=(Math.max(15,speed*.85)+rnd(0,6))*drDifficultySpacing','cur+=(window.drHueco||(x=>x))(Math.max(15,speed*.85)+rnd(0,6))*drDifficultySpacing')
+rep2('&&lives<3)put("relic",f,z,.9)','&&(lives<3||'+_DU+'))put("relic",f,z,.9)')
+rep2('*(window.drUpgMul?window.drUpgMul("suerte"):1))put(window.drPUp','*(window.drUpgMul&&!('+_DU+')?window.drUpgMul("suerte"):1))put(window.drPUp')
+_AZ=lambda k,a,b:'(%s+window.drAzar("%s")*%s)'%(a,k,b)
+rep2('{meteorT=rnd(11,19);const o=put2("meteor",Math.random()<.55?lane:Math.floor(Math.random()*3),(Math.random()<.45?0:rnd(15,60))+speed*1.15)',
+ '{meteorT='+_AZ('met',11,8)+';const o=put2("meteor",window.drAzar("met1")<.55&&!('+_DU+')?lane:Math.floor(window.drAzar("met2")*3),(window.drAzar("met3")<.45?0:'+_AZ('met4',15,45)+')+speed*1.15)')
+rep2('{wxType=pickWx();wxNext=rnd(16,26)}else{wxType=0;wxNext=rnd(40,80)}','{wxType=pickWx();wxNext='+_AZ('clima',16,10)+'}else{wxType=0;wxNext='+_AZ('clima1',40,40)+'}')
+rep2('t=o[Math.floor(Math.random()*o.length)];wTint.copy(WT[t])','t=o[Math.floor(window.drAzar("clima2")*o.length)];wTint.copy(WT[t])')
+rep2('function resetW(){chSt=0;chT=rnd(38,54);','function resetW(){chSt=0;chT='+_AZ('per',38,16)+';')
+rep2('chSt=1;chW=2.4+rnd(0,1.2);','chSt=1;chW='+_AZ('per1',2.4,1.2)+';')
+rep2('if(fc||Math.random()<.78){chSt=2;chD=rnd(7.5,11)*','if(fc||window.drAzar("per2")<.78){chSt=2;chD='+_AZ('per3',7.5,3.5)+'*')
+rep2('else{chSt=0;chT=rnd(34,62);toast("El rugido','else{chSt=0;chT='+_AZ('per4',34,28)+';toast("El rugido')
+rep2('if(chD<=0){chSt=0;chT=rnd(52,90);','if(chD<=0){chSt=0;chT='+_AZ('per5',52,38)+';')
+#     jefes y atacantes: cada tirada de su código tiene su propia serie
+for _id in ['drVanguardiaJS','drJefeFinalJS','drArbolJS','drGolemJS','drColosoJS','drGolemAguaJS']:
+    _a=s.index('<script id="%s">'%_id);_b=s.index('</script>',_a);_n=[0]
+    def _az(m,_id=_id,_n=_n):
+        _n[0]+=1;return 'drAzar("%s%d")'%(_id[2:-2],_n[0])
+    _t=re.sub(r'Math\.random\(\)',_az,s[_a:_b]);assert _n[0]>3,_id
+    s=s[:_a]+_t+s[_b:]
+rep2('if(G.paused||V.on||pend)return;const p=window.drPos|0;','if(G.paused||window.drEspera||V.on||pend)return;const p=window.drPos|0;')
+#  b) salida: nada se mueve hasta el 3-2-1 compartido
+rep2('function step(dt){dt*=window.drTS||1;','function step(dt){if(window.drEspera)dt=0;dt*=window.drTS||1;')
+rep2('function act(a){if(paused||state==="catch")return;','function act(a){if(paused||state==="catch"||(window.drEspera&&state==="play"))return;')
+rep2('try{start()}finally{drDifficultyLaunch=p}}}function startLocalTurn','try{start()}finally{drDifficultyLaunch=p}}window.drDueloInicia()}function startLocalTurn')
+#  c) corte de la red: se dice en el marcador y en el resultado
+rep2('(DRN.opp.done?" \\xB7 termin\\xF3":"")','(DRN.opp.done?" \\xB7 termin\\xF3":window.drNetRec?" \\xB7 reconectando\\u2026":"")')
+rep2('"El rival obtuvo m\\xE1s puntos.":"Esperando que termine el rival\\u2026"','"El rival obtuvo m\\xE1s puntos.":window.drNetRec?"Se cort\\xF3 la conexi\\xF3n con el rival. Esperando que vuelva\\u2026":"Esperando que termine el rival\\u2026"')
+#  d) versión en los códigos online (D3 y D4)
+rep2('const obj={v:1,room,name,','const obj={v:1,gv:window.drVer(),room,name,')
+rep2('const o=readCode($c("drnOfferIn").value,"D3"),pass=','const o=readCode($c("drnOfferIn").value,"D3");{const g=o.gv||{},x=window.drVerMal(g.v,g.b);if(x)throw new Error(x)}const pass=')
+rep2('makeCode("D4",{v:1,answer','makeCode("D4",{v:1,gv:window.drVer(),answer')
+rep2('const a=readCode($c("drnAnswerIn").value,"D4");','const a=readCode($c("drnAnswerIn").value,"D4");{const g=a.gv||{},x=window.drVerMal(g.v,g.b);if(x)throw new Error(x)}')
+rep2('o.sp=Number(spI)||0;return drOldNetSendState(o)}})();','o.sp=Number(spI)||0;return drOldNetSendState(o)};\n'+open('/tmp/dr/build/duelo_inmodule.js',encoding='utf-8').read()+'})();')
+#  e) huella del juego: cambia con cualquier cambio del código
+import hashlib
+rep2('@@HUELLA@@',hashlib.sha1(s.encode()).hexdigest()[:10])
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))
