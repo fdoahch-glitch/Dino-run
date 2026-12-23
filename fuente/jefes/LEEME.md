@@ -27,7 +27,7 @@ Las rutas de trabajo están en /tmp/ptb (cámbialas si hace falta).
 Pruebas: `drJefeFinalSiempre="1"` (solo el gigante), `drJefeFinal.disparo()`, `.estado()`, `.acelerar(t)`.
 
 ## Estructura uniforme de jefes (21-dic, todos los mundos)
-1. **Vanguardia** (`vanguardia.js`, `window.drVanguardia`): atacantes de frente = el modelo pequeño del jefe de ese mundo hecho bolita (pose de reposo, sin esqueleto, con aura de color) que rueda por los carriles. Se esquivan cambiando de carril o saltando; siempre queda un carril libre. Fácil 6, Medio 8, Difícil 10, Extremo 12. Lo lanza `mejoras_inmodule.js` (`drVanguardia.run(pos, arranca)`) y al terminar llama al start de siempre del jefe.
+1. **Atacantes de cada mundo** (`vanguardia.js`, `window.drVanguardia`): los secuaces del jefe (su modelo pequeño, con esqueleto) vienen DE FRENTE corriendo hacia el jugador; en Atacama son pterodáctilos que vuelan bajo. Primero salen sueltos durante la carrera (desde el 22 % del camino al jefe) y, en los metros del jefe, en una oleada: Fácil 6, Medio 8, Difícil 10, Extremo 12. No se vencen: los que corren se saltan o se esquivan cambiando de carril; los pterodáctilos se pasan agachado o por otro carril. Siempre queda un carril libre. La oleada la lanza `mejoras_inmodule.js` (`drVanguardia.run(pos, arranca)`) y al terminar llama a los 3 desafíos (mini jefes) y al jefe. Orden de un mundo: elementos de la pista → atacantes → 3 desafíos → jefe.
 2. Los 3 mini jefes de cada mundo (sin cambios).
 3. El jefe real, ~1,5× más grande que antes y un poco más lejos para que quepa en pantalla.
 - Objetos que se recogen para atacar (huevos de agua, arpones, huesos, cristales): 1,8× en la pista (`drBossAPI.put2` en patch.py) y 2-3× al lanzarlos.
