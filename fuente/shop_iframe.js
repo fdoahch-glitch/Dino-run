@@ -59,10 +59,10 @@ document.head.appendChild(st)})();
 
 /* rótulo y precio de cada tarjeta */
 (function(){var st=document.createElement("style");st.textContent=
- ".nm{position:absolute;left:2%;right:2%;bottom:1%;height:25%;padding:0 2%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:9%/34%;background:linear-gradient(#9a5a26,#6a3410);box-shadow:inset 0 0 0 2px #c98a3a,0 1px 2px #0008;color:#fff;font:400 var(--nf,11px)/1 DRLilita,sans-serif;-webkit-text-stroke:.6px #3a1706;paint-order:stroke fill;text-shadow:0 1px 0 #3a1706;pointer-events:none;overflow:hidden}"+
+ ".nm{position:absolute;left:2%;right:2%;bottom:1%;height:29%;padding:0 2%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:9%/34%;background:linear-gradient(#9a5a26,#6a3410);box-shadow:inset 0 0 0 2px #c98a3a,0 1px 2px #0008;color:#fff;font:400 var(--nf,11px)/1 DRLilita,sans-serif;-webkit-text-stroke:.6px #3a1706;paint-order:stroke fill;text-shadow:0 1px 0 #3a1706;pointer-events:none;overflow:hidden}"+
  ".pz{position:absolute;right:-1px;top:-1px;padding:.28em .5em;border-radius:0 0 0 .7em;background:linear-gradient(#ffe27a,#f0a21c);box-shadow:0 1px 3px #0009;color:#4a2306;font:800 calc(var(--fs,14px)*.92)/1 DRBaloo,sans-serif;white-space:nowrap;pointer-events:none}"+
  ".img.ropa{background:radial-gradient(circle at 50% 38%,#fff6d6,#e9c983 58%,#b98544)}.img.ropa img{position:absolute;left:8%;top:5%;width:84%!important;height:70%!important;object-fit:contain!important;filter:drop-shadow(0 3px 2px #0005)}"+
- ".pie .nm{height:33%}.mini .pie .nm,.mini .nm{height:30%;font-size:calc(var(--lk,18px)*.27)}";document.head.appendChild(st)})();
+ ".pie .nm{height:36%}.mini .pie .nm,.mini .nm{height:30%;font-size:calc(var(--lk,18px)*.27)}";document.head.appendChild(st)})();
 /* en pantallas chicas las tarjetas no se achican hasta cortar el nombre: quedan 3 por fila y la lista se desliza */
 (function(){var f0=fit;fit=function(el,n,btn){f0(el,n,btn);var gw=$("gw"),W=el.clientWidth,g=parseFloat(el.style.getPropertyValue("--gap"))||6;
  gw.classList.remove("desliza");if(btn&&el.children[0]&&el.children[0].clientWidth<84){var w=Math.floor((W-2*g-2)/3);

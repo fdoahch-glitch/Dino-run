@@ -69,7 +69,7 @@ window.drViste=raiz=>{if(!raiz)return;VIVOS.add(raiz);try{viste(raiz)}catch(e){c
 
 /* ---------- Ropero ---------- */
 const css=document.createElement("style");css.textContent=`
-#drRop{position:fixed;inset:0;z-index:20060;display:none}#drRop.on{display:block}
+#drRop{position:fixed;inset:0;z-index:2147483645;display:none}#drRop.on{display:block}
 #drRop .rV{position:relative;flex:1 1 0;min-height:calc(var(--u)*52);width:100%;border-radius:calc(var(--u)*4);overflow:hidden;background:radial-gradient(circle at 50% 38%,#fff3cf,#eccb8c 52%,#c08a4a);box-shadow:0 0 0 calc(var(--u)*1.1) #6b3410,0 0 0 calc(var(--u)*1.7) #d9a441,0 calc(var(--u)*2) calc(var(--u)*3) #0008}
 #drRop canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #drRop .rW{position:absolute;left:calc(var(--u)*2);top:calc(var(--u)*2);display:flex;flex-direction:column;gap:calc(var(--u)*1.2);pointer-events:none}

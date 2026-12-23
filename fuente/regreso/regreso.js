@@ -245,7 +245,9 @@ root.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("
  try{const l=window.drLogrosCheck&&window.drLogrosCheck();if(l&&l.length){save();window.drAviso(l)}}catch(_){}pinta();punto()});
 function arma(){if(L)return true;const k=K();if(!k)return false;const bg=mk("div","uiBg");bg.appendChild(k.kBg());const fg=mk("div","uiFg");root.append(bg,fg);const c=k.kCol(fg);cab=mk("div","rgT");L=mk("div","rgL");c.append(k.kHdr(cierra2),k.kPlq("Misiones","",17),cab,L);document.body.appendChild(root);return true}
 function cierra2(){root.classList.remove("on");const c=root.querySelector(".cofA");if(c)c.remove();const h=$("drHome");if(h)h.style.display="flex";punto()}
-window.drOpenMis=function(t){if(!arma())return false;const h=$("drHome");if(h)h.style.display="none";const n=porCobrar();tab=typeof t==="string"?t:n.h?"h":n.s?"s":n.t?"t":"h";root.classList.add("on");pinta(true);return true};
+/* si se llega desde Perfil, Mi Colección o la Tienda, esas pantallas se cierran: van por encima y taparían Misiones y la carrera */
+function despeja(){const ck=q=>{const e=document.querySelector(q);if(e)e.click()},T=$("drShop");if(T&&T.style.display==="block"&&window.drCloseShop)window.drCloseShop();if(document.querySelector(".aScr.on")){ck('#aColeccion .aH[data-h="cBack"]');ck('#aPerfil .aH[data-h="back"]')}}
+window.drOpenMis=function(t){if(!arma())return false;despeja();const h=$("drHome");if(h)h.style.display="none";const n=porCobrar();tab=typeof t==="string"?t:n.h?"h":n.s?"s":n.t?"t":"h";root.classList.add("on");pinta(true);return true};
 window.drCloseMis=cierra2;
 /* número rojo en el botón Misiones del inicio (interfaz.js lo copia desde aquí) */
 function punto(){const b=[...document.querySelectorAll('#drStage [data-dr="mis"]')][0];if(!b)return;const n=porCobrar(),t=n.h+n.s+n.t;let d=b.querySelector(".drMisDot");if(!t){if(d)d.remove();return}if(!d){d=mk("span","drMisDot");b.appendChild(d)}if(d.textContent!==String(t))d.textContent=t}
