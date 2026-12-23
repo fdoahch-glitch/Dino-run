@@ -310,7 +310,7 @@ const cssAn=document.createElement("style");cssAn.id="drUIAnimCSS";cssAn.textCon
 @keyframes lgShine{0%,55%{left:-50%}85%,100%{left:130%}}
 @keyframes lgTw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}45%{opacity:1;transform:scale(1) rotate(25deg)}70%{opacity:0;transform:scale(.4) rotate(50deg)}}
 .uiSpr>img{animation:spBob 3.6s ease-in-out infinite;animation-delay:calc(var(--i,0)*-.7s);transform-origin:50% 60%}
-.uiSpr[aria-label="Jugar Solo"]>img{animation:spPulse 1.5s ease-in-out infinite;filter:drop-shadow(0 0 .5em #ffd23ccc)}
+.uiSpr[aria-label="Carrera rápida"]>img{animation:spPulse 1.5s ease-in-out infinite;filter:drop-shadow(0 0 .5em #ffd23ccc)}
 .uiSpr[aria-label="Modo Historia"]>img,.uiSpr[aria-label="Competir"]>img{animation-duration:3s}
 .uiSpr.pop>img{animation:spJelly .5s cubic-bezier(.3,1.6,.5,1)!important}
 .uiSpr:active{animation:none}
@@ -580,6 +580,7 @@ body[data-ui] #drLanN .l2bot{display:flex;flex-direction:column;gap:calc(var(--u
 .kWd2:active{transform:scale(.98)}
 .kWd2.w2{border-image-source:var(--k-btn-orange)}.kWd2.w3{border-image-source:var(--k-btn-stone)}.kWd2.w4{border-image-source:var(--k-btn-blue)}.kWd2.w5{border-image-source:var(--k-btn-wood)}
 .kWd2 .wIc{flex:none;height:92%;aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 0 0 calc(var(--u)*.7) #e9c07a,0 0 0 calc(var(--u)*1.5) #4a3a2c,0 calc(var(--u)*.8) calc(var(--u)*1) #0008;background:#0003}
+.kWd2.wQm{border-image-source:var(--k-btn-stone);filter:brightness(.82)}.kWd2.wQm .wIc{display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#7d6448,#2c1f13);font:400 calc(var(--u)*13)/1 DRLilita,sans-serif;color:#ffd84b;-webkit-text-stroke:calc(var(--u)*1.2) #2a1204;paint-order:stroke fill}
 .kWd2 .wIc .uiCrop{width:100%;height:100%}
 .kWd2 .wTx{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(var(--u)*.4);-webkit-text-stroke:0}
 .kWd2 .wN{font:400 calc(var(--u)*3.2)/1 DRBaloo,sans-serif;font-weight:800;color:#ffe14a;letter-spacing:.06em;text-shadow:0 1px 0 #3b1a04,0 0 4px #0008}
@@ -695,7 +696,7 @@ function homeBuild(k){const H=$("drHome"),st=$("drStage"),go=d=>()=>clickO(st,'[
  spr("coins_b",go("coins"),"Monedas").appendChild(el("span","uiCoinV","0"));spr("music",go("music"),"Sonido");
  spr("gear",()=>{const g=$("dr2Gear");if(g)g.click()},"Configuración");
  spr("perfil",go("perfil"),"Mi Perfil");spr("tienda",go("tienda"),"Tienda");spr("mis",go("mis"),"Misiones").appendChild(el("span","uiBadge",""));spr("mundos",go("mundos"),"Mundos");spr("rank",go("rank"),"Ranking");
- let goingSolo=0;spr("solo",()=>{const D=U3.dio;if(D&&D.play&&U3.cur&&U3.cur.name==="home"){if(goingSolo)return;goingSolo=1;const fire=()=>{if(!goingSolo)return;goingSolo=0;clickO(st,'[data-dr="solo"]')};if(!D.play(fire))goingSolo=0;else setTimeout(fire,2400)}else go("solo")()},"Jugar Solo");spr("hist",()=>{if(window.drViaje)window.drViaje();else go("hist")()},"Modo Historia");spr("comp",go("comp"),"Competir");
+ spr("solo",go("solo"),"Carrera rápida");/* siempre pasa por la elección de mundo */spr("hist",()=>{if(window.drViaje)window.drViaje();else go("hist")()},"Modo Historia");spr("comp",go("comp"),"Competir");
  const sm=(key,cls,fn)=>{const b=btn("uiSm "+cls,"",fn);L.appendChild(b);k.E[key]=b;return b};
  {const hs=btn("uiHsel","<i>🦖</i><span>Cambiar dino</span>",()=>{const D=U3.dio;if(!D||!D.next)return;D.next();try{const G=window.drGet&&window.drGet();if(G&&G.spI===0&&window.drSetSp)window.drSetSp(0)}catch(e){}const l=Q(hs,"span");l.textContent=D.heroName();hs.classList.add("on");clearTimeout(hs._t);hs._t=setTimeout(()=>{hs.classList.remove("on");l.textContent="Cambiar dino"},2200)},"Elegir qué dino se ve en el inicio");L.appendChild(hs);k.E.hsel=hs}
   sm("desb","y",()=>clickO($("drLockBox"),"button"));sm("anal","t",()=>{const b=$("drAnBtn");if(b)b.click()});sm("act","g",()=>{const b=$("drUpdBtn");if(b)b.click()});
@@ -973,7 +974,7 @@ SK.push({name:"pausa",z:16,no3d:1,host:()=>$("pz"),on:()=>{const e=$("pz");retur
 const WORLDS2=[["ARACKAR · 1993","Humedal de Hornitos","¿Qué guarda este lugar?"],["ATACAMATITÁN · 2001","Quebrada del Tolar","¿Qué guarda este lugar?"],["CHILESAURUS · 2004","Valle del Toqui","¿Qué guarda este lugar?"],["GONKOKEN · 2013","Loma Koken","¿Qué guarda este lugar?"],["STEGOUROS · 2018","Cerro Guido","¿Qué guarda este lugar?"]];
 SK.push({name:"mundos",z:30,host:()=>$("drLevelScreen"),on:()=>{const e=$("drLevelScreen");return!!e&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0},
  build(k){const H=$("drLevelScreen");const{fg}=skinBase(H,"mundos");H.classList.add("uiWinN");
-  const c=kCol(fg);c.append(kHdr(()=>{const b=$("drLevelBack");if(b)b.click()}),kPlq("Elige tu mundo"));
+  const c=kCol(fg);c.append(kHdr(()=>{const b=$("drLevelBack");if(b)b.click()}),kPlq("Carrera rápida","Elige tu mundo",21));
   const L=el("div","kList kWorlds");c.appendChild(L);c.appendChild(el("div","uiPad"));k.L=L;k.items=[]},
  sync(k){const H=$("drLevelScreen"),st=$("wStage"),im=st&&Q(st,":scope>img");if(!im||!im.complete||!im.naturalWidth)return;const qs=st.querySelectorAll(".wQ");if(!qs.length)return;
   /* 19-dic: cada mundo usa solo su versión 2.0 hecha en Blender (Aysén, Atacama, Toqui, Hornitos, Magallanes): 5 tarjetas, sin duplicados ni selector.
@@ -981,7 +982,10 @@ SK.push({name:"mundos",z:30,host:()=>$("drLevelScreen"),on:()=>{const e=$("drLev
   const SL=window.drSLOT||[0,1,2,3,4];if(!k.items.length){[0,1,2,3,4].forEach(i=>{const q=qs[SL[i]];if(!q)return;const r=[parseFloat(q.style.left),parseFloat(q.style.top),parseFloat(q.style.width),parseFloat(q.style.height)],w=WORLDS2[i]||["MUNDO "+(i+1),"",""];
     const b=btn("kWd2 w"+(i+1),'<span class="wIc"></span><span class="wTx"><span class="wN">'+w[0]+'</span><span class="wT">'+w[1]+'</span><span class="wD">'+w[2]+'</span></span><span class="wGo"><svg viewBox="0 0 48 48"><path d="M12 6l30 18-30 18z" fill="#fff" stroke="#6b2a00" stroke-width="3" stroke-linejoin="round"/></svg></span>',()=>{const t=st.querySelector('.wHot[data-world="'+i+'"]')||st.querySelectorAll(".wQ")[i];if(t)t.click()},w[1]+" ("+w[0]+")");
     const ic=document.createElement("img");ic.src=urU("wd"+i);ic.alt="";ic.draggable=false;ic.style.cssText="width:100%;height:100%;object-fit:cover;display:block";b.querySelector(".wIc").appendChild(ic);k.L.appendChild(b);k.items.push(b)})}
-  if(window.drCapitulo)k.items.forEach((b,i)=>{const c=window.drCapitulo(i),d=Q(b,".wD"),t=!c.abierto?"🔒 "+window.drMundoTxt(i,1):c.dinoOK?"✓ "+c.dinoN+" rescatado":(c.jefeOK?"✓ Jefe · ":"")+"Rescate del "+c.dinoN+": "+Math.round(window.drDinoPct(c.dino)*100)+" %";if(d.textContent!==t)d.textContent=t;b.classList.toggle("cerr",!c.abierto)})}});
+  if(window.drCapitulo)k.items.forEach((b,i)=>{const c=window.drCapitulo(i,false),d=Q(b,".wD"),t=c.dinoOK?"✓ "+c.dinoN+" rescatado":(c.jefeOK?"✓ Jefe · Rescate: ":"Rescate del "+c.dinoN+": ")+Math.round(window.drDinoPct(c.dino)*100)+" %";if(d.textContent!==t)d.textContent=t;b.style.display=c.abierto?"":"none"});
+  /* 23-dic: los mundos que faltan no se muestran: una sola tarjeta misteriosa que lleva al Modo Historia */
+  if(!k.mis){k.mis=btn("kWd2 wQm",'<span class="wIc">?</span><span class="wTx"><span class="wN">MODO HISTORIA</span><span class="wT">Mundo por descubrir</span><span class="wD">🔒 Se abre al avanzar en la historia</span></span>',()=>{const b=$("drLevelBack");if(b)b.click();if(window.drViaje)window.drViaje()},"Mundo por descubrir: se abre en Modo Historia");k.L.appendChild(k.mis)}
+  k.mis.style.display=window.drCapitulo&&!window.drCapitulo(4,false).abierto?"":"none"}});
 
 /* ---------- ventana: coloca el panel original dentro del hueco responsivo ---------- */
 function fitWin(k){const H=k.host(),st=Q(H,k.stSel||".aStage"),w=k.winEl;if(!st||!w)return;const[x,y,ww,hh]=k.win.rect;

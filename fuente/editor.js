@@ -55,7 +55,7 @@ function measure(S){const st=document.querySelector(S.sel);if(!st)return null;ap
  undo.reverse().forEach(f=>f());applyScreen(S);return out}
 
 /* ---------- MUNDOS: objetos de la pista y del escenario ---------- */
-const TRACK={log:"Tronco (obstáculo)",boulder:"Roca (obstáculo)",vine:"Enredadera",stump:"Tocón",anky:"Anquilosaurio",raptor:"Raptor",meteor:"Meteorito",crater:"Cráter",egg:"Huevo",gegg:"Huevo dorado",xegg:"Huevo podrido",coin:"Moneda",food:"Comida",fossil:"Fósil",relic:"Reliquia (+1 vida)",magnet:"Imán",shield:"Escudo",x2:"Puntos ×2",dj:"Doble salto",pieza:"Piedra especial"};
+const TRACK={log:"Tronco (obstáculo)",boulder:"Roca (obstáculo)",vine:"Enredadera",stump:"Tocón",anky:"Esqueleto fósil",raptor:"Raptor",meteor:"Meteorito",crater:"Cráter",egg:"Huevo",gegg:"Huevo dorado",xegg:"Huevo podrido",coin:"Moneda",food:"Comida",fossil:"Fósil",relic:"Reliquia (+1 vida)",magnet:"Imán",shield:"Escudo",x2:"Puntos ×2",dj:"Doble salto",pieza:"Piedra especial"};
 const SCEN={pino:"Pino",arbol:"Árbol",seco:"Árbol seco",arbusto1:"Arbusto 1",arbusto2:"Arbusto 2",tronco:"Tronco caído",tocon:"Tocón",tronco_sap:"Tronco con savia",roca1:"Roca 1",roca2:"Roca 2",roca3:"Roca 3",roca4:"Roca 4",Plant_1:"Planta 1",Plant_3:"Planta 3",Plant_4:"Planta 4"};
 const glbCache={};
 function parseGLB(id){if(glbCache[id])return glbCache[id];const d=AS().get(id),GL=window.GLTFLoaderLocal;if(!d||!GL)return Promise.reject(new Error("sin archivo"));
@@ -251,7 +251,6 @@ function rMods(){const N=window.drDinoNames?window.drDinoNames():[],d=E().dinos|
 function rEco(){const e=window.DR_CFG.economia,DN=window.drDinoNames?window.drDinoNames():[],WN=window.drWN||[];
  const num=(p,v,st,lab,suf,th)=>`<label class="row">${th?`<span class="th" data-th="${th}"></span>`:""}<span class="n">${lab}</span><input type="number" step="${st||1}" data-p="${p}" value="${v}" style="width:110px">${suf||""}</label>`;
  main.innerHTML=`<p class="h">Valores del balance del juego. Se aplican al recargar.</p><div class="grid2">
- ${(e.mundoMetros||[]).map((v,i)=>num("mundoMetros."+i,v,500,"Metros para pasar de "+esc(WN[i]||("mundo "+(i+1))))).join("")}
  ${((e.rescate||{}).metros||[]).map((v,i)=>num("rescate.metros."+i,v,1000,"Metros para el dinosaurio de "+esc(WN[i]||("mundo "+(i+1))))).join("")}
  ${((e.rescate||{}).fosiles||[]).map((v,i)=>num("rescate.fosiles."+i,v,1,"Fósiles para el dinosaurio de "+esc(WN[i]||("mundo "+(i+1))))).join("")}
  ${num("powerUp",e.powerUp*100,.5,"Power-up por fila (imán, ×2, escudo, doble salto)","%","pista|x2")}${num("huevoDorado",e.huevoDorado*100,.5,"Huevo dorado por fila","%","pista|gegg")}${num("reliquia",e.reliquia*100,.1,"Reliquia (+1 vida) por fila","%","pista|relic")}${num("piezaPista",(e.piezaPista||0)*100,.1,"Piedra especial por fila","%","pista|fossil")}${num("vidasMax",e.vidasMax,1,"Vidas máximas")}

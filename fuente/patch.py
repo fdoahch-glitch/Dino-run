@@ -554,5 +554,21 @@ rep2('if(drT.trex&&rexT>0&&chSt!==2){lives=0;','if(drT.trex&&rexT>0&&chSt!==2&&(
 #    Aspectos: el color se pinta en la piel (conserva luces, rayas y escamas). Antes era una mezcla del 35 % casi blanca. No toca a Alan ni la montura.
 rep2('S={tint(c){for(const mt of R.mats){if(/16111a8e/.test(mt.name))continue;mt.color.setHex(16777215);if(c)mt.color.lerp(new T.Color(c[1]),.35)}}','S={tint(c){for(const mt of R.mats)if(!/16111a8e|cuero/.test(mt.name))window.drPiel(mt,c)}')
 rep2('function alanDino(fb){',open('/tmp/dr/build/piel_inmodule.js').read().replace('window.DR_FOTO_ASP',_json.dumps(_wb('aspecto.webp')))+'function alanDino(fb){')
+# 67 (23-dic) CARRERA RÁPIDA Y MODO HISTORIA SIN ADELANTOS. "Jugar Solo" pasa a "Carrera rápida": siempre se elige entre los mundos ya abiertos
+#    (el botón Mundos abre la misma lista) y nunca abre mundos nuevos. window.drHist = la carrera es del Modo Historia (progreso_inmodule.js).
+rep2('else if(a==="solo"){drHome.style.display="none";if(window.drPlaySaved&&window.drPlaySaved())return;window.drWorldPickOn=false;drLevelScreen.style.display="flex"}','else if(a==="solo"){window.drOpenWorlds()}')
+rep2('window.drOpenWorlds=function(){window.drWorldPickOn=true;','window.drOpenWorlds=function(){window.drWorldPickOn=false;window.drHist=false;window.drDiario=null;')
+rep2('"Jugar Solo","Jugar Solo"','"Carrera r\\xE1pida","Carrera r\\xE1pida"')
+rep2('\\u25B6 Jugar Solo</button>','\\u25B6 Carrera r\\xE1pida</button>')
+rep2('! Toca Jugar Solo para correr"','! Toca Carrera r\\xE1pida para correr"')
+# 64 (23-dic) obstáculos, fósiles y piezas de los peligros hechos en Blender (obstaculos/blender); los usa mundos_inmodule.js
+s+=glb('drObstKit','/tmp/dr/build/obstaculos/obstaculos_kit.glb')
+# 65 (23-dic) poderes hechos en Blender (poderes/blender): modelo 3D en la pista e ícono del marcador
+s+=glb('drPodKit','/tmp/dr/build/poderes/poderes_kit.glb')
+s+='\n<script id="drIcos">\n'+open('/tmp/dr/build/poderes/iconos.js').read()+'</script>\n'
+# 66 (23-dic) las 12 mascotas de la tienda hechas en Blender (mascotas/blender): modelos con huesos (la tienda conserva sus dibujos)
+s,_n=re.subn(r'window\.DR_PETGLB=\{[^}]*\};',lambda m:open('/tmp/dr/build/mascotas/modelos.js').read().split('*/\n',1)[1].strip(),s); assert _n==1,_n
+_a=s.index('const PETGLB={'); _b=s.index('};',_a)+2
+s=s[:_a]+'const PETGLB={m1:["p_m1",{fly:1,h:.62}],m2:["p_m2",{h:.62}],m3:["p_m3",{h:.7}],m4:["p_m4",{h:.72}],m5:["p_m5",{h:.72}],m6:["p_m6",{h:.66}],m7:["p_m7",{h:.72}],m8:["p_m8",{h:.7}],m9:["p_m9",{h:.56}],m10:["p_m10",{h:.82}],m11:["p_m11",{h:.74}],m12:["p_m12",{h:.8}]};'+s[_b:]
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))

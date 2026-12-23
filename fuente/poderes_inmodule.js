@@ -34,11 +34,22 @@
   g.beginPath();g.arc(0,0,72,0,7);r=g.createRadialGradient(-18,-26,6,0,0,76);r.addColorStop(0,c[0]);r.addColorStop(1,c[1]);g.fillStyle=r;g.fill();g.lineWidth=4;g.strokeStyle="#3a1c04";g.stroke();
   g.save();g.lineCap="round";g.scale(.98,.98);DIB[k](g);g.restore();
   g.beginPath();g.ellipse(-20,-40,38,18,-.5,0,7);g.fillStyle="#ffffff2e";g.fill()});
- const URL_={};window.drIcoPoder=k=>URL_[k]||(URL_[k]=DIB[k]?medalla(k,false).toDataURL("image/png"):"");
+ const URL_={},ICOS=window.DR_ICOS||{},ARCH={shield:"shield",magnet:"magnet",x2:"x2",dj:"dj",palas:"palas",pfuego:"pfuego",ptorm:"ptorm",plento:"plento",proca:"proca"};
+ window.drIcoPoder=k=>ICOS[ARCH[k]]||URL_[k]||(URL_[k]=DIB[k]?medalla(k,false).toDataURL("image/png"):"");
+ const haloT=tex(128,(g,n)=>{const r=g.createRadialGradient(64,64,8,64,64,62);r.addColorStop(0,"#fffc");r.addColorStop(.45,"#fff7");r.addColorStop(.72,"#fff2");r.addColorStop(1,"#fff0");g.fillStyle=r;g.fillRect(0,0,n,n)});
  /* rayo de luz para verlos de lejos */
  const luzT=tex(64,(g,n)=>{const a=g.createLinearGradient(0,0,0,n);a.addColorStop(0,"#fff0");a.addColorStop(1,"#ffff");g.fillStyle=a;g.fillRect(0,0,n,n);g.globalCompositeOperation="destination-in";const b=g.createLinearGradient(0,0,n,0);b.addColorStop(0,"#fff0");b.addColorStop(.5,"#ffff");b.addColorStop(1,"#fff0");g.fillStyle=b;g.fillRect(0,0,n,n)});
- const medM={};const medallon=k=>{const c=new T.Color(COL[k][0]);medM[k]=medM[k]||{m:new T.SpriteMaterial({map:new T.CanvasTexture(medalla(k,true)),transparent:true,depthWrite:false}),l:new T.SpriteMaterial({map:luzT,color:c,transparent:true,opacity:.55,depthWrite:false,blending:T.AdditiveBlending})};medM[k].m.map.colorSpace=T.SRGBColorSpace;
-  const g=new T.Group,a=new T.Sprite(medM[k].l),s=new T.Sprite(medM[k].m);a.scale.set(1.1,4.6,1);a.position.y=1.9;s.scale.setScalar(2.1);s.position.y=.25;g.add(a,s);g.visible=false;return g};
+ /* medallón de la pista: rayo de luz + halo + el objeto 3D hecho en Blender (poderes/blender). El dibujo plano queda de respaldo. */
+ let PK=null;const enPista=[],espera=[];
+ (()=>{const el=document.getElementById("drPodKit"),GL=window.GLTFLoaderLocal;if(!el||!GL)return;const bin=(window.drB64?window.drB64(el.textContent.trim()):Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0))).buffer;
+  new GL().parse(bin,"",gl=>{PK={};gl.scene.traverse(o=>{if(o.isMesh)PK[o.name]=o});for(const f of espera.splice(0))f()},e=>console.warn("kit poderes",e))})();
+ const matP=new T.MeshPhongMaterial({vertexColors:true,shininess:55,specular:0x555555,emissive:0x1c1610}),matPg=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});
+ const medM={};const medallon=k=>{const c=new T.Color(COL[k][0]);if(!medM[k]){medM[k]={m:new T.SpriteMaterial({map:new T.CanvasTexture(medalla(k,true)),transparent:true,depthWrite:false}),l:new T.SpriteMaterial({map:luzT,color:c,transparent:true,opacity:.55,depthWrite:false,blending:T.AdditiveBlending}),h:new T.SpriteMaterial({map:haloT,color:c,transparent:true,opacity:.85,depthWrite:false})};medM[k].m.map.colorSpace=T.SRGBColorSpace}
+  const g=new T.Group,a=new T.Sprite(medM[k].l),s=new T.Sprite(medM[k].m);a.scale.set(1.1,4.6,1);a.position.y=1.9;s.scale.setScalar(2.1);s.position.y=.25;g.add(a,s);g.visible=false;
+  const pon=()=>{const o=PK&&PK[k];if(!o)return;s.material=medM[k].h;s.scale.setScalar(2.7);const h=new T.Group,m=o.clone();m.material=matP;h.add(m);const l=PK[k+"_g"];if(l){const n=l.clone();n.material=matPg;h.add(n)}h.position.y=.3;h.scale.setScalar(1.05);g.add(h);enPista.push(h)};
+  PK?pon():espera.push(pon);return g};
+ /* los objetos se mecen de lado a lado para que se vea que son 3D, siempre mirando al jugador */
+ const meceP=()=>{for(const h of enPista){const p=h.parent;if(!p||!p.visible)continue;h.rotation.y=-p.rotation.y+Math.sin(clock*2.4)*.55;h.position.y=.3+Math.sin(clock*3.2)*.08}};
  for(const k of["magnet","shield","x2","dj"])for(const o of pools[k]||[]){sc.remove(o.m);o.m=medallon(k);sc.add(o.m)}
  for(const k of["palas","pfuego","ptorm","plento","proca"])mkp(k,2,()=>medallon(k),0,0,1.4);
  mkp("acoin",46,()=>new T.Mesh(coinG,gold),0,0);
@@ -86,11 +97,11 @@
  mkp("htorb",4,()=>{const g=G(),a=new T.Mesh(emb1,arenaM),b=new T.Mesh(emb2,arenaM2),c=new T.Sprite(polvoM);c.scale.set(2.8,1.3,1);c.position.y=.35;g.add(b,a,c);g.userData={a,b};return g},0,-1);
  const raizG=(()=>{const L=[];for(let i=0;i<7;i++){const a=i/7*6.283,s=.35+.3*(i%3)/2,h=1.05+.45*((i*5)%4)/3;const c=new T.CatmullRomCurve3([new T.Vector3(Math.cos(a)*1.05,-.3,Math.sin(a)*.6),new T.Vector3(Math.cos(a)*.75,h*.55,Math.sin(a)*.4),new T.Vector3(Math.cos(a+.8)*s,h,Math.sin(a+.8)*s*.6),new T.Vector3(Math.cos(a+1.8)*.5,h*.72,Math.sin(a+1.8)*.35)]);const t=new T.TubeGeometry(c,9,.13-.012*(i%3),6);const q=t.attributes.position;for(let j=0;j<=9;j++)for(let k=0;k<=6;k++){const ix=j*7+k,p=c.getPoint(j/9),f=1-.75*j/9;q.setXYZ(ix,p.x+(q.getX(ix)-p.x)*f,p.y+(q.getY(ix)-p.y)*f,p.z+(q.getZ(ix)-p.z)*f)}t.computeVertexNormals();L.push(t)}return une(L)})();
  const grietaM=calco(grietaT),grietaG=plano(3,3);
- mkp("hraiz",6,()=>{const g=G(),a=new T.Mesh(grietaG,grietaM),b=new T.Mesh(raizG,raizM);a.position.y=.07;g.add(a,b);g.userData={b};return g},0,-1);
+ mkp("hraiz",6,()=>{const g=G(),a=new T.Mesh(grietaG,grietaM),b=new T.Mesh(raizG,raizM);a.position.y=.07;g.add(a,b);g.userData={b};window.drKitPieza&&window.drKitPieza("h_raiz",p=>{b.visible=false;g.add(p);g.userData.b=p});return g},0,-1);
  const pozaM=calco(pozaT),pozaG=plano(2.4,2.4),pozaR=borde(11,1.12,1.12,.24),chG=new T.CylinderGeometry(.62,.36,3.4,16,1,true).translate(0,1.7,0),chG2=new T.CylinderGeometry(.34,.24,3.6,12,1,true).translate(0,1.8,0),chM=new T.MeshBasicMaterial({map:chorroT,color:0xbdf4ff,transparent:true,opacity:.95,depthWrite:false,side:T.DoubleSide}),chM2=new T.MeshBasicMaterial({color:0xe9fdff,transparent:true,opacity:.62,depthWrite:false}),vaporM=new T.SpriteMaterial({map:nubeT,color:0xf2ffff,transparent:true,opacity:.85,depthWrite:false});
  mkp("hgeis",6,()=>{const g=G(),a=new T.Mesh(pozaG,pozaM),c=G(),v=new T.Sprite(vaporM);a.position.y=.07;c.add(new T.Mesh(chG2,chM2),new T.Mesh(chG,chM));v.scale.set(2.6,1.7,1);v.position.y=3.4;c.add(v);g.add(a,new T.Mesh(pozaR,piedraClara),c);g.userData={c};return g},0,-1);
  const avisoM=calco(avisoT),avisoG=plano(2.3,2.3),rocaG=rockGeo(1.15);
- mkp("hroca",6,()=>{const g=G(),a=new T.Mesh(avisoG,avisoM),b=new T.Mesh(rocaG,rocaM);a.position.y=.08;a.rotation.y=Math.PI;g.add(a,b);g.userData={a,b};return g},0,-1);
+ mkp("hroca",6,()=>{const g=G(),a=new T.Mesh(avisoG,avisoM),b=new T.Mesh(rocaG,rocaM);a.position.y=.08;a.rotation.y=Math.PI;g.add(a,b);g.userData={a,b};window.drKitPieza&&window.drKitPieza("h_roca",p=>{g.remove(b);p.visible=b.visible;p.position.copy(b.position);g.add(p);g.userData.b=p});return g},0,-1);
  const HK=["hlava","htorb","hraiz","hgeis","hroca"];
  const HT=["🌋 ¡Charco de lava! Sáltalo o cambia de carril","🌪️ ¡Remolino de arena! Te lanza a otro carril","🌳 ¡Raíces! Salen del suelo: salta o esquívalas","💦 ¡Géiser! Pasa cuando el chorro baja","🪨 ¡Derrumbe! No pises el círculo rojo"];
  function filaPeligro(z){const p=POS(),k=HK[p],f=Math.floor(R()*3),a=(f+1)%3,b=(f+2)%3,facil=window.drDifNow()==="easy",dos=R()<(facil?.3:.65);
@@ -193,7 +204,7 @@
   alas.visible=alaK>.03;if(alas.visible){const K=(window.drK||1),b=dino.g;alas.position.set(b.position.x,b.position.y+1.72*K,b.position.z-.3);alas.rotation.set(.12,0,b.rotation.z);alas.scale.setScalar(Math.max(.05,alaK)*K*1.15);const f=Math.sin(clock*8.5);for(const a of AL){a.a.rotation.z=.18+f*.42;a.b.rotation.z=.1+Math.sin(clock*8.5-.8)*.5}}
   const q=state==="play"?(fuego>0?[0xff6a1a,.62,4.6]:roca>0?[0xffb060,.34,4]:lento>0?[0x5fd8ff,.36,4.4]:x2>0?[0xffd84b,.26,4]:null):null;aura.visible=!!q;if(q){auraM.color.setHex(q[0]);auraM.opacity=q[1]*(.85+.15*Math.sin(clock*9));aura.scale.setScalar(q[2]);aura.position.set(px,py+1,-.35)}
   if(ondaK>0){ondaK-=dt*1.7;onda.visible=ondaK>0;const e=1-ondaK;onda.scale.setScalar(1+e*13);onda.material.opacity=ondaK}
-  chispas(dt,state==="play"&&!paused?speed*dt:0)}catch(e){}};
+  chispas(dt,state==="play"&&!paused?speed*dt:0);meceP()}catch(e){}};
 
  /* lo que muestra el marcador */
  window.drPodEstado=()=>{if(!solo()||state!=="play")return null;const L=[];const a=(k,t)=>{if(t>0)L.push({k,p:Math.min(1,t/Math.max(.1,durs[k]||t)),s:Math.ceil(t)})};

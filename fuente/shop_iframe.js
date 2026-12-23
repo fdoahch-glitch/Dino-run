@@ -22,7 +22,7 @@ function card(it){var o=has(it[0]),k=it[4],sh=bal(k)<it[3],wl=wlock(it),b;
  else b='<button class="buy" '+(sh?"disabled":"")+' onclick="buy(&quot;'+it[0]+'&quot;)">'+fmt(it[3])+' '+cu(k)+'</button>';
  return '<div class="it'+(sel==it[0]?" sel":"")+'" id="i_'+it[0]+'">'+pic(it)+b+'</div>'}
 function setInfo(){var el=$("info"),it=sel&&info(sel);
- if(it&&it[1]==tab){var k=it[4],o=has(it[0]),h='<span><b>'+it[2]+'</b> · '+it[6];if(!o&&wlock(it))h+=' · Se abre al llegar al <b>Mundo '+((it[5]|0)+1)+'</b>';else if(!o&&bal(k)<it[3])h+=' · Te faltan <b>'+fmt(it[3]-bal(k))+' '+cu(k)+'</b>';el.innerHTML=h+'</span>';return}
+ if(it&&it[1]==tab){var k=it[4],o=has(it[0]),h='<span><b>'+it[2]+'</b> · '+it[6];if(!o&&wlock(it))h+=' · Se abre más adelante en <b>Modo Historia</b>';else if(!o&&bal(k)<it[3])h+=' · Te faltan <b>'+fmt(it[3]-bal(k))+' '+cu(k)+'</b>';el.innerHTML=h+'</span>';return}
  if(tab=="alm"){var r={c:0,f:0,g:0};IT.forEach(function(i){if(!has(i[0]))r[i[4]]+=i[3]});el.innerHTML='<span>Falta para completar todo: <b>'+fmt(r.c)+' 🪙</b> · <b>'+fmt(r.f)+' 🦴</b> · <b>'+fmt(r.g)+' 🌟</b></span>';return}
  var t=tot(tab),m=tab=="pie"?"Se compran con fósiles 🦴, que solo se descubren corriendo. ":tab=="ski"?"Se compran con huevos dorados 🌟 de la pista. ":"Se compran con monedas 🪙. ";
  el.innerHTML='<span>'+m+(tab=="ski"?'Cambian el color de tu dinosaurio, también cuando lleva a Alan. No dan poderes':'Toca una tarjeta para ver su poder')+' · Colección completa: <b>'+fmt(t.s)+'\u00a0'+cu(tab=="pie"?"f":tab=="ski"?"g":"c")+'</b></span>'}
