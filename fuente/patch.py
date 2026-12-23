@@ -586,5 +586,10 @@ rep2('return _hu(o)','return _hu(o,q)')
 #  c) el meteorito dice su nombre al golpear
 rep2('Math.abs(px-o.x)<1.3&&py<1.4)hurt(null)','Math.abs(px-o.x)<1.3&&py<1.4)hurt(null,"un meteorito|sal del círculo")')
 rep2('Math.abs(px-LANES[r.lane])<1.25&&py<1.5)hurt(null)','Math.abs(px-LANES[r.lane])<1.25&&py<1.5)hurt(null,"una roca que cayó del cielo|cambia de carril")')
+# 69 (23-dic) DINOSAURIO FUERA DE LA PISTA: la escena del T-Rex quedaba activa al volver al inicio desde la derrota y el juego no volvía a colocar al corredor
+rep2('const g=dino.g,w=clock*speed*.55;if(window.drRexCatch&&window.drRexCatch.anim){}','const g=dino.g,w=clock*speed*.55;if(window.drRexCatch&&window.drRexCatch.anim&&(state==="ready"||state==="play")){window.drRexCatch.clear();g.position.set(px,.15,0)}if(window.drRexCatch&&window.drRexCatch.anim){}')
+rep2('function returnToOriginalHome(){hideDefeatMenu();endRun();paused=false;state="ready";','function returnToOriginalHome(){hideDefeatMenu();endRun();paused=false;state="ready";lane=1;py=0;vy=0;')
+#     sin tamaño de pantalla (al volver a la app) no se recalculan los carriles: darían un valor inválido
+rep2('function drFitLanes(){try{','function drFitLanes(){if(!(innerWidth>0&&innerHeight>0))return;try{')
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))
