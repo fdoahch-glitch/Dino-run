@@ -192,7 +192,7 @@ rep('if(s>=WG[WIN]&&WIN===SV.story-1&&SV.story<5){','if(s>=WG[WIN]&&WIN===SV.sto
 rep('para abrir este mundo",2.6)','para abrir este mundo y escapa de su jefe",2.6)')
 rep('<small>Meta: ${WG[i]} puntos</small>','<small>Meta: ${WG[i]} puntos y escapar del jefe</small>')
 # 31 jefe del mundo 1 = pterodáctilo: huesos recogibles en la pista, API para fixes.js, sin T-Rex de frente en el mundo 1
-rep('window.drGet=()=>({T,sc,pools,state,paused,speed,spI,clock,WIN});','window.drGet=()=>({T,sc,pools,state,paused,speed,spI,clock,WIN});\nwindow.drToast=(m,d)=>toast(m,d);window.drBossAPI={put2:(...a)=>{const o=put2(...a);if(o&&(a[0]==="bone"||a[0]==="gbone")&&o.m)o.m.scale.multiplyScalar(window.drPickK||1.8);return o},hurt:o=>hurt(o),px:()=>px,lane:()=>lane,dist:()=>dist,speed:()=>speed,py:()=>py};')
+rep('window.drGet=()=>({T,sc,pools,state,paused,speed,spI,clock,WIN});','window.drGet=()=>({T,sc,pools,state,paused,speed,spI,clock,WIN});\nwindow.drToast=(m,d)=>toast(m,d);window.drBossAPI={put2:(...a)=>{const o=put2(...a);if(o&&(a[0]==="bone"||a[0]==="gbone")&&o.m)o.m.scale.multiplyScalar(window.drPickK||1.8);return o},hurt:o=>hurt(o),px:()=>px,lane:()=>lane,dist:()=>dist,speed:()=>speed,py:()=>py,duck:()=>duckT>0};')
 rep('mkp("relic",3,','mkp("bone",8,()=>{const g=G();for(const s of[-1,1]){ball(.3,boneM,s*.62,0,.16,g);ball(.3,boneM,s*.62,0,-.16,g)}g.add(new T.Mesh(new T.CylinderGeometry(.14,.14,1.25,8).rotateZ(Math.PI/2),boneM));const h=new T.Mesh(new T.TorusGeometry(.85,.07,6,20).rotateX(Math.PI/2),new T.MeshBasicMaterial({color:0xffe45c,transparent:true,opacity:.7}));h.position.y=-.1;g.add(h);return g},0,0);mkp("gbone",3,()=>{const g=G(),gm=new T.MeshBasicMaterial({color:0xffc400});for(const s2 of[-1,1]){ball(.42,gm,s2*.85,0,.2,g);ball(.42,gm,s2*.85,0,-.2,g)}g.add(new T.Mesh(new T.CylinderGeometry(.2,.2,1.7,8).rotateZ(Math.PI/2),gm));const h=new T.Mesh(new T.TorusGeometry(1.1,.1,6,24).rotateX(Math.PI/2),new T.MeshBasicMaterial({color:0xff5a1a,transparent:true,opacity:.85}));h.position.y=-.1;g.add(h);return g},0,0);mkp("relic",3,')
 rep('if(k==="fossil")runFos++;_col(o)','if(k==="fossil")runFos++;if(k==="bone"||k==="gbone"){try{window.drBoneGot&&window.drBoneGot(k==="gbone",o)}catch(e){}}_col(o)')
 rep('if(dist>80&&raptorT<=0){','if(!(window.drPteroBoss&&window.drPteroBoss.on)&&!(window.drArbolBoss&&window.drArbolBoss.act)&&!(window.drGolemBoss&&window.drGolemBoss.act)&&dist>80&&raptorT<=0){')
@@ -318,8 +318,8 @@ s+='\n<script id="drUIRef">window.DR_UIREF='+_jj.dumps(_UR)+';</script>\n'
 rep('function backHome(){hideHub();','function backHome(){window.__drnBackT=Date.now();hideHub();try{const d=document.getElementById("aDefeat");if(d)d.classList.remove("on");const dd=document.getElementById("drDefeat");if(dd)dd.hidden=true}catch(_){}')
 rep('showDefeatMenu=function(){drShowDefeatOriginal();','showDefeatMenu=function(){if(Date.now()-(window.__drnBackT||0)<4000)return;drShowDefeatOriginal();')
 s+='\n<script id="drDioramaJS">\n'+open('/tmp/dr/build/diorama.js').read()+'\n</script>\n'
-# fósiles de la bitácora hechos en Blender (fosiles/*.py), por su lugar en DR_FOSILES; los que faltan salen de la lámina pintada
-s+='\n<script id="drFosilesImg">window.DR_FOSILES_IMG='+_json.dumps({k:'data:image/webp;base64,'+base64.b64encode(open('/tmp/dr/build/fosiles/'+f,'rb').read()).decode() for k,f in {0:'craneo.webp'}.items()})+'</script>\n'
+# fósiles de la bitácora hechos en Blender (fosiles/craneo.py y serie.py), en el orden de DR_FOSILES
+s+='\n<script id="drFosilesImg">window.DR_FOSILES_IMG='+_json.dumps({k:'data:image/webp;base64,'+base64.b64encode(open('/tmp/dr/build/fosiles/'+f,'rb').read()).decode() for k,f in enumerate(n+'.webp' for n in 'craneo ammonite hueso huella diente vertebra huevo garra coprolito restos'.split())})+'</script>\n'
 s+='\n<script id="drInterfazJS">\n'+open('/tmp/dr/build/interfaz.js').read()+'\n</script>\n'
 s+='\n<script id="drFichasNatJS">\n'+open('/tmp/dr/build/fichas.js').read()+'\n</script>\n'
 # 45 (13-dic) MUNDO DE PRUEBA "Aysén 2.0": todo el escenario modelado en Blender (mundo2/blender/kit_aysen2.py → aysen2_kit.glb).
@@ -475,7 +475,7 @@ rep2('function dr2SetShadows(on){on=false;','function dr2SetShadows(on){on=!!(on
 rep2('dr2DeviceTier==="medio"?1024:1536;const shadowSize','dr2DeviceTier==="medio"?1024:(window.drQualName==="extremo"?2048:1536);const shadowSize')
 rep2('dr2MaxSamples=dr2GL.getParameter(dr2GL.MAX_SAMPLES)||0;','dr2MaxSamples=dr2GL.getParameter(dr2GL.MAX_SAMPLES)||0;window.drMaxSamples=dr2MaxSamples;')
 # 58 (21-dic) ESTRUCTURA UNIFORME DE JEFES + ELEMENTOS MÁS GRANDES + FÁCIL MÁS FÁCIL
-#  a) vanguardia (jefes/vanguardia.js): atacantes de frente, mini del jefe hechos bolita, antes de los 3 mini jefes y del jefe real.
+#  a) vanguardia (jefes/vanguardia.js): atacantes de cada mundo que corren de frente (23-dic: ya no son bolitas), sueltos en la carrera y en oleada antes de los 3 mini jefes y del jefe real.
 s+='\n<script id="drVanguardiaJS">\n'+open('/tmp/dr/build/jefes/vanguardia.js').read()+'\n</script>\n'
 #  b) en Fácil, durante el encuentro con el jefe, las filas de obstáculos salen más separadas (mejoras_inmodule.js: drBossRelax)
 rep2('cur+=(Math.max(15,speed*.85)+rnd(0,6))*drDifficultySpacing','cur+=(Math.max(15,speed*.85)+rnd(0,6))*drDifficultySpacing*(window.drBossRelax?window.drBossRelax():1)')

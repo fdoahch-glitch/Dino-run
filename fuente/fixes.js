@@ -284,7 +284,7 @@ B.step=function(dt,G){const A=window.drBossAPI;if(!A)return;
   boneT-=dt;if(boneT<=0){boneT=cfg.bone;A.put2("bone",Math.floor(Math.random()*3),70,.9)}
   gT-=dt;if(gT<=0){gT=11+Math.random()*4;A.put2("gbone",Math.floor(Math.random()*3),70,1)}
   if(stT>75){state="flee";stT=0;try{window.drBossFail&&window.drBossFail();(window.drToast||(()=>{}))("El pterodáctilo se escapó. ¡Inténtalo en la próxima carrera!",2.4)}catch(e){}}}
- else if(state==="dead"){g.position.y+=dt*(12+stT*14);g.position.z+=dt*8;g.position.x+=dt*5;g.rotation.z+=dt*12;g.rotation.x+=dt*6;if(stT>2.2){B.on=false;B.stop()}}
+ else if(state==="dead"){g.position.y+=dt*(12+stT*14);g.position.z+=dt*8;g.position.x+=dt*5;g.rotation.z+=(.9-g.rotation.z)*Math.min(1,dt*3);g.rotation.x+=(-.35-g.rotation.x)*Math.min(1,dt*3);if(stT>2.2){B.on=false;B.stop()}}
  else if(state==="flee"){g.position.y+=dt*10;g.position.z+=dt*14;if(stT>2.5){B.on=false;B.stop()}}
  if(hit>0){hit-=dt;g.scale.setScalar(BS*(1+.18*Math.sin(hit*40)))}else if(state==="fight")g.scale.setScalar(BS);
  for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.t+=dt/.55;const k=Math.min(1,s.t),tp=g.position;s.m.position.set(s.x0+(tp.x-s.x0)*k,s.y0+(tp.y-s.y0)*k+Math.sin(k*Math.PI)*2.5,s.z0+(tp.z-s.z0)*k);s.m.rotation.z+=dt*14;s.m.rotation.x+=dt*6;
