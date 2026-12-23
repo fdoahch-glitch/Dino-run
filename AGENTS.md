@@ -11,6 +11,10 @@ de awesome-gamedev-agent-skills). **Antes de cambiar el juego, abre la tabla de
 `references/` si hace falta). Claude Code las carga solo; ChatGPT u otras IA deben abrirlas a mano
 desde el repositorio. Las guías apuntan a three.js r187: el juego usa r186, así que comprueba
 cada API antes de usarla.
+También hay skills de ahorro de tokens (`skill-optimizer`, `context-compression`) y de three.js
+(`threejs-debug-profiler`, `threejs-qa-release`, `threejs-aaa-graphics-builder`,
+`threejs-aaa-vfx-builder`, `threejs-asset-pipeline`) y de jefes (`game-bosses`), con licencia MIT. Lee sus advertencias en `LEEME.md`: algunas aconsejan
+bajar la calidad en celular y eso aquí está prohibido.
 
 ## Leyes del proyecto (ganan sobre cualquier guía)
 - **60 FPS fijos** en el celular. El tope lo pone `fuente/medidor.js`.
