@@ -772,11 +772,22 @@ window.drFichaCount=()=>{let n=0;for(let i=1;i<FD.length;i++)if(window.drFichaOK
   g.beginPath();g.arc(0,0,72,0,7);r=g.createRadialGradient(-18,-26,6,0,0,76);r.addColorStop(0,c[0]);r.addColorStop(1,c[1]);g.fillStyle=r;g.fill();g.lineWidth=4;g.strokeStyle="#3a1c04";g.stroke();
   g.save();g.lineCap="round";g.scale(.98,.98);DIB[k](g);g.restore();
   g.beginPath();g.ellipse(-20,-40,38,18,-.5,0,7);g.fillStyle="#ffffff2e";g.fill()});
- const URL_={};window.drIcoPoder=k=>URL_[k]||(URL_[k]=DIB[k]?medalla(k,false).toDataURL("image/png"):"");
+ const URL_={},ICOS=window.DR_ICOS||{},ARCH={shield:"shield",magnet:"magnet",x2:"x2",dj:"dj",palas:"palas",pfuego:"pfuego",ptorm:"ptorm",plento:"plento",proca:"proca"};
+ window.drIcoPoder=k=>ICOS[ARCH[k]]||URL_[k]||(URL_[k]=DIB[k]?medalla(k,false).toDataURL("image/png"):"");
+ const haloT=tex(128,(g,n)=>{const r=g.createRadialGradient(64,64,8,64,64,62);r.addColorStop(0,"#fffc");r.addColorStop(.45,"#fff7");r.addColorStop(.72,"#fff2");r.addColorStop(1,"#fff0");g.fillStyle=r;g.fillRect(0,0,n,n)});
  /* rayo de luz para verlos de lejos */
  const luzT=tex(64,(g,n)=>{const a=g.createLinearGradient(0,0,0,n);a.addColorStop(0,"#fff0");a.addColorStop(1,"#ffff");g.fillStyle=a;g.fillRect(0,0,n,n);g.globalCompositeOperation="destination-in";const b=g.createLinearGradient(0,0,n,0);b.addColorStop(0,"#fff0");b.addColorStop(.5,"#ffff");b.addColorStop(1,"#fff0");g.fillStyle=b;g.fillRect(0,0,n,n)});
- const medM={};const medallon=k=>{const c=new T.Color(COL[k][0]);medM[k]=medM[k]||{m:new T.SpriteMaterial({map:new T.CanvasTexture(medalla(k,true)),transparent:true,depthWrite:false}),l:new T.SpriteMaterial({map:luzT,color:c,transparent:true,opacity:.55,depthWrite:false,blending:T.AdditiveBlending})};medM[k].m.map.colorSpace=T.SRGBColorSpace;
-  const g=new T.Group,a=new T.Sprite(medM[k].l),s=new T.Sprite(medM[k].m);a.scale.set(1.1,4.6,1);a.position.y=1.9;s.scale.setScalar(2.1);s.position.y=.25;g.add(a,s);g.visible=false;return g};
+ /* medallón de la pista: rayo de luz + halo + el objeto 3D hecho en Blender (poderes/blender). El dibujo plano queda de respaldo. */
+ let PK=null;const enPista=[],espera=[];
+ (()=>{const el=document.getElementById("drPodKit"),GL=window.GLTFLoaderLocal;if(!el||!GL)return;const bin=(window.drB64?window.drB64(el.textContent.trim()):Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0))).buffer;
+  new GL().parse(bin,"",gl=>{PK={};gl.scene.traverse(o=>{if(o.isMesh)PK[o.name]=o});for(const f of espera.splice(0))f()},e=>console.warn("kit poderes",e))})();
+ const matP=new T.MeshPhongMaterial({vertexColors:true,shininess:55,specular:0x555555,emissive:0x1c1610}),matPg=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});
+ const medM={};const medallon=k=>{const c=new T.Color(COL[k][0]);if(!medM[k]){medM[k]={m:new T.SpriteMaterial({map:new T.CanvasTexture(medalla(k,true)),transparent:true,depthWrite:false}),l:new T.SpriteMaterial({map:luzT,color:c,transparent:true,opacity:.55,depthWrite:false,blending:T.AdditiveBlending}),h:new T.SpriteMaterial({map:haloT,color:c,transparent:true,opacity:.85,depthWrite:false})};medM[k].m.map.colorSpace=T.SRGBColorSpace}
+  const g=new T.Group,a=new T.Sprite(medM[k].l),s=new T.Sprite(medM[k].m);a.scale.set(1.1,4.6,1);a.position.y=1.9;s.scale.setScalar(2.1);s.position.y=.25;g.add(a,s);g.visible=false;
+  const pon=()=>{const o=PK&&PK[k];if(!o)return;s.material=medM[k].h;s.scale.setScalar(2.7);const h=new T.Group,m=o.clone();m.material=matP;h.add(m);const l=PK[k+"_g"];if(l){const n=l.clone();n.material=matPg;h.add(n)}h.position.y=.3;h.scale.setScalar(1.05);g.add(h);enPista.push(h)};
+  PK?pon():espera.push(pon);return g};
+ /* los objetos se mecen de lado a lado para que se vea que son 3D, siempre mirando al jugador */
+ const meceP=()=>{for(const h of enPista){const p=h.parent;if(!p||!p.visible)continue;h.rotation.y=-p.rotation.y+Math.sin(clock*2.4)*.55;h.position.y=.3+Math.sin(clock*3.2)*.08}};
  for(const k of["magnet","shield","x2","dj"])for(const o of pools[k]||[]){sc.remove(o.m);o.m=medallon(k);sc.add(o.m)}
  for(const k of["palas","pfuego","ptorm","plento","proca"])mkp(k,2,()=>medallon(k),0,0,1.4);
  mkp("acoin",46,()=>new T.Mesh(coinG,gold),0,0);
@@ -824,11 +835,11 @@ window.drFichaCount=()=>{let n=0;for(let i=1;i<FD.length;i++)if(window.drFichaOK
  mkp("htorb",4,()=>{const g=G(),a=new T.Mesh(emb1,arenaM),b=new T.Mesh(emb2,arenaM2),c=new T.Sprite(polvoM);c.scale.set(2.8,1.3,1);c.position.y=.35;g.add(b,a,c);g.userData={a,b};return g},0,-1);
  const raizG=(()=>{const L=[];for(let i=0;i<7;i++){const a=i/7*6.283,s=.35+.3*(i%3)/2,h=1.05+.45*((i*5)%4)/3;const c=new T.CatmullRomCurve3([new T.Vector3(Math.cos(a)*1.05,-.3,Math.sin(a)*.6),new T.Vector3(Math.cos(a)*.75,h*.55,Math.sin(a)*.4),new T.Vector3(Math.cos(a+.8)*s,h,Math.sin(a+.8)*s*.6),new T.Vector3(Math.cos(a+1.8)*.5,h*.72,Math.sin(a+1.8)*.35)]);const t=new T.TubeGeometry(c,9,.13-.012*(i%3),6);const q=t.attributes.position;for(let j=0;j<=9;j++)for(let k=0;k<=6;k++){const ix=j*7+k,p=c.getPoint(j/9),f=1-.75*j/9;q.setXYZ(ix,p.x+(q.getX(ix)-p.x)*f,p.y+(q.getY(ix)-p.y)*f,p.z+(q.getZ(ix)-p.z)*f)}t.computeVertexNormals();L.push(t)}return une(L)})();
  const grietaM=calco(grietaT),grietaG=plano(3,3);
- mkp("hraiz",6,()=>{const g=G(),a=new T.Mesh(grietaG,grietaM),b=new T.Mesh(raizG,raizM);a.position.y=.07;g.add(a,b);g.userData={b};return g},0,-1);
+ mkp("hraiz",6,()=>{const g=G(),a=new T.Mesh(grietaG,grietaM),b=new T.Mesh(raizG,raizM);a.position.y=.07;g.add(a,b);g.userData={b};window.drKitPieza&&window.drKitPieza("h_raiz",p=>{b.visible=false;g.add(p);g.userData.b=p});return g},0,-1);
  const pozaM=calco(pozaT),pozaG=plano(2.4,2.4),pozaR=borde(11,1.12,1.12,.24),chG=new T.CylinderGeometry(.62,.36,3.4,16,1,true).translate(0,1.7,0),chG2=new T.CylinderGeometry(.34,.24,3.6,12,1,true).translate(0,1.8,0),chM=new T.MeshBasicMaterial({map:chorroT,color:0xbdf4ff,transparent:true,opacity:.95,depthWrite:false,side:T.DoubleSide}),chM2=new T.MeshBasicMaterial({color:0xe9fdff,transparent:true,opacity:.62,depthWrite:false}),vaporM=new T.SpriteMaterial({map:nubeT,color:0xf2ffff,transparent:true,opacity:.85,depthWrite:false});
  mkp("hgeis",6,()=>{const g=G(),a=new T.Mesh(pozaG,pozaM),c=G(),v=new T.Sprite(vaporM);a.position.y=.07;c.add(new T.Mesh(chG2,chM2),new T.Mesh(chG,chM));v.scale.set(2.6,1.7,1);v.position.y=3.4;c.add(v);g.add(a,new T.Mesh(pozaR,piedraClara),c);g.userData={c};return g},0,-1);
  const avisoM=calco(avisoT),avisoG=plano(2.3,2.3),rocaG=rockGeo(1.15);
- mkp("hroca",6,()=>{const g=G(),a=new T.Mesh(avisoG,avisoM),b=new T.Mesh(rocaG,rocaM);a.position.y=.08;a.rotation.y=Math.PI;g.add(a,b);g.userData={a,b};return g},0,-1);
+ mkp("hroca",6,()=>{const g=G(),a=new T.Mesh(avisoG,avisoM),b=new T.Mesh(rocaG,rocaM);a.position.y=.08;a.rotation.y=Math.PI;g.add(a,b);g.userData={a,b};window.drKitPieza&&window.drKitPieza("h_roca",p=>{g.remove(b);p.visible=b.visible;p.position.copy(b.position);g.add(p);g.userData.b=p});return g},0,-1);
  const HK=["hlava","htorb","hraiz","hgeis","hroca"];
  const HT=["🌋 ¡Charco de lava! Sáltalo o cambia de carril","🌪️ ¡Remolino de arena! Te lanza a otro carril","🌳 ¡Raíces! Salen del suelo: salta o esquívalas","💦 ¡Géiser! Pasa cuando el chorro baja","🪨 ¡Derrumbe! No pises el círculo rojo"];
  function filaPeligro(z){const p=POS(),k=HK[p],f=Math.floor(R()*3),a=(f+1)%3,b=(f+2)%3,facil=window.drDifNow()==="easy",dos=R()<(facil?.3:.65);
@@ -931,7 +942,7 @@ window.drFichaCount=()=>{let n=0;for(let i=1;i<FD.length;i++)if(window.drFichaOK
   alas.visible=alaK>.03;if(alas.visible){const K=(window.drK||1),b=dino.g;alas.position.set(b.position.x,b.position.y+1.72*K,b.position.z-.3);alas.rotation.set(.12,0,b.rotation.z);alas.scale.setScalar(Math.max(.05,alaK)*K*1.15);const f=Math.sin(clock*8.5);for(const a of AL){a.a.rotation.z=.18+f*.42;a.b.rotation.z=.1+Math.sin(clock*8.5-.8)*.5}}
   const q=state==="play"?(fuego>0?[0xff6a1a,.62,4.6]:roca>0?[0xffb060,.34,4]:lento>0?[0x5fd8ff,.36,4.4]:x2>0?[0xffd84b,.26,4]:null):null;aura.visible=!!q;if(q){auraM.color.setHex(q[0]);auraM.opacity=q[1]*(.85+.15*Math.sin(clock*9));aura.scale.setScalar(q[2]);aura.position.set(px,py+1,-.35)}
   if(ondaK>0){ondaK-=dt*1.7;onda.visible=ondaK>0;const e=1-ondaK;onda.scale.setScalar(1+e*13);onda.material.opacity=ondaK}
-  chispas(dt,state==="play"&&!paused?speed*dt:0)}catch(e){}};
+  chispas(dt,state==="play"&&!paused?speed*dt:0);meceP()}catch(e){}};
 
  /* lo que muestra el marcador */
  window.drPodEstado=()=>{if(!solo()||state!=="play")return null;const L=[];const a=(k,t)=>{if(t>0)L.push({k,p:Math.min(1,t/Math.max(.1,durs[k]||t)),s:Math.ceil(t)})};
@@ -1016,15 +1027,15 @@ window.drFichaCount=()=>{let n=0;for(let i=1;i<FD.length;i++)if(window.drFichaOK
  window.drSen={aire,golpe,nota,polvo,corRoto,destello,sacude:k=>{shake=Math.max(shake,k)},pausa:(t,f)=>{paro=Math.max(paro,t);paroF=f==null?.05:f},estado:()=>({sq,paro,cadena})};
 })();
 /* ===== CADA MUNDO CON SU PROPIA IDENTIDAD (22-dic, propuesta aprobada, etapa 2) — dentro del módulo del juego =====
-   1) OBSTÁCULOS PROPIOS: cada mundo tiene sus 4 obstáculos con otra silueta y otro material (misma colisión que siempre):
-        log (saltar) · boulder (cambiar de carril) · stump (cambiar de carril) · vine (agacharse por debajo, ahora en TODOS los mundos).
-        0 Hornitos: columna de basalto caída · bomba volcánica con grietas de lava · hornito (chimenea) humeante · estalactitas de obsidiana.
-        1 Atacama: costillar fósil · cardón · hongo de arenisca · arco natural de arenisca.
-        2 Toqui: tronco de araucaria · piña gigante de araucaria · cícada jurásica · rama baja de araucaria.
-        3 Loma Koken: tronco varado · cairn de cantos rodados · amonite gigante · cristales de agua colgantes.
-        4 Cerro Guido: tronco petrificado · pila de lajas · monolito con líquenes · dintel de lajas con coirón.
-      Se construyen con código (formas simples con color por vértice, una sola malla por obstáculo; lo que brilla va en otra malla sin luz).
-      Los módulos de cada mundo 2.0 piden la piel con window.drObstSkin(tipo, medidas, marca).
+   1) OBSTÁCULOS PROPIOS: cada mundo tiene sus obstáculos con otra silueta y otro material (misma colisión que siempre):
+        log (saltar) · boulder (cambiar de carril) · stump (cambiar de carril) · vine (agacharse por debajo, en TODOS los mundos) ·
+        fosil (ocupa el lugar del anquilosaurio): esqueleto del dinosaurio de ese mundo.
+        0 Hornitos: columnas de basalto · bomba volcánica · hornito · arco con estalactitas · Arackar.
+        1 Atacama: cardón seco · cardón en flor · hongo de arenisca · arco de arenisca · Atacamatitán.
+        2 Toqui: tronco de araucaria · piña de araucaria · cícada · rama de araucaria · Chilesaurus.
+        3 Loma Koken: tronco varado · cantos apilados · amonite · cristales de agua · Gonkoken.
+        4 Cerro Guido: tronco petrificado · lajas · monolito · dolmen con coirón · Stegouros.
+      Todos son modelos de Blender (fuente/obstaculos). Los módulos de cada mundo piden la piel con window.drObstSkin(tipo, medidas, marca).
    2) REGLA PROPIA: Hornitos suelo caliente (un carril brilla y quema) · Atacama viento (te empuja de carril: agáchate para resistir) ·
       Toqui seguidillas (saltar-agacharse-saltar) · Loma Koken géiseres con ritmo (olas de chorros) · Cerro Guido derrumbe en cadena.
       Solo en carreras de un jugador y fuera de la pelea con el jefe. La frecuencia sube con la dificultad. Siempre queda un carril libre. */
@@ -1034,72 +1045,27 @@ window.drFichaCount=()=>{let n=0;for(let i=1;i<FD.length;i++)if(window.drFichaOK
  const J=(x,y,z)=>{const s=Math.sin(x*12.9898+y*78.233+z*37.719)*43758.5453;return s-Math.floor(s)};
  const PI=Math.PI;
 
- /* ---------- mini constructor: partes → una geometría con color por vértice (y otra sin luz para lo que brilla) ---------- */
- const _m=new T.Matrix4,_q=new T.Quaternion,_e=new T.Euler,_v=new T.Vector3,_s=new T.Vector3,_c=new T.Color;
- const nuevo=()=>({P:[],C:[],GP:[],GC:[]});
- function jit(g,a){const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);p.setXYZ(i,x+(J(x,y,z)-.5)*a,y+(J(y,z,x)-.5)*a,z+(J(z,x,y)-.5)*a)}return g}
- /* o: p posición, r giro (x,y,z), q cuaternión, s escala, j desorden, glow: brilla, t variación de tono por cara */
- function add(b,g0,hex,o){o=o||{};let g=g0.clone();if(o.j)jit(g,o.j);
-  if(o.q)_q.copy(o.q);else _q.setFromEuler(_e.set(...(o.r||[0,0,0])));
-  _m.compose(_v.set(...(o.p||[0,0,0])),_q,_s.set(...(o.s||[1,1,1])));g.applyMatrix4(_m);if(g.index)g=g.toNonIndexed();
-  const a=g.attributes.position.array,P=o.glow?b.GP:b.P,C=o.glow?b.GC:b.C,tn=o.t==null?.16:o.t;_c.setHex(hex);
-  for(let i=0;i<a.length;i+=9){const cx=(a[i]+a[i+3]+a[i+6])/3,cy=(a[i+1]+a[i+4]+a[i+7])/3,cz=(a[i+2]+a[i+5]+a[i+8])/3,f=o.glow?1:1+(J(cx*3.1,cy*5.7,cz*2.3)-.5)*2*tn;
-   for(let k=0;k<9;k+=3){P.push(a[i+k],a[i+k+1],a[i+k+2]);C.push(Math.min(1,_c.r*f),Math.min(1,_c.g*f),Math.min(1,_c.b*f))}}}
- function geo(P,C,H){const g=new T.BufferGeometry,c=C.slice();if(H)for(let i=0;i<P.length;i+=3){const k=.64+.36*Math.min(1,Math.max(0,P[i+1]/H));c[i]*=k;c[i+1]*=k;c[i+2]*=k}
-  g.setAttribute("position",new T.Float32BufferAttribute(P,3));g.setAttribute("color",new T.Float32BufferAttribute(c,3));g.computeVertexNormals();g.computeBoundingSphere();return g}
+ /* ---------- modelos de Blender (obstaculos/blender): o<mundo>_<tipo> y, si brilla algo, o<mundo>_<tipo>_g ---------- */
  const matS=new T.MeshLambertMaterial({vertexColors:true}),matG=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});
- const cil=(a,b,h,n)=>new T.CylinderGeometry(a,b,h,n||8),caja=(x,y,z)=>new T.BoxGeometry(x,y,z),cono=(r,h,n)=>new T.ConeGeometry(r,h,n||6),ico=(r,d)=>new T.IcosahedronGeometry(r,d==null?1:d),toro=(R_,r,a)=>new T.TorusGeometry(R_,r,6,14,a||PI*2);
- const dirQ=(x,y,z)=>new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(x,y,z).normalize());
-
- /* ---------- diseños ---------- */
- const D=[{},{},{},{},{}],NEG=PI;
- /* 0 · HORNITOS: basalto negro con lava */
- D[0].log=b=>{for(const z of[-.5,.5])add(b,cil(.5,.5,3.5,6),z>0?0x3a373b:0x2e2b30,{p:[0,.5,z],r:[0,0,PI/2],j:.05});add(b,cil(.3,.3,.04,6),0xff7a1a,{p:[1.76,.5,.5],r:[0,0,PI/2],glow:true});add(b,cil(.3,.3,.04,6),0xffb02a,{p:[-1.76,.5,-.5],r:[0,0,PI/2],glow:true});add(b,caja(3,.05,.1),0xff8a2a,{p:[0,.93,0],glow:true})};
- D[0].boulder=b=>{add(b,ico(1,1),0x2b2527,{p:[0,.95,0],s:[1.15,.95,1.1],j:.14});for(let i=0;i<9;i++){const a=i*2.4,e=.2+.65*J(i,1,2),x=Math.cos(a)*Math.cos(e),y=Math.sin(e),z=Math.sin(a)*Math.cos(e);add(b,ico(.2,0),i%2?0xffb02a:0xff6a14,{p:[x*1.12,.95+y*.9,z*1.07],s:[1,.55,1],glow:true})}};
- D[0].stump=b=>{add(b,cil(.4,1.05,1.9,9),0x463f42,{p:[0,.95,0],j:.07});add(b,cil(.65,1.1,.5,9),0x34302f,{p:[0,.25,0],j:.08});add(b,cil(.36,.36,.07,9),0xff7a1a,{p:[0,1.9,0],glow:true});add(b,cil(.18,.18,.09,7),0xffd23a,{p:[0,1.92,0],glow:true});for(let i=0;i<3;i++){const a=i*2.1+.4;add(b,caja(.1,.8,.06),0xff6a14,{p:[Math.cos(a)*.55,1.45,Math.sin(a)*.55],r:[0,-a,.2],glow:true})}};
- D[0].vine=b=>{for(const x of[-1.5,1.5])add(b,cil(.36,.48,4.5,6),0x2f2b2f,{p:[x,2.25,0],j:.05});add(b,caja(3.5,.8,.9),0x2b272b,{p:[0,4.1,0],j:.06});for(let i=0;i<8;i++){const x=-1.3+i*.37,L=1.5+1.1*J(i,3,1),z=i%2?.14:-.14;add(b,cono(.2,L,5),0x3a343c,{p:[x,4-L/2,z],r:[PI,0,0],j:.03});add(b,cono(.075,.38,5),0xff7a1a,{p:[x,4-L+.14,z],r:[PI,0,0],glow:true})}};
- /* 1 · ATACAMA: arenisca, hueso y cactus */
- D[1].log=b=>{add(b,cil(.2,.2,3.3,7),0xe3d3b0,{p:[0,.26,0],r:[0,0,PI/2],j:.03});for(let i=0;i<7;i++){const x=-1.45+i*.48;add(b,ico(.27,0),0xd9c8a0,{p:[x,.34,0],s:[.9,.8,.9],j:.04})}
-  for(let i=0;i<6;i++){const x=-1.25+i*.5;add(b,toro(.72,.1,PI),i%2?0xeadcbc:0xd6c49c,{p:[x,.05,0],r:[0,PI/2,0],s:[1,1.05,1.05]})}add(b,ico(.38,1),0xe9dcc0,{p:[1.65,.38,.1],s:[1,.85,.8],j:.06})};
- D[1].boulder=b=>{const g=0x5b9a45,g2=0x4a8238;add(b,cil(.44,.52,1.45,8),g,{p:[0,.72,0],j:.03});add(b,ico(.44,1),g,{p:[0,1.45,0],s:[1,.9,1]});for(const s of[-1,1]){add(b,cil(.26,.28,.9,7),g2,{p:[s*.62,.95,0],r:[0,0,s*PI/2]});add(b,cil(.24,.26,.75,7),g2,{p:[s*.98,1.3,0]});add(b,ico(.25,1),g2,{p:[s*.98,1.7,0]})}
-  for(let i=0;i<10;i++){const a=i*.63;add(b,caja(.05,1.2,.05),0xf3e9b8,{p:[Math.cos(a)*.47,.8,Math.sin(a)*.47],t:.02})}};
- D[1].stump=b=>{add(b,cil(.6,.85,.9,9),0xc77a4a,{p:[0,.45,0],j:.05});add(b,cil(.55,.62,.35,9),0xd9a068,{p:[0,1.05,0],j:.05});add(b,cil(1.05,.62,.55,9),0xb8683c,{p:[0,1.5,0],j:.06});add(b,ico(.55,1),0xd69a64,{p:[0,1.78,0],s:[1,.5,1],j:.06})};
- D[1].vine=b=>{for(const s of[-1,1]){add(b,caja(.7,3.4,1.1),s>0?0xc7794a:0xd08a58,{p:[s*1.5,1.7,0],j:.06});add(b,ico(.55,1),0xbf6f40,{p:[s*1.5,3.45,0],s:[1.1,.7,1.1],j:.08})}
-  add(b,caja(3.4,1.2,1.1),0xd9a068,{p:[0,2.65,0],j:.05});add(b,caja(3.5,.7,1.15),0xc7794a,{p:[0,3.4,0],j:.06});add(b,ico(1.1,1),0xcf8a58,{p:[0,3.55,0],s:[1.7,.55,.62],j:.08})};
- /* 2 · TOQUI: araucaria, piña y cícada */
- D[2].log=b=>{add(b,cil(.5,.5,3.5,9),0x5b4a3c,{p:[0,.5,0],r:[0,0,PI/2],j:.03});for(let i=0;i<8;i++)add(b,cil(.52,.52,.1,9),0x75604a,{p:[-1.5+i*.43,.5,0],r:[0,0,PI/2]});add(b,cil(.46,.46,.06,9),0xd2b58a,{p:[1.76,.5,0],r:[0,0,PI/2]});add(b,toro(.25,.04),0xa88858,{p:[1.8,.5,0],r:[0,PI/2,0]});
-  for(let i=0;i<5;i++){const a=-.9+i*.45;add(b,cono(.07,.9,4),i%2?0x3f8a3a:0x4f9e44,{p:[-.5+Math.sin(a)*.1,1.25,.05],r:[0,0,a*.9],t:.1})}};
- D[2].boulder=b=>{add(b,ico(1,1),0x6a4a2c,{p:[0,.95,0],s:[.95,1.1,.95],j:.05});const N=46;for(let i=0;i<N;i++){const y=1-(i+.5)/N*2,r=Math.sqrt(1-y*y),a=i*2.39996,x=Math.cos(a)*r,z=Math.sin(a)*r;add(b,cono(.27,.5,4),i%3?0x8a7430:0x57401f,{p:[x*.98,.95+y*1.05,z*.98],q:dirQ(x,y,z),t:.12})}};
- D[2].stump=b=>{add(b,cil(.5,.66,1.25,9),0x5d4a35,{p:[0,.62,0],j:.04});for(let i=0;i<4;i++)add(b,cil(.52,.68,.1,9),0x77614a,{p:[0,.25+i*.28,0]});
-  for(let i=0;i<9;i++){const a=i*.7,e=.5+.12*J(i,2,2);add(b,cono(.13,1.7,4),i%2?0x3f9a3a:0x2f7e2f,{p:[Math.cos(a)*.5,1.55,Math.sin(a)*.5],q:dirQ(Math.cos(a)*Math.sin(e*1.4),Math.cos(e*1.2),Math.sin(a)*Math.sin(e*1.4)),s:[1,1,.35],t:.1})}};
- D[2].vine=b=>{add(b,cil(.45,.62,4.6,8),0x5b4a3c,{p:[-1.55,2.3,0],j:.04});for(let i=0;i<6;i++)add(b,cil(.47,.64,.1,8),0x75604a,{p:[-1.55,.7+i*.7,0]});add(b,cil(.3,.4,3.6,7),0x5b4a3c,{p:[.1,4.15,0],r:[0,0,PI/2],j:.04});
-  for(let i=0;i<6;i++){const x=-1+i*.42;for(let k=0;k<3;k++)add(b,cono(.34-k*.04,.95,6),k%2?0x3b7d3a:0x2f6a34,{p:[x+(k%2?.06:-.06),3.85-k*.8,(i%2?.1:-.1)],r:[PI,0,0],j:.03})}};
- /* 3 · LOMA KOKEN: agua, cantos rodados, amonite y cristal */
- D[3].log=b=>{add(b,cil(.44,.52,3.5,7),0xc2b9a6,{p:[0,.5,0],r:[0,0,PI/2],j:.09});add(b,cil(.14,.2,.8,5),0xa89f8d,{p:[.7,.98,.1],r:[.3,0,.4]});add(b,cil(.12,.18,.7,5),0xa89f8d,{p:[-.9,.95,-.1],r:[-.3,0,-.5]});
-  for(let i=0;i<6;i++)add(b,caja(.08,.5,.04),i%2?0x4f8a5a:0x3d7a4c,{p:[-1.4+i*.55,.28,.5],r:[0,0,(J(i,1,1)-.5)*.5],t:.05});add(b,ico(.3,0),0xeaf6f6,{p:[1.2,.4,.45],s:[1.3,.6,1],glow:false,t:.04})};
- D[3].boulder=b=>{add(b,ico(1,1),0x7d8f98,{p:[0,.52,0],s:[1.15,.52,1],j:.07});add(b,ico(.75,1),0x6c818d,{p:[.08,1.1,0],s:[1,.62,.95],j:.07});add(b,ico(.45,1),0x8da3ad,{p:[-.05,1.52,0],s:[1,.75,.95],j:.05});add(b,ico(.3,0),0x5aa08a,{p:[.2,1.38,.35],s:[1.2,.5,1],t:.08});add(b,ico(.35,0),0x5aa08a,{p:[-.4,.92,.5],s:[1.2,.45,1],t:.08})};
- D[3].stump=b=>{add(b,cil(1,1,.7,18),0xd8c7a0,{p:[0,1.02,0],r:[PI/2,0,0]});for(let i=0;i<5;i++){const r=.22+i*.17;for(const z of[-.35,.35])add(b,toro(r,.075),i%2?0xc4ac7e:0xe8d9b4,{p:[0,1.02,z]})}add(b,ico(.2,1),0xbfa575,{p:[0,1.02,.4]});add(b,ico(.2,1),0xbfa575,{p:[0,1.02,-.4]});add(b,ico(.7,1),0x6f8791,{p:[0,.1,0],s:[1.5,.3,.9],j:.06})};
- D[3].vine=b=>{for(const x of[-1.5,1.5])add(b,cil(.4,.55,4.5,6),0x6f8791,{p:[x,2.25,0],j:.07});add(b,caja(3.5,.8,.9),0x7d95a0,{p:[0,4.1,0],j:.07});for(let i=0;i<8;i++){const x=-1.3+i*.37,L=1.5+1.1*J(i,5,2),z=i%2?.14:-.14;add(b,cono(.2,L,6),i%2?0x7fe0f0:0x4fc4de,{p:[x,4-L/2,z],r:[PI,0,0],j:.03});add(b,ico(.09,0),0xbff6ff,{p:[x,4-L-.1,z],glow:true})}};
- /* 4 · CERRO GUIDO: lajas, madera petrificada y monolito */
- D[4].log=b=>{const C=[0xb58a5a,0x8f6b4a,0xc9a36c,0x9a7a52];for(let i=0;i<7;i++)add(b,cil(.5,.5,.52,10),C[i%4],{p:[-1.5+i*.5,.5,0],r:[0,0,PI/2],j:.03});add(b,cono(.5,.5,7),0xa07a50,{p:[1.78,.5,0],r:[0,0,-PI/2],j:.1});add(b,cil(.26,.26,.05,8),0xe9d8b4,{p:[-1.78,.5,0],r:[0,0,PI/2]})};
- D[4].boulder=b=>{const C=[0x9a8f7e,0xb59a72,0x8a8174,0xa8946c,0x7f776a],W=[2.3,2,1.65,1.3,.9],H=[.48,.38,.36,.3,.26];let y=0;for(let i=0;i<5;i++){add(b,caja(W[i],H[i],1.5-i*.1),C[i],{p:[(i%2?.1:-.08),y+H[i]/2,(i%2?.05:-.05)],r:[0,(J(i,4,4)-.5)*.35,0],j:.05});y+=H[i]-.02}};
- D[4].stump=b=>{add(b,cil(.62,.95,1.9,5),0x8b8a86,{p:[0,.95,0],j:.07});add(b,cil(.52,.66,.35,5),0x76746f,{p:[0,2,0],j:.06});for(let i=0;i<6;i++){const a=i*1.1;add(b,ico(.2,0),i%2?0xd98a2e:0xe3b24a,{p:[Math.cos(a)*.7,.6+J(i,6,6)*1.1,Math.sin(a)*.7],s:[1,.35,1],t:.05})}for(let i=0;i<7;i++){const a=i*.9;add(b,cono(.07,.55,4),0xc9a640,{p:[Math.cos(a)*1.0,.25,Math.sin(a)*1.0],r:[.1,0,.12],t:.1})}};
- D[4].vine=b=>{for(const x of[-1.5,1.5])for(let i=0;i<5;i++)add(b,caja(1-i*.04,.9,1.1),i%2?0x8a8174:0x9a8f7e,{p:[x+(i%2?.05:-.05),.45+i*.9,0],j:.04});add(b,caja(3.6,.7,1.1),0x8f877a,{p:[0,4.15,0],j:.05});add(b,caja(3.1,.35,1),0xb59a72,{p:[0,3.7,0],j:.04});
-  for(let i=0;i<10;i++){const x=-1.35+i*.3,L=1.4+1.2*J(i,7,3),z=(i%3-1)*.15;add(b,cono(.12,L,4),i%2?0xd2b050:0xb8933a,{p:[x,3.9-L/2,z],r:[PI,(i%3)*.4,0],t:.1})}};
-
- /* una piel por tipo y mundo, guardada para no repetirla */
- const CA={};const hechas=[];
- const piel=(pos,k)=>{const id=pos+k;if(CA[id])return CA[id];const b=nuevo();D[pos][k](b);const H={log:1.2,boulder:2.1,stump:2.1,vine:4.6}[k];
-  const g=new T.Group,s=new T.Mesh(geo(b.P,b.C,H),matS);s.castShadow=true;g.add(s);if(b.GP.length){const l=new T.Mesh(geo(b.GP,b.GC,0),matG);g.add(l)}return CA[id]={geo:g}};
- /* piel de un obstáculo: grupo con una malla por mundo (se crea al usarse) */
- function crea(k,Z,tag){const g=new T.Group;g.userData[tag||"m6"]=1;g.userData.drSkin=k;g.userData.vars={};const B=window.DR_OBJ_BOOST||1;g.scale.setScalar(k==="vine"?1:B);hechas.push(g);muestra(g,POS());return g}
- function muestra(g,pos){const k=g.userData.drSkin,v=g.userData.vars;for(const q in v)v[q].visible=false;let n=v[pos];if(!n){const base=piel(pos,k).geo;n=new T.Group;for(const m of base.children){const c=new T.Mesh(m.geometry,m.material);c.castShadow=m.castShadow;n.add(c)}for(const q of["m2","m3","m4","m5","m6"])n.userData[q]=1;g.add(n);v[pos]=n}n.visible=true;g.userData.pos=pos}
- window.drObstSkin=function(k,Z,tag){if(!D[0][k])return null;try{return crea(k,Z,tag)}catch(e){console.warn("mundos piel",e);return null}};
- /* la enredadera de todos los mundos se cambia por la del mundo (hay que agacharse) */
- function pielVine(o){if(o.vsk)return;o.vsk=1;for(const c of[...o.m.children])c.visible=false;const g=crea("vine",null,"m6");o.m.add(g)}
+ let KIT=null;const hechas=[],esperan=[];
+ const kit=()=>{const el=document.getElementById("drObstKit"),GL=window.GLTFLoaderLocal;if(!el||!GL){console.warn("sin kit de obstáculos");return}
+  const bin=(window.drB64?window.drB64(el.textContent.trim()):Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0))).buffer;
+  new GL().parse(bin,"",gl=>{const k={};gl.scene.traverse(o=>{if(o.isMesh)k[o.name]=o});KIT=k;for(const f of esperan.splice(0))try{f()}catch(e){console.warn("mundos kit",e)}},e=>console.warn("kit obstáculos",e))};
+ /* copia de una pieza del kit (comparte geometría; el nodo trae la escala de la cuantización) */
+ const pieza=n=>{const o=KIT&&KIT[n];if(!o)return null;const g=new T.Group,a=o.clone();a.material=matS;a.castShadow=true;g.add(a);const l=KIT[n+"_g"];if(l){const b=l.clone();b.material=matG;g.add(b)}return g};
+ window.drKitPieza=(n,f)=>{const go=()=>{const p=pieza(n);p&&f(p)};KIT?go():esperan.push(go)};
+ const TIPOS={log:1,boulder:1,stump:1,vine:1,fosil:1};
+ /* piel de un obstáculo: grupo con un modelo por mundo (se crea al usarse) */
+ function crea(k,Z,tag){const g=new T.Group;g.userData[tag||"m6"]=1;g.userData.drSkin=k;g.userData.vars={};const B=window.DR_OBJ_BOOST||1;g.scale.setScalar(k==="vine"?1:k==="fosil"?B*1.04:B);hechas.push(g);muestra(g,POS());return g}
+ function muestra(g,pos){if(!KIT){g.userData.pos=-1;esperan.push(()=>muestra(g,POS()));return}const k=g.userData.drSkin,v=g.userData.vars;for(const q in v)v[q].visible=false;let n=v[pos];
+  if(!n){n=pieza("o"+pos+"_"+k);if(!n)return;for(const q of["m2","m3","m4","m5","m6"])n.userData[q]=1;g.add(n);v[pos]=n}n.visible=true;g.userData.pos=pos}
+ window.drObstSkin=function(k,Z,tag){if(!TIPOS[k])return null;try{return crea(k,Z,tag)}catch(e){console.warn("mundos piel",e);return null}};
+ /* la enredadera y el anquilosaurio (ahora un esqueleto fósil) se visten con el modelo del mundo en todos los mundos */
+ function viste(o,k){if(o.vsk)return;o.vsk=1;for(const c of[...o.m.children])c.visible=false;o.m.add(crea(k,null,"m6"))}
  /* si cambia el mundo, cada piel muestra la suya */
  let posV=-1;function refresca(){const p=POS();if(p===posV)return;posV=p;for(const g of hechas)if(g.userData.pos!==p)muestra(g,p)}
  const _go=window.drGo;window.drGo=function(p){const r=_go.apply(this,arguments);try{refresca()}catch(e){}return r};
+ kit();
 
  /* ---------- reglas de cada mundo ---------- */
  const dif=()=>{try{return window.drDifNow()}catch(e){return"easy"}},DF={easy:1,medium:.8,hard:.65,extreme:.52};
@@ -1148,9 +1114,9 @@ window.drFichaCount=()=>{let n=0;for(let i=1;i<FD.length;i++)if(window.drFichaOK
    viento.style.opacity=reg.fase===1?.55:reg.fase===2?.9:0;if(reg.fase){viento.style.transform="scaleX("+reg.l+")";viento.style.backgroundPositionX=(clock*-900*reg.l)%90+"px"}}
  }catch(e){if(!window._drMunErr){window._drMunErr=1;console.warn("mundos",e)}}};
  const _rr=window.drReviveReset;window.drReviveReset=function(){_rr&&_rr();reinicia();posV=-1;refresca()};
- /* la enredadera de cada mundo: se prepara al empezar */
- const _fx=window.drFxCam;window.drFxCam=function(dt){_fx&&_fx(dt);if(pools.vine&&!pools.vine._ok){pools.vine._ok=1;try{for(const o of pools.vine)pielVine(o)}catch(e){console.warn("vine",e)}}};
- window.drMundos={reg,fRegla,refresca,piel:(p,k)=>piel(p,k)};
+ /* enredadera y fósil de cada mundo: se preparan al empezar */
+ const _fx=window.drFxCam;window.drFxCam=function(dt){_fx&&_fx(dt);for(const[n,k]of[["vine","vine"],["anky","fosil"]]){const P=pools[n];if(P&&!P._ok){P._ok=1;try{for(const o of P)viste(o,k)}catch(e){console.warn(n,e)}}}};
+ window.drMundos={reg,fRegla,refresca};
 })();
 
 /* sin "lobby": si el juego queda en modo menú y nada tapa el 3D, se vuelve al inicio */
@@ -1767,8 +1733,7 @@ const PET3D={
    Modelos con esqueleto (16 huesos). En la carrera corren con un paso hecho en el juego
    (patas, cola, cabeza); fuera de la carrera hacen su baile de festejo del archivo.
    Se decodifica solo la mascota equipada, y queda en caché. */
-const PETGLB={m1:["Pterodactylus",{fly:1,h:.62}],m2:["Triceratops",{h:.62}],m6:["Stegosaurus",{h:.66}],m8:["Pachycephalosaurus",{h:.7}],
- m9:["Ankylosaurus",{h:.56}],m11:["Spinosaurus",{h:.74}],m12:["Trex",{h:.8}],m13:["Oviraptor",{h:.7}],m14:["Carnotaurus",{h:.72}],m15:["Plesiosaurus",{swim:1,h:.6}]};
+const PETGLB={m1:["p_m1",{fly:1,h:.62}],m2:["p_m2",{h:.62}],m3:["p_m3",{h:.7}],m4:["p_m4",{h:.72}],m5:["p_m5",{h:.72}],m6:["p_m6",{h:.66}],m7:["p_m7",{h:.72}],m8:["p_m8",{h:.7}],m9:["p_m9",{h:.56}],m10:["p_m10",{h:.82}],m11:["p_m11",{h:.74}],m12:["p_m12",{h:.8}]};
 const _pgC={};
 function _pgLoad(nm){if(_pgC[nm])return _pgC[nm];const b64=window.DR_PETGLB&&window.DR_PETGLB[nm],GL=window.GLTFLoaderLocal;if(!b64||!GL)return null;
  _pgC[nm]=new Promise((res,rej)=>{try{const bin=(window.drB64?window.drB64(b64):Uint8Array.from(atob(b64),c=>c.charCodeAt(0))).buffer;new GL().parse(bin,"",res,rej)}catch(e){rej(e)}});return _pgC[nm]}
