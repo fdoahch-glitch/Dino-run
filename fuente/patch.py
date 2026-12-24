@@ -500,16 +500,16 @@ s+='\n<script id="drVanguardiaJS">\n'+open('/tmp/dr/build/jefes/vanguardia.js').
 #  b) en Fácil, durante el encuentro con el jefe, las filas de obstáculos salen más separadas (mejoras_inmodule.js: drBossRelax)
 rep2('cur+=(Math.max(15,speed*.85)+rnd(0,6))*drDifficultySpacing','cur+=(Math.max(15,speed*.85)+rnd(0,6))*drDifficultySpacing*(window.drBossRelax?window.drBossRelax():1)')
 #  c) los objetos que Alan recoge para atacar (huevos de agua, arpones, huesos, cristales...) salen 1,8x más grandes en la pista (drBossAPI.put2)
-# 56 (22-dic) ALAN SOBRE EL CHILESAURIO: un solo GLB (fuente/dinos/n_chile_alan.glb) con Alan protagonista sentado cerca del cuello
-#   (piernas por fuera del lomo, brazos hacia el cuello) y los clips del chilesaurio (Idle/Run/Duck/Jump; al agacharse Alan se inclina).
-#   Hecho con fuente/dinos/herramientas/montura (place.html mide choques con el cuerpo; bake.cjs une ambos GLB). Corredor "tripoM".
-#   Se elige en Perfil > Correr con Alan (localStorage drHomeHero="chile") y reemplaza a Alan en la carrera y en el inicio.
-s+=glb('drChi_tripoM','/tmp/dr/build/dinos/n_chile_alan.glb')
-rep('const CHI_H={alan:2.98,','const CHI_H={tripoM:3.7,alan:2.98,')
-rep('S={tint(c){for(const mt of R.mats){mt.color.setHex(16777215);','S={tint(c){for(const mt of R.mats){if(/16111a8e/.test(mt.name))continue;mt.color.setHex(16777215);')
-rep('[1,2,3,4,5].includes(spI)','([1,2,3,4,5].includes(spI)||dino.chi==="tripoM")')
-# Alan (SP[0]) se construye montado si el héroe elegido es "chile"
-rep('b:()=>alanDino(()=>buildDino()),pk:{}}','b:()=>{let mt=0;try{mt=localStorage.getItem("drHomeHero")==="chile"}catch(e){}return mt?chiDino("tripoM",drPH):alanDino(()=>buildDino())},pk:{}}')
+# 56 (22-dic, rehecho el 24-dic) ALAN MONTADO EN LOS CINCO DINOS: dinos/monturas.js une el dino, Alan y la montura hecha en Blender
+#   (dinos/monturas_kit.glb, taller en dinos/montura3d). Corredores "M_<dino>". Se elige en Perfil > Correr con Alan (localStorage drHomeHero)
+#   y reemplaza a Alan en la carrera y en el inicio. Ya no existe n_chile_alan.glb (Alan repetido dentro del dino).
+s+=glb('drMonturas','/tmp/dr/build/dinos/monturas_kit.glb')
+s+='\n<script id="drMonturasJS">\n'+open('/tmp/dr/build/dinos/monturas.js',encoding='utf-8').read()+'\nwindow.DR_MONTA_IMG={'+','.join('%s:"data:image/webp;base64,%s"'%(_k,base64.b64encode(open('/tmp/dr/build/dinos/montas/'+_k+'.webp','rb').read()).decode()) for _k in ('alan','chile','atacama','arackar','stego','gonkoken'))+'};\n</script>\n'
+rep('const el=document.getElementById("drChi_"+k),GL=window.GLTFLoaderLocal;if(!el||!GL)return null;','if(k.slice(0,2)==="M_"){const e={owner:null,p:window.drMontar(k.slice(2)).then(g=>{if(window.drViste)window.drViste(g._alan);return g})};L.push(e);return e}\n const el=document.getElementById("drChi_"+k),GL=window.GLTFLoaderLocal;if(!el||!GL)return null;')
+rep('const s=(CHI_H[k]||2)/R.h;','const s=gl._esc||(CHI_H[k]||2)/R.h;')
+rep('[1,2,3,4,5].includes(spI)','([1,2,3,4,5].includes(spI)||/^M_/.test(dino.chi))')
+# Alan (SP[0]) se construye montado si se eligió un dino
+rep('b:()=>alanDino(()=>buildDino()),pk:{}}','b:()=>{const mt=window.drMonta();return mt?chiDino("M_"+mt,drPH):alanDino(()=>buildDino())},pk:{}}')
 # 60 (22-dic) PROGRESIÓN, PODERES Y PELIGROS (informe aprobado por la dueña)
 #  progreso_inmodule.js: mundos y dinosaurios por hitos (jefe + metros + fósiles), medallas de Extremo, nido, reto diario.
 #  poderes_inmodule.js: medallones, poderes de los guardianes (alas, fuego, tormenta, tiempo lento, roca), fruta = corazón, ×2 real, un peligro por mundo.
@@ -703,13 +703,29 @@ _i=s.index('var ORD=["a4","a5","a3","a2","a1"];'); _i=s.rindex('(function(){',0,
 rep2('a1 a2 a3 a4 a5 z1 z2','a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 z1 z2')
 s+=glb('drRopaKit','/tmp/dr/build/ropa/ropa_kit.glb')
 #    ropa.js va antes del módulo del juego: así Alan ya aparece vestido
-_i=s.index('<script type="module"'); s=s[:_i]+'<script id="drRopaIco">\n'+open('/tmp/dr/build/ropa/iconos.js').read()+'</script>\n<script id="drRopaJS">\n'+open('/tmp/dr/build/ropa/ropa.js').read()+'\n</script>\n'+s[_i:]
+_i=s.index('<script type="module"'); s=s[:_i]+'<script id="drRopaIco">\n'+open('/tmp/dr/build/ropa/iconos.js').read()+'</script>\n<script id="drRopaJS">\n'+open('/tmp/dr/build/ropa/probador.js',encoding='utf-8').read()+open('/tmp/dr/build/ropa/ropa.js').read()+'\n</script>\n'+s[_i:]
 #    Adiós a los "Aspectos" (colores del dinosaurio): se quitan de la ficha, de la tienda antigua y de la pintura de los modelos.
 _n=len(s); s=_re2.sub(r'const SKN=\[\["Original"\],.*?\]\];','const SKN=[["Original"]];',s,count=1); assert len(s)<_n
 _i=s.index('<h4>Skins</h4>'); _j=s.index('<h4>Mascota</h4>',_i); s=s[:_i]+s[_j:]
 _i=s.index('SKN.forEach((k,i)=>{if(i&&!SV.skO.includes(i))r.push('); _j=s.index('PETS.forEach(',_i); s=s[:_i]+s[_j:]
 rep2('else if(d.k!==void 0){const i=+d.k;if(SV.skO.includes(i)){SV.sk=i;setSp(spI,true)}else toast("Comp\\xE1rala en la Tienda")}','')
-rep2('S={tint(c){for(const mt of R.mats){if(/16111a8e/.test(mt.name))continue;mt.color.setHex(16777215);if(c)mt.color.lerp(new T.Color(c[1]),.35)}}','S={tint(){}')
+rep2('S={tint(c){for(const mt of R.mats){mt.color.setHex(16777215);if(c)mt.color.lerp(new T.Color(c[1]),.35)}}','S={tint(){}')
+# 74 (24-dic) TAMAÑOS Y "EXPORTAR AJUSTES" (tamano.js y tamano_inmodule.js, pedido del usuario): cada corredor tiene su tamaño en la carrera y en el
+#    inicio, se mide sobre la pista de verdad y se exporta un archivo solo con lo visual. Reemplaza al control único "Tamaño del dinosaurio".
+#    ajustes_visuales.json = el archivo que él exportó: es el punto de partida del juego (para aplicarlo, copiarlo ahí tal cual y volver a armar).
+_v=_json.load(open('/tmp/dr/build/ajustes_visuales.json',encoding='utf-8'));assert not _v or _v.get('tipo')=='dinorun-ajustes-visuales',_v.get('tipo')
+rep2('<script id="drCfgJS">','<script id="drCfgJS">window.DR_VIS_DEF='+_json.dumps(_v,ensure_ascii=False).replace('</','<\\/')+';\n')
+s,_n=re.subn(r'<div class="dr2Group"><h3>🦖 Tamaño del dinosaurio</h3>.*?Tamaño original</button></div></div>','',s,flags=re.S);assert _n==1,_n
+rep2(' <div class="dr2Group" id="drSenGroup">',' <div class="dr2Group" id="drTmG"><h3>Tamaños y aspecto</h3><button type="button" id="drTmB">📏 Ajustar tamaños</button><button type="button" id="drTmE">⬇ Exportar ajustes</button><span class="dr2Sub">El archivo lleva solo lo visual: tamaños, cámara, luz y calidad. Tu avance no se incluye.</span></div>\n <div class="dr2Group" id="drSenGroup">')
+rep2('*(window.drUS||1);const cone','*(window.drTam?window.drTam(dino,spI):1);const cone')
+rep2('*(window.drUS||1)),laneT','*(window.drTam?window.drTam(d,sk):1)),laneT')
+rep2('t=inMenu?CM:CAMS[camI]','men=inMenu&&!window.drMide,t=men?CM:CAMS[camI]')
+rep2('fill.intensity+=((inMenu?.5:0)','fill.intensity+=((men?.5:0)')
+rep2('||(state==="play")){lob=0;return}','||state==="play"||window.drMide){lob=0;return}')
+rep2('window.drPerfCovered=function(playing){if(playing)return false;','window.drPerfCovered=function(playing){if(playing||window.drMide)return false;')
+rep2('const run=state==="play"&&speed>.5','const run=(state==="play"||window.drMide)&&speed>.5',2)
+rep2(' window.drMundos={reg,fRegla,refresca};\n})();\n',' window.drMundos={reg,fRegla,refresca};\n})();\n'+open('/tmp/dr/build/tamano_inmodule.js',encoding='utf-8').read())
+s+='\n<script id="drTamanoJS">\n'+open('/tmp/dr/build/tamano.js',encoding='utf-8').read()+'\n</script>\n'
 # HUELLA DEL JUEGO (paso 71 e): siempre lo ÚLTIMO, así cambia con cualquier cambio del código y no deja correr juntas dos versiones distintas
 import hashlib
 rep2('@@HUELLA@@',hashlib.sha1(s.encode()).hexdigest()[:10])

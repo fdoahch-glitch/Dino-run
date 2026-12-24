@@ -17,7 +17,8 @@
   resolución dinámica + sombras adaptativas, modelos y texturas comprimidos.
 -->
 <html lang="es"><head><meta charset="utf-8">
-<script id="drCfgJS">/* ===== CONFIGURACIÓN GLOBAL DEL JUEGO (DR_CFG) =====
+<script id="drCfgJS">window.DR_VIS_DEF={};
+/* ===== CONFIGURACIÓN GLOBAL DEL JUEGO (DR_CFG) =====
    Valores por defecto. Lo que se cambia en la tienda o en el Editor se guarda encima (localStorage "drCfgUser"). */
 (function(){
 const D={
@@ -105,6 +106,10 @@ try{if(localStorage.getItem("drQualAuto")==="1"){localStorage.removeItem("drQual
   del(id){delete cache[id];if(db)try{db.transaction("a","readwrite").objectStore("a").delete(id)}catch(e){}},
   all:()=>cache};
 })();
+/* aspecto elegido por el dueño del juego (fuente/ajustes_visuales.json): vale para quien todavía no cambió nada en su teléfono */
+(function(){const V=window.DR_VIS_DEF||{},pon=(k,v)=>{if(v!==undefined&&localStorage.getItem(k)===null)localStorage.setItem(k,v)};
+try{if(V.camara)pon("dr2cam",V.camara==="clasica"?"0":"1");if(V.calidad)pon("drQual",V.calidad);
+ if(V.grafica&&Object.keys(V.grafica).length&&localStorage.getItem("dr2GraphicsSettings")===null){localStorage.setItem("dr2GraphicsSettings",JSON.stringify(V.grafica));localStorage.setItem("dr2GfxVer","6")}}catch(e){}})();
 </script>
 <script id="drVisFix">/* Visibilidad: algunas apps (p. ej. el visor de Claude en Android) informan la página como "oculta" aunque se esté viendo.
    Si la pantalla sigue dibujando cuadros, la página está visible. */
@@ -147,7 +152,7 @@ window.drFpsCap=window.drExtOn?window.drExt.fps:60;
  const H=window.drAzarH=(k,n)=>{let h=(2166136261^S)>>>0;k+=":"+n;for(let i=0;i<k.length;i++)h=Math.imul(h^k.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;h=Math.imul(h,3266489909);h^=h>>>16;return(h>>>0)/4294967296};
  window.drAzarIni=s=>{S=s>>>0;N={}};
  window.drAzar=k=>{if(!window.drEnDuelo||!window.drEnDuelo())return Math.random();return H(k,N[k]=(N[k]|0)+1)};
- window.DR_RED_V="48347decc6";
+ window.DR_RED_V="e5b6f7720e";
 })();
 </script>
 <script id="drVibraJS">/* ===== VIBRACIÓN DEL TELÉFONO (23-dic) — va en el <head>, antes que todo =====
@@ -340,6 +345,50 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <script>window.DR_THREE_EMBEDDED={modules:["three/addons/libs/meshopt_simplifier.module.js", "three/addons/math/ConvexHull.js", "three/addons/math/MeshSurfaceSampler.js", "three/addons/utils/BufferGeometryUtils.js", "three/addons/geometries/ConvexGeometry.js", "three", "three/build/three.core.js"],coreEmbedded:true,load:function(n){return import(n)}};</script>
 <script src="js/drRopaIco.js" id="drRopaIco"></script>
 <script id="drRopaJS">
+/* ===== ALAN EN EL PROBADOR (24-dic, pedido del dueño): se mueve mientras le cambian la ropa =====
+   Al abrir está en cruz y baja los brazos. Con cada prenda vuelve a abrir los brazos, ahí se cambia, y después la mira o la toca según el lugar del cuerpo.
+   Sin clips: la malla sin animar ya está en cruz; cada gesto son giros de huesos en ejes de Alan (x a su izquierda, y arriba, z al frente), en grados, que se alcanzan con suavidad.
+   drProbador(modelo) → {mueve(dt), cambia(lugar, fn), gesto(nombre), en()}.  fn se llama con los brazos abiertos: ahí se pone la prenda. */
+(function(){
+const G=Math.PI/180,DE=["Index","Mid","Ring","Pinky"];
+/* brazos: b = cuánto baja (0 cruz, 90 pegado, negativo arriba) · a = hacia adelante · c = codo al frente · s = codo hacia arriba (negativo: hacia adentro) */
+const brazo=(o,l,b,a,c,s,m)=>{const g=l==="L"?1:-1;o[l+"_Upperarm"]=[-(a||0),0,-g*b];o[l+"_Forearm"]=[0,-g*(c||0),g*(s||0)];o[l+"_Clavicle"]=[0,0,-g*Math.max(-14,Math.min(6,b*.08))];if(m)o[l+"_Hand"]=[0,-g*(m[0]||0),g*(m[1]||0)]};
+const dos=(o,...x)=>{brazo(o,"L",...x);brazo(o,"R",...x)};
+const pierna=(o,l,k)=>{o[l+"_Thigh"]=[-34*k,0,0];o[l+"_Calf"]=[46*k,0,0];o[l+"_Foot"]=[-16*k,0,0]};
+const S=Math.sin,ola=(t,f)=>.5-.5*Math.cos(t*f*Math.PI*2);
+const POSES={
+ cruz:(o,t)=>{dos(o,0,0,0,0);o.Head=[-3,0,0];o.dedos=0},
+ quieto:(o,t)=>{dos(o,70+S(t*1.7)*1.5,4,16+S(t*1.7)*2,0);const p=S(t*.8);o.Waist=[0,0,p*2.2];o.Spine01=[0,p*3,-p*2];o.Head=[S(t*.55)*4,S(t*.43)*16,p*2]},
+ cabeza:(o,t)=>{const q=S(t*7)*4;dos(o,-22,18,0,104+q);o.Head=[-5,S(t*2.4)*10,S(t*7)*4];o.Spine02=[-4,0,0]},
+ ojos:(o,t)=>{brazo(o,"R",12,48,20,112+S(t*8)*3);brazo(o,"L",52,0,0,-82);o.Head=[2,S(t*2.2)*16,S(t*2.2)*5]},
+ torso:(o,t)=>{const v=S(t*3);dos(o,58,14,86+v*8,-6);o.Head=[20,v*12,0];o.Spine01=[0,v*12,0];o.Spine02=[2,v*8,0]},
+ piernas:(o,t)=>{const v=S(t*3.6);dos(o,50,-6,0,-86);o.Head=[20,v*14,0];o.Waist=[0,v*9,v*4];pierna(o,v>0?"L":"R",Math.abs(v)*.6)},
+ pies:(o,t)=>{const v=S(t*5.2);dos(o,46+v*4,0,10,0);o.Head=[22,v*8,0];pierna(o,v>0?"L":"R",Math.abs(v))},
+ espalda:(o,t)=>{dos(o,66,20,128+S(t*5)*4,8);o.Spine02=[-6,S(t*2.4)*8,0];o.Head=[-2,S(t*2.4)*24,0];o.alto=ola(t,1.3)*.012},
+ alegre:(o,t)=>{dos(o,-58+S(t*11)*7,0,0,12);o.Head=[-10,0,S(t*9)*5];const k=ola(t,1.55);o.alto=k*.075;o.L_Calf=o.R_Calf=[k*34,0,0];o.L_Thigh=o.R_Thigh=[-k*12,0,0];o.dedos=0},
+ saludo:(o,t)=>{brazo(o,"R",-34,8,0,52+S(t*10)*20);brazo(o,"L",68,0,14,0);o.Head=[-4,0,7+S(t*5)*3];o.Waist=[0,0,-2];o.dedos=0},
+ mira:(o,t)=>{const v=S(t*2.2);dos(o,54,22,74,0);o.Head=[16,v*20,0];o.Spine01=[0,v*7,0]}};
+window.drProbador=function(m){const T=window.THREE;if(!T||!m)return null;m.updateMatrixWorld(true);
+ const inv=new T.Quaternion,H={},q=new T.Quaternion,e=new T.Euler,y0=m.position.y;m.getWorldQuaternion(inv).invert();
+ m.traverse(b=>{if(!b.isBone||H[b.name])return;const p=b.parent.getWorldQuaternion(new T.Quaternion).premultiply(inv);H[b.name]={b,r:b.quaternion.clone(),p,pi:p.clone().invert(),v:[0,0,0]}});
+ if(!H.L_Upperarm||!H.R_Upperarm)return null;
+ let cola=[["cruz",1.15]],t=0,tg=0,alto=0,ded=0,sig=5,ult="";const n=()=>cola.length?cola[0][0]:"quieto";
+ const nuevo=()=>{t=0;const c=cola[0];if(c&&c[2]){const f=c[2];c[2]=null;c[3]=f}};
+ return{en:n,
+  /* si toca varias prendas seguidas solo se pone la última */
+  cambia(l,f){const ya=n()==="cruz"&&t>.3;cola=[["cruz",ya?.55:.95,f],[POSES[l]?l:"mira",2.3]];nuevo();if(ya)t=.4;sig=6},
+  gesto(g,s){const p=cola.find(c=>c[3]);if(p&&p[3]){p[3]();p[3]=null}cola=[[g,s||1.9]];nuevo();sig=6},
+  mueve(dt){t+=dt;tg+=dt;let c=cola[0];
+   if(c&&c[3]&&t>=.4){const f=c[3];c[3]=null;f()}
+   if(c&&t>=c[1]){cola.shift();nuevo();c=cola[0]}
+   if(!c&&(sig-=dt)<0){sig=5+Math.random()*4;const L=["mira","saludo","torso","pies"].filter(x=>x!==ult);ult=L[Math.floor(Math.random()*L.length)];cola=[[ult,1.9]];nuevo()}
+   const g=n(),o={dedos:1};POSES[g](o,g==="quieto"?tg:t);
+   const k=1-Math.exp(-dt*(g==="cruz"?13:9));
+   for(const h in H){const x=H[h],w=o[h];let mv=false;for(let i=0;i<3;i++){const d=(w?w[i]:0)-x.v[i];if(Math.abs(d)>.01||x.v[i]){x.v[i]+=d*k;mv=true}}
+    if(mv||x.s){x.s=mv;q.setFromEuler(e.set(x.v[0]*G,x.v[1]*G,x.v[2]*G));x.b.quaternion.copy(x.pi).multiply(q).multiply(x.p).multiply(x.r)}}
+   ded+=(o.dedos-ded)*k;for(const l of["L","R"])for(const d of DE)for(let i=1;i<4;i++){const x=H[l+"_"+d+i];if(x){q.setFromEuler(e.set(0,0,(l==="L"?-1:1)*ded*(i===1?16:22)*G));x.b.quaternion.copy(x.pi).multiply(q).multiply(x.p).multiply(x.r)}}
+   alto+=((o.alto||0)-alto)*Math.min(1,dt*22);m.position.y=y0+alto}}};
+})();
 /* ===== ROPA DE ALAN Y ROPERO (23-dic) =====
    Alan se pone de verdad lo que se compra: el que corre, el del inicio y el del Ropero. Prendas hechas en Blender a su medida (blender/kit_ropa.py → ropa_kit.glb).
    Cada prenda trae los pesos de los huesos de Alan, así que corre, salta y se agacha con él. Lo que la prenda reemplaza (casco, polera, zapatos…) se esconde
@@ -453,15 +502,18 @@ function pinta(){const k=K(),P=puesto(),r=de(sel);V.w.innerHTML="<span>🪙 "+fm
  V.g.classList.toggle("mas",V.g.children.length>5);{const e=V.g.querySelector(".sel"),w=V.g.clientWidth;if(e)V.g.scrollLeft=e.offsetLeft-V.g.offsetLeft+e.offsetWidth/2-w/2}
  const D=mk("div");V.p.innerHTML="";let bt;
  if(r){const si=mio(r),on=P[r.l]===r.id,falta=r.p-saldo(r.m);D.innerHTML="<b>"+r.n+"</b><p>"+r.tx+"</p><i>"+(r.w!=null&&si?"Completaste "+window.drWN[r.w]+" al 100\u00a0%":r.o||r.w!=null?(si?"Lo ganaste como explorador":saleDe(r)):si?"Ya es tuyo · cuesta "+fmt(r.p)+" "+MON[r.m]:falta>0?"Te faltan "+fmt(falta)+" "+(r.m==="g"?"huevos dorados 🌟":"monedas 🪙"):"Se compra con "+(r.m==="g"?"huevos dorados 🌟":"monedas 🪙"))+"</i>";
-  bt=si?k.kB(on?"o":"g",on?"Quitar":"Ponerse",()=>{pon(r.id,!on);if(on)sel=r.l===lug?"-":"";vib(14);pinta()}):r.w!=null?k.kB("p","Ver avance",()=>{cierra();window.drViaje&&window.drViaje()}):r.o?k.kB("p","Misiones",()=>{cierra();window.drOpenMis&&window.drOpenMis("t")}):k.kB(falta>0?"s":"o",fmt(r.p)+" "+MON[r.m],()=>compra(r));if(!si&&!r.o&&r.w==null&&falta>0)bt.disabled=true}
+  bt=si?k.kB(on?"o":"g",on?"Quitar":"Ponerse",()=>{pon(r.id,!on);if(on)sel=r.l===lug?"-":"";vib(14);pinta();if(!on&&A.pb)A.pb.gesto("alegre",1.9)}):r.w!=null?k.kB("p","Ver avance",()=>{cierra();window.drViaje&&window.drViaje()}):r.o?k.kB("p","Misiones",()=>{cierra();window.drOpenMis&&window.drOpenMis("t")}):k.kB(falta>0?"s":"o",fmt(r.p)+" "+MON[r.m],()=>compra(r));if(!si&&!r.o&&r.w==null&&falta>0)bt.disabled=true}
  else if(sel==="-"){D.innerHTML="<b>"+L0[2]+"</b><p>"+(lug==="ojos"?"Alan sin nada en los ojos.":"Lo que Alan lleva desde el primer día.")+"</p>";if(P[lug])bt=k.kB("g",lug==="ojos"?"Quitar":"Ponerse",()=>{pon(P[lug],false);vib(14);pinta()});else{bt=k.kB("s","✓ Puesto",()=>{});bt.disabled=true}}
  else{D.innerHTML="<b>Equipo de explorador</b><p>Se gana jugando la temporada del Explorador. Toca una prenda para ver cómo le queda.</p>";bt=k.kB("p","Misiones",()=>{cierra();window.drOpenMis&&window.drOpenMis("t")})}
- V.p.append(D,bt);if(A.m)viste(A.m,prueba())}
-function compra(r){const s=S();if(!s||r.o||r.w!=null||mio(r)||saldo(r.m)<r.p)return;if(r.m==="g")s.gold-=r.p;else s.coins-=r.p;s.shopOwn=s.shopOwn||[];s.shopOwn.push(r.id);pon(r.id,true);vib([20,30,60]);try{window.drFx2.snd([523,659,784,1047],"triangle",.11)}catch(e){}try{window.drShopChanged&&window.drShopChanged()}catch(e){}pinta()}
+ V.p.append(D,bt);viste1()}
+/* se cambia con los brazos abiertos (probador.js); si nada cambió, no se mueve */
+let antes="";
+function viste1(){if(!A.m)return;const L=prueba(),c=Object.values(L).sort().join();if(!A.pb)return viste(A.m,L);if(c===antes)return;antes=c;const r=de(sel),m=A.m;A.pb.cambia(r?r.l:lug,()=>{if(A.m===m)viste(m,prueba())})}
+function compra(r){const s=S();if(!s||r.o||r.w!=null||mio(r)||saldo(r.m)<r.p)return;if(r.m==="g")s.gold-=r.p;else s.coins-=r.p;s.shopOwn=s.shopOwn||[];s.shopOwn.push(r.id);pon(r.id,true);vib([20,30,60]);try{window.drFx2.snd([523,659,784,1047],"triangle",.11)}catch(e){}try{window.drShopChanged&&window.drShopChanged()}catch(e){}pinta();if(A.pb)A.pb.gesto("alegre",1.9)}
 /* vista previa: otro Alan en su propio lienzo. Se suelta todo al cerrar */
 let A={},raf=0,tA=0,rot=.35,vel=0,drag=null;
 function abreVista(){if(A.R||A.vista)return;const cv=mk("canvas"),c=mk("div","rC","Cargando…");V.v.prepend(cv);V.v.appendChild(c);const yo=A={vista:1,cv,c};
- cv.onpointerdown=e=>{drag={x:e.clientX};try{cv.setPointerCapture(e.pointerId)}catch(_){}};cv.onpointermove=e=>{if(!drag)return;const d=e.clientX-drag.x;drag.x=e.clientX;rot+=d*.012};cv.onpointerup=cv.onpointercancel=()=>{drag=null};
+ cv.onpointerdown=e=>{drag={x:e.clientX,x0:e.clientX,t:performance.now()};try{cv.setPointerCapture(e.pointerId)}catch(_){}};cv.onpointermove=e=>{if(!drag)return;const d=e.clientX-drag.x;drag.x=e.clientX;rot+=d*.012};cv.onpointercancel=()=>{drag=null};cv.onpointerup=e=>{if(drag&&drag.x0!=null&&Math.abs(e.clientX-drag.x0)<8&&performance.now()-drag.t<350&&A.pb)A.pb.gesto("saludo",1.8);drag=null};
  setTimeout(()=>{if(A!==yo)return;const t=T(),GL=window.GLTFLoaderLocal||window.DR_GLTFLoader,e=$("drChi_alan");if(!t||!GL||!e){c.textContent="";return}
   try{A.R=new t.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:"high-performance"})}catch(er){console.warn("ropero",er);c.textContent="";return}
   A.R.outputColorSpace=t.SRGBColorSpace;A.R.toneMapping=t.ACESFilmicToneMapping;A.R.toneMappingExposure=1.12;A.R.setClearColor(0,0);A.s=new t.Scene;A.cam=new t.PerspectiveCamera(26,1,.1,30);
@@ -469,13 +521,11 @@ function abreVista(){if(A.R||A.vista)return;const cv=mk("canvas"),c=mk("div","rC
   const cs=document.createElement("canvas");cs.width=cs.height=128;const x=cs.getContext("2d"),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,"#4a2306b0");g.addColorStop(1,"#4a230600");x.fillStyle=g;x.fillRect(0,0,128,128);const sm=new t.Mesh(new t.PlaneGeometry(.75,.6),new t.MeshBasicMaterial({map:new t.CanvasTexture(cs),transparent:true,depthWrite:false}));sm.rotation.x=-Math.PI/2;sm.position.y=.002;A.s.add(sm);
   const tx=e.textContent.trim(),b=(window.drB64?window.drB64(tx):Uint8Array.from(atob(tx),c=>c.charCodeAt(0))).buffer;
   new GL().parse(b,"",gl=>{if(A!==yo)return;c.remove();const m=gl.scene,bx=new t.Box3().setFromObject(m);m.position.y=-bx.min.y;m.traverse(o=>{if(o.isMesh)o.frustumCulled=false});A.m=m;A.g=new t.Group;A.g.add(m);A.s.add(A.g);
-   const cl=gl.animations.find(q=>/cheer/i.test(q.name));if(cl){A.mx=new t.AnimationMixer(m);const a=A.mx.clipAction(cl);a.play();a.timeScale=0;a.time=POSE;A.mx.update(0)}
-   A.br=["L_Upperarm","R_Upperarm","L_Forearm","R_Forearm","Spine02","Head"].map(n=>m.getObjectByName(n));viste(m,prueba());tA=performance.now();if(!raf)raf=requestAnimationFrame(cuadro)},er=>{console.warn("ropero",er);c.textContent=""})},60)}
-const POSE=0;
+   {const L=prueba();antes=Object.values(L).sort().join();viste(m,L)}A.pb=window.drProbador?window.drProbador(m):null;tA=performance.now();if(!raf)raf=requestAnimationFrame(cuadro)},er=>{console.warn("ropero",er);c.textContent=""})},60)}
 function cierraVista(){if(raf){cancelAnimationFrame(raf);raf=0}const a=A;A={};if(a.m)a.m.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(const q of[].concat(o.material)){for(const p of["map","normalMap","roughnessMap","metalnessMap"])if(q[p])q[p].dispose();q.dispose()}}});if(a.R)try{a.R.dispose();a.R.forceContextLoss()}catch(e){}if(a.cv)a.cv.remove();if(a.c)a.c.remove()}
 function dibuja(dt){const w=V.v.clientWidth,h=V.v.clientHeight,d=Math.min(window.devicePixelRatio||1,2.5),q=A.R.getSize(new(T().Vector2)());if(!w||!h)return;if(A.R.getPixelRatio()!==d)A.R.setPixelRatio(d);if(Math.abs(q.x-w)>1||Math.abs(q.y-h)>1)A.R.setSize(w,h,false);
- const cam=A.cam;cam.aspect=w/h;const f=Math.tan(cam.fov*Math.PI/360),cerca=lug==="ojos"||lug==="cabeza",pies=lug==="pies",meta=cerca?[.80,.30]:pies?[.26,.32]:lug==="torso"?[.62,.40]:[.52,.58];A.z=A.z||meta.slice();for(let i=0;i<2;i++)A.z[i]+=(meta[i]-A.z[i])*Math.min(1,dt*6);const z=Math.max(A.z[1]/f,.36*A.z[1]/.3/(f*cam.aspect)*.6);cam.position.set(0,A.z[0]+.1,z);cam.lookAt(0,A.z[0],0);cam.updateProjectionMatrix();
- if(!drag&&!matchMedia("(prefers-reduced-motion:reduce)").matches)rot+=(Math.sin(tA/1700)*.55-(espalda()?Math.PI:0)-rot)*Math.min(1,dt*1.6);A.g.rotation.y=rot;A.R.render(A.s,cam)}
+ const cam=A.cam;cam.aspect=w/h;const f=Math.tan(cam.fov*Math.PI/360),cerca=lug==="ojos"||lug==="cabeza",pies=lug==="pies",meta=cerca?[.80,.30]:pies?[.26,.32]:lug==="torso"?[.62,.40]:[.52,.58];/* con los brazos en cruz se ve entero */if(A.pb&&A.pb.en()==="cruz"){meta[0]=.52;meta[1]=.56}A.z=A.z||meta.slice();for(let i=0;i<2;i++)A.z[i]+=(meta[i]-A.z[i])*Math.min(1,dt*6);const z=Math.max(A.z[1]/f,.36*A.z[1]/.3/(f*cam.aspect)*.6);cam.position.set(0,A.z[0]+.1,z);cam.lookAt(0,A.z[0],0);cam.updateProjectionMatrix();
+ if(!drag&&!matchMedia("(prefers-reduced-motion:reduce)").matches)rot+=(Math.sin(tA/1700)*.55-(espalda()?Math.PI:0)-rot)*Math.min(1,dt*1.6);A.g.rotation.y=rot;if(A.pb)A.pb.mueve(dt);A.R.render(A.s,cam)}
 const espalda=()=>sel==="mochila"||sel==="w4";
 function cuadro(now){raf=0;if(!root||!root.classList.contains("on")||!A.m)return;raf=requestAnimationFrame(cuadro);const dt=Math.min((now-tA)/1000||0,.05);tA=now;dibuja(dt)}
 document.addEventListener("visibilitychange",()=>{if(!A.m)return;if(document.hidden){if(raf){cancelAnimationFrame(raf);raf=0}}else if(!raf){tA=performance.now();raf=requestAnimationFrame(cuadro)}});
@@ -788,6 +838,7 @@ body .l2p3{display:flex;gap:8px}body .l2p3 .l2b{flex:1 1 0;min-width:0;padding:8
 <button id="dr2Gear" type="button" aria-label="Configuración gráfica" title="Configuración gráfica">⚙</button>
 <section id="dr2Settings" hidden aria-label="Configuración avanzada del juego">
  <div class="dr2Head"><h2>⚙ Configuración gráfica</h2><button class="dr2Close" id="dr2Close" type="button" aria-label="Cerrar configuración">✕</button></div>
+ <div class="dr2Group" id="drTmG"><h3>Tamaños y aspecto</h3><button type="button" id="drTmB">📏 Ajustar tamaños</button><button type="button" id="drTmE">⬇ Exportar ajustes</button><span class="dr2Sub">El archivo lleva solo lo visual: tamaños, cámara, luz y calidad. Tu avance no se incluye.</span></div>
  <div class="dr2Group" id="drSenGroup"><h3>Sensación al jugar</h3>
   <label class="dr2Row"><span class="dr2Label">Vibración del teléfono<span class="dr2Sub">Saltos, monedas, golpes y botones</span></span><input id="drVibraOn" type="checkbox" checked></label>
   <label class="dr2Row"><span class="dr2Label">Movimiento de cámara<span class="dr2Sub">Acompaña los saltos y tiembla con los golpes</span></span><input id="dr2Shake" type="checkbox"></label>
@@ -810,7 +861,7 @@ body .l2p3{display:flex;gap:8px}body .l2p3 .l2b{flex:1 1 0;min-width:0;padding:8
   <label class="dr2Row"><span class="dr2Label">Iluminación ambiental</span><input id="dr2Light" type="range" min="50" max="150" value="150"></label>
   <label class="dr2Row"><span class="dr2Label">Sombras dinámicas experimentales<span class="dr2Sub">Puede reducir los FPS en móviles</span></span><input id="dr2Shadows" type="checkbox" checked></label>
  </div>
- <div class="dr2Group"><h3>🦖 Tamaño del dinosaurio</h3><div class="dr2Row"><span class="dr2Label">Agrandar o achicar en tiempo real<span class="dr2Sub">Se aplica al instante a tu dinosaurio, incluso en plena carrera</span></span><b id="drUSVal" style="min-width:48px;text-align:right">100%</b></div><div style="display:flex;align-items:center;gap:8px;padding:6px 2px 0"><button id="drUSm" type="button" aria-label="Achicar" style="border:1px solid #d5b56b;border-radius:9px;background:#31583a;color:#fffbe6;font-weight:800;font-size:18px;width:44px;height:40px;flex-shrink:0">➖</button><input id="drUS" type="range" min="50" max="150" step="1" value="100" aria-label="Tamaño del dinosaurio" style="flex:1;width:auto;max-width:none;min-width:0"><button id="drUSp" type="button" aria-label="Agrandar" style="border:1px solid #d5b56b;border-radius:9px;background:#31583a;color:#fffbe6;font-weight:800;font-size:18px;width:44px;height:40px;flex-shrink:0">➕</button></div><div style="display:flex;justify-content:space-between;font-size:11px;color:#c8d8c8;padding:2px 54px 0"><span>Achicar</span><span>Agrandar</span></div><div class="dr2Actions"><button id="drUSr" type="button">Tamaño original</button></div></div><div class="dr2Group"><h3>Herramientas de diagnóstico</h3>
+ <div class="dr2Group"><h3>Herramientas de diagnóstico</h3>
   <label class="dr2Row"><span class="dr2Label">Modo malla (wireframe)<span class="dr2Sub">Diagnóstico de geometrías</span></span><input id="dr2Wireframe" type="checkbox"></label>
  </div>
  
@@ -1178,13 +1229,14 @@ sun.position.set(-2,2.6,3);rim.position.set(3,1.5,-2);fill.position.set(2,.5,3);
 const alan=new T.Group();sceneC.add(alan);
 const LD=window.GLTFLoaderLocal||window.DR_GLTFLoader;
 /* alto en px de la referencia y giro de cada héroe */
-const HEROES={alan:{id:"drHero_alan",alt:"drChi_alan",h:540,ry:0,name:"Alan"},raptor:{id:"drHero_raptor",h:410,ry:.3,dx:-62,name:"Alan y el Velocirraptor"},chile:{id:"drChi_tripoM",h:395,ry:.6,dx:-30,name:"Alan y el Chilesaurio"}};
+const HEROES={alan:{id:"drHero_alan",alt:"drChi_alan",h:540,ry:0,name:"Alan"},raptor:{id:"drHero_raptor",h:410,ry:.3,dx:-62,name:"Alan y el Velocirraptor"},};
+for(const k in window.DR_MONTAS||{}){const m=window.DR_MONTAS[k];HEROES[k]={monta:1,h:m.h,ry:m.ry,dx:m.dx,name:"Alan y el "+m.n}}/* Alan montado (dinos/monturas.js) */
 /* héroe activo: en carrera se ve el elegido si es la montura; si no, Alan solo */
-const hk=()=>mode==="run"?(cur==="chile"?"chile":"alan"):cur;
+const hk=()=>mode==="run"?(HEROES[cur].monta?cur:"alan"):cur;
 const H={};/* cargados: {g(Group),ah,mixer,acts,fore,rz0,ready} */
-function loadHero(n){if(H[n])return H[n];const d=HEROES[n],e=document.getElementById(d.id)||(d.alt&&document.getElementById(d.alt)),o={g:new T.Group,ah:1,ready:false};H[n]=o;o.g.visible=false;alan.add(o.g);if(!e||!LD)return o;
- try{const s=atob(e.textContent.trim()),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);
-  new LD().parse(a.buffer,"",g=>{const m=g.scene;m.traverse(c=>{if(c.isMesh)c.frustumCulled=false});const b=new T.Box3().setFromObject(m);o.ah=Math.max(b.getSize(new T.Vector3()).y,.01);m.position.y=-b.min.y;o.cx=-(b.min.x+b.max.x)/2;m.position.x=o.cx;o.cz=-(b.min.z+b.max.z)/2;m.position.z=o.cz;
+function loadHero(n){if(H[n])return H[n];const d=HEROES[n],e=document.getElementById(d.id||"")||(d.alt&&document.getElementById(d.alt)),o={g:new T.Group,ah:1,ready:false};H[n]=o;o.g.visible=false;alan.add(o.g);if(!LD||!d.monta&&!e)return o;
+ try{const abre=f=>{if(d.monta)return window.drMontar(n,{saludo:true,alan:"drHero_alan"}).then(f);const s=atob(e.textContent.trim()),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);new LD().parse(a.buffer,"",f,x=>console.warn("DIO hero",n,x))};
+  const p=abre(g=>{const m=g.scene;m.traverse(c=>{if(c.isMesh)c.frustumCulled=false});const b=new T.Box3().setFromObject(m);o.ah=Math.max(b.getSize(new T.Vector3()).y,.01);m.position.y=-b.min.y;o.cx=-(b.min.x+b.max.x)/2;m.position.x=o.cx;o.cz=-(b.min.z+b.max.z)/2;m.position.z=o.cz;
    const holder=new T.Group;holder.add(m);o.g.add(holder);o.holder=holder;o.m=m;
    if(n==="alan"){const mx=new T.AnimationMixer(m);o.mixer=mx;const A=nm=>{const c=g.animations.find(x=>x.name===nm);return c?mx.clipAction(c):null};
     /* correr: se quita el avance propio del clip (si no, Alan se va y vuelve) */
@@ -1197,10 +1249,10 @@ function loadHero(n){if(H[n])return H[n];const d=HEROES[n],e=document.getElement
     mx.update(0);o.fore=m.getObjectByName("R_Forearm");o.rz0=o.fore?o.fore.rotation.z:0;o.head=m.getObjectByName("Head");o.lids=[];if(o.head){const hp=[.0019,.6942,.0096];for(const sx of[1,-1]){const ld=new T.Mesh(new T.SphereGeometry(1,18,12),new T.MeshStandardMaterial({color:0xe8b090,emissive:0x4a2a1c,roughness:.7,metalness:0}));{let sk=null;m.traverse(c=>{if(c.isSkinnedMesh&&!sk)sk=c});const bi=sk?sk.skeleton.bones.indexOf(o.head):-1;const v3=new T.Vector3(sx*.0363,.7795,.098);if(bi>=0){v3.applyMatrix4(sk.bindMatrix).applyMatrix4(sk.skeleton.boneInverses[bi])}else v3.set(sx*.0363-hp[0],.7899-hp[1],.098-hp[2]);ld.position.copy(v3)}ld.scale.set(.0235,.0165,.0085);ld._y=.0165;ld.scale.y=.0001;o.head.add(ld);o.lids.push(ld)}}}
    if(n==="alan"&&window.drViste)window.drViste(m);/* ropa puesta (ropa/ropa.js) */
    if(n==="raptor")addHands(o,m);
-   /* Alan protagonista sobre el Chilesaurio: un solo GLB con los clips del dino (Idle / Run) */
-   if(n==="chile"){const mx=new T.AnimationMixer(m),A={};for(const c of g.animations)A[c.name]=mx.clipAction(c);o.mixer2=mx;o.cA=A;o.want=null}
-   o.bn=idleBones(n,m);
-   o.ready=true;if(n===hk())o.g.visible=true},e=>console.warn("DIO hero",n,e))}catch(e){console.warn("DIO hero",n,e)}
+   /* Alan montado: clips del dino (Idle / Run) y la ropa puesta */
+   if(d.monta){if(window.drViste)window.drViste(g._alan);const mx=new T.AnimationMixer(m),A={};for(const c of g.animations)A[c.name]=mx.clipAction(c);o.mixer2=mx;o.cA=A;o.want=null}
+   o.bn=idleBones(d.monta?"monta":n,g._alan||m);
+   o.ready=true;if(n===hk())o.g.visible=true});if(p&&p.catch)p.catch(x=>console.warn("DIO hero",n,x))}catch(e){console.warn("DIO hero",n,e)}
  return o}
 /* el jinete del GLB no trae manos: se le agregan (piel + dedos) al hueso del torso, en las puntas de los antebrazos */
 function addHands(o,m){try{if(o.hg){for(const g of o.hg)g.parent&&g.parent.remove(g);o.hg=[]}const bone=m.getObjectByName("tripoSpine_3");if(!bone)return;m.updateMatrixWorld(true);
@@ -1213,7 +1265,7 @@ function addHands(o,m){try{if(o.hg){for(const g of o.hg)g.parent&&g.parent.remov
 /* animación de espera procedural sobre los huesos (los GLB de jinete no traen clips) */
 function idleBones(n,m){const L=[],add=(nm,ax,amp,f,ph)=>{const b=m.getObjectByName(nm.replace(/:/g,""));if(b)L.push({b,ax,amp,f,ph:ph||0,base:b.rotation[ax]})};
  if(n==="alan"){add("Spine01","x",.018,2.1);add("Spine02","x",.02,2.1,.4);add("Head","y",.16,.55);add("Head","x",.05,.9,1)}
- else if(n==="chile"){add("Spine01","x",.03,2.2);add("Spine02","x",.035,2.2,.4);add("Head","y",.22,.6);add("Head","x",.07,1.1,1);add("L_Upperarm","z",.05,1.4);add("R_Upperarm","z",.05,1.4,2);add("Waist","z",.02,1.1)}
+ else if(n==="monta"){add("Head","y",.2,.6);add("Head","x",.05,1.1,1);add("L_Forearm","z",.2,6.2)}
  else{for(let i=0;i<5;i++)add("tripo::Tail_"+i,"y",.12+.03*i,2.2,-i*.7);add("tripo::Spine_1","x",.025,2.0);add("tripo::Spine_2","x",.03,2.0,.5);add("tripo::Head_0","y",.18,.6);add("tripo::Head_1","x",.08,1.2,1);add("tripo::Head_2","y",.1,.6,.4)}
  return L}
 let cur="alan",mode="idle",tRun=0,runCb=null,runHero="alan";
@@ -1233,7 +1285,7 @@ function heroUpdate(dt,t){const n=hk(),o=H[n];if(!o||!o.ready)return;
  if(o.lids&&o.lids.length){let bb;const ph=(t+.7)%3.6,bl=ph<.18?Math.sin(ph/.18*Math.PI):0,ph2=(t+2.1)%7.3,bl2=ph2<.16?Math.sin(ph2/.16*Math.PI):0;bb=Math.min(1,Math.max(bl,bl2)*1.4);bb=Math.max(bb,window.__lidMin||0);for(const q of o.lids){q.visible=mode!=="run";q.scale.y=Math.max(.0001,q._y*bb)}}
  if(o.bn&&mode==="idle"){const rw=o.rw||0;for(const q of o.bn){const sw=q.base+q.amp*Math.sin(t*q.f+q.ph);q.b.rotation[q.ax]=rw>0.001?q.b.rotation[q.ax]*rw+sw*(1-rw):sw}}
  if(o.holder){const br=1+Math.sin(t*2.1)*.006;o.holder.scale.set(1,br,1);
-  if(n!=="alan"&&n!=="chile"){o.holder.position.y=Math.sin(t*1.7)*.012;o.holder.rotation.z=Math.sin(t*1.1)*.018}}}
+  if(n!=="alan"&&!HEROES[n].monta){o.holder.position.y=Math.sin(t*1.7)*.012;o.holder.rotation.z=Math.sin(t*1.1)*.018}}}
 function setHero(n){if(!HEROES[n])return;cur=n;try{localStorage.setItem("drHomeHero",n)}catch(e){}loadHero(n);showCur()}
 function next(){const ks=Object.keys(HEROES);setHero(ks[(ks.indexOf(cur)+1)%ks.length]);return cur}
 /* "Jugar": solo Alan se da vuelta y corre hacia adelante en diagonal; al terminar se llama cb (empieza la carrera) */
@@ -1251,13 +1303,13 @@ function update(t,dt,W,H_){U.uT.value=t;const H$=H_;
  const n=hk();heroUpdate(dt,t);
  const o=H[n],d=HEROES[n];
  /* pies en (372,990) de la referencia; d.h px de referencia por cada unidad de alto del modelo */
- const s=H$/RH,ox=(W-RW*s)/2,k=o&&o.ready?d.h*s/o.ah:1;
+ const s=H$/RH,ox=(W-RW*s)/2,tam=window.drTamIni?window.drTamIni(n):1,k=o&&o.ready?d.h*s*tam/o.ah:1;
  camPx.left=0;camPx.right=W;camPx.top=H$;camPx.bottom=0;camPx.updateProjectionMatrix();
  let px=-U.uSway.value.x*1.0*W/sx+(d.dx||0)*s,py=-U.uSway.value.y*1.0*H$/sy,sc=1,ry=d.ry+Math.sin(t*.25)*.1,hop=0;
  if(mode!=="run"&&n==="alan"&&o&&o.rw)ry+=Math.PI*.82*o.rw;
  if(mode==="run"){const p=Math.min(1,tRun/RUNT),e=p*p*(1.5-.5*p);px+=330*s*e;py-=130*s*e;sc=1+.4*e;ry=d.ry*(1-Math.min(1,tRun/.22))+1.3*Math.min(1,tRun/.22)}
  alan.scale.setScalar(k*sc);alan.position.set(ox+372*s+px,H$-990*s+py,0);alan.rotation.y=ry;
- const sh=sc*(n==="alan"?1:1.35);shadow.scale.set(150*s*sh,48*s*sh,1);shadow.position.set(ox+372*s+px,H$-992*s+py,-1);
+ const sh=sc*tam*(n==="alan"?1:1.35);shadow.scale.set(150*s*sh,48*s*sh,1);shadow.position.set(ox+372*s+px,H$-992*s+py,-1);
  PU.uPx.value=3*(window.devicePixelRatio||1);MU.uS.value=s*(window.devicePixelRatio||1);DU.uS.value=s*(window.devicePixelRatio||1)}
 let envOK=false;
 function mkEnv(R){envOK=true;try{const pm=new T.PMREMGenerator(R),sc=new T.Scene,g=new T.SphereGeometry(10,32,16),c=[];const P=g.attributes.position,tp=new T.Color(0xa9d4ff),hz=new T.Color(0xfff2d6),bt=new T.Color(0x56822f),cc=new T.Color;
@@ -3746,7 +3798,9 @@ const iv=setInterval(()=>{const R=window.drReviveReset;if(!R||!window.drPteroBos
 
 </script>
 
-<script src="js/drChi_tripoM.js"></script>
+<script src="js/drMonturas.js"></script>
+<script src="js/drMonturasJS.js" id="drMonturasJS"></script>
+
 <script id="drProgresoJS">
 /* ===== PANTALLAS DE PROGRESIÓN (22-dic): marcador de poderes, avisos, metas al terminar,
    celebraciones de desbloqueo y "El viaje de Alan" (Modo Historia). Los datos salen de progreso_inmodule.js y poderes_inmodule.js. */
@@ -4496,3 +4550,91 @@ window.drRegreso={abreCofre,da,pide,st,temporada,evento,nivel,premioN,porCobrar,
 </script>
 
 <script src="js/drRopaKit.js"></script>
+<script id="drTamanoJS">
+/* ===== TAMAÑOS Y EXPORTAR AJUSTES (24-dic, pedido del usuario) =====
+   Configuración > "Ajustar tamaños" mide a cada corredor en la pista y en el inicio; "Exportar ajustes" crea un archivo SOLO con lo visual:
+   nunca lleva avance, monedas, nombre ni récords. Ese archivo se guarda en fuente/ajustes_visuales.json y pasa a ser el punto de partida
+   para todos (window.DR_VIS_DEF, ver cfg.js). Lo que cada uno cambia en su teléfono queda en localStorage "drVisual".
+   Claves: alan · chile, atacama, arackar, stego, gonkoken (Alan montado) · d1…d5 (dinosaurio sin Alan). c = en la carrera, i = en el inicio, en %. */
+(function(){
+const MIN=40,MAX=160,$=id=>document.getElementById(id),M=()=>window.DR_MONTAS||{};
+const DEF=window.DR_VIS_DEF||{},num=v=>{v=Math.round(+v);return v>0?Math.max(MIN,Math.min(MAX,v)):0};
+let U={c:{},i:{}};try{const j=JSON.parse(localStorage.getItem("drVisual")||"{}")||{};U={c:j.c||{},i:j.i||{}}}catch(e){}
+const claves=()=>["alan",...Object.keys(M()),...Object.values(M()).map(m=>"d"+m.sp)];
+const val=(q,k)=>num(U[q][k])||num(((DEF.tamanos||{})[q==="c"?"carrera":"inicio"]||{})[k])||100;
+const guarda=()=>{try{localStorage.setItem("drVisual",JSON.stringify(U))}catch(e){}};
+/* el control único de antes (un tamaño para todos) pasa a cada corredor */
+try{const v=num(localStorage.getItem("drDinoSizeUser"));if(v&&v!==100){for(const k of claves())if(!U.c[k])U.c[k]=v;guarda()}localStorage.removeItem("drDinoSizeUser")}catch(e){}
+const clave=(d,i)=>{const m=/^M_(.+)/.exec(d&&d.chi||"");return m?m[1]:i?"d"+i:"alan"};
+window.drTam=(d,i)=>val("c",clave(d,i))/100;
+window.drTamIni=k=>val("i",k)/100;
+
+/* ---------- exportar ---------- */
+function datos(){const g={};for(const[k,id]of[["light","dr2Light"],["fog","dr2Fog"],["tone","dr2Tone"],["aniso","dr2Aniso"],["shadows","dr2Shadows"],["shake","dr2Shake"]]){const e=$(id);if(e)g[k]=e.type==="checkbox"?e.checked:+e.value}
+ const car={},ini={};for(const k of claves()){car[k]=val("c",k);if(k==="alan"||M()[k])ini[k]=val("i",k)}
+ return{tipo:"dinorun-ajustes-visuales",version:1,fecha:new Date().toISOString(),nota:"Solo aspecto visual, sin avance del juego. Tamaños en % del tamaño original.",
+  tamanos:{carrera:car,inicio:ini},camara:localStorage.getItem("dr2cam")==="0"?"clasica":"alta",calidad:localStorage.getItem("drQual")||"alto",grafica:g,
+  pantalla:{ancho:innerWidth,alto:innerHeight,dpr:devicePixelRatio}}}
+window.drVisualDatos=datos;
+function exportar(){let txt;try{txt=JSON.stringify(datos(),null,1)}catch(e){return aviso("No se pudo crear el archivo",e.message,"")}
+ const d=new Date(),p=n=>String(n).padStart(2,"0"),fn="dinorun-ajustes-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+".txt";
+ let r="";const A=window.DinoAndroid;
+ if(A&&A.guardarArchivo){try{r=String(A.guardarArchivo(fn,txt,"text/plain"))}catch(e){r="No se pudo guardar: "+e.message}}
+ else try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);r="Descargado: "+fn}catch(e){r="No se pudo guardar: "+e.message}
+ const mal=/^No se pudo/.test(r);aviso(mal?"No se guardó el archivo":"¡Ajustes exportados!",r+(mal?". Toca Copiar y pega el texto en el chat del proyecto.":". Adjunta ese archivo en el chat del proyecto, o toca Copiar y pégalo ahí."),txt)}
+window.drExportarAjustes=exportar;
+
+/* ---------- pantallas ---------- */
+const css=document.createElement("style");css.textContent=`
+#drTmP,#drTmA{position:fixed;z-index:2147483200;font-family:DRBaloo,system-ui,sans-serif;color:#3a1c06}
+#drTmP{inset:0;display:none;flex-direction:column;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px calc(env(safe-area-inset-bottom,0px) + 8px);pointer-events:none}#drTmP.on{display:flex}#drTmP .drTmC{width:100%}#drTmA{z-index:2147483210!important}
+.drTmC{pointer-events:auto;max-width:460px;margin:0 auto;box-sizing:border-box;background:#f6e6bd;border:3px solid #7a4a1e;border-radius:18px;padding:10px;box-shadow:0 6px 18px #0008;display:flex;flex-direction:column;gap:8px}
+.drTmC h3{margin:0;font:400 19px/1.1 DRLilita,sans-serif;color:#9a3f06}
+.drTmC button{border:0;border-radius:12px;min-height:44px;padding:6px 10px;font:400 15px/1.1 DRLilita,sans-serif;color:#fff;background:#4f8f1c;box-shadow:0 3px 0 #2f5e0a;cursor:pointer}
+.drTmC button.m{background:#8a5a2e;box-shadow:0 3px 0 #54331a}.drTmC button.n{background:#e6cf96;color:#5a2a06;box-shadow:0 3px 0 #b8965a}.drTmC button.n.on{background:#4f8f1c;color:#fff;box-shadow:0 3px 0 #2f5e0a}
+.drTmR{display:flex;gap:7px;align-items:center}.drTmR>button{flex:1}.drTmR>button.f{flex:0 0 52px;font-size:22px}
+.drTmL{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 6px;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+.drTmL button{flex:0 0 78px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;font-size:12px}.drTmL img{height:44px;max-width:70px;object-fit:contain}
+.drTmV{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:700;line-height:1.1}.drTmV b{font:400 24px/1 DRLilita,sans-serif;color:#9a3f06}
+.drTmC input[type=range]{flex:1;min-width:0;height:44px;accent-color:#4f8f1c;margin:0}
+#drTmA{inset:0;display:none;align-items:center;justify-content:center;background:#0b1a10c0;padding:16px}#drTmA.on{display:flex}#drTmA .drTmC{width:100%}#drTmA p{margin:0;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+#drTmA textarea{width:100%;box-sizing:border-box;height:110px;font:12px monospace;border:2px solid #c9a46a;border-radius:10px;background:#fffaf0;color:#3a1c06}
+#drTmG button{width:100%}#drTmG .dr2Sub{display:block;margin-top:4px}`;document.head.appendChild(css);
+const div=(id,h)=>{const d=document.createElement("div");d.id=id;d.innerHTML=h;for(const e of["pointerdown","pointerup","pointermove","touchstart","touchend","click"])d.addEventListener(e,x=>x.stopPropagation());document.body.appendChild(d);return d};
+const A=div("drTmA",'<div class="drTmC" role="dialog" aria-modal="true"><h3></h3><p></p><textarea readonly aria-label="Ajustes en texto"></textarea><div class="drTmR"><button data-a="cp">📋 Copiar</button><button class="m" data-a="x">Cerrar</button></div></div>');
+function aviso(t,p,txt){A.querySelector("h3").textContent=t;A.querySelector("p").textContent=p;const a=A.querySelector("textarea");a.value=txt;a.style.display=txt?"":"none";const c=A.querySelector('[data-a="cp"]');c.style.display=txt?"":"none";c.textContent="📋 Copiar";A.classList.add("on")}
+A.querySelector('[data-a="x"]').onclick=()=>A.classList.remove("on");
+A.querySelector('[data-a="cp"]').onclick=e=>{const b=e.currentTarget,a=A.querySelector("textarea"),ok=()=>b.textContent="✓ Copiado",viejo=()=>{a.select();let k=false;try{k=document.execCommand("copy")}catch(_){}if(k)ok();else b.textContent="Mantén pulsado el texto"};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(a.value).then(ok,viejo);else viejo()};
+
+const P=div("drTmP",'<div class="drTmC"><div class="drTmR"><button class="n" data-q="c">En la carrera</button><button class="n" data-q="i">En el inicio</button></div><div class="drTmL"></div></div><div class="drTmC"><div class="drTmV"><span></span><b></b></div>'+
+ '<div class="drTmR"><button class="m f" data-s="-5" aria-label="Achicar">−</button><input type="range" min="'+MIN+'" max="'+MAX+'" step="1" aria-label="Tamaño"><button class="m f" data-s="5" aria-label="Agrandar">+</button></div>'+
+ '<div class="drTmR"><button class="n" data-a="o">Original</button><button class="n" data-a="t">Igual a todos</button><button class="n" data-a="cam"></button></div>'+
+ '<div class="drTmR"><button data-a="g">💾 Guardar</button><button data-a="e">⬇ Exportar ajustes</button></div></div>');
+const Q=s=>P.querySelector(s),R=Q("input"),L=Q(".drTmL");let q="c",k="alan",antes=null;
+const nombre=x=>{if(x==="alan")return"Alan a pie";const m=M()[x];if(m)return"Alan y el "+m.n;const n=Object.values(M()).find(m=>"d"+m.sp===x);return(n?n.n:x)+" solo"};
+const foto=x=>{if(x[0]==="d"&&x.length===2){const i=[4,3,2,1,5].indexOf(+x[1]);return(window.DR_TH7||[])[i]||""}return(window.DR_MONTA_IMG||{})[x]||""};
+function pinta(){for(const b of P.querySelectorAll("[data-q]"))b.classList.toggle("on",b.dataset.q===q);for(const b of L.children){b.classList.toggle("on",b.dataset.k===k);b.style.display=q==="i"&&!(b.dataset.k==="alan"||M()[b.dataset.k])?"none":""}
+ const v=val(q,k);R.value=v;Q(".drTmV span").textContent=nombre(k);Q(".drTmV b").textContent=v+" %";
+ const c=Q('[data-a="cam"]');c.style.display=q==="c"?"":"none";c.textContent="Cámara: "+(localStorage.getItem("dr2cam")==="0"?"clásica":"alta")}
+const pon=v=>{U[q][k]=Math.max(MIN,Math.min(MAX,Math.round(v)));guarda();pinta()};
+function corredor(x){k=x;if(x[0]==="d"&&x.length===2)window.drSetSp(+x[1]);else window.drCorrerCon(x);pinta()}
+function modo(x){q=x;const h=$("drHome");if(q==="i"){window.drMedir(false);h.style.display="flex";if(k!=="alan"&&!M()[k])k="alan"}else{h.style.display="none";window.drMedir(true)}corredor(k);const b=[...L.children].find(b=>b.dataset.k===k);if(b)L.scrollLeft=b.offsetLeft-L.offsetLeft-90}
+function abre(){const G=window.drGet&&window.drGet();if(!G)return;if(G.state==="play"||G.state==="catch"||!document.body.classList.contains("drHomeOn"))return aviso("Vuelve al inicio","Los tamaños se ajustan desde la pantalla de inicio, sin una carrera en curso.","");
+ const s=$("dr2Close");if(s)s.click();antes={sp:G.spI,h:localStorage.getItem("drHomeHero")||"alan"};k=G.spI?"d"+G.spI:window.drMonta()||"alan";
+ if(!L.children.length)for(const x of claves()){const b=document.createElement("button"),f=foto(x);b.className="n";b.dataset.k=x;b.innerHTML=(f?'<img alt="" src="'+f+'">':"")+"<span></span>";b.lastChild.textContent=x==="alan"?"Alan":M()[x]?M()[x].n:nombre(x);b.onclick=()=>corredor(x);L.appendChild(b)}
+ P.classList.add("on");modo("c")}
+/* al salir vuelve el corredor que estaba elegido: aquí solo se miden tamaños */
+function cierra(){if(!P.classList.contains("on"))return false;P.classList.remove("on");window.drMedir(false);$("drHome").style.display="flex";if(antes){window.drCorrerCon(antes.h);if(antes.sp)window.drSetSp(antes.sp);antes=null}return true}
+window.drMedirAbre=abre;
+/* botón Atrás del teléfono */
+window.drTamAtras=()=>{if(A.classList.contains("on")){A.classList.remove("on");return true}return cierra()};
+R.oninput=()=>pon(+R.value);
+P.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.q)modo(b.dataset.q);else if(b.dataset.s)pon(val(q,k)+ +b.dataset.s);
+ else if(b.dataset.a==="o")pon(100);else if(b.dataset.a==="t"){const v=val(q,k);for(const x of claves())U[q][x]=v;guarda();b.textContent="✓ Listo";setTimeout(()=>b.textContent="Igual a todos",1200)}
+ else if(b.dataset.a==="cam"){const c=$("cb2");if(c)c.click();pinta()}else if(b.dataset.a==="g"){guarda();cierra();aviso("Tamaños guardados","Ya se ven así en tu teléfono. Cuando todo te guste, toca Exportar ajustes en Configuración.","")}else if(b.dataset.a==="e")exportar()});
+/* Configuración: primer grupo, siempre a la vista */
+const t=setInterval(()=>{const g=$("drTmG");if(!g)return;clearInterval(t);$("drTmB").onclick=abre;$("drTmE").onclick=exportar},300);
+})();
+
+</script>

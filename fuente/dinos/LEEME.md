@@ -10,8 +10,7 @@ Idle, Neck_Look, Run, Duck (agachado corriendo) y Jump (despegue y encogido).
   → opt.mjs (WebP + cuantización). perfil*.py y cards.py arman las imágenes.
 - En carrera: dinos_step.js mezcla Correr/Agacharse/Saltar.
 
-## Alan montado en el Chilesaurio (22-dic)
-`n_chile_alan.glb` = Chilesaurio + Alan protagonista en UN solo GLB (texturas de cada uno intactas). Alan va sentado cerca del cuello,
-con las piernas por fuera del lomo y los brazos hacia el cuello; cuelga del hueso `Spine1`, así que sigue Idle/Run/Duck/Jump del dino.
-Al agacharse (`Duck`) Alan se inclina. Lleva silla de cuero (rollo trasero y pomo), cabezada y riendas como el Alan del dinosaurio azul (`heroes/raptor.glb`, que es un solo modelo fusionado y no se puede reutilizar tal cual); las riendas son un tubo con piel de 2 huesos (mano en `Spine1` -> anillo en `Head`). Se regenera con `herramientas/montura/` (place.html mide choques con el cuerpo en 9 poses;
-dump.cjs guarda `pose.json`; bake.cjs une los dos GLB con @gltf-transform). Corredor del juego: clave `tripoM`.
+## Alan montado en los 5 dinos (24-dic)
+`monturas_kit.glb` trae solo las monturas y las riendas (hechas en Blender, ver `montura3d/LEEME.md`) y la pose de Alan en cada dino.
+`monturas.js` las une en el teléfono con el GLB de Alan y el del dino, que el juego ya trae: Alan no se repite.
+Corredores del juego: claves `M_chile`, `M_atacama`, `M_arackar`, `M_stego`, `M_gonkoken`. Dibujos del menú: `montas/`.

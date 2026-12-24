@@ -667,6 +667,15 @@ body[data-ui] .pfSt .kTile{padding-top:calc(var(--u)*1)!important}
 /* ventanas emergentes: el texto no toca los troncos; botones de dos líneas con aire arriba y abajo */
 .bfCard .kTxt{padding:0 calc(var(--u)*2.4)}
 .bfBar.col .kB{--bh:calc(var(--u)*15.5);font-size:calc(var(--u)*4.7)}
+/* elegir con quién corre Alan */
+.bfCard.mtC{padding:calc(var(--u)*10) calc(var(--u)*11) calc(var(--u)*8)}
+.mtG{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*2);width:100%}
+.mtB{position:relative;border:calc(var(--u)*.7) solid #4a2209;border-radius:calc(var(--u)*3.4);padding:calc(var(--u)*1) calc(var(--u)*1) calc(var(--u)*1.6);background:radial-gradient(circle at 50% 35%,#cfe8a2,#6fae49 75%);box-shadow:inset 0 calc(var(--u)*.8) 0 #ffffff55,0 calc(var(--u)*.9) calc(var(--u)*1.4) #0007;cursor:pointer;touch-action:manipulation;min-width:0}
+.mtB img{display:block;height:min(calc(var(--u)*31),17dvh);width:100%;object-fit:contain;pointer-events:none}
+.mtB span{display:block;font:400 calc(var(--u)*4.7)/1.05 DRLilita,sans-serif;color:#fff;-webkit-text-stroke:calc(var(--u)*.9) #2b1405;paint-order:stroke fill;white-space:nowrap}
+.mtB.sel{border-color:#ffd23a;background:radial-gradient(circle at 50% 35%,#fff3b8,#e2a62c 80%)}
+.mtB.sel:after{content:"";position:absolute;right:calc(var(--u)*-1.4);top:calc(var(--u)*-1.4);width:calc(var(--u)*8.5);aspect-ratio:1;background:var(--k-check) center/contain no-repeat}
+.mtB:active{transform:translateY(2px) scale(.98)}
 `;document.head.appendChild(cssV2);
 
 document.documentElement.style.setProperty("--uiSignMask",UR.sign?"url("+urU("sign")+")":"none");
@@ -817,8 +826,8 @@ SK.push({name:"perfil",z:9e9,host:aScr("aPerfil"),on:aOn("aPerfil"),
   const p=el("div","kPanel kPf");c.appendChild(p);
   const hd=el("div","pfHead");hd.innerHTML='<div class="pfAva"><div class="pfAvc"><div class="pfAvs"><img class="base" alt="Alan" src="'+ukU("av_sq")+'">'+(window.DR_HAND?'<img class="hand" alt="" src="'+blobURL(window.DR_HAND)+'">':"")+'<img class="bl b1" alt="" src="'+ukU("blink_h")+'"><img class="bl b2" alt="" src="'+ukU("blink_c")+'"></div></div><img class="pfHat" alt="" src="'+ukU("av_hat")+'"></div>';
   const nm=el("div","pfNm"),nt=el("div","kTile pfName",'<span class="v">Jugador</span>');nt.appendChild(btn("pfPen","✏️",go("ren"),"Cambiar nombre"));nm.appendChild(nt);
-  const pickAlan=h=>{try{localStorage.setItem("drHomeHero",h)}catch(e){}const D=U3.dio;try{if(D&&D.setHero)D.setHero(h)}catch(e){}if(window.drSetSp)window.drSetSp(0)};
-  const al=kB("g pfAlan","🏃 Correr con Alan",()=>{openCard(k.s,{col:1,title:"Correr con Alan",lines:["¿Cómo quieres jugar?"],btns:[{c:"g",t:"Alan solo",f:()=>pickAlan("alan")},{c:"o",t:"<span>Alan sobre<br>el Chilesaurio</span>",f:()=>pickAlan("chile")}]})});nm.appendChild(al);hd.appendChild(nm);p.appendChild(hd);
+  const pickAlan=window.drCorrerCon;
+  const al=kB("g pfAlan","🏃 Correr con Alan",()=>elegirMonta(k.s,pickAlan));nm.appendChild(al);hd.appendChild(nm);p.appendChild(hd);
   const st=el("div","kG2 pfSt");for(const x of PF){const t=el("div","kTile"+(x[0]==="coins"?" pfCo":""),kI(x[1])+'<div><div class="l">'+x[2]+'</div><div class="v" data-k="'+x[0]+'">0</div></div>');st.appendChild(t)}p.appendChild(st);
   p.appendChild(el("div","kSub pfSec","Mis Dinosaurios"));const dn=el("div","pfDn");k.dn=[];
   for(let i=0;i<5;i++){const b=btn("kDn",'<img alt="'+PDN[i]+'" src="'+ukU(PDTH[i])+'"><span class="dnL">'+PDN[i]+'</span>',go("pd"+i),PDN[i]);dn.appendChild(b);k.dn.push(b)}p.appendChild(dn);
@@ -827,7 +836,7 @@ SK.push({name:"perfil",z:9e9,host:aScr("aPerfil"),on:aOn("aPerfil"),
  sync(k){const H=$("aPerfil"),g=t=>((Q(H,'.aT[data-t="'+t+'"]')||{}).textContent||"").trim();const n=g("name")||"Jugador";if(k.v.nm.textContent!==n)k.v.nm.textContent=n;
   for(const x of PF){const e=Q(k.v.st,'[data-k="'+x[0]+'"]'),y=g(x[0])||"0";if(e.textContent!==y){e.textContent=y;e.setAttribute("data-n",String(Math.min(7,y.length)))}}
   const lk=H.querySelectorAll(".aV"),sl=H.querySelectorAll(".aSel");k.dn.forEach((b,i)=>{b.classList.toggle("lk",!!lk[i]&&lk[i].classList.contains("on"));b.classList.toggle("sel",!!sl[i]&&sl[i].classList.contains("on"))});
-  const a=$("drAlanBtn"),G=window.drGet&&window.drGet(),mt=(()=>{try{return localStorage.getItem("drHomeHero")==="chile"}catch(e){return false}})(),t=G&&G.spI===0?(mt?"✓ Alan montado":"✓ Corres con Alan"):"🏃 Correr con Alan";if(k.v.al.textContent!==t)k.v.al.textContent=t}});
+  const a=$("drAlanBtn"),G=window.drGet&&window.drGet(),mt=window.drMonta&&window.drMonta(),t=G&&G.spI===0?(mt?"✓ Montas al "+window.DR_MONTAS[mt].n:"✓ Corres con Alan"):"🏃 Correr con Alan";if(k.v.al.textContent!==t)k.v.al.textContent=t}});
 
 /* COLECCIÓN (nativa: botones grandes con íconos recortados y conteo) */
 const cnt=id=>{const s=$(id),a=s?s.querySelectorAll(".drT"):[];let n=0;for(const t of a)if(t.classList.contains("si"))n++;return a.length?n+" de "+a.length:""};
@@ -864,6 +873,14 @@ function openCard(sk,o){let m=Q(sk,".bfM");if(m)m.remove();m=el("div","bfM");con
  card.innerHTML=(o.img||o.lock?'<div class="bfBig'+(o.lock?" lk":"")+'">'+(o.img?'<img alt="" src="'+o.img+'">':"")+(o.lock?'<i>🔒</i>':"")+"</div>":"")+"<div class=\"kSub\">"+o.title+"</div>"+o.lines.map(l=>'<div class="kTxt">'+l+"</div>").join("");
  const bar=el("div","bfBar"+(o.col?" col":""));for(const b of(o.btns||[])){const x=kB(b.c||"",b.t,()=>{if(b.f)b.f();if(b.keep)return;m.remove()});bar.appendChild(x)}bar.appendChild(kB("s","Cerrar",()=>m.remove()));card.appendChild(bar);m.appendChild(card);
  m.addEventListener("click",e=>{if(e.target===m)m.remove()});sk.appendChild(m)}
+/* ¿Con quién corre Alan? A pie o montado en uno de los cinco dinos (24-dic: todos abiertos; dibujos de dinos/montas) */
+/* cambia el corredor de Alan (a pie o montado) en el inicio y en la carrera */
+window.drCorrerCon=h=>{try{localStorage.setItem("drHomeHero",h)}catch(e){}const D=U3.dio;try{if(D&&D.setHero)D.setHero(h)}catch(e){}if(window.drSetSp)window.drSetSp(0)};
+function elegirMonta(sk,pick){const G=window.drGet&&window.drGet(),va=G&&G.spI===0?(window.drMonta()||"alan"):"";
+ openCard(sk,{title:"Correr con Alan",lines:["¿Con quién quieres correr?"]});const card=Q(sk,".bfM .bfCard"),g=el("div","mtG");card.classList.add("mtC");
+ for(const h of["alan",...Object.keys(window.DR_MONTAS)]){const n=h==="alan"?"Alan a pie":window.DR_MONTAS[h].n;
+  const b=btn("mtB"+(h===va?" sel":""),'<img alt="" src="'+(window.DR_MONTA_IMG||{})[h]+'"><span>'+n+"</span>",()=>{pick(h);const m=Q(sk,".bfM");if(m)m.remove()},n);g.appendChild(b)}
+ card.insertBefore(g,Q(card,".bfBar"))}
 SK.push({name:"bita",z:9e9,host:aScr("aBitacora"),on:aOn("aBitacora"),
  build(k){const H=$("aBitacora");const{fg}=skinBase(H,"bita");H.classList.add("uiFull");
   const c=kCol(fg);c.append(kHdr(()=>clickO(H,'.aH[data-h="bBack"]')),kPlq("Bitácora","Aquí anotas tus descubrimientos",21));

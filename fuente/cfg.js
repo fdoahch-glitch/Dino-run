@@ -86,3 +86,7 @@ try{if(localStorage.getItem("drQualAuto")==="1"){localStorage.removeItem("drQual
   del(id){delete cache[id];if(db)try{db.transaction("a","readwrite").objectStore("a").delete(id)}catch(e){}},
   all:()=>cache};
 })();
+/* aspecto elegido por el dueño del juego (fuente/ajustes_visuales.json): vale para quien todavía no cambió nada en su teléfono */
+(function(){const V=window.DR_VIS_DEF||{},pon=(k,v)=>{if(v!==undefined&&localStorage.getItem(k)===null)localStorage.setItem(k,v)};
+try{if(V.camara)pon("dr2cam",V.camara==="clasica"?"0":"1");if(V.calidad)pon("drQual",V.calidad);
+ if(V.grafica&&Object.keys(V.grafica).length&&localStorage.getItem("dr2GraphicsSettings")===null){localStorage.setItem("dr2GraphicsSettings",JSON.stringify(V.grafica));localStorage.setItem("dr2GfxVer","6")}}catch(e){}})();
