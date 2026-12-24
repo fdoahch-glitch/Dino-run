@@ -583,7 +583,7 @@ _i=s.index('var ORD=["a4","a5","a3","a2","a1"];'); _i=s.rindex('(function(){',0,
 rep2('a1 a2 a3 a4 a5 z1 z2','a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 z1 z2')
 s+=glb('drRopaKit','/tmp/dr/build/ropa/ropa_kit.glb')
 #    ropa.js va antes del módulo del juego: así Alan ya aparece vestido
-_i=s.index('<script type="module"'); s=s[:_i]+'<script id="drTarjetas">\n'+open('/tmp/dr/build/tienda/tarjetas.js').read()+'</script>\n<script id="drRopaIco">\n'+open('/tmp/dr/build/ropa/iconos.js').read()+'</script>\n<script id="drRopaJS">\n'+open('/tmp/dr/build/ropa/ropa.js').read()+'\n</script>\n'+s[_i:]
+_i=s.index('<script type="module"'); s=s[:_i]+'<script id="drRopaIco">\n'+open('/tmp/dr/build/ropa/iconos.js').read()+'</script>\n<script id="drRopaJS">\n'+open('/tmp/dr/build/ropa/ropa.js').read()+'\n</script>\n'+s[_i:]
 #    Adiós a los "Aspectos" (colores del dinosaurio): se quitan de la ficha, de la tienda antigua y de la pintura de los modelos.
 _n=len(s); s=_re2.sub(r'const SKN=\[\["Original"\],.*?\]\];','const SKN=[["Original"]];',s,count=1); assert len(s)<_n
 _i=s.index('<h4>Skins</h4>'); _j=s.index('<h4>Mascota</h4>',_i); s=s[:_i]+s[_j:]
