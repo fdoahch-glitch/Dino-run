@@ -140,7 +140,7 @@ window.drFpsCap=window.drExtOn?window.drExt.fps:60;
  const H=window.drAzarH=(k,n)=>{let h=(2166136261^S)>>>0;k+=":"+n;for(let i=0;i<k.length;i++)h=Math.imul(h^k.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;h=Math.imul(h,3266489909);h^=h>>>16;return(h>>>0)/4294967296};
  window.drAzarIni=s=>{S=s>>>0;N={}};
  window.drAzar=k=>{if(!window.drEnDuelo||!window.drEnDuelo())return Math.random();return H(k,N[k]=(N[k]|0)+1)};
- window.DR_RED_V="a0f8e36bb9";
+ window.DR_RED_V="51cfed6366";
 })();
 </script>
 <script id="drVibraJS">/* ===== VIBRACIÓN DEL TELÉFONO (23-dic) — va en el <head>, antes que todo =====
@@ -3779,6 +3779,11 @@ body[data-ui] .pfCol .kFoot .kB{font-size:calc(var(--u)*4.7)!important;padding-l
 #drVia .vB{grid-column:1/3}#drVia .vB .kB{width:100%;--bh:calc(var(--u)*13.5);font-size:calc(var(--u)*5.6)}
 #drVia .vT{flex:none;text-align:center;font:700 calc(var(--u)*4.2)/1.3 DRBaloo,sans-serif;color:#fffbe6;text-shadow:0 1px 3px #000,0 0 6px #000}
 #drVia .vD .kB{width:100%;--bh:calc(var(--u)*19);font-size:calc(var(--u)*6.2)}
+#drVia .vL.bv{justify-content:center}
+#drVia .vW{flex:none;border-radius:calc(var(--u)*4);background:var(--k-inner) center/cover,#e6cf9f;box-shadow:0 0 0 calc(var(--u)*1.1) #6b3410,0 0 0 calc(var(--u)*1.7) #d9a441,0 calc(var(--u)*2) calc(var(--u)*3) #0008;padding:calc(var(--u)*5) calc(var(--u)*4.5);display:flex;flex-direction:column;gap:calc(var(--u)*3.4);color:#4a2306;text-align:center}
+#drVia .vW h3{margin:0;font:400 calc(var(--u)*7)/1.1 DRLilita,sans-serif;color:#7a3208}#drVia .vW p{margin:0;font:700 calc(var(--u)*4.7)/1.3 DRBaloo,sans-serif}
+#drVia .vW .in{padding:calc(var(--u)*2.6) calc(var(--u)*3);border-radius:calc(var(--u)*3);background:#6b34101f;font-size:calc(var(--u)*4.3)}#drVia .vW .in b{display:block;color:#8a4a12}
+#drVia .vW .kB{width:100%;--bh:calc(var(--u)*17);font-size:calc(var(--u)*6.6)}
 #drPru,#drTutR{width:100%;margin-top:8px}
 `;document.head.appendChild(st);
 
@@ -3819,12 +3824,17 @@ const via=mk("div","uiSkin");via.id="drVia";TAP(via);
 function li(ok,t){return'<li class="'+(ok?"ok":"")+'"><span>'+(ok?"✅":"⬜")+"</span><span>"+t+"</span></li>"}
 window.drViaje=function(){const k=K();if(!k||!window.drCapitulo)return;via.innerHTML="";const bg=mk("div","uiBg");bg.appendChild(k.kBg());const fg=mk("div","uiFg");via.append(bg,fg);const c=k.kCol(fg),cierra=()=>via.classList.remove("on");
  c.append(k.kHdr(cierra),k.kPlq("El viaje de Alan","Modo Historia",21));const L=mk("div","vL");c.appendChild(L);
- L.appendChild(mk("div","vT","Los dinosaurios de Chile están atrapados. Ayuda a Alan a encontrarlos: cada capítulo revela el siguiente."));
  /* 23-dic: SIN ADELANTOS. Se ven los capítulos ya ganados y el actual; todo lo que falta es una sola tarjeta misteriosa,
     sin nombre, imagen ni cantidad. La pelea final recién se nombra cuando se gana. */
  const cap=window.drCap(),g=!!(window.drSV||{}).rexFinal;
  /* Alan parte corriendo desde el inicio y recién ahí empieza la carrera */
- const ir=p=>{cierra();let ya=0;const f=()=>{if(ya)return;ya=1;const h=$("drHome");if(h)h.style.display="none";window.drCapituloIr(p)},D=window.drDioGet&&window.drDioGet();try{if(D&&D.play&&D.play(f)){setTimeout(f,2400);return}}catch(e){}f()};
+ const ir=(p,nivel)=>{cierra();let ya=0;const f=()=>{if(ya)return;ya=1;const h=$("drHome");if(h)h.style.display="none";window.drCapituloIr(p,nivel)},D=window.drDioGet&&window.drDioGet();try{if(D&&D.play&&D.play(f)){setTimeout(f,2400);return}}catch(e){}f()};
+ /* 24-dic (pedido del dueño): hasta vencer al primer guardián solo hay una bienvenida, sin nombre ni dino del primer mundo.
+    La primera vez el botón lleva directo al tutorial, en Fácil y sin preguntar la dificultad; al terminarlo sigue la historia (animación inicial: ver window.drHistoriaIntro
+    en tutorial_inmodule.js). El reto diario sigue en Misiones. */
+ if(window.drCap()===0){const nueva=!(window.drSV||{}).hi,d=mk("div","vW",'<h3>¡Te damos la bienvenida!</h3><p>Acompaña a Alan en un viaje lleno de aventuras y descubre, paso a paso, los secretos de los dinosaurios de Chile.</p><p class="in"><b>Cómo jugar</b>Desliza el dedo para cambiar de carril, saltar y agacharte.'+(nueva?" Primero practicarás un momento y después empieza la historia.":"")+"</p>");
+  d.appendChild(k.kB("g",nueva?"Comenzar historia":"Continuar historia",()=>{if(nueva&&window.drTuto)window.drTuto.repetir();ir(0,nueva?"easy":"")}));L.classList.add("bv");L.appendChild(d);via.classList.add("on");return}
+ L.appendChild(mk("div","vT","Los dinosaurios de Chile están atrapados. Ayuda a Alan a encontrarlos: cada capítulo revela el siguiente."));
  const boton=(d,c,t,p)=>{const b=mk("div","vB");b.appendChild(k.kB(c,t,()=>ir(p)));d.appendChild(b)};
  let actual=null;for(let p=0;p<=Math.min(4,cap);p++){const x=window.drCapitulo(p,true),d=mk("div","vC");
   d.innerHTML='<div class="vI"><img alt="" src="'+k.urU("wd"+p)+'"><span class="dn">'+(x.dinoOK?"✅":"🔒")+'</span></div><div><h4><small>Capítulo '+(p+1)+(p===cap?" · Estás aquí":"")+"</small>"+x.mundo+"</h4><ul>"+li(x.jefeOK,"Vence al "+x.jefe+(x.jefeOK?"":" (a los "+fmt(x.jefeM)+" m)"))+li(x.dinoOK,"Rescata al "+x.dinoN+(x.dinoOK?"":": "+fmt(Math.min(x.m,x.mDino))+" / "+fmt(x.mDino)+" m y "+Math.min(x.f,x.fDino)+" / "+x.fDino+" fósiles"))+(x.jefeOK?li(true,"Poder: "+x.poder)+li(x.extremo,"Medalla ☠️: véncelo en Extremo"):"")+"</ul></div>";

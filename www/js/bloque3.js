@@ -734,7 +734,7 @@ window.drFichaCount=()=>{let n=0;for(let i=1;i<FD.length;i++)if(window.drFichaOK
  /* el mundo del día sale solo de los que la historia ya mostró */
  window.drDiarioIr=()=>{const h=window.drHoy();window.drHist=false;SV.worldSel=h%Math.min(5,cap()+1);save();window.drDiario={d:h};return window.drPlaySaved()};
  setInterval(()=>{if(window.drDiario&&document.body.classList.contains("drHomeOn")&&state!=="play")window.drDiario=null},1500);
- window.drCapituloIr=p=>{if(p>4||p>cap())return false;window.drDiario=null;window.drHist=true;SV.worldSel=p;save();try{if(spI!==0)setSp(0,true)}catch(e){}return window.drPlaySaved()};
+ window.drCapituloIr=(p,nivel)=>{if(p>4||p>cap())return false;window.drDiario=null;window.drHist=true;SV.worldSel=p;save();try{if(spI!==0)setSp(0,true)}catch(e){}const r=window.drPlaySaved();/* con nivel dado (primera vez, tutorial) no se pregunta la dificultad */if(r&&nivel)applyDifficulty(nivel);return r};
 })();
 /* ===== PODERES, FRUTA, ×2 Y PELIGROS POR MUNDO (22-dic, informe aprobado) — dentro del módulo del juego =====
    Solo en carreras de un jugador (window.drCarreraSolo): en red, en el mismo teléfono y con 2 jugadores la pista queda como estaba.
@@ -1279,9 +1279,17 @@ window.drFichaCount=()=>{let n=0;for(let i=1;i<FD.length;i++)if(window.drFichaOK
  let vgOff=window.drVanguardiaOff,dReal=null;const metros=()=>{const A=window.drBossAPI;if(A&&!dReal){dReal=A.dist;A.dist=()=>td}};
  function empieza(){vgOff=window.drVanguardiaOff;window.drVanguardiaOff=true;guarda("0");/* si sale a la mitad, vuelve a empezar en la próxima carrera */metros();on=true;fin=false;td=0;golpes=0;juntos=0;paso=-1;espera=null;atk=null;filas=PISTA();v0=speed;speed=vT;cur=0;
   document.body.classList.add("drTutOn");ui.classList.add("on");entra(0)}
+ /* PASO DEL TUTORIAL A LA HISTORIA (24-dic). La primera vez que se termina (u omite) el tutorial en Modo Historia queda SV.hi=1.
+    GANCHO PARA LA ANIMACIÓN INICIAL, que todavía no existe: basta definir window.drHistoriaIntro=function(sigue){…}; se llama una sola
+    vez, con la carrera congelada (drEspera), y debe llamar a sigue() al terminar u omitirse. Sin ella la historia sigue de inmediato. */
+ function historia(){if(!window.drHist||SV.hi)return false;SV.hi=1;try{save()}catch(e){}
+  const f=window.drHistoriaIntro;if(typeof f!=="function")return false;
+  let ya=false;const sigue=()=>{if(ya)return;ya=true;window.drEspera=false;inv=Math.max(inv,1.2)};window.drEspera=true;
+  try{f(sigue)}catch(e){console.warn("historia",e);sigue()}return true}
  function termina(salta){guarda("1");if(atk&&window.drVanguardia)window.drVanguardia.stop();limpia();dist=0;bonus=0;rampa=4;inv=Math.max(inv,salta?2:1.2);window.drTS=1;
   if(salta){/* quedan en la pista las filas que ya se ven; el resto ya es carrera normal */toast("¡A correr!",1.6)}
-  else{toast("¡Listo! Ahora empieza la carrera",2.4);const s=S();s.nota&&[523,659,784,1047].forEach((f,i)=>s.nota(f,.22,.07,"triangle",i*.08))}
+  else{toast(window.drHist?"¡Listo! Ahora empieza la historia":"¡Listo! Ahora empieza la carrera",2.4);const s=S();s.nota&&[523,659,784,1047].forEach((f,i)=>s.nota(f,.22,.07,"triangle",i*.08))}
+  if(historia())return;
   try{const m=window.drMetas(window.drPos|0)[0];if(m)setTimeout(()=>{if(state==="play"&&!on)window.drMetaBanner(m)},2600)}catch(e){}}
 
  /* ---------- pista ---------- */
@@ -1366,14 +1374,16 @@ window.drFichaCount=()=>{let n=0;for(let i=1;i<FD.length;i++)if(window.drFichaOK
   FOS=["Arackar","Atacamatitán","Chilesaurus","Gonkoken","Stegouros"],
   QUE={log:[0,"salta"],boulder:[1,"salta o cambia de carril"],stump:[2,"cambia de carril"],vine:[3,"agáchate"]};
  const tipo=o=>{for(const k in pools)if(pools[k].includes(o))return k;return""};
- const nombre=o=>{const p=window.drPos|0,k=tipo(o);return QUE[k]?NOM[p][QUE[k][0]]+"|"+QUE[k][1]:k==="anky"?"el esqueleto fósil de "+FOS[p]+"|cambia de carril":k==="crater"?"un cráter|salta o cambia de carril":"un obstáculo|cambia de carril"};
+ const nombre=o=>{const p=window.drPos|0,k=tipo(o);return QUE[k]?NOM[p][QUE[k][0]]+"|"+QUE[k][1]:k==="anky"?"el fósil de "+FOS[p]+"|cambia de carril":k==="crater"?"un cráter|salta o cambia de carril":"un obstáculo|cambia de carril"};
  const seVe=o=>{if(!o.visible)return false;const h=(o.isMesh||o.isSprite)&&o.material?1:0;return !!h||o.children.some(seVe)};
  const D=window.drChoques={ultimo:"",ignorados:0};
 
- /* cartel del golpe */
- const css=document.createElement("style");css.textContent="#drPorque{position:fixed;left:50%;top:35.5%;z-index:57;transform:translate(-50%,0);width:max-content;max-width:90vw;box-sizing:border-box;padding:9px 18px;border-radius:18px;border:3px solid #e8b04a;background:#4a1d0aee;color:#fff3d0;font:700 16px/1.25 'Baloo 2','Trebuchet MS',sans-serif;text-align:center;text-shadow:0 2px 0 #1d0a02;pointer-events:none;opacity:0;transition:opacity .2s}#drPorque.on{opacity:1}#drPorque b{color:#ffd84b}";document.head.appendChild(css);
+ /* cartel del golpe. 24-dic (pedido del dueño): cinta chica arriba a la izquierda, pegada bajo el marcador, sobre el cielo;
+    antes era un cartel grande a media pantalla que tapaba la pista. Usa el lugar de la meta (#drMeta), que se esconde mientras dura. */
+ const css=document.createElement("style");css.textContent="#drPorque{position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + var(--hudH,29vw) + 8px);z-index:57;width:max-content;max-width:min(calc(100vw - 102px),420px);box-sizing:border-box;padding:4px 12px 4px 8px;border-radius:13px;box-shadow:0 0 0 2px #e8b04a,0 3px 8px #0006;background:#4a1d0ae0;color:#fff3d0;font:700 13px/1.2 DRBaloo,'Trebuchet MS',sans-serif;text-align:left;text-shadow:0 1px 1px #1d0a02;display:flex;align-items:center;gap:7px;pointer-events:none;opacity:0;transition:opacity .2s}#drPorque.on{opacity:1}#drPorque em{font-style:normal;font-size:19px;line-height:1}#drPorque b{color:#ffd84b}#drPorque small{display:block;font-size:13px}body.drJefe #drPorque{margin-top:38px}body.drPqOn #drMeta{opacity:0!important}body.drPqOn #drPod{margin-top:54px}body.drPqOn.drJefe #drPod{margin-top:92px}";document.head.appendChild(css);
  const el=document.createElement("div");el.id="drPorque";document.body.appendChild(el);let tm=0;
- function cartel(q,t){const[a,b]=q.split("|");D.ultimo=a;el.innerHTML="💥 Chocaste con <b></b>"+(b?"<br>Para la próxima: "+b:"");el.querySelector("b").textContent=a;el.classList.add("on");clearTimeout(tm);tm=setTimeout(()=>el.classList.remove("on"),t)}
+ function cartel(q,t){const[a,b]=q.split("|");D.ultimo=a;el.innerHTML="<em>💥</em><div>Chocaste con <b></b>"+(b?"<small>Para la próxima: "+b+"</small>":"")+"</div>";el.querySelector("b").textContent=a;ve(true);clearTimeout(tm);tm=setTimeout(()=>ve(false),t)}
+ const ve=v=>{el.classList.toggle("on",v);document.body.classList.toggle("drPqOn",v)};
 
  const _h=hurt;hurt=function(o,q){if(o&&o.m&&!seVe(o.m)){o.gol=1;D.ignorados++;return}
   const L=lives,s0=state;_h(o);if(!solo()||(lives>=L&&state===s0))return;
@@ -1384,7 +1394,7 @@ window.drFichaCount=()=>{let n=0;for(let i=1;i<FD.length;i++)if(window.drFichaOK
  window.drEmpuja=function(o,dt){o.gt=(o.gt||0)+dt;const fin=state==="catch"||state==="over",k=Math.min(1,o.gt/.22),e=1-(1-k)*(1-k);
   if(o.y0>0){if(fin)o.z+=(6-o.z)*Math.min(1,dt*7);return 0}
   if(!o.gs)o.gs=Math.abs(o.baseX)<.1?(o.z*1e3&1?1:-1):-Math.sign(o.baseX);return o.gs*(fin?3.3:1.9)*e};
- const _rr=window.drReviveReset;window.drReviveReset=function(){_rr&&_rr();el.classList.remove("on")};
+ const _rr=window.drReviveReset;window.drReviveReset=function(){_rr&&_rr();ve(false)};
 })();
 /* ===== VIDA DE LA APP (23-dic) — dentro del módulo del juego: salir, volver, apagarse, sonido =====
    1) El motor de sonido solo funciona cuando hace falta: descansa en pausa, con el sonido apagado y fuera de la app (gastaba batería).
