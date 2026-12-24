@@ -133,7 +133,7 @@ const iv=setInterval(()=>{const B=window.drPteroBoss;if(!B||!window.drBossEsc||!
  window.drBossEsc=function(){
   if(F.on||(window.drColoso&&window.drColoso.on)||(window.drGolemAgua&&window.drGolemAgua.on))return esc0.apply(this,arguments); /* ganó al gigante o al Coloso de Lava o al Golem de Agua: premio y siguiente mundo */
   if(!B.on)return false;
-  seq++;
+  try{window.drM100("n")}catch(e){}seq++;
   if(seq<3){pendK="small";pendT=16+Math.random()*6;toast("🦴 ¡Derrotaste al "+nth[seq-1]+" pterodáctilo! Sigue corriendo: faltan "+(3-seq),2.8)}
   else{pendK="giant";pendT=24;toast("🔥 ¡Derrotaste a los 3 pterodáctilos! Sigue corriendo... algo grande anda cerca",3)}
   return true};

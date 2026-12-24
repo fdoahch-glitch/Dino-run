@@ -26,7 +26,7 @@
   pct:()=>{const q=pide();return K.reduce((a,[k])=>a+(q[k]?Math.min(1,v(k)/q[k]):1),0)/K.length},
   pideTxt:p=>{const q=pide(p);return num(q.m)+" m, "+q.h+" huevos, "+q.s+" saltos y "+q.e+" esquives"},
   estado:()=>({m:v("m"),...c,falta:falta(),lista:M.lista()}),pon:o=>Object.assign(c,o)};
- window.drMetaEsq=()=>{if(pend()&&state==="play")c.e++};
+ window.drMetaEsq=()=>{if(state!=="play")return;if(pend())c.e++;window.drM100&&window.drM100("e")};
  /* ---------- marcador: ocupa el lugar de la barra del jefe, que aparece cuando este se esconde ---------- */
  const css=document.createElement("style");css.textContent=
   "#drMJ{position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + var(--hudH,29vw) + 6px);z-index:17;width:min(calc(100vw - 104px),380px);box-sizing:border-box;padding:4px 7px 6px;border-radius:13px;background:linear-gradient(#5c2f10ee,#36190aee);box-shadow:0 0 0 2px #d9a441,0 3px 6px #0007;color:#ffe9a8;pointer-events:none;display:none}body.drMjOn #drMJ{display:block}"+
@@ -46,15 +46,16 @@
  /* ---------- conteo, en cada cuadro ---------- */
  const cero=()=>{c.h=c.s=c.e=0;hv=eggsN;vL=lives;zF=-99;avis=0;for(const[k]of K){ya[k]=false;delete puesto[k]}};
  const _ft=window.drFrameTick;window.drFrameTick=function(dt){try{if(state==="play"&&!paused){
-   if(tuto()||!pend()){hv=eggsN;vL=lives}
-   else{if(eggsN>hv)c.h+=eggsN-hv;hv=eggsN;
+   if(tuto()||!window.drCarreraSolo()){hv=eggsN;vL=lives}
+   else{/* se cuenta siempre: para el guardián solo mientras falta (c) y para el 100 % del mundo toda la carrera (drM100) */
+    const ve=pend(),M1=window.drM100||(()=>{});if(eggsN>hv){if(ve)c.h+=eggsN-hv;M1("h",eggsN-hv)}hv=eggsN;
     if(lives<vL)zF=dist+3;vL=lives;/* la fila en que se golpeó no cuenta */
     const paso=speed*dt*(window.drTS||1);let fila=false,salto=false,gol=false;
     for(const o of all){if(!o.on||!(o.y1>0)||o.z>0||o.z+paso<=0)continue;fila=true;if(o.gol)gol=true;else if(py>.3&&!(o.y0>0)&&Math.abs(o.x-px)<1.3)salto=true}
-    if(fila&&!gol&&dist>zF){zF=dist+4;salto?c.s++:c.e++}
-    const f=falta();for(const[k,i,n]of K)if(!f[k]&&!ya[k]&&pide()[k]){ya[k]=true;if(!M.lista())toast(i+" ¡"+n[0].toUpperCase()+n.slice(1)+" completos! Te faltan "+texto(),2.4);beep(1200,.12)}
+    if(fila&&!gol&&dist>zF){zF=dist+4;const k=salto?"s":"e";if(ve)c[k]++;M1(k)}
+    if(ve){const f=falta();for(const[k,i,n]of K)if(!f[k]&&!ya[k]&&pide()[k]){ya[k]=true;if(!M.lista())toast(i+" ¡"+n[0].toUpperCase()+n.slice(1)+" completos! Te faltan "+texto(),2.4);beep(1200,.12)}
     /* recordatorio: ya están los metros y falta otra cosa */
-    if(!f.m&&!M.lista()&&dist>avis){if(avis)toast("⚔️ Para enfrentar al guardián te faltan "+texto(),2.6);avis=dist+700}}}
+    if(!f.m&&!M.lista()&&dist>avis){if(avis)toast("⚔️ Para enfrentar al guardián te faltan "+texto(),2.6);avis=dist+700}}}}
   }catch(e){if(!window._drMjErr){window._drMjErr=1;console.warn("metas",e)}}return _ft&&_ft.apply(this,arguments)};
  /* ayuda: con los metros listos, una de cada tres filas es de lo que falta. Los saltos dejan siempre un carril libre */
  const _sr=spawnRow;spawnRow=function(z){try{if(!tuto()&&pend()&&!falta().m&&Math.random()<.34){const f=falta(),l=Math.floor(Math.random()*3);if(f.h){drSpawnLine("egg",l,z,6,1);return}if(f.s){put("log",l,z);put("log",(l+1)%3,z);drSpawnLine("coin",l,z-1,2,2.4);return}}}catch(e){}return _sr(z)};

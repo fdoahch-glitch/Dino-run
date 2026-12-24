@@ -161,7 +161,7 @@ function step(dt,ds,G,A){t+=dt;stT+=dt;if(!U)return;const g=U.g;
   f.s.scale.setScalar(f.s0*(f.tipo==="vapor"?1+k*1.6:1-k*.5));f.s.material.opacity=(f.tipo==="vapor"?.75:1)*(1-k)}
 }
 function limpiaAtaques(){for(const b of bombs){b.on=false;b.m.visible=false}for(const w of warns){w.on=false;w.m.visible=false}secar()}
-function apagaMini(G){state="mdead";stT=0;limpiaAtaques();U.mix.stopAllAction();U.cur=null;play("Derrumbe",.1);setBar("🌋 Coloso menor "+ronda+" de 3 · <span class=\"h\">¡Apagado!</span>",0);
+function apagaMini(G){try{window.drM100("n")}catch(e){}state="mdead";stT=0;limpiaAtaques();U.mix.stopAllAction();U.cur=null;play("Derrumbe",.1);setBar("🌋 Coloso menor "+ronda+" de 3 · <span class=\"h\">¡Apagado!</span>",0);
  toast(ronda<3?"💧 ¡Apagaste al Coloso menor "+ronda+"! Sigue corriendo: faltan "+(3-ronda):"💧 ¡Apagaste al tercer Coloso menor!",2.6)}
 function win(G){try{window.drFases&&window.drFases.final()}catch(e){}state="dead";stT=0;limpiaAtaques();U.mix.stopAllAction();U.cur=null;play("Derrumbe",.1);setBar("🌋 Coloso de Lava · <span class=\"h\">¡Apagado!</span>",0);
  try{localStorage.setItem("drColosoWins",String((+(localStorage.getItem("drColosoWins")||0))+1))}catch(e){}

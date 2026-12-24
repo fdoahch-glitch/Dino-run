@@ -1636,7 +1636,7 @@ window.drFichaCount=()=>{let n=0;for(let i=1;i<FD.length;i++)if(window.drFichaOK
   pct:()=>{const q=pide();return K.reduce((a,[k])=>a+(q[k]?Math.min(1,v(k)/q[k]):1),0)/K.length},
   pideTxt:p=>{const q=pide(p);return num(q.m)+" m, "+q.h+" huevos, "+q.s+" saltos y "+q.e+" esquives"},
   estado:()=>({m:v("m"),...c,falta:falta(),lista:M.lista()}),pon:o=>Object.assign(c,o)};
- window.drMetaEsq=()=>{if(pend()&&state==="play")c.e++};
+ window.drMetaEsq=()=>{if(state!=="play")return;if(pend())c.e++;window.drM100&&window.drM100("e")};
  /* ---------- marcador: ocupa el lugar de la barra del jefe, que aparece cuando este se esconde ---------- */
  const css=document.createElement("style");css.textContent=
   "#drMJ{position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + var(--hudH,29vw) + 6px);z-index:17;width:min(calc(100vw - 104px),380px);box-sizing:border-box;padding:4px 7px 6px;border-radius:13px;background:linear-gradient(#5c2f10ee,#36190aee);box-shadow:0 0 0 2px #d9a441,0 3px 6px #0007;color:#ffe9a8;pointer-events:none;display:none}body.drMjOn #drMJ{display:block}"+
@@ -1656,19 +1656,55 @@ window.drFichaCount=()=>{let n=0;for(let i=1;i<FD.length;i++)if(window.drFichaOK
  /* ---------- conteo, en cada cuadro ---------- */
  const cero=()=>{c.h=c.s=c.e=0;hv=eggsN;vL=lives;zF=-99;avis=0;for(const[k]of K){ya[k]=false;delete puesto[k]}};
  const _ft=window.drFrameTick;window.drFrameTick=function(dt){try{if(state==="play"&&!paused){
-   if(tuto()||!pend()){hv=eggsN;vL=lives}
-   else{if(eggsN>hv)c.h+=eggsN-hv;hv=eggsN;
+   if(tuto()||!window.drCarreraSolo()){hv=eggsN;vL=lives}
+   else{/* se cuenta siempre: para el guardián solo mientras falta (c) y para el 100 % del mundo toda la carrera (drM100) */
+    const ve=pend(),M1=window.drM100||(()=>{});if(eggsN>hv){if(ve)c.h+=eggsN-hv;M1("h",eggsN-hv)}hv=eggsN;
     if(lives<vL)zF=dist+3;vL=lives;/* la fila en que se golpeó no cuenta */
     const paso=speed*dt*(window.drTS||1);let fila=false,salto=false,gol=false;
     for(const o of all){if(!o.on||!(o.y1>0)||o.z>0||o.z+paso<=0)continue;fila=true;if(o.gol)gol=true;else if(py>.3&&!(o.y0>0)&&Math.abs(o.x-px)<1.3)salto=true}
-    if(fila&&!gol&&dist>zF){zF=dist+4;salto?c.s++:c.e++}
-    const f=falta();for(const[k,i,n]of K)if(!f[k]&&!ya[k]&&pide()[k]){ya[k]=true;if(!M.lista())toast(i+" ¡"+n[0].toUpperCase()+n.slice(1)+" completos! Te faltan "+texto(),2.4);beep(1200,.12)}
+    if(fila&&!gol&&dist>zF){zF=dist+4;const k=salto?"s":"e";if(ve)c[k]++;M1(k)}
+    if(ve){const f=falta();for(const[k,i,n]of K)if(!f[k]&&!ya[k]&&pide()[k]){ya[k]=true;if(!M.lista())toast(i+" ¡"+n[0].toUpperCase()+n.slice(1)+" completos! Te faltan "+texto(),2.4);beep(1200,.12)}
     /* recordatorio: ya están los metros y falta otra cosa */
-    if(!f.m&&!M.lista()&&dist>avis){if(avis)toast("⚔️ Para enfrentar al guardián te faltan "+texto(),2.6);avis=dist+700}}}
+    if(!f.m&&!M.lista()&&dist>avis){if(avis)toast("⚔️ Para enfrentar al guardián te faltan "+texto(),2.6);avis=dist+700}}}}
   }catch(e){if(!window._drMjErr){window._drMjErr=1;console.warn("metas",e)}}return _ft&&_ft.apply(this,arguments)};
  /* ayuda: con los metros listos, una de cada tres filas es de lo que falta. Los saltos dejan siempre un carril libre */
  const _sr=spawnRow;spawnRow=function(z){try{if(!tuto()&&pend()&&!falta().m&&Math.random()<.34){const f=falta(),l=Math.floor(Math.random()*3);if(f.h){drSpawnLine("egg",l,z,6,1);return}if(f.s){put("log",l,z);put("log",(l+1)%3,z);drSpawnLine("coin",l,z-1,2,2.4);return}}}catch(e){}return _sr(z)};
  const _rr=window.drReviveReset;window.drReviveReset=function(){_rr&&_rr();cero()};
+})();
+/* ===== CADA MUNDO AL 100 % (24-dic, aprobado por el dueño) — dentro del módulo del juego, después de jefes/metas_inmodule.js =====
+   Vencer al guardián = 70 % del mundo. Las otras 6 misiones valen 5 % cada una y se juntan ENTRE carreras (historia, Carrera rápida y reto diario):
+     h huevos · f frutas · s obstáculos saltados · e esquivados · n mini jefes vencidos · j veces que se venció al guardián (SV.jefes, ya se guardaba).
+   Cuentan desde la primera carrera, pero solo se muestran y se pagan cuando ese guardián ya cayó: no adelantan nada.
+   Premio por misión: monedas y fósiles, NUNCA vidas. Mundo al 100 % = prenda única de Alan (ropa/ropa.js, w0…w4), que no se vende.
+   Guardado: SV.m1[p]={h,f,s,e,n} · SV.m1P[p]={misión:1} ya pagadas · SV.m1R[p]=1 prenda ganada (no se pierde aunque después cambien los números).
+   Números en cfg.js (economia.mundo100). Pruebas: drM100.pon(p,{h:..}), drM100.ver(p), drM100.revisa(p). */
+(()=>{const E=()=>(window.DR_CFG.economia||{}).mundo100||{},POS=()=>window.drPos|0,HIST=70,CADA=5;
+ const L=[["h","🥚","Junta huevos"],["f","🍎","Recoge frutas"],["s","⤴️","Salta obstáculos"],["e","💨","Esquiva obstáculos"],["n","👊","Vence mini jefes"],["j","⚔️","Vence al guardián"]];
+ const obj=k=>{if(!SV[k]||typeof SV[k]!=="object")SV[k]={};return SV[k]};
+ const de=p=>{const o=obj("m1");return o[p]&&typeof o[p]==="object"?o[p]:(o[p]={})};
+ const v=(p,k)=>k==="j"?(SV.jefes||{})[p]|0:Math.max(0,+de(p)[k]||0),pide=(p,k)=>Math.max(1,+((E()[k]||[])[p])||1);
+ const cayo=p=>!!(SV.hj||{})[p]||((SV.jefes||{})[p]|0)>0;
+ const lista=p=>L.map(([k,ic,t])=>{const n=pide(p,k),x=Math.min(n,v(p,k));return{k,ic,t,v:x,n,ok:x>=n}});
+ const pct=p=>obj("m1R")[p]?100:cayo(p)?HIST+CADA*lista(p).filter(m=>m.ok).length:0;
+ /* paga lo que se completó. Se llama al sumar y al terminar la carrera */
+ const premio=p=>{const q=E();return{c:+((q.monedas||[])[p])||0,f:+((q.fosiles||[])[p])||0}};
+ function revisa(p){if(!cayo(p))return;const P=obj("m1P"),y=P[p]=P[p]||{},R=obj("m1R"),g=premio(p);let hay=false;
+  for(const m of lista(p))if(m.ok&&!y[m.k]){y[m.k]=1;hay=true;SV.coins=(SV.coins|0)+g.c;try{window.drFosDa&&window.drFosDa(g.f)}catch(e){}
+   if(state==="play")toast(m.ic+" ¡Misión completa! "+window.drWN[p]+" al "+pct(p)+" % · +"+g.c+" monedas y +"+g.f+" 🦴",3);try{beep(1320,.2)}catch(e){}}
+  if(!R[p]&&pct(p)>=100){R[p]=1;hay=true;const r=window.drRopa&&window.drRopa.de("w"+p);(window.drCola=window.drCola||[]).push({k:"ropa",p,id:"w"+p,t:"¡Mundo al 100 %!",s:r?r.n:window.drWN[p],l:"Completaste <b>"+window.drWN[p]+"</b>. Esta prenda no se vende: solo la tiene quien lo logra."})}
+  if(hay)save()}
+ const cuenta=()=>state==="play"&&window.drCarreraSolo()&&!document.body.classList.contains("drTutOn");
+ /* suma n a la misión k del mundo en que se corre */
+ window.drM100=Object.assign((k,n)=>{if(!cuenta())return;const p=POS(),o=de(p),a=+o[k]||0;o[k]=a+(n||1);if(cayo(p)&&a<pide(p,k)&&o[k]>=pide(p,k))revisa(p)},
+  {ver:p=>({p,pct:pct(p),abierto:cayo(p),prenda:!!obj("m1R")[p],premio:premio(p),lista:lista(p)}),pct,cayo,revisa,pon:(p,o)=>{Object.assign(de(p),o);save()}});
+ /* frutas: el ×2 también las duplica */
+ const _c=collect;collect=function(o){const f=!!o&&o.on&&o.k==="food",r=_c.apply(this,arguments);if(f&&!o.on)window.drM100("f",x2>0?2:1);return r};
+ /* al caer o salir de la carrera se guarda y se paga. La lista de «próximas metas» suma la misión que está más cerca */
+ const fin=()=>{try{if(window.drCarreraSolo()){revisa(POS());save()}}catch(e){console.warn("mundo100",e)}};
+ const _d=die;die=function(){fin();return _d.apply(this,arguments)};const _e=endRun;endRun=function(){fin();return _e.apply(this,arguments)};
+ const _m=window.drMetas;window.drMetas=p=>{const o=_m(p);if(cayo(p)&&!obj("m1R")[p]){const c=lista(p).filter(m=>!m.ok).sort((a,b)=>b.v/b.n-a.v/a.n)[0];if(c)o.unshift({k:"m100",ic:c.ic,t:c.t+" · mundo al "+pct(p)+" %",s:"Misión de "+window.drWN[p],v:c.v,n:c.n})}return o};
+ /* partidas anteriores: si el guardián ya cayó varias veces, se paga al abrir */
+ setTimeout(()=>{for(let p=0;p<5;p++)try{revisa(p)}catch(e){}},3000);
 })();
 
 /* sin "lobby": si el juego queda en modo menú y nada tapa el 3D, se vuelve al inicio */

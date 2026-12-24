@@ -67,6 +67,13 @@ body[data-ui] .pfCol .kFoot .kB{font-size:calc(var(--u)*4.7)!important;padding-l
 #drVia h4{margin:0;font:400 calc(var(--u)*5.6)/1.05 DRLilita,sans-serif;color:#7a3208}#drVia h4 small{display:block;font:800 calc(var(--u)*3.3)/1.2 DRBaloo,sans-serif;color:#8a5a20;text-transform:uppercase}
 #drVia ul{list-style:none;margin:calc(var(--u)*1.2) 0 0;padding:0;display:flex;flex-direction:column;gap:calc(var(--u)*.9)}
 #drVia li{font:700 calc(var(--u)*3.9)/1.2 DRBaloo,sans-serif;display:grid;grid-template-columns:calc(var(--u)*5.4) 1fr;align-items:start}#drVia li.ok{color:#2f6a10}
+/* mundo al 100 % */
+#drVia .vP{grid-column:1/3;border-radius:calc(var(--u)*3);background:#fff6dccc;box-shadow:inset 0 0 0 calc(var(--u)*.5) #c98a3a;padding:calc(var(--u)*2.2) calc(var(--u)*2.6)}
+#drVia .vP>b{display:flex;justify-content:space-between;align-items:baseline;font:400 calc(var(--u)*5)/1.1 DRLilita,sans-serif;color:#7a3208}#drVia .vP>b q{quotes:none;font-size:calc(var(--u)*7);color:#c4560c}#drVia .vP.ok>b q{color:#3f8a14}
+#drVia .vP i{display:block;height:calc(var(--u)*3);border-radius:99px;background:#5a2f1233;overflow:hidden}#drVia .vP i u{display:block;height:100%;border-radius:99px;background:linear-gradient(#ffd84b,#ee8a1c)}#drVia .vP.ok i u,#drVia .vM .ok i u{background:linear-gradient(#a6e05a,#4f9a14)}
+#drVia .vP p{margin:calc(var(--u)*1.2) 0;font:700 calc(var(--u)*3.7)/1.2 DRBaloo,sans-serif}
+#drVia .vM{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.8) calc(var(--u)*3)}#drVia .vM div{min-width:0;font:800 calc(var(--u)*3.5)/1.2 DRBaloo,sans-serif}#drVia .vM span{display:flex;justify-content:space-between;color:#7a4a1c}#drVia .vM .ok span{color:#2f6a10}#drVia .vM i{height:calc(var(--u)*1.8)}
+#drVia .vR{display:flex;align-items:center;gap:calc(var(--u)*2.4);margin-top:calc(var(--u)*2)}#drVia .vR img{flex:none;width:calc(var(--u)*17);height:calc(var(--u)*17);object-fit:contain;filter:drop-shadow(0 2px 2px #0005)}#drVia .vR p{margin:0;flex:1}#drVia .vR .kB{--bh:calc(var(--u)*11);font-size:calc(var(--u)*4.4);padding:0 calc(var(--u)*4)}
 #drVia .vB{grid-column:1/3}#drVia .vB .kB{width:100%;--bh:calc(var(--u)*13.5);font-size:calc(var(--u)*5.6)}
 #drVia .vT{flex:none;text-align:center;font:700 calc(var(--u)*4.2)/1.3 DRBaloo,sans-serif;color:#fffbe6;text-shadow:0 1px 3px #000,0 0 6px #000}
 #drVia .vD .kB{width:100%;--bh:calc(var(--u)*19);font-size:calc(var(--u)*6.2)}
@@ -101,9 +108,9 @@ window.drResPinta=(box,conTotales)=>{const r=window.drRunRes;if(!r){if(box.child
 const cel=mk("div");cel.id="drCel";let ahora=null;
 const TAP=e=>{for(const v of["pointerdown","pointerup","pointermove","touchstart","touchend","click","keydown"])e.addEventListener(v,x=>x.stopPropagation())};TAP(cel);
 function celebra(o){ahora=o;const k=K();cel.innerHTML='<div class="ry"></div>';const c=mk("div","cx");
- const im=mk("div","im",o.k==="dino"?'<img alt="" src="'+k.ukU("th"+TH[o.d])+'">':o.k==="mundo"||o.k==="jefe"?'<img alt="" src="'+k.urU("wd"+o.p)+'">':o.k==="final"?"🏆":"☠️");
+ const im=mk("div","im",o.k==="dino"?'<img alt="" src="'+k.ukU("th"+TH[o.d])+'">':o.k==="mundo"||o.k==="jefe"?'<img alt="" src="'+k.urU("wd"+o.p)+'">':o.k==="ropa"?'<img alt="" style="object-fit:contain;padding:12%;box-sizing:border-box" src="'+((window.DR_ROPA_ICO||{})[o.id]||"")+'">':o.k==="final"?"🏆":"☠️");
  c.append(mk("h2","",o.t),im,mk("h3","",o.s),mk("p","",o.l));const fin=()=>{cel.classList.remove("on");ahora=null;if(o.fin)o.fin()};
- if(o.k==="dino")c.append(k.kB("g","📖 Ver su ficha",()=>{fin();window.drOpenFicha&&window.drOpenFicha(o.d)}));c.append(k.kB("o",o.b||"¡Seguir!",fin));cel.appendChild(c);cel.classList.add("on");
+ if(o.k==="dino")c.append(k.kB("g","📖 Ver su ficha",()=>{fin();window.drOpenFicha&&window.drOpenFicha(o.d)}));if(o.k==="ropa"&&window.drOpenRop)c.append(k.kB("g","👕 Ponérsela",()=>{fin();window.drRopa.pon(o.id,true);window.drOpenRop(o.id)}));c.append(k.kB("o",o.b||"¡Seguir!",fin));cel.appendChild(c);cel.classList.add("on");
  try{navigator.vibrate&&navigator.vibrate([40,40,40,40,120])}catch(e){}}
 /* pantalla de victoria al vencer al jefe máximo (la llama entrada_inmodule.js al terminar la derrota); la carrera sigue congelada hasta tocar el botón */
 window.drVictoria=function(o,sigue){if(!K()){sigue();return}const r=window.drBossPremio||{},p=o.mundo;
@@ -113,6 +120,11 @@ const abierta=i=>{const e=$(i);return!!e&&e.classList.contains("on")};
 /* ---------- El viaje de Alan ---------- */
 const via=mk("div","uiSkin");via.id="drVia";TAP(via);
 function li(ok,t){return'<li class="'+(ok?"ok":"")+'"><span>'+(ok?"✅":"⬜")+"</span><span>"+t+"</span></li>"}
+/* avance del mundo y sus 6 misiones. Solo se llama con el guardián ya vencido: antes no se adelanta nada */
+function cien(p){const x=window.drM100&&window.drM100.ver(p);if(!x||!x.abierto)return null;const R=window.drRopa,r=R&&R.de("w"+p),d=mk("div","vP"+(x.prenda?" ok":"")),ico=(window.DR_ROPA_ICO||{})["w"+p]||"";
+ d.innerHTML="<b>Mundo completado<q>"+x.pct+" %</q></b><i><u style=\"width:"+x.pct+"%\"></u></i><p>Cada misión suma 5 % y paga "+fmt(x.premio.c)+" 🪙 y "+x.premio.f+" 🦴. Se juntan entre todas tus carreras.</p><div class=\"vM\">"+x.lista.map(m=>"<div class=\""+(m.ok?"ok":"")+"\">"+m.ic+" "+m.t+"<span><q style=\"quotes:none\">"+fmt(m.v)+" / "+fmt(m.n)+"</q>"+(m.ok?"✓":"")+"</span><i><u style=\"width:"+(m.v/m.n*100).toFixed(1)+"%\"></u></i></div>").join("")+"</div>";
+ if(r){const f=mk("div","vR",'<img alt="" src="'+ico+'"><p>'+(x.prenda?"<b>"+r.n+"</b><br>Es tuya para siempre.":"Premio al 100 %:<br><b>"+r.n+"</b>, solo para Alan.")+"</p>");f.appendChild(K().kB(x.prenda?"g":"s","Ver",()=>{via.classList.remove("on");window.drOpenRop(r.id,()=>window.drViaje())}));d.appendChild(f)}
+ return d}
 window.drViaje=function(){const k=K();if(!k||!window.drCapitulo)return;via.innerHTML="";const bg=mk("div","uiBg");bg.appendChild(k.kBg());const fg=mk("div","uiFg");via.append(bg,fg);const c=k.kCol(fg),cierra=()=>via.classList.remove("on");
  c.append(k.kHdr(cierra),k.kPlq("El viaje de Alan","Modo Historia",21));const L=mk("div","vL");c.appendChild(L);
  /* 23-dic: SIN ADELANTOS. Se ven los capítulos ya ganados y el actual; todo lo que falta es una sola tarjeta misteriosa,
@@ -129,6 +141,7 @@ window.drViaje=function(){const k=K();if(!k||!window.drCapitulo)return;via.inner
  const boton=(d,c,t,p)=>{const b=mk("div","vB");b.appendChild(k.kB(c,t,()=>ir(p)));d.appendChild(b)};
  let actual=null;for(let p=0;p<=Math.min(4,cap);p++){const x=window.drCapitulo(p,true),d=mk("div","vC");
   d.innerHTML='<div class="vI"><img alt="" src="'+k.urU("wd"+p)+'"><span class="dn">'+(x.dinoOK?"✅":"🔒")+'</span></div><div><h4><small>Capítulo '+(p+1)+(p===cap?" · Estás aquí":"")+"</small>"+x.mundo+"</h4><ul>"+li(x.jefeOK,"Vence al "+x.jefe+(x.jefeOK?"":". Antes junta en una carrera: "+(window.drMetaJ?window.drMetaJ.pideTxt(p):fmt(x.jefeM)+" m")))+li(x.dinoOK,"Rescata al "+x.dinoN+(x.dinoOK?"":": "+fmt(Math.min(x.m,x.mDino))+" / "+fmt(x.mDino)+" m y "+Math.min(x.f,x.fDino)+" / "+x.fDino+" fósiles"))+(x.jefeOK?li(true,"Poder: "+x.poder)+li(x.extremo,"Medalla ☠️: véncelo en Extremo"):"")+"</ul></div>";
+  const m1=cien(p);if(m1)d.appendChild(m1);
   boton(d,x.jefeOK?"bl":"g",x.jefeOK?"Volver a jugar":"Jugar capítulo "+(p+1),p);if(p===cap)actual=d;L.appendChild(d)}
  const f=mk("div","vC"+(g?"":" no"));
  if(g)f.innerHTML='<div class="vI"><img alt="" src="'+k.ukU("ic_trex")+'" style="object-fit:contain;background:#7a2a12"></div><div><h4><small>Final</small>Tiranosaurio Rex</h4><ul>'+li(true,"Ganaste la pelea final")+"</ul></div>";

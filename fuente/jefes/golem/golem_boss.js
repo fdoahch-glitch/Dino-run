@@ -189,7 +189,7 @@ function win(){try{window.drFases&&window.drFases.final()}catch(e){}state="dead"
  if(kind==="giant"){try{localStorage.setItem("drGolemWins",String((+(localStorage.getItem("drGolemWins")||0))+1))}catch(e){}
   try{window.drBossEscBase&&window.drBossEscBase()}catch(e){}try{window.drEntrada.derrota({g:M.g,h:GI.h,ancho:14.5,foco:.66,nombre:"Guardián de Roca",color:"#2b8f86",libre:"El Stegouros queda libre",mundo:4})}catch(e){console.warn(e)}
   F.act=false;seq=0;pendK=null}
- else{seq++;if(seq<3){pendK="small";pendT=16+Math.random()*6;toast("🗿 ¡Quebraste al "+["primer","segundo","tercer"][seq-1]+" guardián menor! Sigue corriendo: faltan "+(3-seq),2.8)}
+ else{try{window.drM100("n")}catch(e){}seq++;if(seq<3){pendK="small";pendT=16+Math.random()*6;toast("🗿 ¡Quebraste al "+["primer","segundo","tercer"][seq-1]+" guardián menor! Sigue corriendo: faltan "+(3-seq),2.8)}
   else{pendK="giant";pendT=24;toast("🗿 ¡Quebraste a los 3 guardianes menores! Sigue corriendo... algo grande anda cerca",3)}}}
 /* ---------- enganches con el juego ---------- */
 const iv=setInterval(()=>{if(!window.drBossAPI||!window.drReviveReset||!window.drBossEscBase||!window.drGet)return;clearInterval(iv);

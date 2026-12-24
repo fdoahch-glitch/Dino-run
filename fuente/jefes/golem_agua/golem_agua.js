@@ -214,7 +214,7 @@ function deshacer(G,dt,t0,t1){const g=U.g;if(stT>t0){const k=Math.min(1,(stT-t0)
  if(Math.random()<dt*(stT>t0?22:8))gotas(G,{x:g.position.x+(Math.random()-.5)*U.h*.4,y:Math.random()*U.h*.6*(stT>t0?.4:1),z:g.position.z-.5},Math.random()<.5?"espuma":"gota",1);
  brillo=Math.max(0,brillo-dt*.6);setBrillo(brillo)}
 function limpiaAtaques(){for(const a of[rocas,warns,amos])for(const x of a){x.on=false;x.m.visible=false}desarponar()}
-function venceMini(G){state="mdead";stT=0;limpiaAtaques();U.mix.stopAllAction();U.cur=null;play("Caer",.1);setBar("🌊 Golem menor "+ronda+" de 3 · <span class=\"h\">¡Vencido!</span>",0);
+function venceMini(G){try{window.drM100("n")}catch(e){}state="mdead";stT=0;limpiaAtaques();U.mix.stopAllAction();U.cur=null;play("Caer",.1);setBar("🌊 Golem menor "+ronda+" de 3 · <span class=\"h\">¡Vencido!</span>",0);
  toast(ronda<3?"🦴 ¡Venciste al golem menor "+ronda+"! Sigue corriendo: faltan "+(3-ronda):"🦴 ¡Venciste al tercer golem menor!",2.6)}
 function win(G){try{window.drFases&&window.drFases.final()}catch(e){}state="dead";stT=0;limpiaAtaques();U.mix.stopAllAction();U.cur=null;play("Caer",.1);setBar("🌊 Golem de Agua · <span class=\"h\">¡Vencido!</span>",0);
  try{localStorage.setItem("drGolemAguaWins",String((+(localStorage.getItem("drGolemAguaWins")||0))+1))}catch(e){}
