@@ -157,7 +157,7 @@
   else if(k==="relic")pop("¡+1 corazón!","#ff8fa0")};
 
  /* golpes: volando no te alcanza nada; con fuego se quema */
- const rompe=(o,col,pt)=>{if(!o||!o.on)return;o.on=false;o.m.visible=false;estalla(o.x,.9,Math.max(.3,o.z),col,14,5);bonus+=pt;beep(150+R()*80,.12,"square")};
+ const rompe=(o,col,pt)=>{if(!o||!o.on)return;o.on=false;o.m.visible=false;estalla(o.x,.9,Math.max(.3,o.z),col,14,5);bonus+=pt;beep(150+R()*80,.12,"square");window.drSen&&window.drSen.rompe(o.x,Math.max(.3,o.z))};
  const _hurt=hurt;hurt=function(o){if(solo()){if(vuelo>0)return;if(fuego>0){if(o&&o.k)rompe(o,"#ff8a2a",20);return}}const L=lives;_hurt(o);if(lives<L){if(racha>1)pop("Racha perdida","#ffb0a0");racha=0;rachaM=0;const cae=Math.ceil(fr*(NV().pierde||0));if(cae>0&&lives>0){fr-=cae;setTimeout(()=>pop("−"+cae+" frutas","#ff9a7a"),350);estalla(px,1.2,.4,"#ff5a4a",16,5)}vib([60,40,60])}};
  /* salto de roca y registro del cambio de carril (para "¡Por poco!") */
  const _act=act;act=function(a){const l0=lane,j0=jumps;_act(a);if(!solo()||state!=="play")return;if(lane!==l0){lanPrev=l0;lanT=0}if((a==="u"||a==="t")&&roca>0&&jumps>j0)vy*=1.28};
@@ -195,7 +195,7 @@
   peligros(dt);
   /* racha: cada 250 m sin golpes sube un nivel; ¡Por poco!: esquivar en el último instante */
   rachaM+=ds;if(rachaM>=250){rachaM-=250;racha++;const n=Math.min(8,racha);bonus+=25*n;coinsN+=3*n;if(racha>1)pop("Racha ×"+racha+"  +"+3*n+" monedas","#ffb84a")}
-  lanT+=real;if(lanT<.42&&vuelo<=0&&inv<=0){const x0=LANES[lanPrev];for(const o of all)if(o.on&&o.y1>0&&o.z<=0&&o.z+ds>0&&Math.abs(o.baseX-x0)<.3&&Math.abs(o.baseX-LANES[lane])>1){lanT=9;bonus+=25;pop("¡Por poco! +25","#a8f0ff");beep(1500,.06);break}}
+  lanT+=real;if(lanT<.42&&vuelo<=0&&inv<=0){const x0=LANES[lanPrev];for(const o of all)if(o.on&&o.y1>0&&o.z<=0&&o.z+ds>0&&Math.abs(o.baseX-x0)<.3&&Math.abs(o.baseX-LANES[lane])>1){lanT=9;bonus+=25;pop("¡Por poco! +25","#a8f0ff");beep(1500,.06);window.drSen&&window.drSen.porPoco();break}}
  }catch(e){if(!window._drPodErr){window._drPodErr=1;console.warn("poderes",e)}}};
 
  /* visuales después de colocar al corredor y la cámara */

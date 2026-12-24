@@ -126,6 +126,26 @@ window.drExtOn=(function(){try{return localStorage.getItem("drQual")==="extremo"
 /* tope de cuadros por segundo que usa medidor.js: 60 salvo en Extremo */
 window.drFpsCap=window.drExtOn?window.drExt.fps:60;
 </script>
+<script id="drVibraJS">/* ===== VIBRACIÓN DEL TELÉFONO (23-dic) — va en el <head>, antes que todo =====
+   Todos los módulos llaman a navigator.vibrate(...). Aquí se envuelve una sola vez para que:
+   1) la opción "Vibración del teléfono" de Configuración (localStorage drVibra) los apague a todos;
+   2) un toque suave (moneda, paso de carril) no corte a uno fuerte que todavía suena (golpe, fase de jefe);
+   3) ningún pulso quede tan corto que el motor del teléfono no alcance a moverse: menos de 15 ms casi no se siente. */
+(function(){
+ const real=navigator.vibrate&&navigator.vibrate.bind(navigator);
+ const V=window.drVibra={on:true,hasta:0,peso:0};
+ try{V.on=localStorage.getItem("drVibra")!=="0"}catch(e){}
+ V.pon=v=>{V.on=!!v;try{localStorage.setItem("drVibra",v?"1":"0")}catch(e){}if(!v&&real)real(0)};
+ if(!real)return;
+ const envuelta=function(p){const L=[].concat(p).map(x=>Math.max(0,+x||0));let dur=0,peso=0;
+  for(let i=0;i<L.length;i++){if(i%2===0&&L[i]>0){L[i]=Math.max(15,L[i]);peso+=L[i]}dur+=L[i]}
+  if(!peso){V.hasta=0;return real(0)}
+  if(!V.on)return false;
+  const t=performance.now();if(t<V.hasta&&peso<V.peso)return false;
+  V.hasta=t+dur;V.peso=peso;return real(L)};
+ try{Object.defineProperty(navigator,"vibrate",{configurable:true,writable:true,value:envuelta})}catch(e){}
+})();
+</script>
 <script id="drMedidor">/* ---------- MEDIDOR GLOBAL (lo usa el botón 📊) ----------
    Se instala antes que el juego. Solo mide; no cambia nada del juego.
    Por cada cuadro registra qué código corrió y cuánto tardó: bucles de animación, temporizadores,
@@ -596,6 +616,10 @@ body .l2p3{display:flex;gap:8px}body .l2p3 .l2b{flex:1 1 0;min-width:0;padding:8
 <button id="dr2Gear" type="button" aria-label="Configuración gráfica" title="Configuración gráfica">⚙</button>
 <section id="dr2Settings" hidden aria-label="Configuración avanzada del juego">
  <div class="dr2Head"><h2>⚙ Configuración gráfica</h2><button class="dr2Close" id="dr2Close" type="button" aria-label="Cerrar configuración">✕</button></div>
+ <div class="dr2Group" id="drSenGroup"><h3>Sensación al jugar</h3>
+  <label class="dr2Row"><span class="dr2Label">Vibración del teléfono<span class="dr2Sub">Saltos, monedas, golpes y botones</span></span><input id="drVibraOn" type="checkbox" checked></label>
+  <label class="dr2Row"><span class="dr2Label">Movimiento de cámara<span class="dr2Sub">Acompaña los saltos y tiembla con los golpes</span></span><input id="dr2Shake" type="checkbox"></label>
+ </div>
  <div class="dr2Group" id="drQGroup"><h3>Calidad visual</h3><div id="drQRow" style="display:flex;gap:8px;margin:6px 0 4px"><button type="button" data-drq="bajo">Bajo</button><button type="button" data-drq="medio">Medio</button><button type="button" data-drq="alto">Alto</button><button type="button" data-drq="extremo">Extremo</button></div><span class="dr2Sub" id="drQSub">Siempre 60 FPS y resolución base 1,5×. Alto: sombras y suavizado ×4. Medio: suavizado ×2. Bajo: más liviano.</span><div id="drAdvRow" style="display:flex;gap:8px;margin-top:10px"><button type="button" id="drAdvBtn">🔧 Avanzado</button><button type="button" id="drUpdBtn2" hidden>⟳ Actualización</button></div></div>
  <div class="dr2Group"><h3>Calidad y rendimiento</h3>
   <button id="dr2QualityTest" type="button" style="width:100%;padding:11px 14px;margin:4px 0 10px;border:2px solid #f0c34a;border-radius:10px;background:linear-gradient(135deg,#285c22,#438b2c);color:#fff;font-weight:800;font-size:14px">▶ Probar calidades gráficas</button>
@@ -616,7 +640,6 @@ body .l2p3{display:flex;gap:8px}body .l2p3 .l2b{flex:1 1 0;min-width:0;padding:8
  </div>
  <div class="dr2Group"><h3>🦖 Tamaño del dinosaurio</h3><div class="dr2Row"><span class="dr2Label">Agrandar o achicar en tiempo real<span class="dr2Sub">Se aplica al instante a tu dinosaurio, incluso en plena carrera</span></span><b id="drUSVal" style="min-width:48px;text-align:right">100%</b></div><div style="display:flex;align-items:center;gap:8px;padding:6px 2px 0"><button id="drUSm" type="button" aria-label="Achicar" style="border:1px solid #d5b56b;border-radius:9px;background:#31583a;color:#fffbe6;font-weight:800;font-size:18px;width:44px;height:40px;flex-shrink:0">➖</button><input id="drUS" type="range" min="50" max="150" step="1" value="100" aria-label="Tamaño del dinosaurio" style="flex:1;width:auto;max-width:none;min-width:0"><button id="drUSp" type="button" aria-label="Agrandar" style="border:1px solid #d5b56b;border-radius:9px;background:#31583a;color:#fffbe6;font-weight:800;font-size:18px;width:44px;height:40px;flex-shrink:0">➕</button></div><div style="display:flex;justify-content:space-between;font-size:11px;color:#c8d8c8;padding:2px 54px 0"><span>Achicar</span><span>Agrandar</span></div><div class="dr2Actions"><button id="drUSr" type="button">Tamaño original</button></div></div><div class="dr2Group"><h3>Herramientas de diagnóstico</h3>
   <label class="dr2Row"><span class="dr2Label">Modo malla (wireframe)<span class="dr2Sub">Diagnóstico de geometrías</span></span><input id="dr2Wireframe" type="checkbox"></label>
-  <label class="dr2Row"><span class="dr2Label">Reducir vibración de cámara</span><input id="dr2Shake" type="checkbox"></label>
  </div>
  
  <div class="dr2Group"><h3>Motor y componentes</h3><p class="dr2Note">Three.js r186 + WebGL 2 está integrado en este único HTML. El núcleo del motor y los recursos del juego no necesitan carpetas externas ni CDN.</p><p id="dr2DownloadStatus" class="dr2Note" role="status">Modo autónomo: motor y recursos integrados; el juego no usa internet.</p></div>
@@ -3817,3 +3840,5 @@ M7.load=load;M7.sync=()=>{const g=G();if(g&&M7.ready){enforce(g);restore()}};M7.
 <script src="js/drObstKit.js"></script>
 <script src="js/drPodKit.js"></script>
 <script src="js/drIcos.js" id="drIcos"></script>
+
+<script id="drVibraUI">(function(){const c=document.getElementById("drVibraOn"),V=window.drVibra;if(!c||!V)return;c.checked=V.on;c.addEventListener("change",()=>{V.pon(c.checked);if(c.checked)try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}})})();</script>

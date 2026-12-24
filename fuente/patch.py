@@ -47,7 +47,7 @@ for a,b in [('Exquirla','Esquirla'),('P\\u00fallida','Pulida'),('Púllida','Puli
 # 13b (quitado: era solo para PC)
 rep('if(spI===0||spI===6||!SP[spI]||!SP[spI].b)spI=1;','if(spI===6||!SP[spI]||!SP[spI].b)spI=0;')
 # 14 visibilidad robusta (al inicio del <head>) + selector directo de dino
-rep('<head><meta charset="utf-8">','<head><meta charset="utf-8">\n<script id="drVisFix">'+open('/tmp/dr/build/prelude.js').read()+'</script>\n<script id="drMedidor">'+open('/tmp/dr/build/medidor.js').read()+'</script>')
+rep('<head><meta charset="utf-8">','<head><meta charset="utf-8">\n<script id="drVisFix">'+open('/tmp/dr/build/prelude.js').read()+'</script>\n<script id="drVibraJS">'+open('/tmp/dr/build/vibra.js').read()+'</script>\n<script id="drMedidor">'+open('/tmp/dr/build/medidor.js').read()+'</script>')
 rep('function setSp(i,quiet){','window.drSetSp=i=>setSp(i);function setSp(i,quiet){')
 # 15 configuración global + economía balanceada + ajustes
 import json as _json
@@ -661,5 +661,15 @@ import hashlib
 rep2('@@HUELLA@@',hashlib.sha1(s.encode()).hexdigest()[:10])
 # 71 (23-dic) ENTRADA DEL JEFE MÁXIMO (jefes/entrada_inmodule.js): mientras dura la cámara cercana la carrera se congela (dt=0)
 rep2('function step(dt){dt*=window.drTS||1;','function step(dt){dt*=window.drEnt?0:window.drTS||1;')
+# 70 (23-dic) SENSACIÓN EN CADA ACCIÓN (sensacion_inmodule.js, vibra.js)
+#  a) la sacudida es un temblor suave (drTiembla) y se apaga en tiempo real: durante la pausa de un golpe ya no queda congelada
+rep2('function step(dt){dt*=window.drTS||1;','function step(dt){const dtR=dt;dt*=window.drTS||1;')
+rep2('if(shake>0)shake-=dt;','if(shake>0)shake-=dtR;')
+rep2('+curveHere+rnd(-k,k),CC.y+rnd(-k,k),CC.z)','+curveHere+window.drTiembla(0,k),CC.y+window.drTiembla(1,k),CC.z)')
+#  b) Configuración: "Vibración del teléfono" y "Movimiento de cámara" a la vista. Este último estaba en Avanzado con el texto al revés
+#     ("Reducir vibración" marcado = con vibración).
+rep2('  <label class="dr2Row"><span class="dr2Label">Reducir vibración de cámara</span><input id="dr2Shake" type="checkbox"></label>\n','')
+rep2(' <div class="dr2Group" id="drQGroup">',' <div class="dr2Group" id="drSenGroup"><h3>Sensación al jugar</h3>\n  <label class="dr2Row"><span class="dr2Label">Vibración del teléfono<span class="dr2Sub">Saltos, monedas, golpes y botones</span></span><input id="drVibraOn" type="checkbox" checked></label>\n  <label class="dr2Row"><span class="dr2Label">Movimiento de cámara<span class="dr2Sub">Acompaña los saltos y tiembla con los golpes</span></span><input id="dr2Shake" type="checkbox"></label>\n </div>\n <div class="dr2Group" id="drQGroup">')
+s+='\n<script id="drVibraUI">(function(){const c=document.getElementById("drVibraOn"),V=window.drVibra;if(!c||!V)return;c.checked=V.on;c.addEventListener("change",()=>{V.pon(c.checked);if(c.checked)try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}})})();</script>\n'
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))
