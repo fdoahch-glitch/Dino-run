@@ -340,8 +340,18 @@ s+='\n<script id="drMundo4JS">\n'+open('/tmp/dr/build/mundo4/toqui2.js').read()+
 # 50 (19-dic) MUNDO "Hornitos 2.0": el Mundo 4 (Humedal de Hornitos) con todo el escenario hecho en Blender (mundo5/blender/kit_hornitos2.py → hornitos2_kit.glb).
 #    Aparte de los mundos clásicos y de los otros 2.0 (que no cambian), con tarjeta propia en Mundos. scenery(ds) avisa a hornitos2.js cuánto avanzar.
 rep('try{window.drM4Step&&window.drM4Step(ds)}catch(e){}','try{window.drM4Step&&window.drM4Step(ds)}catch(e){}try{window.drM5Step&&window.drM5Step(ds)}catch(e){}')
-s+=glb('drMundo5Kit','/tmp/dr/build/mundo5/hornitos2_kit.glb')
+s+=glb('drMundo5Kit','/tmp/dr/build/mundo5/hornitos2_kit_paleta.glb')  # colores de mundo5/paleta.py sobre hornitos2_kit.glb (Blender)
 s+='\n<script id="drMundo5JS">\n'+open('/tmp/dr/build/mundo5/hornitos2.js').read()+'\n</script>\n'
+# 50b (23-dic) CIELOS: degradado, nubes, atardecer, estrellas y tormenta propios de cada mundo (cielo/cielo.js; textura de cielo/nubes.py)
+rep('sc.background.copy(cb);drFogObj.color.copy(cb);','sc.background.copy(cb);drFogObj.color.copy(cb);try{window.drCielo&&window.drCielo.paso(sc.background,drFogObj.color,nk,wxK,flash,sunM,moonM,drLin)}catch(e){console.warn("cielo",e)}')
+#   clima (cielo/clima_inmodule.js): atardecer a los 90 s, noche de 105 a 185 s y amanecer hasta los 205 s; en Atacama llueve muy de vez en cuando
+_n='D<90?0:D<105?(D-90)/15:D<185?1:1-(D-185)/20'
+rep('(window.drDNt||0)%360,nk=dnc<172?0:dnc<188?(dnc-172)/16:dnc<346?1:1-(dnc-346)/14','(window.drDNt||0)%205,nk='+_n.replace('D','dnc'))
+rep('(window.drDNt||0)%360,nk=d<172?0:d<188?(d-172)/16:d<346?1:1-(d-346)/14','(window.drDNt||0)%205,nk='+_n.replace('D','d'))
+rep('if(wxType===0){wxType=pickWx();wxNext=rnd(16,26)}','if(wxType===0){if(WIN===1&&Math.random()<.7)wxNext=rnd(35,60);else{wxType=pickWx();wxNext=rnd(20,30)}}')
+rep('(1-.35*wxK)','(1-.6*wxK)')
+rep('{flash=.18;beep(70,.5,"sawtooth")}','{window.drRayoLejos&&window.drRayoLejos()}')
+s+='\n<script id="drCieloJS">\nwindow.DR_NUBES="data:image/webp;base64,'+base64.b64encode(open('/tmp/dr/build/cielo/nubes.webp','rb').read()).decode()+'";\n'+open('/tmp/dr/build/cielo/cielo.js',encoding='utf-8').read()+'\n</script>\n'
 # 51 (19-dic) MUNDO "Magallanes 2.0": el Mundo 5 (Llanura de Magallanes) con todo el escenario hecho en Blender (mundo6/blender/kit_lomakoken3.py → lomakoken3_kit.glb; 23-dic: costa con el mar a la derecha).
 #    scenery(ds) avisa a magallanes2.js cuánto avanzar.
 rep('try{window.drM5Step&&window.drM5Step(ds)}catch(e){}','try{window.drM5Step&&window.drM5Step(ds)}catch(e){}try{window.drM6Step&&window.drM6Step(ds)}catch(e){}')
@@ -495,7 +505,7 @@ rep('b:()=>alanDino(()=>buildDino()),pk:{}}','b:()=>{let mt=0;try{mt=localStorag
 #  poderes_inmodule.js: medallones, poderes de los guardianes (alas, fuego, tormenta, tiempo lento, roca), fruta = corazón, ×2 real, un peligro por mundo.
 #  progreso_ui.js: marcador de poderes, metas al terminar, celebraciones y "El viaje de Alan" (Modo Historia).
 _a='window.drFichaCount=()=>{let n=0;for(let i=1;i<FD.length;i++)if(window.drFichaOK(i))n++;return n};'
-rep2(_a,_a+open('/tmp/dr/build/progreso_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/poderes_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/sensacion_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/mundos_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/choques_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/vida_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/jefes/entrada_inmodule.js',encoding='utf-8').read())
+rep2(_a,_a+open('/tmp/dr/build/progreso_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/poderes_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/sensacion_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/mundos_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/choques_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/vida_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/jefes/entrada_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/cielo/clima_inmodule.js',encoding='utf-8').read())
 s+='\n<script id="drProgresoJS">\n'+open('/tmp/dr/build/progreso_ui.js').read()+'\n</script>\n'
 # 70 (23-dic) PRIMEROS 60 SEGUNDOS GUIADOS: tutorial jugable de la primera carrera (tutorial_inmodule.js). Va al final del módulo del juego,
 #    después de las reglas de los mundos, para mandar sobre ellas mientras dura.
