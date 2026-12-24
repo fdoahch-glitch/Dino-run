@@ -55,9 +55,17 @@
  let vgOff=window.drVanguardiaOff,dReal=null;const metros=()=>{const A=window.drBossAPI;if(A&&!dReal){dReal=A.dist;A.dist=()=>td}};
  function empieza(){vgOff=window.drVanguardiaOff;window.drVanguardiaOff=true;guarda("0");/* si sale a la mitad, vuelve a empezar en la próxima carrera */metros();on=true;fin=false;td=0;golpes=0;juntos=0;paso=-1;espera=null;atk=null;filas=PISTA();v0=speed;speed=vT;cur=0;
   document.body.classList.add("drTutOn");ui.classList.add("on");entra(0)}
+ /* PASO DEL TUTORIAL A LA HISTORIA (24-dic). La primera vez que se termina (u omite) el tutorial en Modo Historia queda SV.hi=1.
+    GANCHO PARA LA ANIMACIÓN INICIAL, que todavía no existe: basta definir window.drHistoriaIntro=function(sigue){…}; se llama una sola
+    vez, con la carrera congelada (drEspera), y debe llamar a sigue() al terminar u omitirse. Sin ella la historia sigue de inmediato. */
+ function historia(){if(!window.drHist||SV.hi)return false;SV.hi=1;try{save()}catch(e){}
+  const f=window.drHistoriaIntro;if(typeof f!=="function")return false;
+  let ya=false;const sigue=()=>{if(ya)return;ya=true;window.drEspera=false;inv=Math.max(inv,1.2)};window.drEspera=true;
+  try{f(sigue)}catch(e){console.warn("historia",e);sigue()}return true}
  function termina(salta){guarda("1");if(atk&&window.drVanguardia)window.drVanguardia.stop();limpia();dist=0;bonus=0;rampa=4;inv=Math.max(inv,salta?2:1.2);window.drTS=1;
   if(salta){/* quedan en la pista las filas que ya se ven; el resto ya es carrera normal */toast("¡A correr!",1.6)}
-  else{toast("¡Listo! Ahora empieza la carrera",2.4);const s=S();s.nota&&[523,659,784,1047].forEach((f,i)=>s.nota(f,.22,.07,"triangle",i*.08))}
+  else{toast(window.drHist?"¡Listo! Ahora empieza la historia":"¡Listo! Ahora empieza la carrera",2.4);const s=S();s.nota&&[523,659,784,1047].forEach((f,i)=>s.nota(f,.22,.07,"triangle",i*.08))}
+  if(historia())return;
   try{const m=window.drMetas(window.drPos|0)[0];if(m)setTimeout(()=>{if(state==="play"&&!on)window.drMetaBanner(m)},2600)}catch(e){}}
 
  /* ---------- pista ---------- */

@@ -78,5 +78,5 @@
  /* el mundo del día sale solo de los que la historia ya mostró */
  window.drDiarioIr=()=>{const h=window.drHoy();window.drHist=false;SV.worldSel=h%Math.min(5,cap()+1);save();window.drDiario={d:h};return window.drPlaySaved()};
  setInterval(()=>{if(window.drDiario&&document.body.classList.contains("drHomeOn")&&state!=="play")window.drDiario=null},1500);
- window.drCapituloIr=p=>{if(p>4||p>cap())return false;window.drDiario=null;window.drHist=true;SV.worldSel=p;save();try{if(spI!==0)setSp(0,true)}catch(e){}return window.drPlaySaved()};
+ window.drCapituloIr=(p,nivel)=>{if(p>4||p>cap())return false;window.drDiario=null;window.drHist=true;SV.worldSel=p;save();try{if(spI!==0)setSp(0,true)}catch(e){}const r=window.drPlaySaved();/* con nivel dado (primera vez, tutorial) no se pregunta la dificultad */if(r&&nivel)applyDifficulty(nivel);return r};
 })();
