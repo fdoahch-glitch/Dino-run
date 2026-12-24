@@ -350,8 +350,9 @@ s+='\n<script id="drMundo4JS">\n'+open('/tmp/dr/build/mundo4/toqui2.js').read()+
 # 50 (19-dic) MUNDO "Hornitos 2.0": el Mundo 4 (Humedal de Hornitos) con todo el escenario hecho en Blender (mundo5/blender/kit_hornitos2.py → hornitos2_kit.glb).
 #    Aparte de los mundos clásicos y de los otros 2.0 (que no cambian), con tarjeta propia en Mundos. scenery(ds) avisa a hornitos2.js cuánto avanzar.
 rep('try{window.drM4Step&&window.drM4Step(ds)}catch(e){}','try{window.drM4Step&&window.drM4Step(ds)}catch(e){}try{window.drM5Step&&window.drM5Step(ds)}catch(e){}')
-s+=glb('drMundo5Kit','/tmp/dr/build/mundo5/hornitos2_kit_paleta.glb')  # colores de mundo5/paleta.py sobre hornitos2_kit.glb (Blender)
+s+=glb('drMundo5Kit','/tmp/dr/build/mundo5/hornitos2_kit_luz.glb')  # hornitos2_kit.glb (Blender) → mundo5/paleta.py (colores) → mundo5/blender/hornea_luz.py (luz y sombras horneadas)
 s+='\n<script id="drMundo5JS">\n'+open('/tmp/dr/build/mundo5/hornitos2.js').read()+'\n</script>\n'
+s+='\n<script id="drMundo5Det">\n'+open('/tmp/dr/build/mundo5/detalle.js',encoding='utf-8').read()+'\n</script>\n'  # 24-dic: sombras planas, contorno, matas, polvo y destellos (solo Hornitos)
 # 50b (23-dic) CIELOS: degradado, nubes, atardecer, estrellas y tormenta propios de cada mundo (cielo/cielo.js; textura de cielo/nubes.py)
 rep('sc.background.copy(cb);drFogObj.color.copy(cb);','sc.background.copy(cb);drFogObj.color.copy(cb);try{window.drCielo&&window.drCielo.paso(sc.background,drFogObj.color,nk,wxK,flash,sunM,moonM,drLin)}catch(e){console.warn("cielo",e)}')
 #   clima (cielo/clima_inmodule.js): atardecer a los 90 s, noche de 105 a 185 s y amanecer hasta los 205 s; en Atacama llueve muy de vez en cuando
@@ -582,7 +583,7 @@ rep2('"Jugar Solo","Jugar Solo"','"Carrera r\\xE1pida","Carrera r\\xE1pida"')
 rep2('\\u25B6 Jugar Solo</button>','\\u25B6 Carrera r\\xE1pida</button>')
 rep2('! Toca Jugar Solo para correr"','! Toca Carrera r\\xE1pida para correr"')
 # 64 (23-dic) obstáculos, fósiles y piezas de los peligros hechos en Blender (obstaculos/blender); los usa mundos_inmodule.js
-s+=glb('drObstKit','/tmp/dr/build/obstaculos/obstaculos_kit.glb')
+s+=glb('drObstKit','/tmp/dr/build/obstaculos/obstaculos_kit_luz.glb')  # igual a obstaculos_kit.glb salvo los de Hornitos (o0_*), con luz horneada
 # 65 (23-dic) poderes hechos en Blender (poderes/blender): modelo 3D en la pista e ícono del marcador
 s+=glb('drPodKit','/tmp/dr/build/poderes/poderes_kit.glb')
 s+='\n<script id="drIcos">\n'+open('/tmp/dr/build/poderes/iconos.js').read()+'</script>\n'
