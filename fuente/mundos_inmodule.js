@@ -22,7 +22,15 @@
  let KIT=null;const hechas=[],esperan=[];
  const kit=()=>{const el=document.getElementById("drObstKit"),GL=window.GLTFLoaderLocal;if(!el||!GL){console.warn("sin kit de obstáculos");return}
   const bin=(window.drB64?window.drB64(el.textContent.trim()):Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0))).buffer;
-  new GL().parse(bin,"",gl=>{const k={};gl.scene.traverse(o=>{if(o.isMesh)k[o.name]=o});KIT=k;for(const f of esperan.splice(0))try{f()}catch(e){console.warn("mundos kit",e)}},e=>console.warn("kit obstáculos",e))};
+  new GL().parse(bin,"",gl=>{const k={};gl.scene.traverse(o=>{if(o.isMesh)k[o.name]=o});for(let p=0;p<5;p++)try{bajaArco(k["o"+p+"_vine"],k["o"+p+"_vine_g"])}catch(e){console.warn("arco",e)}KIT=k;for(const f of esperan.splice(0))try{f()}catch(e){console.warn("mundos kit",e)}},e=>console.warn("kit obstáculos",e))};
+ /* 23-dic: los arcos se ven tan bajos como son. Había que agacharse, pero el hueco llegaba hasta 2,9 m (Alan mide 3) y parecía que se podía pasar
+    corriendo: el golpe se sentía "sin obstáculo". El borde de abajo se engrosa hasta 1,75 m; la silueta de arriba y los pilares no cambian */
+ function bajaArco(o,l){if(!o)return;const ALTO=1.75,v=new T.Vector3,L=[o,l].filter(Boolean);let bajo=99,alto=0;for(const m of L)m.updateMatrix();
+  const cada=(m,f)=>{const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m.matrix);f(v,i)}};
+  cada(o,v=>{if(Math.abs(v.x)<.6)bajo=Math.min(bajo,v.y);alto=Math.max(alto,v.y)});const d=bajo-ALTO;if(d<.1||bajo>4)return;
+  for(const m of L){const g=m.geometry.clone(),n=g.attributes.position.count,A=new Float32Array(n*3),inv=m.matrix.clone().invert();
+   cada(m,(v,i)=>{const x=Math.abs(v.x),a=Math.max(0,Math.min(1,(1.9-x)/.7)),b=Math.max(0,Math.min(1,(alto-v.y)/(alto-bajo)));if(v.y>1.2)v.y-=d*b*a*a*(3-2*a);v.applyMatrix4(inv).toArray(A,i*3)});
+   g.setAttribute("position",new T.BufferAttribute(A,3));g.computeBoundingBox();g.computeBoundingSphere();m.geometry=g}}
  /* copia de una pieza del kit (comparte geometría; el nodo trae la escala de la cuantización) */
  const pieza=n=>{const o=KIT&&KIT[n];if(!o)return null;const g=new T.Group,a=o.clone();a.material=matS;a.castShadow=true;g.add(a);const l=KIT[n+"_g"];if(l){const b=l.clone();b.material=matG;g.add(b)}return g};
  window.drKitPieza=(n,f)=>{const go=()=>{const p=pieza(n);p&&f(p)};KIT?go():esperan.push(go)};
@@ -33,7 +41,7 @@
   if(!n){n=pieza("o"+pos+"_"+k);if(!n)return;for(const q of["m2","m3","m4","m5","m6"])n.userData[q]=1;g.add(n);v[pos]=n}n.visible=true;g.userData.pos=pos}
  window.drObstSkin=function(k,Z,tag){if(!TIPOS[k])return null;try{return crea(k,Z,tag)}catch(e){console.warn("mundos piel",e);return null}};
  /* la enredadera y el anquilosaurio (ahora un esqueleto fósil) se visten con el modelo del mundo en todos los mundos */
- function viste(o,k){if(o.vsk)return;o.vsk=1;for(const c of[...o.m.children])c.visible=false;o.m.add(crea(k,null,"m6"))}
+ function viste(o,k){if(o.vsk)return;o.vsk=1;const s=crea(k,null,"m6"),v=[...o.m.children];o.m.add(s);/* la figura antigua se apaga solo cuando ya hay modelo que mostrar */const f=()=>{for(const c of v)c.visible=false};KIT?f():esperan.push(f)}
  /* si cambia el mundo, cada piel muestra la suya */
  let posV=-1;function refresca(){const p=POS();if(p===posV)return;posV=p;for(const g of hechas)if(g.userData.pos!==p)muestra(g,p)}
  const _go=window.drGo;window.drGo=function(p){const r=_go.apply(this,arguments);try{refresca()}catch(e){}return r};
@@ -74,8 +82,8 @@
    else if(reg.fase===2&&reg.t>=2.4){reg.fase=0;reg.t=0;reg.cd=(12+R()*5)*F}
    const on=reg.fase>0;franja.visible=on;if(on){const x=LANES[reg.l]+drCurveAt(25,speed),warn=reg.fase===1;franja.position.set(x,.2,24);franja.material.opacity=warn?.28+.16*Math.sin(clock*18):.72+.18*Math.sin(clock*30);franja.material.color.setHex(warn?0xff3a1a:0xff8a2a);
     if(!warn){const F2=X();if(F2.chispa&&R()<dt*40)F2.chispa(x+(R()-.5)*1.8,.2,R()*6-1,0,2.5+R()*2,-1,R()<.5?"#ff8a2a":"#ffd04a",.5);
-     if(lane===reg.l&&py<.12)reg.pisa+=real;else reg.pisa=0;
-     if(!reg.gol&&reg.pisa>.35&&inv<=0&&[lane-1,lane+1].some(l=>l>=0&&l<=2&&!tapado(l))){reg.gol=1;try{toast("🔥 ¡Quema! Salta o cambia de carril",1.8)}catch(e){}hurt(null)}}}}
+     if(Math.abs(px-LANES[reg.l])<1.3&&py<.12)reg.pisa+=real;else reg.pisa=0;
+     if(!reg.gol&&reg.pisa>.35&&inv<=0&&[lane-1,lane+1].some(l=>l>=0&&l<=2&&!tapado(l))){reg.gol=1;try{toast("🔥 ¡Quema! Salta o cambia de carril",1.8)}catch(e){}hurt(null,"el suelo caliente|salta o cambia de carril")}}}}
   else{/* ATACAMA: viento de costado; agacharse resiste */franja.visible=false;
    if(reg.fase===0&&reg.t>=reg.cd){reg.fase=1;reg.t=0;reg.l=R()<.5?-1:1;reg.gol=0;const S_=S();S_.aire&&S_.aire(500,1400,1.4,.09,.7);if(!reg.tut.w){reg.tut.w=1;toast("🌬️ ¡Viento! Agáchate para resistir o te empuja de carril",3.2)}}
    else if(reg.fase===1&&reg.t>=1.4){reg.fase=2;reg.t=0;reg.sig=0}

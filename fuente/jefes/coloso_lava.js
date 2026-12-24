@@ -13,7 +13,7 @@
 const MUNDO=3; /* índice WIN de Hornitos en el juego (si se reordenan los mundos, cambiar aquí) */
 const CFG={easy:{hp:10,gap:2.9,egg:1.9,mhp:3,mgap:3.2},medium:{hp:14,gap:2.5,egg:2.1,mhp:4,mgap:2.8},hard:{hp:18,gap:2.1,egg:2.3,mhp:5,mgap:2.4},extreme:{hp:24,gap:1.7,egg:2.5,mhp:6,mgap:2}};
 const dif=()=>{try{return localStorage.getItem("dr2Difficulty")||"easy"}catch(e){return"easy"}};
-const LANES=[2.4,0,-2.4],ZC=28,ZM=17; /* distancia a la que pelea el Coloso grande / los pequeños */
+const LANES=window.drLanes=window.drLanes||[2.4,0,-2.4]/* el MISMO arreglo del juego: en el teléfono los carriles se ensanchan (≈3,56) */,ZC=28,ZM=17; /* distancia a la que pelea el Coloso grande / los pequeños */
 const C={on:false,mundo:MUNDO};window.drColoso=C;
 let M=null,U=null,pend=false,state="off",stT=0,t=0,hp=0,max=0,cfg=CFG.easy,ronda=0,atkT=0,egT=0,gT=0,hit=0,enojo=false,f3=false,last=0,raf=0,d0=null,nAtk=0,forzar=false;
 let bombs=[],craters=[],warns=[],shots=[],fx=[],bar=null,fillEl=null,lava=1,lavaTo=1;
@@ -151,7 +151,7 @@ function step(dt,ds,G,A){t+=dt;stT+=dt;if(!U)return;const g=U.g;
   if(k>=1){b.on=false;m.visible=false;if(b.w){b.w.on=false;b.w.m.visible=false;b.w=null}crater(G,b.l,b.tz,0,1,b.sz);chispa(G,{x:tx,y:.8,z:b.tz},"lava",5)}}
  /* cráteres de lava (Alan no los puede saltar: hay que cambiar de carril) */
  for(const c of craters){if(!c.on)continue;c.t+=dt;c.z-=ds+c.v*dt;const gr=Math.min(1,.2+c.t*4)*c.sz;c.m.scale.set(gr,1,gr*c.lg);c.m.position.set(LANES[c.l],.16,c.z);
-  if(!c.hit&&Math.abs(c.z)<.9*c.lg*c.sz&&A.lane()===c.l){c.hit=true;try{A.hurt(null)}catch(e){}}
+  if(!c.hit&&Math.abs(c.z)<.9*c.lg*c.sz&&Math.abs(LANES[c.l]-A.px())<1.2){c.hit=true;try{A.hurt(null,"un cráter de lava|cambia de carril")}catch(e){}}
   if(c.z<-9){c.on=false;c.m.visible=false}}
  for(const f of fx){if(!f.on)continue;f.t+=dt;const k=f.t/f.life;if(k>=1){f.on=false;f.s.visible=false;continue}
   f.s.position.x+=f.v.x*dt;f.s.position.y+=f.v.y*dt;f.s.position.z+=f.v.z*dt-ds;if(f.tipo==="gota")f.v.y-=18*dt;

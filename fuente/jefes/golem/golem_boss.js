@@ -24,7 +24,7 @@ const tieneCristal=()=>{try{const s=window.drSV;return!!(s&&s.shopOwn&&s.shopOwn
 const CFG={
  small:{easy:{hp:4,gap:3.6,sway:.8,cry:2.0,vel:20},medium:{hp:6,gap:3.1,sway:1,cry:2.2,vel:23},hard:{hp:9,gap:2.6,sway:1.3,cry:2.4,vel:26},extreme:{hp:12,gap:2.2,sway:1.6,cry:2.6,vel:29}},
  giant:{easy:{hp:10,gap:3.0,sway:.7,cry:2.0,vel:22},medium:{hp:14,gap:2.6,sway:.9,cry:2.2,vel:25},hard:{hp:18,gap:2.2,sway:1.1,cry:2.4,vel:28},extreme:{hp:24,gap:1.8,sway:1.4,cry:2.6,vel:31}}};
-const LANES=[2.4,0,-2.4],SM={h:3.4,z:14},GI={h:13.5,z:26};
+const LANES=window.drLanes=window.drLanes||[2.4,0,-2.4]/* el MISMO arreglo del juego: en el teléfono los carriles se ensanchan (≈3,56) */,SM={h:3.4,z:14},GI={h:13.5,z:26};
 const F={on:false,act:false};window.drGolemBoss=F;
 let M=null,pend=false,kind="small",state="in",stT=0,t=0,hp=0,max=0,cfg=null,sz=SM,atkT=2,cryT=1,hit=0,enojo=false,f3=false,last=0,raf=0,
     shots=[],cols=[],ribs=[],crys=[],chips=[],cracks=[],slam=null,thr=null,handRib=null,bar=null,fillEl=null,titleEl=null,seq=0,pendK=null,pendT=0,R={},RC=1,zFrom=95,roll=null;
@@ -126,7 +126,7 @@ function step(dt,G,A){t+=dt;stT+=dt;const g=M.g,T=G.T,sp=Math.max(8,+A.speed()||
   g.position.x+=(LANES[roll.ln]-g.position.x)*Math.min(1,dt*5);if(stT>.65){state="roll";stT=0;corre(1.5);roll.z=g.position.z}}
  else if(state==="roll"){/* embiste corriendo por el carril hacia Alan: no se salta, hay que cambiarse de carril */
   const v=cfg.vel*.55;roll.z-=v*dt;g.position.set(LANES[roll.ln],0,roll.z);M.rol.rotation.x+=(.16-M.rol.rotation.x)*Math.min(1,dt*6);
-  if(!roll.hit&&Math.abs(roll.z)<1.1&&Math.abs(LANES[roll.ln]-A.px())<1.3){roll.hit=true;try{A.hurt(null)}catch(e){}}
+  if(!roll.hit&&Math.abs(roll.z)<1.1&&Math.abs(LANES[roll.ln]-A.px())<1.3){roll.hit=true;try{A.hurt(null,"el guardián de roca|cambia de carril")}catch(e){}}
   if(roll.z<-9){zFrom=70;g.position.set(LANES[roll.ln],0,zFrom);M.rol.rotation.x=0;corre(1.35);state="in";stT=0}}
  else if(state==="fight"){
   if(!slam&&!thr)g.position.x+=(Math.sin(t*cfg.sway)*2.4-g.position.x)*Math.min(1,dt*3);g.position.z=sz.z+Math.sin(t*.8)*1.2;
@@ -153,12 +153,12 @@ function step(dt,G,A){t+=dt;stT+=dt;const g=M.g,T=G.T,sp=Math.max(8,+A.speed()||
  const px=A.px(),py=A.py?A.py():0;
  /* columnas: suben desde el suelo y vienen con la pista; no se saltan */
  for(const c of cols){if(!c.on)continue;c.t+=dt;c.z-=sp*dt;const up=Math.min(1,c.t/.22);c.m.position.set(LANES[c.ln],-3.6*(1-up)*(1-up),c.z);const d=c.m.userData.dust;d.material.opacity=Math.max(0,.8-c.t*1.1);d.scale.setScalar(1+c.t*2.2);
-  if(!c.hit&&Math.abs(c.z)<.9&&Math.abs(LANES[c.ln]-px)<1.2){c.hit=true;try{A.hurt(null)}catch(e){}}
+  if(!c.hit&&Math.abs(c.z)<.9&&Math.abs(LANES[c.ln]-px)<1.2){c.hit=true;try{A.hurt(null,"una columna de roca|cambia de carril")}catch(e){}}
   if(c.z<-8){c.on=false;c.m.visible=false}}
  /* costillas: vuelan en arco, caen atravesadas en el carril y vienen con la pista; se saltan */
  for(const r of ribs){if(!r.on)continue;const m=r.m;
   if(r.fly){r.k+=dt/.7;const k=Math.min(1,r.k);m.position.set(r.x0+(r.tx-r.x0)*k,r.y0*(1-k)+Math.sin(k*Math.PI)*3,r.z0+(r.tz-r.z0)*k);m.rotation.y=(1-k)*4;if(k>=1){r.fly=false;r.z=r.tz;m.rotation.set(0,0,0);m.position.y=0}}
-  else{r.z-=sp*dt;m.position.set(r.tx,0,r.z);if(!r.hit&&Math.abs(r.z)<.7&&Math.abs(r.tx-px)<1.2&&py<1.25){r.hit=true;try{A.hurt(null)}catch(e){}}if(r.z<-8){r.on=false;m.visible=false}}}
+  else{r.z-=sp*dt;m.position.set(r.tx,0,r.z);if(!r.hit&&Math.abs(r.z)<.7&&Math.abs(r.tx-px)<1.2&&py<1.25){r.hit=true;try{A.hurt(null,"una costilla fósil|salta")}catch(e){}}if(r.z<-8){r.on=false;m.visible=false}}}
  /* cristales: giran, flotan y vienen con la pista; al tomarlos se lanzan */
  for(const c of crys){if(!c.on)continue;c.z-=sp*dt;c.m.position.set(LANES[c.ln],1.1+Math.sin(t*4+c.ln)*.18,c.z);c.m.children[0].rotation.y+=dt*3;
   if(state==="fight"&&Math.abs(c.z)<1.1&&Math.abs(LANES[c.ln]-px)<1.2){c.on=false;c.m.visible=false;throwCrystal(G,A);}
