@@ -48,6 +48,10 @@ Copiadas sin modificar su contenido; se leyeron enteras antes de instalarlas. No
 | `threejs-aaa-vfx-builder` | Efectos: explosiones, escudos, estelas, rayos | mismo repo |
 | `game-bosses` | Jefes con ataques que se entienden y se pueden esquivar, y cambios de fase | [MengTo/Skills](https://github.com/MengTo/Skills) (`e822e1e`) |
 | `threejs-asset-pipeline` | Achicar modelos GLB con gltf-transform | [cloudai-x/threejs-skills](https://github.com/cloudai-x/threejs-skills) (`9dd1234`) |
+| `blender-pbr-materials` | Materiales en Blender: roca, metal, óxido, desgaste, polvo y calcomanías | [el4cteo/blender-skills](https://github.com/el4cteo/blender-skills) (`04fbfe6`) |
+| `blender-core` | Base que necesita la anterior: ejecutar Blender y cambios de su API | mismo repo |
+| `texture-3d-game-landscapes` | Suelos con transiciones naturales y sin repetición visible | [MengTo/Skills](https://github.com/MengTo/Skills) (`e822e1e`) |
+| `threejs-gameplay-systems` | Ritmo y dificultad (ver "Endless runner" en `references/genre-design.md`) y sensación de juego | [threejs-game-skills](https://github.com/majidmanzarpour/threejs-game-skills) (`def2d5b`) |
 
 Licencia MIT en todas. El `LICENSE` está en cada carpeta, salvo en `skill-optimizer`: su repo
 declara MIT en `plugin.json` (autor "ClaudeSmith"), pero no trae el texto de la licencia.
@@ -57,7 +61,7 @@ declara MIT en `plugin.json` (autor "ClaudeSmith"), pero no trae el texto de la 
   celular (hasta 1,25×): **no se aplica aquí**. La resolución nunca baja de 1,5×.
 - Las de gráficos apuntan a three `^0.184`. El kit `vfx-kit/` compila con los tipos de r186, pero está en
   TypeScript: hay que pasarlo a JavaScript para usarlo en `fuente/`.
-- Nombran skills hermanas que no se instalaron (`threejs-game-director`, `threejs-gameplay-systems`,
+- Nombran skills hermanas que no se instalaron (`threejs-game-director`,
   `threejs-game-ui-designer` y los generadores 3D, de imagen y de audio). Usa `game-feel`,
   `game-ui-ux` y `create-game-assets` en su lugar, y no busques claves de API.
 - El inspector de `threejs-qa-release` necesita `@playwright/test` y `pngjs`, instalados fuera del repo.
@@ -68,6 +72,15 @@ declara MIT en `plugin.json` (autor "ClaudeSmith"), pero no trae el texto de la 
 - `game-bosses` usa un duelo cuerpo a cuerpo como ejemplo: toma el método, no sus números.
 - `skill-optimizer` aconseja descripciones largas, pero la descripción se carga siempre: mantenlas cortas.
 - De `context-compression` no se copió el script de ejemplo: solo simula una evaluación.
+- `blender-pbr-materials` y `blender-core` declaran Blender 5.2/5.3 y aquí se usa el módulo `bpy` 5.0.1 o 5.1.2.
+  Con `bpy` 5.1.2 se probaron `build_pbr_material`, `smart_material`, `decal` y `env_report`, y funcionan.
+  Su lanzador `run_in_blender.py` necesita el programa Blender instalado; con el módulo `bpy`, importa el
+  script y llama a `run(...)`. Lo marcado como 5.2 o 5.3 en sus guías no sirve en 5.1.
+- El desgaste de `smart_material` es procedural y no viaja al GLB: hay que hornearlo (textura o color de vértice).
+- `blender-core` nombra muchas skills `blender-*` que no se instalaron (hornear, exportar, clima…).
+- `texture-3d-game-landscapes`: no cambies el estilo del suelo ya aprobado por el dueño sin mostrarle antes.
+- De `threejs-gameplay-systems` no se copió la plantilla de juego nuevo (`scripts/` y `assets/`): ignora su sección
+  "Start here". No agregues motor de física: para un corredor, la propia guía recomienda colisión propia.
 
 Para actualizarlas: volver a copiar las mismas carpetas desde el repo de origen y anotar aquí el
 commit nuevo.
