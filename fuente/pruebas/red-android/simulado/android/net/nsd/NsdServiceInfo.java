@@ -1,0 +1,1 @@
+package android.net.nsd; public class NsdServiceInfo{public void setServiceName(String s){}public void setServiceType(String s){}public void setPort(int p){}public String getServiceName(){return "";}public java.net.InetAddress getHost(){return null;}public int getPort(){return 0;}}

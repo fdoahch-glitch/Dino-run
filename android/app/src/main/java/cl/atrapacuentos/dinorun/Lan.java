@@ -44,12 +44,17 @@ final class Lan {
     WifiManager.MulticastLock candado;
 
     final ExecutorService envio = Executors.newSingleThreadExecutor();
+    /** Latido cada 2 s en los dos sentidos: 9 s sin recibir nada = el otro teléfono ya no está. */
+    static final int LATIDO_MS = 2000, SIN_SENAL_MS = 9000;
+    volatile boolean dormida = false;   // app en segundo plano: no se anuncia ni se busca (batería)
+    volatile boolean buscando = false;
     volatile int gen = 0;              // cada crear/buscar/unirse/cerrar invalida los hilos anteriores
 
     // anfitrión
     ServerSocket servidor;
     volatile String nombreSala = "", infoSala = "{}";
     volatile boolean anunciando = false;
+    volatile int faro = 0;             // cada anuncio nuevo apaga el faro anterior
     NsdManager.RegistrationListener registro;
 
     // invitado
@@ -102,12 +107,11 @@ final class Lan {
                 s.setReuseAddress(true);
                 s.bind(new InetSocketAddress(0));
                 synchronized (Lan.this) { if (g != gen) { s.close(); return; } servidor = s; }
-                candado(true);
                 anunciar(g);
                 while (g == gen && !s.isClosed()) {
                     Socket c = s.accept();
                     if (g != gen) { c.close(); break; }
-                    if (sock != null && !sock.isClosed()) { c.close(); continue; }   // sala llena
+                    if (sock != null && !sock.isClosed()) { rechazar(c); continue; }
                     conectar(c, g, "host");
                 }
             } catch (Exception e) {
@@ -116,14 +120,22 @@ final class Lan {
         }, "lan-servidor").start();
     }
 
+    /** Sala llena: se le dice al que llega, para que no crea que se cayó la red. */
+    static void rechazar(Socket c) {
+        try { c.getOutputStream().write("{\"type\":\"lan-llena\"}\n".getBytes(StandardCharsets.UTF_8)); c.getOutputStream().flush(); c.shutdownOutput(); } catch (Exception ignored) { }
+        try { c.close(); } catch (Exception ignored) { }
+    }
+
     synchronized void actualizar(String nombre, String info) {
         if (nombre != null && !nombre.isEmpty()) nombreSala = nombre;
         if (info != null) infoSala = info;
     }
 
-    void anunciar(final int g) {
-        if (anunciando || servidor == null) return;
+    synchronized void anunciar(final int g) {
+        if (anunciando || dormida || g != gen || servidor == null || (sock != null && !sock.isClosed())) return;
         anunciando = true;
+        candado(true);
+        final int f = ++faro;
         final int puerto = servidor.getLocalPort();
         // 1) NSD / mDNS
         try {
@@ -143,7 +155,7 @@ final class Lan {
         new Thread(() -> {
             try (DatagramSocket ds = new DatagramSocket()) {
                 ds.setBroadcast(true);
-                while (g == gen && anunciando) {
+                while (g == gen && anunciando && f == faro) {
                     byte[] b = new JSONObject().put("dr", 1).put("n", nombreSala).put("p", puerto).put("i", infoSala)
                             .toString().getBytes(StandardCharsets.UTF_8);
                     for (InetAddress dst : destinosBroadcast()) {
@@ -155,8 +167,9 @@ final class Lan {
         }, "lan-faro").start();
     }
 
-    void dejarDeAnunciar() {
+    synchronized void dejarDeAnunciar() {
         anunciando = false;
+        candado(false);
         if (registro != null) { try { nsd.unregisterService(registro); } catch (Exception ignored) { } registro = null; }
     }
 
@@ -178,6 +191,11 @@ final class Lan {
     /* ======================= INVITADO ======================= */
     synchronized void buscar() {
         cerrar();
+        buscando = true;
+        if (!dormida) escuchar();
+    }
+
+    synchronized void escuchar() {
         final int g = gen;
         candado(true);
         // 1) faro UDP
@@ -245,7 +263,24 @@ final class Lan {
         }
     }
 
-    void detenerBusqueda() {
+    /** La app pasa a segundo plano o se apaga la pantalla: sin anuncios, sin búsqueda y sin candado de Wi-Fi. Una partida ya conectada sigue. */
+    synchronized void dormir() {
+        if (dormida) return;
+        dormida = true;
+        if (buscando) { gen++; detenerBusqueda(); candado(false); }
+        else if (anunciando) dejarDeAnunciar();
+    }
+
+    synchronized void despertar() {
+        if (!dormida) return;
+        dormida = false;
+        if (buscando) escuchar();
+        else if (servidor != null) anunciar(gen);
+    }
+
+    boolean conectada() { Socket c = sock; return c != null && !c.isClosed(); }
+
+    synchronized void detenerBusqueda() {
         if (busqueda != null) { try { nsd.stopServiceDiscovery(busqueda); } catch (Exception ignored) { } busqueda = null; }
         porResolver.clear();
         resolviendo = false;
@@ -253,8 +288,12 @@ final class Lan {
     }
 
     synchronized void unirse(final String ip, final int puerto) {
+        buscando = false;
         detenerBusqueda();
+        candado(false);
         gen++;
+        Socket previo = sock; sock = null; salida = null;
+        if (previo != null) { try { previo.close(); } catch (Exception ignored) { } }
         final int g = gen;
         new Thread(() -> {
             try {
@@ -272,6 +311,8 @@ final class Lan {
     void conectar(Socket c, final int g, String rol) throws Exception {
         c.setTcpNoDelay(true);
         c.setKeepAlive(true);
+        // Sin esto, si el otro perdía la Wi-Fi o se le apagaba el teléfono, Android tardaba hasta 15 minutos en avisar.
+        c.setSoTimeout(SIN_SENAL_MS);
         sock = c;
         salida = new BufferedWriter(new OutputStreamWriter(c.getOutputStream(), StandardCharsets.UTF_8));
         if ("host".equals(rol)) dejarDeAnunciar();
@@ -285,15 +326,15 @@ final class Lan {
                 }
             } catch (Exception ignored) { }
             try { c.close(); } catch (Exception ignored) { }
-            if (sock == c) { sock = null; salida = null; }
+            synchronized (Lan.this) { if (sock == c) { sock = null; salida = null; } }
             if (g == gen) {
                 evento("cerrado");
                 if ("host".equals(rol)) anunciar(g);   // la sala vuelve a verse para que otro pueda entrar
             }
         }, "lan-lector").start();
-        // latido cada 2 s: si la Wi-Fi se cae, la escritura falla y se avisa al juego
+        // latido cada 2 s: mantiene viva la conexión; el que deja de recibirlo cierra y avisa al juego
         new Thread(() -> {
-            try { while (g == gen && sock == c) { Thread.sleep(2000); enviar("{\"lan\":\"ping\"}"); } } catch (Exception ignored) { }
+            try { while (g == gen && sock == c) { Thread.sleep(LATIDO_MS); enviar("{\"lan\":\"ping\"}"); } } catch (Exception ignored) { }
         }, "lan-latido").start();
     }
 
@@ -301,14 +342,21 @@ final class Lan {
         final Socket c = sock;
         final BufferedWriter w = salida;
         if (c == null || w == null) return;
-        envio.execute(() -> {
+        try { envio.execute(() -> {
             try { w.write(texto); w.write('\n'); w.flush(); }
             catch (Exception e) { try { c.close(); } catch (Exception ignored) { } }
-        });
+        }); } catch (java.util.concurrent.RejectedExecutionException ignored) { }   // la app se está cerrando
     }
+
+    /** Cierre definitivo (la pantalla del juego se destruye): también termina el hilo de envío. */
+    void destruir() { cerrar(); envio.shutdown(); }
+
+    /** Corta solo al jugador conectado; la sala sigue abierta (mientras se espera al rival que perdió la red). */
+    void soltar() { try { envio.execute(() -> { Socket c = sock; if (c != null) { try { c.close(); } catch (Exception ignored) { } } }); } catch (java.util.concurrent.RejectedExecutionException ignored) { } }
 
     synchronized void cerrar() {
         gen++;
+        buscando = false;
         dejarDeAnunciar();
         detenerBusqueda();
         if (servidor != null) { try { servidor.close(); } catch (Exception ignored) { } servidor = null; }
