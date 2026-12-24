@@ -326,6 +326,8 @@ rep('function showHub(id="drnHome"){','function showComp(){hideHub();drHome.styl
 rep('if(activePane&&activePane!=="drnHome"){if(activePane==="drnLanPane")drnLanReturnChoices();pane("drnHome");return}backHome()},true);','if(activePane==="drnLanPane")drnLanReturnChoices();showComp()},true);')
 rep('open:()=>showHub("drnHome")','open:()=>showComp()')
 assert 'drnHome' not in s
+#    y al volver de una carrera de dos se cierra también "¡Nuevo Récord!" (de la carrera de uno), que tapaba el inicio.
+rep('if(dd)dd.hidden=true}catch(_){}if(drHostEl)','if(dd)dd.hidden=true;const rc=document.getElementById("drRecord");if(rc)rc.hidden=true;const ar=document.getElementById("aRecord");if(ar)ar.classList.remove("on")}catch(_){}if(drHostEl)')
 s+='\n<script id="drDioramaJS">\n'+open('/tmp/dr/build/diorama.js').read()+'\n</script>\n'
 # fósiles de la bitácora hechos en Blender (fosiles/craneo.py y serie.py), en el orden de DR_FOSILES
 s+='\n<script id="drFosilesImg">window.DR_FOSILES_IMG='+_json.dumps({k:'data:image/webp;base64,'+base64.b64encode(open('/tmp/dr/build/fosiles/'+f,'rb').read()).decode() for k,f in enumerate(n+'.webp' for n in 'craneo ammonite hueso huella diente vertebra huevo garra coprolito restos'.split())})+'</script>\n'

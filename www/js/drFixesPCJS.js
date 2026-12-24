@@ -665,6 +665,9 @@ b.addEventListener("click",e=>{e.stopPropagation();if(!A.on){A.on=true;A.t0=perf
    Fuera de la app (navegador) no se activa y queda el sistema antiguo. */
 (function(){
 const A=window.DinoAndroid;
+/* carrera en línea: igual que en LAN, no salen "¡Nuevo Récord!" ni la derrota encima del resultado de los dos (el récord igual se guarda) */
+setInterval(()=>{const x=window.drNetX,D=x&&x.DRN;if(!D||!D.active||D.mode!=="online")return;for(const i of["drRecord","drDefeat"]){const e=document.getElementById(i);if(e&&!e.hidden)e.hidden=true}
+ document.querySelectorAll("#aRecord.on,#aDefeat.on").forEach(e=>e.classList.remove("on"))},100);
 /* las pantallas antiguas de código QR ya no existen */
 {const q=document.createElement("style");q.textContent="#drHost,#drGuestScan,#drGuestCode{display:none!important}";document.head.appendChild(q)}
 if(!A||typeof A.lanCrear!=="function"){
