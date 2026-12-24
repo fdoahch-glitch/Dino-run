@@ -15,6 +15,10 @@ android {
         versionName "4.0." + (System.getenv('VERSION_CODE') ?: '10')
     }
     buildFeatures { buildConfig true }
+    // Clave de firma ESTABLE: la que guarda el workflow en ~/.android. Sin esto Gradle buscaba en otra carpeta y creaba una clave
+    // nueva en cada compilación: cada APK salía con otra firma y Android no lo dejaba instalar encima del anterior.
+    def clave = new File(System.getProperty('user.home'), '.android/debug.keystore')
+    if (clave.exists()) signingConfigs { debug { storeFile clave } }
     buildTypes {
         release {
             signingConfig signingConfigs.debug
