@@ -49,6 +49,9 @@ const D={
   mejoras:{costos:[300,800,1800,3500,6000],
    costosPor:{iman:[250,600,1400,2800,5000],x2:[400,1000,2200,4200,7000],salto:[300,800,1800,3400,5800],suerte:[600,1500,3200,6000,9500],escudo:[700,1900,4500],alas:[900,2200,4500,8000],poder:[700,1700,3600,6500]},
    pasos:{iman:.2,x2:.2,salto:.2,suerte:.1,escudo:1,alas:.15,poder:.15},max:{escudo:3,alas:4,poder:4}},
+  /* 24-dic: METAS de cada carrera para que aparezca el guardián (jefes/metas_inmodule.js). m: metros · h: huevos · s: saltos sobre obstáculos · e: filas y atacantes esquivados.
+     Medido: un bot que persigue huevos junta 50-130 por km (con ×2) y pasa 15-40 filas; un kilómetro son 35-70 s. jefeMetros queda solo para los duelos. */
+  metasJefe:{m:[2000,2500,3000,3500,4000],h:[60,75,90,105,120],s:[8,9,10,11,12],e:[20,25,30,35,40]},
   jefeMetros:[1200,1400,1600,1800,2000],jefePremio:{monedas:150,oro:1,primeraMonedas:400,primeraOro:3},
   retos:{monedas:200,oro:2},                         /* cada reto de la semana */
   /* 23-dic: misiones, racha, temporada y eventos (fuente/regreso). Ningún premio da vidas.
@@ -140,7 +143,7 @@ window.drFpsCap=window.drExtOn?window.drExt.fps:60;
  const H=window.drAzarH=(k,n)=>{let h=(2166136261^S)>>>0;k+=":"+n;for(let i=0;i<k.length;i++)h=Math.imul(h^k.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;h=Math.imul(h,3266489909);h^=h>>>16;return(h>>>0)/4294967296};
  window.drAzarIni=s=>{S=s>>>0;N={}};
  window.drAzar=k=>{if(!window.drEnDuelo||!window.drEnDuelo())return Math.random();return H(k,N[k]=(N[k]|0)+1)};
- window.DR_RED_V="51cfed6366";
+ window.DR_RED_V="50bfda71ec";
 })();
 </script>
 <script id="drVibraJS">/* ===== VIBRACIÓN DEL TELÉFONO (23-dic) — va en el <head>, antes que todo =====
@@ -2814,8 +2817,10 @@ let M=null,pend=false,kind="small",state="in",stT=0,t=0,hp=0,max=0,cfg=null,sz=S
 const b64=id=>{const el=document.getElementById(id);if(!el)return null;return (window.drB64?window.drB64(el.textContent.trim()):Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0))).buffer};
 const toast=(m,d)=>{try{(window.drToast||(()=>{}))(m,d)}catch(e){}};
 /* ---------- modelo + animaciones ---------- */
+/* 24-dic: el gólem se confundía con el fondo de piedra. Los menores son de roca anaranjada con el borde encendido */
+const brilla=m=>{const v=new Set;m.traverse(o=>{if(o.isMesh)for(const x of[].concat(o.material))if(!v.has(x)){v.add(x);window.drBorde(x,0xff7a1c,.9)}});return m};
 let crudo=null;/* 23-dic: los 3 mini jefes son el mismo guardián, de piedra rojiza y a media altura; golem_mini.glb queda solo para los atacantes que corren */
-const lee=()=>crudo||(crudo=new Promise((res,rej)=>{const GL=window.GLTFLoaderLocal,bin=b64("drGolemGLB");if(!GL||!bin)return rej("sin guardián");try{new GL().parse(bin,"",res,rej)}catch(e){rej(e)}}).then(gl=>({giant:gl,small:{scene:window.drCopiaJefe(gl.scene,[1,.7,.52]),animations:gl.animations}})));
+const lee=()=>crudo||(crudo=new Promise((res,rej)=>{const GL=window.GLTFLoaderLocal,bin=b64("drGolemGLB");if(!GL||!bin)return rej("sin guardián");try{new GL().parse(bin,"",res,rej)}catch(e){rej(e)}}).then(gl=>({giant:gl,small:{scene:brilla(window.drCopiaJefe(gl.scene,[1.75,1.02,.6])),animations:gl.animations}})));
 const MS={},LP={};
 function load(T,k){k=k==="giant"?"giant":"small";if(MS[k])return Promise.resolve(MS[k]);if(LP[k])return LP[k];
  return LP[k]=lee().then(G2=>{const gl=G2[k];
@@ -2862,7 +2867,7 @@ function mkBar(){if(bar)return;const css=document.createElement("style");css.tex
 const setBar=()=>{if(fillEl)fillEl.style.width=Math.max(0,hp/max*100)+"%"};
 /* ---------- empezar / terminar un combate ---------- */
 function fight(k){if(F.on||pend)return;const G=window.drGet&&window.drGet();if(!G)return;kind=k;sz=k==="giant"?GI:SM;cfg=CFG[k][dif()]||CFG[k].easy;hp=max=cfg.hp;t=0;stT=0;state="in";atkT=3.2;cryT=1.2;hit=0;enojo=false;f3=false;thr=null;slam=null;pend=true;F.act=true;mkBar();mats(G.T);
- load(G.T,k).then(m=>{pend=false;if(!F.act)return;if(M&&M!==m){M.g.visible=false;M.mix.stopAllAction();M.cur=null}M=m;if(!m.g.parent)G.sc.add(m.g);m.g.visible=true;m.g.position.set(0,0,95);m.g.rotation.set(0,0,0);m.piv.scale.setScalar(sz.h/m.H);RC=sz.h*.25;m.rol.position.y=RC;m.piv.position.y=-RC;m.rol.rotation.set(0,0,0);
+ load(G.T,k).then(m=>{pend=false;if(!F.act)return;if(M&&M!==m){M.g.visible=false;M.mix.stopAllAction();M.cur=null}M=m;if(!m.g.parent)G.sc.add(m.g);m.g.visible=true;m.g.position.set(0,0,95);m.g.rotation.set(0,0,0);m.piv.scale.setScalar(sz.h/m.H);RC=sz.h*.25;m.rol.position.y=RC;m.piv.position.y=-RC;m.rol.rotation.set(0,0,0);agz=.7;bj=0;
   m.mix.stopAllAction();m.cur=null;if(k==="giant")back();else corre(1.35);zFrom=95;F.on=true;
   titleEl.textContent=k==="giant"?"🗿 Guardián de Roca · JEFE FINAL":"🗿 Guardián menor "+(seq+1)+" de 3";bar.style.display="block";setBar();bar.querySelector(".h").textContent="toma los 💎 cristales";
   if(k==="giant"){state="esp";m.g.position.set(0,0,sz.z);bar.style.display="none";window.drEntrada.run({g:m.g,h:GI.h,ancho:14.5,foco:.7,desde:-14,nombre:"Guardián de Roca",sub:"Guardián de Cerro Guido",color:"#2b8f86",ruge:()=>play("Gritar",.12)},()=>{if(!F.on||state!=="esp")return;state="fight";stT=0;t=0;atkT=2.2;bar.style.display="block";toast("🗿 Tiene prisionero al Stegouros: ¡quiébralo con 💎!",3)})}
@@ -2886,6 +2891,11 @@ function pickLanes(A,n){/* n carriles (1 o 2), siempre deja uno libre; casi siem
  if(n>1){const rest=L.filter(x=>x!==first);out.push(rest[Math.floor(drAzar("Golem3")*2)])}return out}
 function startSlam(A){const G=window.drGet();play("Golpear",.12);slam={t:0,lanes:pickLanes(A,enojo?2:1),done:false};
  for(const ln of slam.lanes){const c=pool(cracks,T=>{const m=new T.Mesh(R.crackGeo,R.grieta.clone());m.frustumCulled=false;return m},G,6);if(!c)continue;c.ln=ln;c.t=0;c.m.position.set(LANES[ln],.07,0)}}
+/* 24-dic: el menor pelea a 7 m, pero al CORRER va agazapado (4,9 m: nunca más alto que los arcos, 5,1 m) y se barre por debajo de ellos */
+let agz=1,bj=0;
+function postura(dt){if(kind==="giant"||!M)return;const g=M.g.position,cor=state==="roll"||state==="in";agz+=((cor?.7:1)-agz)*Math.min(1,dt*5);
+ bj+=((state==="dead"?0:window.drBajoArco(g.x,g.z,cor?6.5:5,2.2))-bj)*Math.min(1,dt*16);const e=agz*(1-.3*bj*(agz-.4)),k=sz.h/M.H*e*(hit>0?1+.04*Math.sin(hit*40):1),r=RC*e;
+ M.piv.scale.set(k,k,k*(1-.34*bj));M.piv.position.y=-r;M.rol.position.y=r+(1.15-r)*bj;M.rol.rotation.x=(state==="roll"?.16:0)*(1-bj)+1.4*bj}
 function corre(v){back();M.A.Correr.timeScale=v}
 function startRoll(A){play("Gritar",.12);roll={ln:pickLanes(A,1)[0],z:0,hit:false};state="aviso";stT=0}
 function startThrow(A){play("Lanzar",.12);thr={t:0,n:enojo&&drAzar("Golem4")<.6?2:1}}
@@ -2912,7 +2922,7 @@ function step(dt,G,A){t+=dt;stT+=dt;const g=M.g,T=G.T,sp=Math.max(8,+A.speed()||
  else if(state==="aviso"){/* grita en su sitio mientras se corre al carril que eligió */
   g.position.x+=(LANES[roll.ln]-g.position.x)*Math.min(1,dt*5);if(stT>.65){state="roll";stT=0;corre(1.5);roll.z=g.position.z}}
  else if(state==="roll"){/* embiste corriendo por el carril hacia Alan: no se salta, hay que cambiarse de carril */
-  const v=cfg.vel*.55;roll.z-=v*dt;g.position.set(LANES[roll.ln],0,roll.z);M.rol.rotation.x+=(.16-M.rol.rotation.x)*Math.min(1,dt*6);
+  const v=cfg.vel*.55;roll.z-=v*dt;g.position.set(LANES[roll.ln],0,roll.z);
   if(!roll.hit&&Math.abs(roll.z)<1.1&&Math.abs(LANES[roll.ln]-A.px())<1.3){roll.hit=true;try{A.hurt(null,"el guardián de roca|cambia de carril")}catch(e){}}
   if(roll.z<-9){zFrom=70;g.position.set(LANES[roll.ln],0,zFrom);M.rol.rotation.x=0;corre(1.35);state="in";stT=0}}
  else if(state==="fight"){
@@ -2936,7 +2946,8 @@ function step(dt,G,A){t+=dt;stT+=dt;const g=M.g,T=G.T,sp=Math.max(8,+A.speed()||
   if(t>(kind==="giant"?105:70)){state="flee";stT=0;try{window.drBossFail&&window.drBossFail()}catch(e){}toast("El Guardián de Roca se escapó. ¡Vuelve a intentarlo!",2.4)}}
  else if(state==="dead"){if(stT>1.7&&!M.rot){M.rot=1;shatter(G,true);g.visible=false}if(stT>3.4){endFight();if(!pendK)F.act=false}}
  else if(state==="flee"){g.rotation.y=Math.PI;g.position.z+=dt*14;if(stT>2.6)F.stop()}
- if(hit>0){hit-=dt;M.piv.scale.setScalar(sz.h/M.H*(1+.04*Math.sin(hit*40)))}
+ if(hit>0){hit-=dt;if(kind==="giant")M.piv.scale.setScalar(sz.h/M.H*(1+.04*Math.sin(hit*40)))}
+ postura(dt);
  const px=A.px(),py=A.py?A.py():0;
  /* columnas: suben desde el suelo y vienen con la pista; no se saltan */
  for(const c of cols){if(!c.on)continue;c.t+=dt;c.z-=sp*dt;const up=Math.min(1,c.t/.22);c.m.position.set(LANES[c.ln],-3.6*(1-up)*(1-up),c.z);const d=c.m.userData.dust;d.material.opacity=Math.max(0,.8-c.t*1.1);d.scale.setScalar(1+c.t*2.2);
@@ -3586,25 +3597,27 @@ const iv=setInterval(()=>{const B=window.drPteroBoss;if(!B||!window.drBoneGot)re
      1) ELEMENTOS DE LA PISTA: obstáculos y premios de siempre.
      2) ATACANTES (este archivo): los secuaces del jefe de ese mundo vienen DE FRENTE CORRIENDO hacia el jugador, con su animación
         (ya no hechos bolita). Primero sueltos durante la carrera ("pista") y, al llegar a los metros del jefe, en una oleada seguida.
-        No se vencen: se esquivan. Los que corren se saltan o se cambia de carril; los que vuelan (pterodáctilos) se pasan agachado o por otro carril.
+        No se vencen: se esquivan. Los que corren se esquivan cambiando de carril (24-dic: miden casi lo mismo que los arcos, ya no se saltan); los que vuelan (pterodáctilos) se pasan agachado o por otro carril.
      3) LOS 3 DESAFÍOS: los 3 mini jefes, cada uno se vence con el elemento de ese mundo.
      4) EL JEFE.
    mejoras_inmodule.js llama a drVanguardia.run(posición, arranca) en los metros del jefe y, cuando pasa el último atacante, se llama a
    "arranca" (los 3 desafíos y el jefe). Usa los modelos pequeños que ya van en el juego, con su esqueleto.
    Justicia: al elegir carril se calcula qué obstáculos habrá donde se crucen con el jugador; siempre queda un carril libre.
+   24-dic (pedido del dueño): se distinguen de lejos (más grandes, contorno de color y borde de luz) pero NUNCA son más altos que los arcos (5,1 m):
+     al llegar a un arco se barren por debajo y siguen corriendo; los demás obstáculos los saltan.
    Pruebas: drVanguardia.prueba() (oleada ya), drVanguardia.suelto(n) (n atacantes sueltos ya), drVanguardia.estado(). */
 (function(){
 const LANES=window.drLanes=window.drLanes||[2.4,0,-2.4]/* el MISMO arreglo del juego: en el teléfono los carriles se ensanchan (≈3,56) */;
-/* por posición de mundo: modelo, medida mayor en metros, animación y su ritmo, color del polvo, y si vuela */
+/* por posición de mundo: modelo, h = alto en metros (d = envergadura en los que vuelan), animación y su ritmo, color del polvo, si vuela b = color del contorno y tinte = multiplica su color (el de Cerro Guido se perdía entre las piedras) */
 const W={
- 0:{id:"drColosoMiniGLB",d:2.5,clip:"Avanzar",v:1.9,polvo:"255,150,70",n:"Colosos pequeños",u:"un Coloso pequeño|salta o cambia de carril",e:"🌋"},
- 1:{id:"drJefeFinalGLB",d:3.3,clip:"Aleteo",v:1.5,vuela:1,polvo:"255,150,60",n:"pterodáctilos de fuego",u:"un pterodáctilo de fuego|agáchate",e:"🔥"},
- 2:{id:"drArbolChicoGLB",d:2.5,clip:"Correr",v:1.25,polvo:"150,140,130",n:"arbolitos guardianes",u:"un arbolito guardián|salta o cambia de carril",e:"🌳"},
- 3:{id:"drGolemAguaMiniGLB",d:2.5,clip:"Avanzar",v:1.9,polvo:"190,230,255",n:"golems de agua",u:"un golem de agua|salta o cambia de carril",e:"💧"},
- 4:{id:"drGolemMiniGLB",d:2.5,clip:"Correr",v:1.25,polvo:"205,180,140",n:"guardianes de roca",u:"un guardián de roca|salta o cambia de carril",e:"🪨"}};
+ 0:{id:"drColosoMiniGLB",h:4.4,b:0xffe03a,clip:"Avanzar",v:1.5,polvo:"255,150,70",n:"Colosos pequeños",u:"un Coloso pequeño|cambia de carril",e:"🌋"},
+ 1:{id:"drJefeFinalGLB",d:5,b:0xc41208,clip:"Aleteo",v:1.5,vuela:1,polvo:"255,150,60",n:"pterodáctilos de fuego",u:"un pterodáctilo de fuego|agáchate",e:"🔥"},
+ 2:{id:"drArbolChicoGLB",h:4.5,b:0xf4ff52,clip:"Correr",v:1.1,polvo:"150,140,130",n:"arbolitos guardianes",u:"un arbolito guardián|cambia de carril",e:"🌳"},
+ 3:{id:"drGolemAguaMiniGLB",h:4.4,b:0xffffff,clip:"Avanzar",v:1.5,polvo:"190,230,255",n:"golems de agua",u:"un golem de agua|cambia de carril",e:"💧"},
+ 4:{id:"drGolemMiniGLB",h:4.5,b:0xff6a10,tinte:[1.15,.62,.34],clip:"Correr",v:1.1,polvo:"205,180,140",n:"guardianes de roca",u:"un guardián de roca|cambia de carril",e:"🪨"}};
 /* n, gap, vz: oleada antes de los 3 desafíos · cada: segundos entre atacantes sueltos · par: probabilidad de que vengan de a dos */
 const CFG={easy:{n:6,gap:1.9,vz:9,cada:[13,19],par:0},medium:{n:8,gap:1.6,vz:11,cada:[10,15],par:.2},hard:{n:10,gap:1.3,vz:13,cada:[8,12],par:.4},extreme:{n:12,gap:1.05,vz:15,cada:[6,10],par:.55}};
-const NMAX=4,Z0=78,DURO=["log","boulder","stump","anky","vine"];
+const ANCHO=4.2,/* tope de ancho: no se mete en el carril del lado */NMAX=4,Z0=78,DURO=["log","boulder","stump","anky","vine"];
 const dif=()=>{try{return localStorage.getItem("dr2Difficulty")||"easy"}catch(e){return"easy"}};
 const V={on:false};window.drVanguardia=V;
 const MOD={};let pool=[],puffs=[],sombra=null,aviso=null,polvoT=null,bar=null,fillEl=null,txtEl=null,pend=false,state="off",stT=0,t=0,last=0,raf=0,d0=null,cfg=CFG.easy,w=null,cb=null,nSp=0,spT=0,hits=0,B=null;
@@ -3613,21 +3626,32 @@ function parse(id){const GL=window.GLTFLoaderLocal,bin=b64(id);if(!GL||!bin)retu
 const toast=(m,d)=>{try{(window.drToast||(()=>{}))(m,d)}catch(e){}};
 function modelo(T,p){const c=W[p];if(!c)return Promise.reject("sin mundo");const m=MOD[c.id];if(m)return m.p;
  const k=MOD[c.id]={};return k.p=parse(c.id).then(gl=>{const m=gl.scene;m.updateMatrixWorld(true);const bx=new T.Box3().setFromObject(m),sz=bx.getSize(new T.Vector3()),ctr=bx.getCenter(new T.Vector3());
-  k.sc=m;k.clip=gl.animations.find(a=>a.name===c.clip)||gl.animations[0];k.s=c.d/Math.max(sz.x,sz.y,sz.z,.01);k.off=new T.Vector3(-ctr.x,c.vuela?-ctr.y:-bx.min.y,-ctr.z);k.c=c;return k})}
+  k.sc=m;k.clip=gl.animations.find(a=>a.name===c.clip)||gl.animations[0];k.s=c.h?Math.min(c.h/Math.max(sz.y,.01),ANCHO/Math.max(sz.x,.01)):c.d/Math.max(sz.x,sz.y,sz.z,.01);k.alto=sz.y*k.s;k.fondo=sz.z*k.s;k.an=Math.max(sz.x,sz.z)*k.s;const vis=new Set;m.traverse(o=>{if(o.isMesh)for(const x of[].concat(o.material))if(!vis.has(x)){vis.add(x);if(c.tinte&&x.color)x.color.setRGB(x.color.r*c.tinte[0],x.color.g*c.tinte[1],x.color.b*c.tinte[2]);window.drBorde(x,c.b,.3)}});k.off=new T.Vector3(-ctr.x,c.vuela?-ctr.y:-bx.min.y,-ctr.z);k.c=c;return k})}
 /* copia del modelo con esqueleto propio (comparte geometría y materiales: no gasta más memoria de video) */
 function copia(src){const c=src.clone(true),M=new Map;(function par(a,b){M.set(a,b);for(let i=0;i<a.children.length;i++)par(a.children[i],b.children[i])})(src,c);
  src.traverse(a=>{if(!a.isSkinnedMesh)return;const b=M.get(a);b.skeleton=a.skeleton.clone();b.skeleton.bones=a.skeleton.bones.map(x=>M.get(x));b.bindMatrix.copy(a.bindMatrix);b.bind(b.skeleton,b.bindMatrix)});return c}
 /* copia para los mini jefes: mismo modelo del jefe con materiales propios (comparte geometría y texturas) y un tinte opcional */
 window.drCopiaJefe=(src,c)=>{const m=copia(src),H=new Map;m.traverse(o=>{if(!o.isMesh||!o.material)return;const f=x=>{if(!H.has(x)){const y=x.clone();if(c&&y.color){y.color.r*=c[0];y.color.g*=c[1];y.color.b*=c[2]}H.set(x,y)}return H.get(x)};o.material=Array.isArray(o.material)?o.material.map(f):f(o.material)});return m};
+/* ---------- que se distingan (24-dic) ----------
+   drBorde: borde de luz de un color en la silueta (en el mismo material: ningún dibujo extra). contorno: línea de color alrededor de los atacantes; va 1,6 m más atrás para que solo asome por la silueta. */
+window.drBorde=(mt,color,fuerza)=>{if(!mt||!mt.isMeshStandardMaterial&&!mt.isMeshLambertMaterial)return;const n=v=>((v&255)/255)**2.2,C=[n(color>>16),n(color>>8),n(color)].map(v=>(v*(fuerza||1)*2).toFixed(3)).join(",");
+ mt.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace("#include <emissivemap_fragment>","#include <emissivemap_fragment>\n{float f=1.-abs(dot(normalize(vViewPosition),normal));totalEmissiveRadiance+=vec3("+C+")*f*f*f+diffuseColor.rgb*.12;}")};mt.customProgramCacheKey=()=>"drBorde"+C;mt.needsUpdate=true};
+const LIN={};
+function contorno(T,o,color){const g=o.geometry;if((g.index?g.index.count:g.attributes.position.count)<900||!g.attributes.normal)return;/* ojos y dientes no llevan */
+ let mt=LIN[color];if(!mt){mt=LIN[color]=new T.MeshBasicMaterial({color,side:T.BackSide,toneMapped:false});mt.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace("#include <project_vertex>","#include <project_vertex>\nmvPosition.xy+=normalize(transformedNormal).xy*(.05-.003*mvPosition.z);mvPosition.xyz*=1.-1.6/mvPosition.z;gl_Position=projectionMatrix*mvPosition;")};mt.customProgramCacheKey=()=>"drContorno"}
+ const m=new T.SkinnedMesh(g,mt);m.bindMode=o.bindMode;m.bind(o.skeleton,o.bindMatrix);m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.scale.copy(o.scale);m.frustumCulled=false;m.castShadow=false;o.parent.add(m)}
+/* cuánto hay que agacharse por un arco cerca de (x,z): 0 nada, 1 justo debajo */
+window.drBajoArco=(x,z,largo,ancho)=>{const G=window.drGet&&window.drGet();let k=0;for(const o of G&&G.pools.vine||[]){if(!o.on||Math.abs(o.baseX-x)>(ancho||1))continue;const d=Math.abs(o.z-z);if(d<largo)k=Math.max(k,Math.min(1,(largo-d)/(largo*.55)))}return k*k*(3-2*k)};
 const lienzo=(T,n,f)=>{const cv=document.createElement("canvas");cv.width=cv.height=n;f(cv.getContext("2d"));const x=new T.CanvasTexture(cv);if(T.SRGBColorSpace)x.colorSpace=T.SRGBColorSpace;return x};
 function piezas(T){if(sombra)return;const rad=(a,b)=>x=>{const g=x.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,64,64)};
  sombra={g:new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),m:new T.MeshBasicMaterial({map:lienzo(T,64,rad("rgba(20,14,10,.62)","rgba(20,14,10,0)")),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3})};
  polvoT=lienzo(T,64,rad("rgba(255,255,255,.8)","rgba(255,255,255,0)"));
  aviso=lienzo(T,96,x=>{x.translate(48,48);x.beginPath();x.moveTo(0,-42);x.lineTo(43,36);x.lineTo(-43,36);x.closePath();x.lineJoin="round";x.lineWidth=9;x.strokeStyle="#3a1206";x.stroke();x.fillStyle="#ffce2e";x.fill();x.fillStyle="#3a1206";x.font="900 60px 'Trebuchet MS',sans-serif";x.textAlign="center";x.fillText("!",0,30)})}
 function crear(T,k){piezas(T);const g=new T.Group,c=k.c,m=copia(k.sc),piv=new T.Group;m.position.add(k.off);piv.add(m);piv.scale.setScalar(k.s);piv.rotation.y=Math.PI;/* mira al jugador */g.add(piv);
- m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false}});
- const so=new T.Mesh(sombra.g,sombra.m);so.scale.set(c.d*1.05,1,c.d*.8);so.renderOrder=2;so.frustumCulled=false;g.add(so);
- const av=new T.Sprite(new T.SpriteMaterial({map:aviso,transparent:true,depthWrite:false,fog:false}));av.scale.setScalar(1.7);av.frustumCulled=false;g.add(av);
+ const pieles=[];m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;if(o.isSkinnedMesh)pieles.push(o)}});
+ for(const o of pieles)contorno(T,o,c.b);
+ const so=new T.Mesh(sombra.g,sombra.m);so.scale.set(k.an*1.05,1,k.an*.8);so.renderOrder=2;so.frustumCulled=false;g.add(so);
+ const av=new T.Sprite(new T.SpriteMaterial({map:aviso,transparent:true,depthWrite:false,fog:false}));av.scale.setScalar(2.3);av.frustumCulled=false;g.add(av);
  const mix=new T.AnimationMixer(m),a=mix.clipAction(k.clip);a.play();g.visible=false;return{g,piv,so,av,mix,a,k,on:false,l:1,z:0,y:0,hit:false,ph:0,pt:0,aire:false}}
 /* deja listos los atacantes del mundo p (los de otro mundo se sueltan) */
 function preparar(G,p){return modelo(G.T,p).then(k=>{for(const b of pool.filter(b=>b.k!==k)){if(b.g.parent)b.g.parent.remove(b.g);b.mix.stopAllAction()}pool=pool.filter(b=>b.k===k);
@@ -3639,7 +3663,7 @@ function puff(x,y,z,e){const q=puffs.find(q=>q.t>=.55);if(!q)return;q.t=0;q.e=e;
 function mkBar(){if(bar)return;const css=document.createElement("style");css.textContent="#drVgBar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 92px);transform:translateX(-50%);z-index:60;width:min(72vw,300px);pointer-events:none;font:900 12px 'Trebuchet MS',sans-serif;color:#fff0c8;text-shadow:0 1px 2px #000;text-align:center;display:none}#drVgBar .bk{height:14px;border:2px solid #3a2a10;border-radius:10px;background:#1a1208cc;overflow:hidden;margin-top:2px}#drVgBar .bf{height:100%;background:linear-gradient(90deg,#ffe27a,#ff9a3a);transition:width .25s}";document.head.appendChild(css);
  bar=document.createElement("div");bar.id="drVgBar";bar.innerHTML='<div class="tt"></div><div class="bk"><div class="bf"></div></div>';document.body.appendChild(bar);fillEl=bar.querySelector(".bf");txtEl=bar.querySelector(".tt")}
 const setBar=()=>{if(!bar||!V.on)return;const left=Math.max(0,cfg.n-nSp)+pool.filter(b=>b.on).length;txtEl.innerHTML=w.e+" Esquiva a los "+w.n+" <span style=\"opacity:.85\">("+left+")</span>";fillEl.style.width=Math.max(0,Math.min(1,1-left/cfg.n))*100+"%"};
-const COMO=()=>w.vuela?"¡Agáchate o cambia de carril!":"¡Salta o cambia de carril!";
+const COMO=()=>w.vuela?"¡Agáchate o cambia de carril!":"¡Cambia de carril!";
 /* ---------- oleada antes de los 3 desafíos ---------- */
 V.run=function(p,fn){if(V.on||pend)return true;if(window.drVanguardiaOff)return false;const c=W[p];const G=window.drGet&&window.drGet();if(!c||!G||!window.GLTFLoaderLocal||!document.getElementById(c.id))return false;
  w=c;cb=fn;cfg=CFG[dif()]||CFG.easy;pend=true;B=window.drPteroBoss;if(B)B.on=true; /* el resto del juego sabe que hay jefe (sin meteoritos) */
@@ -3656,9 +3680,9 @@ const entre=()=>["drColoso","drGolemAgua","drArbolBoss","drGolemBoss","drJefeFin
 function vigila(){const G=window.drGet&&window.drGet(),A=window.drBossAPI,S=window.drBossState&&window.drBossState();if(!G||!A||!S||window.drVanguardiaOff)return;
  if(G.state!=="play"){if(G.state!=="ready"){primera=true;esp=4}return}
  if(G.paused||window.drEspera||V.on||pend)return;const p=window.drPos|0;if(!W[p]||window.drL2&&window.drL2.on)return;
- const a=(window.DR_CFG&&window.DR_CFG.economia&&window.DR_CFG.economia.jefeMetros)||[1200,1400,1600,1800,2000],J=a[p]||a[a.length-1],m=S.dist;
+ const a=(window.DR_CFG&&window.DR_CFG.economia&&window.DR_CFG.economia.jefeMetros)||[1200,1400,1600,1800,2000],J=a[p]||a[a.length-1],m=S.dist,MJ=window.drMetaJ,cerca=MJ&&MJ.activa()?MJ.casi():m>J-140;/* casi: ya solo faltan metros, y pocos */
  /* casi desde la partida; se detienen un poco antes de la oleada, con el T-Rex encima y mientras pelea un jefe. Entre un jefe y otro siguen atacando (23-dic) */
- const en=entre();B=window.drPteroBoss;if(window.drEntrada&&window.drEntrada.on)return;if(m<J*.12||S.chSt>0||(!en&&(S.bossOn||(!S.bossDone&&m>J-140)||B&&B.on)))return;
+ const en=entre();B=window.drPteroBoss;if(window.drEntrada&&window.drEntrada.on)return;if(m<J*.12||S.chSt>0||(!en&&(S.bossOn||(!S.bossDone&&cerca)||B&&B.on)))return;
  const r=window.drMundos&&window.drMundos.reg;if(r&&r.fase>0)return;
  esp-=en?.6:.25;if(esp>0)return; /* entre un jefe y otro atacan más seguido */cfg=CFG[dif()]||CFG.easy;esp=cfg.cada[0]+drAzar("Vanguardia2")*(cfg.cada[1]-cfg.cada[0]);V.suelto(drAzar("Vanguardia3")<cfg.par*(m>J*.5?1:.4)?2:1)}
 V.suelto=function(n){const G=window.drGet&&window.drGet(),p=window.drPos|0;if(!G||!W[p]||pend)return;cfg=CFG[dif()]||CFG.easy;preparar(G,p).then(()=>{if(V.on||pend)return;w=W[p];cola=n||1;spT=0;if(state==="off")state="pista";
@@ -3670,9 +3694,12 @@ function loop(now){raf=0;if(state==="off")return;raf=requestAnimationFrame(loop)
  const d=A.dist();let ds=d0==null?0:d-d0;d0=d;if(!(ds>=0&&ds<8))ds=0;step(dt,ds,G,A)}
 /* carril del siguiente: mira los obstáculos que estarán junto al jugador cuando se crucen y deja siempre un carril libre */
 function carril(G,A){const sp=A.speed(),tc=Z0/(sp+cfg.vz),z=sp*tc,oc=new Set,mal=new Set;
- for(const k of DURO)for(const o of G.pools[k]||[]){if(!o.on)continue;const l=LANES.findIndex(x=>Math.abs(x-o.baseX)<.6);if(l<0)continue;if(Math.abs(o.z-z)<8)oc.add(l);if((k==="vine"||k==="anky")&&o.z>z-8&&o.z<Z0)mal.add(l)}
+ for(const k of DURO)for(const o of G.pools[k]||[]){if(!o.on)continue;const l=LANES.findIndex(x=>Math.abs(x-o.baseX)<.6);if(l<0)continue;if(Math.abs(o.z-z)<8)oc.add(l);if(k==="anky"&&o.z>z-8&&o.z<Z0)mal.add(l)}
  for(const b of pool)if(b.on&&Math.abs((b.z/(sp+cfg.vz)-tc)*sp)<11)oc.add(b.l);
  const lib=[0,1,2].filter(l=>!oc.has(l)&&new Set([...oc,l]).size<3);if(!lib.length)return -1;const bien=lib.filter(l=>!mal.has(l)),L=bien.length?bien:lib,me=A.lane();
+ /* 24-dic: como ya no se saltan, si viene por el carril de Alan el de al lado tiene que estar libre */
+ const sale=[me-1,me+1].some(l=>l>=0&&l<=2&&!oc.has(l));
+ if(L.includes(me)&&!sale&&L.length>1)L.splice(L.indexOf(me),1);
  if(L.includes(me)&&(V.alFrente||drAzar("Vanguardia4")<.55))return me;/* alFrente: lo pide el tutorial */return L[Math.floor(drAzar("Vanguardia5")*L.length)]}
 function lanza(G,A){const b=pool.find(x=>!x.on);if(!b)return false;const l=carril(G,A);if(l<0)return false;
  b.on=true;b.l=l;b.z=Z0;b.y=0;b.hit=false;b.aire=false;b.pt=0;b.ph=drAzar("Vanguardia6")*6;b.a.time=drAzar("Vanguardia7")*b.k.clip.duration;b.a.timeScale=b.k.c.v;b.g.visible=true;return true}
@@ -3682,14 +3709,15 @@ function step(dt,ds,G,A){t+=dt;stT+=dt;spT-=dt;
  else if(state==="fin"){if(stT>2.4){const f=cb;cb=null;limpia();if(B)B.on=false;try{f&&f()}catch(e){console.warn(e)}return}}
  else if(state==="pista"){if(cola>0){if(spT<=0){if(lanza(G,A)){cola--;spT=.5}else spT=.2}}else if(!pool.some(b=>b.on)){limpia();return}}
  const px=A.px(),py=A.py?A.py():0,ag=A.duck&&A.duck();
- for(const b of pool){if(!b.on)continue;b.z-=ds+cfg.vz*dt;const c=b.k.c,x=LANES[b.l];let y=0,inc=0;
-  if(c.vuela){const k=Math.max(0,Math.min(1,(b.z-16)/40));y=1.75+3.2*k*k*(3-2*k)+Math.sin((t+b.ph)*5)*.12;inc=.12+.3*k*(1-k)*4*.6} /* baja planeando hasta la altura de la cabeza */
-  else{for(const q of DURO)for(const o of G.pools[q]||[]){if(!o.on||Math.abs(o.baseX-x)>.6)continue;const d=Math.abs(o.z-b.z);if(d<3.4)y=Math.max(y,(q==="log"?1.5:2.2)*(1-(d/3.4)*(d/3.4)))} /* salta los obstáculos que se le cruzan */
+ for(const b of pool){if(!b.on)continue;b.z-=ds+cfg.vz*dt;const c=b.k.c,x=LANES[b.l];let y=0,inc=0;const ba=window.drBajoArco(x,b.z,c.vuela?7:5,1);
+  if(c.vuela){const k=Math.max(0,Math.min(1,(b.z-16)/40));y=1.75+3.2*k*k*(3-2*k)+Math.sin((t+b.ph)*5)*.12;inc=.12+.3*k*(1-k)*4*.6;y+=(1-y)*ba;inc*=1-ba} /* baja planeando hasta la altura de la cabeza */
+  else{for(const q of DURO)for(const o of G.pools[q]||[]){if(!o.on||q==="vine"||Math.abs(o.baseX-x)>.6)continue;const d=Math.abs(o.z-b.z);if(d<3.4)y=Math.max(y,(q==="log"?1.7:2.6)*(1-(d/3.4)*(d/3.4)))} /* salta los obstáculos que se le cruzan */
    if(b.aire&&y<.05){for(let i=0;i<3;i++)puff(x,.3,b.z,1.7)}b.aire=y>.05;b.pt-=dt;if(!b.aire&&b.pt<=0){b.pt=.16;puff(x,.22,b.z+.5,1)}}
-  b.y=y;b.g.position.set(x,0,b.z);b.piv.position.y=y;b.piv.rotation.x=inc;b.a.timeScale=b.aire?c.v*.35:c.v;b.mix.update(dt);
-  b.av.visible=b.z>34;b.av.position.y=(c.vuela?y+1.6:y+c.d+1)+Math.sin(t*9)*.15;b.so.position.y=.07;b.so.scale.set(c.d*(1.05-y*.08),1,c.d*(.8-y*.08));
-  if(!b.hit&&Math.abs(b.z)<1.1&&Math.abs(x-px)<1.15&&(c.vuela?!ag&&py<2.6:py<1.35)){b.hit=true;hits++;try{A.hurt(null,c.u)}catch(e){}}
-  if(b.z<-7){b.on=false;b.g.visible=false;setBar()}}
+  b.y=y;b.g.position.set(x,0,b.z);if(!c.vuela&&ba){inc=1.36*ba;y+=(b.k.fondo*.34)*ba}/* se barre con los pies por delante */
+  b.piv.position.y=y;b.piv.rotation.x=inc;b.piv.scale.set(b.k.s*(c.vuela?1-.22*ba:1),b.k.s,b.k.s*(1-.34*ba));if(ba>.6&&b.pt<=.02&&!c.vuela){b.pt=.1;puff(x,.2,b.z-1,1.5)}b.a.timeScale=b.aire?c.v*.35:c.v;b.mix.update(dt);
+  b.av.visible=b.z>34;b.av.position.y=(c.vuela?y+2.2:y+b.k.alto*(1-.6*ba)+1.3)+Math.sin(t*9)*.15;b.so.position.y=.07;b.so.scale.set(b.k.an*(1.05-y*.08),1,b.k.an*(.8-y*.08));
+  if(!b.hit&&Math.abs(b.z)<1.1&&Math.abs(x-px)<1.15&&(c.vuela?!ag&&py<2.6:py<b.k.alto*.8)){b.hit=true;hits++;try{A.hurt(null,c.u)}catch(e){}}
+  if(b.z<-7){if(!b.hit)try{window.drMetaEsq&&window.drMetaEsq()}catch(e){}b.on=false;b.g.visible=false;setBar()}}
  for(const q of puffs){if(q.t>=.55)continue;q.t+=dt;q.s.position.z-=ds;const k=q.t/.55;if(k>=1){q.t=9;q.s.visible=false;continue}q.s.position.y+=dt*.9;q.s.scale.setScalar(q.e*(.6+k*1.3));q.s.material.opacity=.55*(1-k)}}
 /* ---------- pruebas ---------- */
 V.prueba=()=>{V.stop();const G=window.drGet&&window.drGet();return V.run(window.drPos|0,()=>toast("Fin de los atacantes (prueba)",2))};
@@ -3741,7 +3769,7 @@ body.drMetaOn #drPod{margin-top:58px}body.drMetaOn #drTT{top:calc(env(safe-area-
 .rsT .l{font-size:calc(var(--u)*3)!important;line-height:1.05!important;letter-spacing:-.02em;white-space:nowrap}
 .rsT .v{font-size:calc(var(--u)*5)!important;line-height:1!important;white-space:nowrap}
 .rsM{display:grid;grid-template-columns:calc(var(--u)*9) 1fr auto;align-items:center;column-gap:calc(var(--u)*1.4);padding:calc(var(--u)*1.2) calc(var(--u)*2.4) calc(var(--u)*1.4) calc(var(--u)*1.4);border-radius:calc(var(--u)*3);background:#4a2306e6;box-shadow:inset 0 0 0 calc(var(--u)*.5) #c98a3a;color:#fff3cf;text-align:left}
-.rsM em{grid-row:1/3;font-style:normal;font-size:calc(var(--u)*6.4);line-height:1;text-align:center}
+.rsM .rsF{grid-column:2/4;font:700 calc(var(--u)*3.1)/1.2 DRBaloo,sans-serif;color:#ffd98a}.rsM em{grid-row:1/4;font-style:normal;font-size:calc(var(--u)*6.4);line-height:1;text-align:center}
 .rsM b{font:800 calc(var(--u)*3.9)/1.1 DRBaloo,sans-serif;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rsM span{font:800 calc(var(--u)*3.5)/1.1 DRBaloo,sans-serif;color:#ffe07a;white-space:nowrap}
 .rsM i{grid-column:2/4;display:block;height:calc(var(--u)*2.8);border-radius:9px;background:#1c0c04;overflow:hidden;margin-top:calc(var(--u)*.6)}
@@ -3803,7 +3831,7 @@ window.drMetaBanner=m=>{meta.innerHTML="<em>"+m.ic+"</em><div><b>"+m.t+"</b><sma
 window.drResPinta=(box,conTotales)=>{const r=window.drRunRes;if(!r){if(box.childNodes.length)box.textContent="";box._r=null;return}if(box._r===r)return;box._r=r;const kI=K().kI;
  let h="";if(conTotales)h+='<div class="g3">'+[["ic_huevo","Huevos",r.h],["ic_amonite","Fósiles",r.f],["ic_monedas","Monedas",r.c]].map(x=>'<div class="kTile rsT">'+kI(x[0])+'<div><div class="l">'+x[1]+'</div><div class="v">+'+fmt(x[2])+"</div></div></div>").join("")+"</div>";
  if(r.diario)h+='<div class="rsN">📅 Reto diario: tu mejor marca de hoy es '+fmt(r.diario.best)+" m</div>";
- h+=r.metas.slice(0,2).map(m=>'<div class="rsM"><em>'+m.ic+"</em><b>"+m.t+"</b><span>"+(m.k==="ext"||m.k==="hist"?"":fmt(m.v)+" / "+fmt(m.n))+'</span><i><u style="width:'+Math.min(100,m.v/m.n*100).toFixed(1)+'%"></u></i></div>').join("");
+ h+=r.metas.slice(0,2).map(m=>'<div class="rsM"><em>'+m.ic+"</em><b>"+m.t+"</b><span>"+(m.k==="ext"||m.k==="hist"?"":m.k==="jefe"||m.k==="fin"?m.v+" %":fmt(m.v)+" / "+fmt(m.n))+'</span>'+(m.k==="jefe"||m.k==="fin"?'<small class="rsF">'+m.s+"</small>":"")+'<i><u style="width:'+Math.min(100,m.v/m.n*100).toFixed(1)+'%"></u></i></div>').join("");
  if(!r.metas.length)h+='<div class="rsN">'+(window.DR_MODO_PRUEBA&&!window.drHist?"Modo prueba: todo está abierto":"✓ Completaste todo en este mundo")+"</div>";box.innerHTML=h};
 
 /* ---------- celebraciones ---------- */
@@ -3837,7 +3865,7 @@ window.drViaje=function(){const k=K();if(!k||!window.drCapitulo)return;via.inner
  L.appendChild(mk("div","vT","Los dinosaurios de Chile están atrapados. Ayuda a Alan a encontrarlos: cada capítulo revela el siguiente."));
  const boton=(d,c,t,p)=>{const b=mk("div","vB");b.appendChild(k.kB(c,t,()=>ir(p)));d.appendChild(b)};
  let actual=null;for(let p=0;p<=Math.min(4,cap);p++){const x=window.drCapitulo(p,true),d=mk("div","vC");
-  d.innerHTML='<div class="vI"><img alt="" src="'+k.urU("wd"+p)+'"><span class="dn">'+(x.dinoOK?"✅":"🔒")+'</span></div><div><h4><small>Capítulo '+(p+1)+(p===cap?" · Estás aquí":"")+"</small>"+x.mundo+"</h4><ul>"+li(x.jefeOK,"Vence al "+x.jefe+(x.jefeOK?"":" (a los "+fmt(x.jefeM)+" m)"))+li(x.dinoOK,"Rescata al "+x.dinoN+(x.dinoOK?"":": "+fmt(Math.min(x.m,x.mDino))+" / "+fmt(x.mDino)+" m y "+Math.min(x.f,x.fDino)+" / "+x.fDino+" fósiles"))+(x.jefeOK?li(true,"Poder: "+x.poder)+li(x.extremo,"Medalla ☠️: véncelo en Extremo"):"")+"</ul></div>";
+  d.innerHTML='<div class="vI"><img alt="" src="'+k.urU("wd"+p)+'"><span class="dn">'+(x.dinoOK?"✅":"🔒")+'</span></div><div><h4><small>Capítulo '+(p+1)+(p===cap?" · Estás aquí":"")+"</small>"+x.mundo+"</h4><ul>"+li(x.jefeOK,"Vence al "+x.jefe+(x.jefeOK?"":". Antes junta en una carrera: "+(window.drMetaJ?window.drMetaJ.pideTxt(p):fmt(x.jefeM)+" m")))+li(x.dinoOK,"Rescata al "+x.dinoN+(x.dinoOK?"":": "+fmt(Math.min(x.m,x.mDino))+" / "+fmt(x.mDino)+" m y "+Math.min(x.f,x.fDino)+" / "+x.fDino+" fósiles"))+(x.jefeOK?li(true,"Poder: "+x.poder)+li(x.extremo,"Medalla ☠️: véncelo en Extremo"):"")+"</ul></div>";
   boton(d,x.jefeOK?"bl":"g",x.jefeOK?"Volver a jugar":"Jugar capítulo "+(p+1),p);if(p===cap)actual=d;L.appendChild(d)}
  const f=mk("div","vC"+(g?"":" no"));
  if(g)f.innerHTML='<div class="vI"><img alt="" src="'+k.ukU("ic_trex")+'" style="object-fit:contain;background:#7a2a12"></div><div><h4><small>Final</small>Tiranosaurio Rex</h4><ul>'+li(true,"Ganaste la pelea final")+"</ul></div>";

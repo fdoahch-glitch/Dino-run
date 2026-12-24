@@ -127,7 +127,7 @@
  /* un atacante real del mundo, de frente y por el carril del jugador */
  function ataque(f){const V=window.drVanguardia,z=f.at-td;if(!V||!V.estado){f.lista=1;return}
   if(!f.lanza){if(z>40)return;entra(4);f.lanza=1;f.t0=td;V.alFrente=true;V.suelto(1);return}
-  const A=V.estado().activas;if(A.length){f.visto=1;const a=A[0],zz=a.z,vuela=(window.drPos|0)===1,ok=a.l!==lane||(vuela?duckT>.12:py>.3||vy>1);atk={f};
+  const A=V.estado().activas;if(A.length){f.visto=1;const a=A[0],zz=a.z,vuela=(window.drPos|0)===1,ok=a.l!==lane||(vuela&&duckT>.12)/* los que corren ya no se saltan (24-dic) */;atk={f};
    const otro=lane===1?"l":lane===0?"r":"l";mano(ok||zz>34||zz<1?"":vuela?"d":otro);
    if(!ok&&zz<=8&&zz>1)espera=f;else if(espera&&ok)suelta()}
   else if(f.visto||td-f.t0>160){if(f.visto&&!f.veces)pop("¡Esquivado!","#a6f07a");f.lista=1;espera=null;atk=null;mano("");V.alFrente=false}}

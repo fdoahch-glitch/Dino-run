@@ -613,7 +613,7 @@ function gonGLB(){const d=glbDino(GKD,[1.85,1.62,1.4],-.3);d.g.scale.setScalar(.
  window.drFrameTick=dt=>{try{
   if(state!=="play")return;
   /* jefe */
-  if(!bossDone&&chSt===0&&dist>=bossDist()&&!(window.drL2&&window.drL2.on)&&(!window.drJefeSale||window.drJefeSale(POS()))){bossDone=true;bossOn=true;guardian=true;bossExt=false;bossSeen=false;if(window.drTrexFinal&&window.drTrexFinal.listo()){try{window.drTrexFinal.start()}catch(e){}return}const arranca=()=>{if(window.drGolemAgua&&POS()===3){try{window.drGolemAgua.start()}catch(e){}return true}if(window.drColoso&&POS()===0){try{window.drColoso.start()}catch(e){}return true}if(POS()===1&&window.drPteroBoss){try{window.drPteroBoss.start()}catch(e){}return true}if(POS()===2&&window.drArbolBoss){try{window.drArbolBoss.start()}catch(e){}return true}if(POS()===4&&window.drGolemBoss){try{window.drGolemBoss.start()}catch(e){}return true}return false};
+  if(!bossDone&&chSt===0&&(window.drMetaJ&&window.drMetaJ.activa()?window.drMetaJ.lista():dist>=bossDist())&&!(window.drL2&&window.drL2.on)&&(!window.drJefeSale||window.drJefeSale(POS()))){bossDone=true;bossOn=true;guardian=true;bossExt=false;bossSeen=false;if(window.drTrexFinal&&window.drTrexFinal.listo()){try{window.drTrexFinal.start()}catch(e){}return}const arranca=()=>{if(window.drGolemAgua&&POS()===3){try{window.drGolemAgua.start()}catch(e){}return true}if(window.drColoso&&POS()===0){try{window.drColoso.start()}catch(e){}return true}if(POS()===1&&window.drPteroBoss){try{window.drPteroBoss.start()}catch(e){}return true}if(POS()===2&&window.drArbolBoss){try{window.drArbolBoss.start()}catch(e){}return true}if(POS()===4&&window.drGolemBoss){try{window.drGolemBoss.start()}catch(e){}return true}return false};
    /* 21-dic: primero la oleada de ATACANTES que corren de frente, luego los 3 desafíos (mini jefes) y al final el jefe real (ver jefes/vanguardia.js) */
    if(window.drVanguardia&&[0,1,2,3,4].includes(POS())&&window.drVanguardia.run(POS(),arranca))return;if(arranca())return;guardian=false;chT=0;fc=true;try{toast("⚠️ ¡Se acerca "+JEFES[POS()]+"! ¡Escapa para ganar un gran premio!",2.6)}catch(e){}}
   /* 23-dic: el T-Rex que persigue salía a mitad del encuentro y, al irse, el juego daba al guardián por escapado: se vencía al jefe máximo sin premio ni mundo nuevo */
@@ -689,7 +689,7 @@ window.drFichaCount=()=>{let n=0;for(let i=1;i<FD.length;i++)if(window.drFichaOK
  const jefeOK=(p,h)=>!!SV.hj[p]||(PRUEBA&&!h&&(SV.jefes[p]|0)>0),posDe=i=>DINO.indexOf(i),fmt=n=>Math.floor(n).toLocaleString("es-CL");
  /* capítulos del Viaje de Alan: todo lo que las pantallas necesitan saber de cada mundo. h = visto desde el Modo Historia.
     El guardián y su poder no se nombran hasta vencerlo. */
- window.drCapitulo=(p,h)=>{const r=REQ(),d=DINO[p];if(h==null)h=enHist();const ok=jefeOK(p,h);return{p,mundo:window.drWN[p],jefe:ok?JEFE[p]:"guardián de este lugar",jefeOK:ok,jefeM:(E().jefeMetros||[])[p]||0,abierto:h?p<=cap():p<(SV.story|0),m:SV.wm[p],
+ window.drCapitulo=(p,h)=>{const r=REQ(),d=DINO[p];if(h==null)h=enHist();const ok=jefeOK(p,h);return{p,mundo:window.drWN[p],jefe:ok?JEFE[p]:"guardián de este lugar",jefeOK:ok,jefeM:((E().metasJefe||{}).m||E().jefeMetros||[])[p]||0,abierto:h?p<=cap():p<(SV.story|0),m:SV.wm[p],
   dino:d,dinoN:ND[d],dinoOK:h?!!SV.dinos[d]:libre(d),mDino:r.m[p],f:SV.wf[p],fDino:r.f[p],poder:ok?PODER[p]:"sorpresa",extremo:!!SV.medX[p]}};
  window.drDinoPct=i=>{const p=posDe(i);if(p<0)return 0;if(libre(i))return 1;const c=window.drCapitulo(p);return Math.min(.99,((c.jefeOK?1:0)+Math.min(1,c.m/c.mDino)+Math.min(1,c.f/c.fDino))/3)};
  window.drDinoReq=i=>{const p=posDe(i);if(p<0)return"Todavía no está disponible";const c=window.drCapitulo(p),f=[];if(!c.abierto)return"Avanza en el Modo Historia para encontrarlo";if(!c.jefeOK)f.push("vence al "+c.jefe+" en Modo Historia");if(c.m<c.mDino)f.push("corre "+fmt(c.mDino-c.m)+" m más");if(c.f<c.fDino)f.push("junta "+(c.fDino-c.f)+" fósiles");return"Para rescatarlo en "+c.mundo+": "+(f.join(", ")||"termina una carrera")};
@@ -700,10 +700,12 @@ window.drFichaCount=()=>{let n=0;for(let i=1;i<FD.length;i++)if(window.drFichaOK
  const _fo=window.drFichaOK;window.drFichaOK=i=>i>=1&&i<=5?libre(i):_fo(i);
  const _fw=window.drFichaWait;window.drFichaWait=i=>i>=1&&i<=5?0:_fw(i);
  /* próximas metas del mundo actual, de la más cercana a la más lejana */
+ /* lo que falta para que aparezca el guardián; sin las metas a la vista (ya apareció) solo se dice que hay que vencerlo */
+ const faltaJ=()=>{const M=window.drMetaJ,x=M&&M.texto();return{s:x?"Te faltan "+x:"¡Llegaste hasta él! Vuelve a intentarlo",v:M?Math.floor(M.pct()*100):0,n:100}};
  window.drMetas=p=>{const h=enHist(),c=window.drCapitulo(p,h),out=[];
-  if(!c.jefeOK){if(h)out.push({k:"jefe",ic:"⚔️",t:"Vence al "+c.jefe,s:"Aparece a los "+fmt(c.jefeM)+" m",v:Math.min(c.jefeM,Math.floor(dist)),n:c.jefeM});
+  if(!c.jefeOK){if(h)out.push({k:"jefe",ic:"⚔️",t:"Vence al "+c.jefe,...faltaJ()});
    else out.push({k:"hist",ic:"📖",t:"Descubre más mundos",s:"Se abren en el Modo Historia",v:0,n:1})}
-  if(h&&cap()===5&&!SV.rexFinal)out.push({k:"fin",ic:"❓",t:"El último desafío",s:"Aparece a los "+fmt(c.jefeM)+" m",v:Math.min(c.jefeM,Math.floor(dist)),n:c.jefeM});
+  if(h&&cap()===5&&!SV.rexFinal)out.push({k:"fin",ic:"❓",t:"El último desafío",...faltaJ()});
   if(!c.dinoOK){out.push({k:"dino",ic:"🦖",t:"Rescata al "+c.dinoN,s:"Metros en este mundo",v:Math.min(c.m,c.mDino),n:c.mDino});if(c.f<c.fDino)out.push({k:"fos",ic:"🦴",t:"Fósiles para el "+c.dinoN,s:"Fósiles de este mundo",v:c.f,n:c.fDino})}
   if(c.jefeOK&&!c.extremo)out.push({k:"ext",ic:"☠️",t:"Medalla Extrema",s:"Vence al "+c.jefe+" en Extremo",v:0,n:1});
   return out};
@@ -1351,7 +1353,7 @@ window.drFichaCount=()=>{let n=0;for(let i=1;i<FD.length;i++)if(window.drFichaOK
  /* un atacante real del mundo, de frente y por el carril del jugador */
  function ataque(f){const V=window.drVanguardia,z=f.at-td;if(!V||!V.estado){f.lista=1;return}
   if(!f.lanza){if(z>40)return;entra(4);f.lanza=1;f.t0=td;V.alFrente=true;V.suelto(1);return}
-  const A=V.estado().activas;if(A.length){f.visto=1;const a=A[0],zz=a.z,vuela=(window.drPos|0)===1,ok=a.l!==lane||(vuela?duckT>.12:py>.3||vy>1);atk={f};
+  const A=V.estado().activas;if(A.length){f.visto=1;const a=A[0],zz=a.z,vuela=(window.drPos|0)===1,ok=a.l!==lane||(vuela&&duckT>.12)/* los que corren ya no se saltan (24-dic) */;atk={f};
    const otro=lane===1?"l":lane===0?"r":"l";mano(ok||zz>34||zz<1?"":vuela?"d":otro);
    if(!ok&&zz<=8&&zz>1)espera=f;else if(espera&&ok)suelta()}
   else if(f.visto||td-f.t0>160){if(f.visto&&!f.veces)pop("¡Esquivado!","#a6f07a");f.lista=1;espera=null;atk=null;mano("");V.alFrente=false}}
@@ -1605,6 +1607,68 @@ window.drFichaCount=()=>{let n=0;for(let i=1;i<FD.length;i++)if(window.drFichaOK
   if(on){U.t.value=(U.t.value+(paused?0:d))%600;U.k.value=wxK;U.cx.value=cam.position.x;U.v.value=state==="play"&&!paused?speed:0}
   if(truT>0&&(truT-=d)<=0)trueno(false);
   if(lejosT<1){lejosT+=d;const b=brillo(lejosT);lejos.visible=b>.01;lejos.material.color.setScalar(b)}};
+})();
+/* ===== METAS PARA LLEGAR AL GUARDIÁN (24-dic, pedido del dueño) — dentro del módulo del juego =====
+   Antes bastaba con llegar a unos metros. Ahora, para que empiecen los atacantes en oleada, los 3 mini jefes y el jefe máximo, en la MISMA carrera hay que:
+     correr metros · juntar huevos · saltar obstáculos · esquivar obstáculos y atacantes.
+   Números por mundo en cfg.js (economia.metasJefe). Son iguales en todas las dificultades: Difícil y Extremo ya exigen más por velocidad, obstáculos y golpes.
+   Qué cuenta:
+     huevos: los del marcador (un huevo dorado son 3 y el poder ×2 los duplica).
+     saltos: pasar POR ENCIMA de un obstáculo del propio carril (saltar en la pista vacía no suma).
+     esquives: cada fila de obstáculos que se pasa sin golpe agachándose o por otro carril, y cada atacante esquivado.
+   Al revivir se conservan; al empezar otra carrera parten en 0. Nada de esto da vidas ni premios.
+   Si ya están los metros y falta otra cosa, la pista ofrece más seguido lo que falta (ayuda): nadie queda corriendo sin poder terminar.
+   Solo en carreras de un jugador en que puede salir el guardián; los duelos siguen por metros (economia.jefeMetros).
+   Pruebas: drMetaJ.estado(), drMetaJ.pon({h:..,s:..,e:..}). */
+(()=>{const E=()=>window.DR_CFG.economia,POS=()=>window.drPos|0;
+ const K=[["m","🏃","metros"],["h","🥚","huevos"],["s","⤴️","saltos"],["e","💨","esquives"]];
+ const c={h:0,s:0,e:0},ya={};let hv=0,vL=0,zF=-99,avis=0;
+ const pide=p=>{const q=E().metasJefe||{},o={};if(p==null)p=POS();for(const[k]of K){const a=q[k]||[];o[k]=+(a[p]!=null?a[p]:a[a.length-1])||0}return o};
+ const hay=()=>{try{return window.drCarreraSolo()&&(!window.drJefeSale||window.drJefeSale(POS()))}catch(e){return false}};
+ const pend=()=>hay()&&!window.drBossState().bossDone;
+ const v=k=>k==="m"?Math.floor(dist):c[k];
+ const falta=()=>{const q=pide(),o={};for(const[k]of K)o[k]=Math.max(0,q[k]-v(k));return o};
+ const num=n=>Math.floor(n).toLocaleString("es-CL"),UNO={huevos:"huevo",saltos:"salto",esquives:"esquive",metros:"metro"};
+ const texto=()=>{const f=falta(),L=K.filter(x=>f[x[0]]>0).map(([k,,n])=>num(f[k])+" "+(f[k]===1?UNO[n]:n));return L.length>1?L.slice(0,-1).join(", ")+" y "+L[L.length-1]:L[0]||""};
+ const M=window.drMetaJ={activa:hay,pide,texto,
+  lista:()=>{const f=falta();return K.every(([k])=>!f[k])},
+  casi:()=>{const f=falta();return !f.h&&!f.s&&!f.e&&f.m<140},
+  pct:()=>{const q=pide();return K.reduce((a,[k])=>a+(q[k]?Math.min(1,v(k)/q[k]):1),0)/K.length},
+  pideTxt:p=>{const q=pide(p);return num(q.m)+" m, "+q.h+" huevos, "+q.s+" saltos y "+q.e+" esquives"},
+  estado:()=>({m:v("m"),...c,falta:falta(),lista:M.lista()}),pon:o=>Object.assign(c,o)};
+ window.drMetaEsq=()=>{if(pend()&&state==="play")c.e++};
+ /* ---------- marcador: ocupa el lugar de la barra del jefe, que aparece cuando este se esconde ---------- */
+ const css=document.createElement("style");css.textContent=
+  "#drMJ{position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + var(--hudH,29vw) + 6px);z-index:17;width:min(calc(100vw - 104px),380px);box-sizing:border-box;padding:4px 7px 6px;border-radius:13px;background:linear-gradient(#5c2f10ee,#36190aee);box-shadow:0 0 0 2px #d9a441,0 3px 6px #0007;color:#ffe9a8;pointer-events:none;display:none}body.drMjOn #drMJ{display:block}"+
+  "#drMJ>b{display:block;font:400 14px/1.2 DRLilita,'Trebuchet MS',sans-serif;color:#ffd84b;white-space:nowrap}#drMJ>div{display:flex;gap:6px;margin-top:2px}"+
+  "#drMJ span{flex:1 1 0;min-width:0;display:block;text-align:center;font:800 15px/1.25 DRBaloo,'Trebuchet MS',sans-serif;color:#fff;white-space:nowrap}#drMJ span.m{flex-grow:1.35}#drMJ em{font-style:normal;font-size:13px;margin-right:2px}#drMJ i{display:block;height:5px;border-radius:3px;background:#1d0a02;overflow:hidden}#drMJ u{display:block;height:100%;width:100%;transform-origin:0 0;transform:scaleX(0);background:linear-gradient(90deg,#ffd84b,#ff9a3a)}"+
+  "#drMJ span.ok{color:#a6f07a}#drMJ span.ok u{background:#6fd13c}#drMJ span.sube{animation:drMjS .3s ease-out}@keyframes drMjS{40%{transform:scale(1.22)}}"+
+  "body.drMjOn #drPod,body.drMjOn #drMeta,body.drMjOn #drPorque{margin-top:54px}body.drMjOn.drMetaOn #drPod,body.drMjOn.drPqOn #drPod{margin-top:112px}body.drMjOn.drMetaOn #drTT{margin-top:54px}";
+ document.head.appendChild(css);
+ const el=document.createElement("div");el.id="drMJ";el.innerHTML="<b>⚔️ Te falta para el guardián</b><div>"+K.map(([k,i])=>'<span class="'+k+'"><em>'+i+"</em><q></q><i><u></u></i></span>").join("")+"</div>";document.body.appendChild(el);
+ const st=document.createElement("style");st.textContent="#drMJ q{quotes:none}#drMJ q::before,#drMJ q::after{content:none}";document.head.appendChild(st);
+ const celda={},puesto={};for(const[k]of K){const s=el.querySelector("."+k);celda[k]={s,t:s.querySelector("q"),b:s.querySelector("u")}}
+ const tuto=()=>document.body.classList.contains("drTutOn");
+ function pinta(){const on=state==="play"&&!tuto()&&pend()&&!document.body.classList.contains("drHomeOn");document.body.classList.toggle("drMjOn",on);if(!on)return;const q=pide(),f=falta();
+  for(const[k]of K){const x=celda[k],n=k==="m"?Math.ceil(f.m/10)*10:f[k],t=f[k]?num(n)+(k==="m"?" m":""):"✓";if(puesto[k]!==t){if(k!=="m"&&puesto[k]!=null){x.s.classList.remove("sube");void x.s.offsetWidth;x.s.classList.add("sube")}puesto[k]=t;x.t.textContent=t;x.s.classList.toggle("ok",!f[k])}
+   x.b.style.transform="scaleX("+(q[k]?Math.min(1,v(k)/q[k]):1).toFixed(3)+")"}}
+ setInterval(()=>{try{pinta()}catch(e){}},120);
+ /* ---------- conteo, en cada cuadro ---------- */
+ const cero=()=>{c.h=c.s=c.e=0;hv=eggsN;vL=lives;zF=-99;avis=0;for(const[k]of K){ya[k]=false;delete puesto[k]}};
+ const _ft=window.drFrameTick;window.drFrameTick=function(dt){try{if(state==="play"&&!paused){
+   if(tuto()||!pend()){hv=eggsN;vL=lives}
+   else{if(eggsN>hv)c.h+=eggsN-hv;hv=eggsN;
+    if(lives<vL)zF=dist+3;vL=lives;/* la fila en que se golpeó no cuenta */
+    const paso=speed*dt*(window.drTS||1);let fila=false,salto=false,gol=false;
+    for(const o of all){if(!o.on||!(o.y1>0)||o.z>0||o.z+paso<=0)continue;fila=true;if(o.gol)gol=true;else if(py>.3&&!(o.y0>0)&&Math.abs(o.x-px)<1.3)salto=true}
+    if(fila&&!gol&&dist>zF){zF=dist+4;salto?c.s++:c.e++}
+    const f=falta();for(const[k,i,n]of K)if(!f[k]&&!ya[k]&&pide()[k]){ya[k]=true;if(!M.lista())toast(i+" ¡"+n[0].toUpperCase()+n.slice(1)+" completos! Te faltan "+texto(),2.4);beep(1200,.12)}
+    /* recordatorio: ya están los metros y falta otra cosa */
+    if(!f.m&&!M.lista()&&dist>avis){if(avis)toast("⚔️ Para enfrentar al guardián te faltan "+texto(),2.6);avis=dist+700}}}
+  }catch(e){if(!window._drMjErr){window._drMjErr=1;console.warn("metas",e)}}return _ft&&_ft.apply(this,arguments)};
+ /* ayuda: con los metros listos, una de cada tres filas es de lo que falta. Los saltos dejan siempre un carril libre */
+ const _sr=spawnRow;spawnRow=function(z){try{if(!tuto()&&pend()&&!falta().m&&Math.random()<.34){const f=falta(),l=Math.floor(Math.random()*3);if(f.h){drSpawnLine("egg",l,z,6,1);return}if(f.s){put("log",l,z);put("log",(l+1)%3,z);drSpawnLine("coin",l,z-1,2,2.4);return}}}catch(e){}return _sr(z)};
+ const _rr=window.drReviveReset;window.drReviveReset=function(){_rr&&_rr();cero()};
 })();
 
 /* sin "lobby": si el juego queda en modo menú y nada tapa el 3D, se vuelve al inicio */

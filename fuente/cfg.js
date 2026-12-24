@@ -30,6 +30,9 @@ const D={
   mejoras:{costos:[300,800,1800,3500,6000],
    costosPor:{iman:[250,600,1400,2800,5000],x2:[400,1000,2200,4200,7000],salto:[300,800,1800,3400,5800],suerte:[600,1500,3200,6000,9500],escudo:[700,1900,4500],alas:[900,2200,4500,8000],poder:[700,1700,3600,6500]},
    pasos:{iman:.2,x2:.2,salto:.2,suerte:.1,escudo:1,alas:.15,poder:.15},max:{escudo:3,alas:4,poder:4}},
+  /* 24-dic: METAS de cada carrera para que aparezca el guardián (jefes/metas_inmodule.js). m: metros · h: huevos · s: saltos sobre obstáculos · e: filas y atacantes esquivados.
+     Medido: un bot que persigue huevos junta 50-130 por km (con ×2) y pasa 15-40 filas; un kilómetro son 35-70 s. jefeMetros queda solo para los duelos. */
+  metasJefe:{m:[2000,2500,3000,3500,4000],h:[60,75,90,105,120],s:[8,9,10,11,12],e:[20,25,30,35,40]},
   jefeMetros:[1200,1400,1600,1800,2000],jefePremio:{monedas:150,oro:1,primeraMonedas:400,primeraOro:3},
   retos:{monedas:200,oro:2},                         /* cada reto de la semana */
   /* 23-dic: misiones, racha, temporada y eventos (fuente/regreso). Ningún premio da vidas.

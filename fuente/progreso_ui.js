@@ -32,7 +32,7 @@ body.drMetaOn #drPod{margin-top:58px}body.drMetaOn #drTT{top:calc(env(safe-area-
 .rsT .l{font-size:calc(var(--u)*3)!important;line-height:1.05!important;letter-spacing:-.02em;white-space:nowrap}
 .rsT .v{font-size:calc(var(--u)*5)!important;line-height:1!important;white-space:nowrap}
 .rsM{display:grid;grid-template-columns:calc(var(--u)*9) 1fr auto;align-items:center;column-gap:calc(var(--u)*1.4);padding:calc(var(--u)*1.2) calc(var(--u)*2.4) calc(var(--u)*1.4) calc(var(--u)*1.4);border-radius:calc(var(--u)*3);background:#4a2306e6;box-shadow:inset 0 0 0 calc(var(--u)*.5) #c98a3a;color:#fff3cf;text-align:left}
-.rsM em{grid-row:1/3;font-style:normal;font-size:calc(var(--u)*6.4);line-height:1;text-align:center}
+.rsM .rsF{grid-column:2/4;font:700 calc(var(--u)*3.1)/1.2 DRBaloo,sans-serif;color:#ffd98a}.rsM em{grid-row:1/4;font-style:normal;font-size:calc(var(--u)*6.4);line-height:1;text-align:center}
 .rsM b{font:800 calc(var(--u)*3.9)/1.1 DRBaloo,sans-serif;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rsM span{font:800 calc(var(--u)*3.5)/1.1 DRBaloo,sans-serif;color:#ffe07a;white-space:nowrap}
 .rsM i{grid-column:2/4;display:block;height:calc(var(--u)*2.8);border-radius:9px;background:#1c0c04;overflow:hidden;margin-top:calc(var(--u)*.6)}
@@ -94,7 +94,7 @@ window.drMetaBanner=m=>{meta.innerHTML="<em>"+m.ic+"</em><div><b>"+m.t+"</b><sma
 window.drResPinta=(box,conTotales)=>{const r=window.drRunRes;if(!r){if(box.childNodes.length)box.textContent="";box._r=null;return}if(box._r===r)return;box._r=r;const kI=K().kI;
  let h="";if(conTotales)h+='<div class="g3">'+[["ic_huevo","Huevos",r.h],["ic_amonite","Fósiles",r.f],["ic_monedas","Monedas",r.c]].map(x=>'<div class="kTile rsT">'+kI(x[0])+'<div><div class="l">'+x[1]+'</div><div class="v">+'+fmt(x[2])+"</div></div></div>").join("")+"</div>";
  if(r.diario)h+='<div class="rsN">📅 Reto diario: tu mejor marca de hoy es '+fmt(r.diario.best)+" m</div>";
- h+=r.metas.slice(0,2).map(m=>'<div class="rsM"><em>'+m.ic+"</em><b>"+m.t+"</b><span>"+(m.k==="ext"||m.k==="hist"?"":fmt(m.v)+" / "+fmt(m.n))+'</span><i><u style="width:'+Math.min(100,m.v/m.n*100).toFixed(1)+'%"></u></i></div>').join("");
+ h+=r.metas.slice(0,2).map(m=>'<div class="rsM"><em>'+m.ic+"</em><b>"+m.t+"</b><span>"+(m.k==="ext"||m.k==="hist"?"":m.k==="jefe"||m.k==="fin"?m.v+" %":fmt(m.v)+" / "+fmt(m.n))+'</span>'+(m.k==="jefe"||m.k==="fin"?'<small class="rsF">'+m.s+"</small>":"")+'<i><u style="width:'+Math.min(100,m.v/m.n*100).toFixed(1)+'%"></u></i></div>').join("");
  if(!r.metas.length)h+='<div class="rsN">'+(window.DR_MODO_PRUEBA&&!window.drHist?"Modo prueba: todo está abierto":"✓ Completaste todo en este mundo")+"</div>";box.innerHTML=h};
 
 /* ---------- celebraciones ---------- */
@@ -128,7 +128,7 @@ window.drViaje=function(){const k=K();if(!k||!window.drCapitulo)return;via.inner
  L.appendChild(mk("div","vT","Los dinosaurios de Chile están atrapados. Ayuda a Alan a encontrarlos: cada capítulo revela el siguiente."));
  const boton=(d,c,t,p)=>{const b=mk("div","vB");b.appendChild(k.kB(c,t,()=>ir(p)));d.appendChild(b)};
  let actual=null;for(let p=0;p<=Math.min(4,cap);p++){const x=window.drCapitulo(p,true),d=mk("div","vC");
-  d.innerHTML='<div class="vI"><img alt="" src="'+k.urU("wd"+p)+'"><span class="dn">'+(x.dinoOK?"✅":"🔒")+'</span></div><div><h4><small>Capítulo '+(p+1)+(p===cap?" · Estás aquí":"")+"</small>"+x.mundo+"</h4><ul>"+li(x.jefeOK,"Vence al "+x.jefe+(x.jefeOK?"":" (a los "+fmt(x.jefeM)+" m)"))+li(x.dinoOK,"Rescata al "+x.dinoN+(x.dinoOK?"":": "+fmt(Math.min(x.m,x.mDino))+" / "+fmt(x.mDino)+" m y "+Math.min(x.f,x.fDino)+" / "+x.fDino+" fósiles"))+(x.jefeOK?li(true,"Poder: "+x.poder)+li(x.extremo,"Medalla ☠️: véncelo en Extremo"):"")+"</ul></div>";
+  d.innerHTML='<div class="vI"><img alt="" src="'+k.urU("wd"+p)+'"><span class="dn">'+(x.dinoOK?"✅":"🔒")+'</span></div><div><h4><small>Capítulo '+(p+1)+(p===cap?" · Estás aquí":"")+"</small>"+x.mundo+"</h4><ul>"+li(x.jefeOK,"Vence al "+x.jefe+(x.jefeOK?"":". Antes junta en una carrera: "+(window.drMetaJ?window.drMetaJ.pideTxt(p):fmt(x.jefeM)+" m")))+li(x.dinoOK,"Rescata al "+x.dinoN+(x.dinoOK?"":": "+fmt(Math.min(x.m,x.mDino))+" / "+fmt(x.mDino)+" m y "+Math.min(x.f,x.fDino)+" / "+x.fDino+" fósiles"))+(x.jefeOK?li(true,"Poder: "+x.poder)+li(x.extremo,"Medalla ☠️: véncelo en Extremo"):"")+"</ul></div>";
   boton(d,x.jefeOK?"bl":"g",x.jefeOK?"Volver a jugar":"Jugar capítulo "+(p+1),p);if(p===cap)actual=d;L.appendChild(d)}
  const f=mk("div","vC"+(g?"":" no"));
  if(g)f.innerHTML='<div class="vI"><img alt="" src="'+k.ukU("ic_trex")+'" style="object-fit:contain;background:#7a2a12"></div><div><h4><small>Final</small>Tiranosaurio Rex</h4><ul>'+li(true,"Ganaste la pelea final")+"</ul></div>";

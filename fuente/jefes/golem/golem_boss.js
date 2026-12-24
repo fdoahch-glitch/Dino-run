@@ -31,8 +31,10 @@ let M=null,pend=false,kind="small",state="in",stT=0,t=0,hp=0,max=0,cfg=null,sz=S
 const b64=id=>{const el=document.getElementById(id);if(!el)return null;return Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0)).buffer};
 const toast=(m,d)=>{try{(window.drToast||(()=>{}))(m,d)}catch(e){}};
 /* ---------- modelo + animaciones ---------- */
+/* 24-dic: el gólem se confundía con el fondo de piedra. Los menores son de roca anaranjada con el borde encendido */
+const brilla=m=>{const v=new Set;m.traverse(o=>{if(o.isMesh)for(const x of[].concat(o.material))if(!v.has(x)){v.add(x);window.drBorde(x,0xff7a1c,.9)}});return m};
 let crudo=null;/* 23-dic: los 3 mini jefes son el mismo guardián, de piedra rojiza y a media altura; golem_mini.glb queda solo para los atacantes que corren */
-const lee=()=>crudo||(crudo=new Promise((res,rej)=>{const GL=window.GLTFLoaderLocal,bin=b64("drGolemGLB");if(!GL||!bin)return rej("sin guardián");try{new GL().parse(bin,"",res,rej)}catch(e){rej(e)}}).then(gl=>({giant:gl,small:{scene:window.drCopiaJefe(gl.scene,[1,.7,.52]),animations:gl.animations}})));
+const lee=()=>crudo||(crudo=new Promise((res,rej)=>{const GL=window.GLTFLoaderLocal,bin=b64("drGolemGLB");if(!GL||!bin)return rej("sin guardián");try{new GL().parse(bin,"",res,rej)}catch(e){rej(e)}}).then(gl=>({giant:gl,small:{scene:brilla(window.drCopiaJefe(gl.scene,[1.75,1.02,.6])),animations:gl.animations}})));
 const MS={},LP={};
 function load(T,k){k=k==="giant"?"giant":"small";if(MS[k])return Promise.resolve(MS[k]);if(LP[k])return LP[k];
  return LP[k]=lee().then(G2=>{const gl=G2[k];
@@ -79,7 +81,7 @@ function mkBar(){if(bar)return;const css=document.createElement("style");css.tex
 const setBar=()=>{if(fillEl)fillEl.style.width=Math.max(0,hp/max*100)+"%"};
 /* ---------- empezar / terminar un combate ---------- */
 function fight(k){if(F.on||pend)return;const G=window.drGet&&window.drGet();if(!G)return;kind=k;sz=k==="giant"?GI:SM;cfg=CFG[k][dif()]||CFG[k].easy;hp=max=cfg.hp;t=0;stT=0;state="in";atkT=3.2;cryT=1.2;hit=0;enojo=false;f3=false;thr=null;slam=null;pend=true;F.act=true;mkBar();mats(G.T);
- load(G.T,k).then(m=>{pend=false;if(!F.act)return;if(M&&M!==m){M.g.visible=false;M.mix.stopAllAction();M.cur=null}M=m;if(!m.g.parent)G.sc.add(m.g);m.g.visible=true;m.g.position.set(0,0,95);m.g.rotation.set(0,0,0);m.piv.scale.setScalar(sz.h/m.H);RC=sz.h*.25;m.rol.position.y=RC;m.piv.position.y=-RC;m.rol.rotation.set(0,0,0);
+ load(G.T,k).then(m=>{pend=false;if(!F.act)return;if(M&&M!==m){M.g.visible=false;M.mix.stopAllAction();M.cur=null}M=m;if(!m.g.parent)G.sc.add(m.g);m.g.visible=true;m.g.position.set(0,0,95);m.g.rotation.set(0,0,0);m.piv.scale.setScalar(sz.h/m.H);RC=sz.h*.25;m.rol.position.y=RC;m.piv.position.y=-RC;m.rol.rotation.set(0,0,0);agz=.7;bj=0;
   m.mix.stopAllAction();m.cur=null;if(k==="giant")back();else corre(1.35);zFrom=95;F.on=true;
   titleEl.textContent=k==="giant"?"🗿 Guardián de Roca · JEFE FINAL":"🗿 Guardián menor "+(seq+1)+" de 3";bar.style.display="block";setBar();bar.querySelector(".h").textContent="toma los 💎 cristales";
   if(k==="giant"){state="esp";m.g.position.set(0,0,sz.z);bar.style.display="none";window.drEntrada.run({g:m.g,h:GI.h,ancho:14.5,foco:.7,desde:-14,nombre:"Guardián de Roca",sub:"Guardián de Cerro Guido",color:"#2b8f86",ruge:()=>play("Gritar",.12)},()=>{if(!F.on||state!=="esp")return;state="fight";stT=0;t=0;atkT=2.2;bar.style.display="block";toast("🗿 Tiene prisionero al Stegouros: ¡quiébralo con 💎!",3)})}
@@ -103,6 +105,11 @@ function pickLanes(A,n){/* n carriles (1 o 2), siempre deja uno libre; casi siem
  if(n>1){const rest=L.filter(x=>x!==first);out.push(rest[Math.floor(Math.random()*2)])}return out}
 function startSlam(A){const G=window.drGet();play("Golpear",.12);slam={t:0,lanes:pickLanes(A,enojo?2:1),done:false};
  for(const ln of slam.lanes){const c=pool(cracks,T=>{const m=new T.Mesh(R.crackGeo,R.grieta.clone());m.frustumCulled=false;return m},G,6);if(!c)continue;c.ln=ln;c.t=0;c.m.position.set(LANES[ln],.07,0)}}
+/* 24-dic: el menor pelea a 7 m, pero al CORRER va agazapado (4,9 m: nunca más alto que los arcos, 5,1 m) y se barre por debajo de ellos */
+let agz=1,bj=0;
+function postura(dt){if(kind==="giant"||!M)return;const g=M.g.position,cor=state==="roll"||state==="in";agz+=((cor?.7:1)-agz)*Math.min(1,dt*5);
+ bj+=((state==="dead"?0:window.drBajoArco(g.x,g.z,cor?6.5:5,2.2))-bj)*Math.min(1,dt*16);const e=agz*(1-.3*bj*(agz-.4)),k=sz.h/M.H*e*(hit>0?1+.04*Math.sin(hit*40):1),r=RC*e;
+ M.piv.scale.set(k,k,k*(1-.34*bj));M.piv.position.y=-r;M.rol.position.y=r+(1.15-r)*bj;M.rol.rotation.x=(state==="roll"?.16:0)*(1-bj)+1.4*bj}
 function corre(v){back();M.A.Correr.timeScale=v}
 function startRoll(A){play("Gritar",.12);roll={ln:pickLanes(A,1)[0],z:0,hit:false};state="aviso";stT=0}
 function startThrow(A){play("Lanzar",.12);thr={t:0,n:enojo&&Math.random()<.6?2:1}}
@@ -129,7 +136,7 @@ function step(dt,G,A){t+=dt;stT+=dt;const g=M.g,T=G.T,sp=Math.max(8,+A.speed()||
  else if(state==="aviso"){/* grita en su sitio mientras se corre al carril que eligió */
   g.position.x+=(LANES[roll.ln]-g.position.x)*Math.min(1,dt*5);if(stT>.65){state="roll";stT=0;corre(1.5);roll.z=g.position.z}}
  else if(state==="roll"){/* embiste corriendo por el carril hacia Alan: no se salta, hay que cambiarse de carril */
-  const v=cfg.vel*.55;roll.z-=v*dt;g.position.set(LANES[roll.ln],0,roll.z);M.rol.rotation.x+=(.16-M.rol.rotation.x)*Math.min(1,dt*6);
+  const v=cfg.vel*.55;roll.z-=v*dt;g.position.set(LANES[roll.ln],0,roll.z);
   if(!roll.hit&&Math.abs(roll.z)<1.1&&Math.abs(LANES[roll.ln]-A.px())<1.3){roll.hit=true;try{A.hurt(null,"el guardián de roca|cambia de carril")}catch(e){}}
   if(roll.z<-9){zFrom=70;g.position.set(LANES[roll.ln],0,zFrom);M.rol.rotation.x=0;corre(1.35);state="in";stT=0}}
  else if(state==="fight"){
@@ -153,7 +160,8 @@ function step(dt,G,A){t+=dt;stT+=dt;const g=M.g,T=G.T,sp=Math.max(8,+A.speed()||
   if(t>(kind==="giant"?105:70)){state="flee";stT=0;try{window.drBossFail&&window.drBossFail()}catch(e){}toast("El Guardián de Roca se escapó. ¡Vuelve a intentarlo!",2.4)}}
  else if(state==="dead"){if(stT>1.7&&!M.rot){M.rot=1;shatter(G,true);g.visible=false}if(stT>3.4){endFight();if(!pendK)F.act=false}}
  else if(state==="flee"){g.rotation.y=Math.PI;g.position.z+=dt*14;if(stT>2.6)F.stop()}
- if(hit>0){hit-=dt;M.piv.scale.setScalar(sz.h/M.H*(1+.04*Math.sin(hit*40)))}
+ if(hit>0){hit-=dt;if(kind==="giant")M.piv.scale.setScalar(sz.h/M.H*(1+.04*Math.sin(hit*40)))}
+ postura(dt);
  const px=A.px(),py=A.py?A.py():0;
  /* columnas: suben desde el suelo y vienen con la pista; no se saltan */
  for(const c of cols){if(!c.on)continue;c.t+=dt;c.z-=sp*dt;const up=Math.min(1,c.t/.22);c.m.position.set(LANES[c.ln],-3.6*(1-up)*(1-up),c.z);const d=c.m.userData.dust;d.material.opacity=Math.max(0,.8-c.t*1.1);d.scale.setScalar(1+c.t*2.2);
