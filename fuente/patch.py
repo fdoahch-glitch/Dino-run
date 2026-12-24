@@ -497,6 +497,9 @@ rep('b:()=>alanDino(()=>buildDino()),pk:{}}','b:()=>{let mt=0;try{mt=localStorag
 _a='window.drFichaCount=()=>{let n=0;for(let i=1;i<FD.length;i++)if(window.drFichaOK(i))n++;return n};'
 rep2(_a,_a+open('/tmp/dr/build/progreso_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/poderes_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/sensacion_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/mundos_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/choques_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/vida_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/jefes/entrada_inmodule.js',encoding='utf-8').read())
 s+='\n<script id="drProgresoJS">\n'+open('/tmp/dr/build/progreso_ui.js').read()+'\n</script>\n'
+# 70 (23-dic) PRIMEROS 60 SEGUNDOS GUIADOS: tutorial jugable de la primera carrera (tutorial_inmodule.js). Va al final del módulo del juego,
+#    después de las reglas de los mundos, para mandar sobre ellas mientras dura.
+rep2(' window.drMundos={reg,fRegla,refresca};\n})();',' window.drMundos={reg,fRegla,refresca};\n})();\n'+open('/tmp/dr/build/tutorial_inmodule.js').read())
 #  (22-dic) la enredadera (agacharse) sale en todos los mundos, cada uno con su versión (mundos_inmodule.js)
 rep2('function put(kind,lane2,z,y){if(kind==="vine"&&WIN!==0&&WIN!==3)kind="log";','function put(kind,lane2,z,y){')
 #  el mundo siguiente ya no depende del puntaje (lo abre progreso_inmodule.js al terminar la carrera)

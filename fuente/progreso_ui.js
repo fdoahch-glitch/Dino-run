@@ -70,7 +70,7 @@ body[data-ui] .pfCol .kFoot .kB{font-size:calc(var(--u)*4.7)!important;padding-l
 #drVia .vB{grid-column:1/3}#drVia .vB .kB{width:100%;--bh:calc(var(--u)*13.5);font-size:calc(var(--u)*5.6)}
 #drVia .vT{flex:none;text-align:center;font:700 calc(var(--u)*4.2)/1.3 DRBaloo,sans-serif;color:#fffbe6;text-shadow:0 1px 3px #000,0 0 6px #000}
 #drVia .vD .kB{width:100%;--bh:calc(var(--u)*19);font-size:calc(var(--u)*6.2)}
-#drPru{width:100%;margin-top:8px}
+#drPru,#drTutR{width:100%;margin-top:8px}
 `;document.head.appendChild(st);
 
 /* ---------- marcador de poderes ---------- */
@@ -130,7 +130,9 @@ window.drViaje=function(){const k=K();if(!k||!window.drCapitulo)return;via.inner
 
 /* ---------- Configuración: modo prueba / progreso real ---------- */
 function ajustes(){const r=$("drAdvRow");if(!r||$("drPru"))return;const real=!window.DR_MODO_PRUEBA,b=mk("button");b.type="button";b.id="drPru";b.textContent=real?"🔓 Volver al modo prueba (Carrera rápida con todo abierto)":"🗺️ Jugar con progreso real (desde cero)";
- b.onclick=()=>{try{localStorage.setItem("drModo",real?"prueba":"real")}catch(e){}location.reload()};r.insertAdjacentElement("afterend",b)}
+ b.onclick=()=>{try{localStorage.setItem("drModo",real?"prueba":"real")}catch(e){}location.reload()};r.insertAdjacentElement("afterend",b);
+ /* 23-dic: volver a ver el tutorial de la primera carrera (tutorial_inmodule.js) */
+ if(window.drTuto){const t=mk("button");t.type="button";t.id="drTutR";t.textContent="🎓 Repetir el tutorial";t.onclick=()=>{window.drTuto.repetir();t.textContent="✅ Saldrá en tu próxima carrera"};b.insertAdjacentElement("afterend",t)}}
 
 function monta(){document.body.append(pod,pops,meta,via,cel);setInterval(pinta,100);
  setInterval(()=>{ajustes();if(window.drSyncTxt)window.drSyncTxt();if(ahora||!(window.drCola||[]).length||!K())return;if(abierta("aDefeat")||abierta("aRecord")||document.body.classList.contains("drHomeOn"))celebra(window.drCola.shift())},400)}
