@@ -8,4 +8,8 @@ solo material) y sienta a Alan con los pies en los estribos y las manos en las r
     python3 montar.py chile salida final Run:3 solo_frente   # captura para mostrar (acción:cuadro)
     python3 montar.py chile salida final Idle:0 saludo       # Alan saluda con la mano izquierda
 
-Dinos: `chile stego arackar ata gonk`. Todavía NO está en el juego: falta exportar la montura y unirla en la carrera y en el inicio.
+Dinos: `chile stego arackar ata gonk`. 
+
+Para pasarlo al juego: `python3 exportar.py` escribe `../monturas_kit.glb` (unos 30 s). Los dibujos del menú salen con
+`montar.py <dino> salida ficha` y `ficha_alan.py`; quedan en `../montas/` (320 px, fondo transparente).
+El juego lo une en `../monturas.js`; ahí están también el tamaño en la carrera y el lugar en el inicio de cada dino.

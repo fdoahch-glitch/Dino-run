@@ -96,7 +96,7 @@ class Taller:
                 q = ((i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j))
                 s.f.append(tuple(b + (x % ni) * nj + (y % nj) for x, y in q)); s.uv.append([T(x, y) for x, y in q])
     def panel(s, arriba, abajo, col, peso, uv, borde='oscuro'):
-        s.rejilla(arriba, col, peso, uv); s.rejilla([list(reversed(f)) for f in abajo], borde, peso)
+        s.rejilla(arriba, col, peso, uv)  # el revés queda contra el lomo: no se dibuja
         n, m = len(arriba), len(arriba[0])
         anillo = [(0, j) for j in range(m)] + [(i, m - 1) for i in range(1, n)] + [(n - 1, j) for j in range(m - 2, -1, -1)] + [(i, 0) for i in range(n - 2, 0, -1)]
         s.rejilla([[abajo[i][j], arriba[i][j]] for i, j in anillo], borde, peso, cu=True, vlen=6)
@@ -161,8 +161,9 @@ class Alan:
             else: loc = m; rest = b.matrix_local
             k = rest.inverted() @ loc; pb.matrix_basis = Matrix.LocRotScale(k.to_translation(), k.to_quaternion(), None)
 
-def montar(dino, saludo=False):
-    M = MEDIDAS[dino]; S = M['S']; sy = M['y']; hueso = M.get('hueso', 'Spine1')
+def montar(dino, saludo=False, inclina=None):
+    '''inclina: grados que Alan se echa hacia adelante (al agacharse); las manos no se mueven'''
+    M = dict(MEDIDAS[dino]); M.update({} if inclina is None else dict(inclina=inclina)); S = M['S']; sy = M['y']; hueso = M.get('hueso', 'Spine1')
     bpy.ops.wm.read_factory_settings(use_empty=True)
     dA, dM = importar(f'{RAIZ}/dinos/n_{dino}.glb'); acc = {a.name: a for a in bpy.data.actions}
     aA, aM = importar(f'{RAIZ}/heroes/alan.glb')
@@ -330,6 +331,7 @@ def montar(dino, saludo=False):
         T.cinta(pts, Nn, an * .9, .005 * K, 'correa', 'Head')
         c = a + V((sg * .01 * K, 0, 0)); aros[sg] = c; T.tubo([c + V((0, math.cos(q), math.sin(q))) * .017 * K for q in np.linspace(0, 2 * math.pi, 16, False)], .0045 * K, 'metal', 'Head', 7, True)
         T.bola(b + V((sg * .004 * K, 0, 0)), .011 * K, 'metal', 'Head')
+    corte = len(T.v), len(T.f)
     # --- riendas: del aro a cada mano, y una comba entre las dos manos ---
     for sg in (1, -1):
         a, b = aros[sg], manos[sg]; n = 26; P = []; W = []
@@ -382,7 +384,7 @@ def montar(dino, saludo=False):
     # Alan cuelga del hueso del lomo
     mw = aA.matrix_world.copy(); aA.parent = dA; aA.parent_type = 'BONE'; aA.parent_bone = hueso; bpy.context.view_layer.update(); aA.matrix_world = mw; bpy.context.view_layer.update()
     print('MONTURA', dino, 'verts', len(T.v), 'tris', sum(len(f) - 2 for f in T.f))
-    return dict(dA=dA, dM=dM, aA=aA, aM=aM, tack=o, acc=acc, seat=asiento, al=al)
+    return dict(dA=dA, dM=dM, aA=aA, aM=aM, tack=o, acc=acc, seat=asiento, al=al, E=E, corte=corte, hueso=hueso)
 
 def poner(r, accion, cuadro):
     a = r['dA'].animation_data_create(); a.action = r['acc'][accion]
@@ -409,3 +411,6 @@ if __name__ == '__main__':
         poner(r, acc, float(f)); P = ver.puntos((r['dM'], r['aM'], r['tack'])); ver.escenario(P[:, 2].min() + .006)
         if 'solo_frente' not in sys.argv: ver.foto_auto(f'{sal}/{dino}_lado.png', 180, 7, P, (1200, 1000), 16)
         ver.foto_auto(f'{sal}/{dino}_frente.png', -130, 11, P, (1000, 1000), 16)
+    if modo == 'ficha':  # dibujo del menú: fondo transparente
+        poner(r, 'Idle', 0); P = ver.puntos((r['dM'], r['aM'], r['tack'])); bpy.context.scene.render.film_transparent = True
+        ver.foto_auto(f'{sal}/{dino}.png', -128, 9, P, (420, 420), 24, 1.03)
