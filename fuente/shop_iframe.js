@@ -1,7 +1,7 @@
 (function(){var C=parent.DR_CFG||{},T=C.tienda||{};
 IT.forEach(function(i){var c=T[i[0]];if(c){if(c.precio!=null)i[3]=+c.precio;if(c.mundo!=null)i[5]=+c.mundo;if(c.nombre)i[2]=c.nombre;if(c.texto)i[6]=c.texto}});
 /* la ropa de Alan viene de ropa/ropa.js: mismos precios e íconos que el Ropero */
-var RP=parent.drRopa;if(RP){IT=IT.filter(function(i){return i[1]!="acc"});var Z=IT.findIndex(function(i){return i[1]=="pie"});RP.R.filter(function(r){return !r.o}).forEach(function(r,j){IT.splice(Z+j,0,[r.id,"acc",r.n,r.p,r.m,0,r.tx]);IMG[r.id]=(parent.DR_ROPA_ICO||{})[r.id]})}
+var RP=parent.drRopa;if(RP){IT=IT.filter(function(i){return i[1]!="acc"});var Z=IT.findIndex(function(i){return i[1]=="pie"});RP.R.filter(function(r){return !r.o&&r.w==null}).forEach(function(r,j){IT.splice(Z+j,0,[r.id,"acc",r.n,r.p,r.m,0,r.tx]);IMG[r.id]=(parent.DR_ROPA_ICO||{})[r.id]})}
 CAT.acc="Ropa de Alan";})();
 function cu(k){return k=="c"?"🪙":k=="g"?"🌟":"🦴"}
 function bal(k){var v=V();return k=="c"?(v.coins|0):k=="g"?(v.gold|0):((v.fos|0)-(v.fosSp|0))}

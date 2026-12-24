@@ -36,7 +36,8 @@ Pruebas: `drJefeFinalSiempre="1"` (solo el gigante), `drJefeFinal.disparo()`, `.
 - Pruebas: `drVanguardia.prueba()`, `drVanguardia.estado()`, `drVanguardiaOff=true` la apaga.
 
 ## Encuentro completo (23-dic): atacantes → 3 mini jefes → jefe máximo con entrada propia
-- **Atacantes** (`vanguardia.js`): desde el 12 % del camino al jefe, en la oleada y también **entre un jefe y otro** (cada jefe expone `entre()`). Son los modelos `*_mini.glb`/`arbol_chico.glb` (2,5 m).
+- **Atacantes** (`vanguardia.js`): desde el 12 % del camino al jefe, en la oleada y también **entre un jefe y otro** (cada jefe expone `entre()`). Son los modelos `*_mini.glb`/`arbol_chico.glb`. **24-dic:** miden 4,4-4,5 m (los pterodáctilos, 5 m de envergadura), llevan contorno y borde de luz (`contorno`, `drBorde`) y nunca superan los arcos (5,1 m): se barren por debajo (`drBajoArco`) y siguen corriendo. Ya no se saltan: hay que cambiar de carril, y el de al lado siempre está libre. El Guardián de Roca menor corre agazapado (4,9 m) y también se barre.
+- **Metas antes del guardián** (`metas_inmodule.js`, `cfg.js` → `economia.metasJefe`): metros, huevos, saltos y esquives en la misma carrera. Reemplazan a `jefeMetros`, que queda para los duelos.
 - **Mini jefes**: ya no usan el modelo de los atacantes. Son una copia del jefe (`window.drCopiaJefe(escena, tinte)`: misma geometría y texturas, material propio) de ~7 m, a 22 m de Alan. En Atacama, el pterodáctilo del bosque 2,2× más grande.
 - Entre mini jefes se corre 14-22 s; antes del jefe máximo, 24 s.
 - **Jefe máximo** (14,6-16 m; pterodáctilo 17 m de ala a ala): `entrada_inmodule.js` (`window.drEntrada`, patch.py paso 71): temblor 1,7 s → pausa con cámara cercana, rugido y nombre 3,6 s (se salta con un toque desde 0,8 s) → vuelve la cámara, pista despejada e invencible 1,6 s.

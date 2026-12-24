@@ -33,7 +33,7 @@
  const jefeOK=(p,h)=>!!SV.hj[p]||(PRUEBA&&!h&&(SV.jefes[p]|0)>0),posDe=i=>DINO.indexOf(i),fmt=n=>Math.floor(n).toLocaleString("es-CL");
  /* capítulos del Viaje de Alan: todo lo que las pantallas necesitan saber de cada mundo. h = visto desde el Modo Historia.
     El guardián y su poder no se nombran hasta vencerlo. */
- window.drCapitulo=(p,h)=>{const r=REQ(),d=DINO[p];if(h==null)h=enHist();const ok=jefeOK(p,h);return{p,mundo:window.drWN[p],jefe:ok?JEFE[p]:"guardián de este lugar",jefeOK:ok,jefeM:(E().jefeMetros||[])[p]||0,abierto:h?p<=cap():p<(SV.story|0),m:SV.wm[p],
+ window.drCapitulo=(p,h)=>{const r=REQ(),d=DINO[p];if(h==null)h=enHist();const ok=jefeOK(p,h);return{p,mundo:window.drWN[p],jefe:ok?JEFE[p]:"guardián de este lugar",jefeOK:ok,jefeM:((E().metasJefe||{}).m||E().jefeMetros||[])[p]||0,abierto:h?p<=cap():p<(SV.story|0),m:SV.wm[p],
   dino:d,dinoN:ND[d],dinoOK:h?!!SV.dinos[d]:libre(d),mDino:r.m[p],f:SV.wf[p],fDino:r.f[p],poder:ok?PODER[p]:"sorpresa",extremo:!!SV.medX[p]}};
  window.drDinoPct=i=>{const p=posDe(i);if(p<0)return 0;if(libre(i))return 1;const c=window.drCapitulo(p);return Math.min(.99,((c.jefeOK?1:0)+Math.min(1,c.m/c.mDino)+Math.min(1,c.f/c.fDino))/3)};
  window.drDinoReq=i=>{const p=posDe(i);if(p<0)return"Todavía no está disponible";const c=window.drCapitulo(p),f=[];if(!c.abierto)return"Avanza en el Modo Historia para encontrarlo";if(!c.jefeOK)f.push("vence al "+c.jefe+" en Modo Historia");if(c.m<c.mDino)f.push("corre "+fmt(c.mDino-c.m)+" m más");if(c.f<c.fDino)f.push("junta "+(c.fDino-c.f)+" fósiles");return"Para rescatarlo en "+c.mundo+": "+(f.join(", ")||"termina una carrera")};
@@ -44,10 +44,12 @@
  const _fo=window.drFichaOK;window.drFichaOK=i=>i>=1&&i<=5?libre(i):_fo(i);
  const _fw=window.drFichaWait;window.drFichaWait=i=>i>=1&&i<=5?0:_fw(i);
  /* próximas metas del mundo actual, de la más cercana a la más lejana */
+ /* lo que falta para que aparezca el guardián; sin las metas a la vista (ya apareció) solo se dice que hay que vencerlo */
+ const faltaJ=()=>{const M=window.drMetaJ,x=M&&M.texto();return{s:x?"Te faltan "+x:"¡Llegaste hasta él! Vuelve a intentarlo",v:M?Math.floor(M.pct()*100):0,n:100}};
  window.drMetas=p=>{const h=enHist(),c=window.drCapitulo(p,h),out=[];
-  if(!c.jefeOK){if(h)out.push({k:"jefe",ic:"⚔️",t:"Vence al "+c.jefe,s:"Aparece a los "+fmt(c.jefeM)+" m",v:Math.min(c.jefeM,Math.floor(dist)),n:c.jefeM});
+  if(!c.jefeOK){if(h)out.push({k:"jefe",ic:"⚔️",t:"Vence al "+c.jefe,...faltaJ()});
    else out.push({k:"hist",ic:"📖",t:"Descubre más mundos",s:"Se abren en el Modo Historia",v:0,n:1})}
-  if(h&&cap()===5&&!SV.rexFinal)out.push({k:"fin",ic:"❓",t:"El último desafío",s:"Aparece a los "+fmt(c.jefeM)+" m",v:Math.min(c.jefeM,Math.floor(dist)),n:c.jefeM});
+  if(h&&cap()===5&&!SV.rexFinal)out.push({k:"fin",ic:"❓",t:"El último desafío",...faltaJ()});
   if(!c.dinoOK){out.push({k:"dino",ic:"🦖",t:"Rescata al "+c.dinoN,s:"Metros en este mundo",v:Math.min(c.m,c.mDino),n:c.mDino});if(c.f<c.fDino)out.push({k:"fos",ic:"🦴",t:"Fósiles para el "+c.dinoN,s:"Fósiles de este mundo",v:c.f,n:c.fDino})}
   if(c.jefeOK&&!c.extremo)out.push({k:"ext",ic:"☠️",t:"Medalla Extrema",s:"Vence al "+c.jefe+" en Extremo",v:0,n:1});
   return out};

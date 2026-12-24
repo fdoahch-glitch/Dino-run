@@ -30,6 +30,13 @@ const D={
   mejoras:{costos:[300,800,1800,3500,6000],
    costosPor:{iman:[250,600,1400,2800,5000],x2:[400,1000,2200,4200,7000],salto:[300,800,1800,3400,5800],suerte:[600,1500,3200,6000,9500],escudo:[700,1900,4500],alas:[900,2200,4500,8000],poder:[700,1700,3600,6500]},
    pasos:{iman:.2,x2:.2,salto:.2,suerte:.1,escudo:1,alas:.15,poder:.15},max:{escudo:3,alas:4,poder:4}},
+  /* 24-dic: METAS de cada carrera para que aparezca el guardián (jefes/metas_inmodule.js). m: metros · h: huevos · s: saltos sobre obstáculos · e: filas y atacantes esquivados.
+     Medido: un bot que persigue huevos junta 50-130 por km (con ×2) y pasa 15-40 filas; un kilómetro son 35-70 s. jefeMetros queda solo para los duelos. */
+  metasJefe:{m:[2000,2500,3000,3500,4000],h:[60,75,90,105,120],s:[8,9,10,11,12],e:[20,25,30,35,40]},
+  /* 24-dic: CADA MUNDO AL 100 % (mundo100_inmodule.js). El guardián vale 70 % y cada misión 5 %; se juntan entre carreras. Un número por mundo, de Hornitos a Cerro Guido.
+     h: huevos · f: frutas · s: obstáculos saltados · e: esquivados · n: mini jefes · j: veces que se vence al guardián. Cada misión paga monedas y fósiles, nunca vidas.
+     Medido con un bot que no muere (por km, de Hornitos a Cerro Guido): huevos 78/67/38/56/43 · frutas 17/17/11/25/12 · saltos 6/4/6/6/4 · esquives 21/25/28/17/14. Una carrera con victoria son 7-9 km (el bot venció a los 5). */
+  mundo100:{h:[500,625,750,875,1000],f:[150,190,225,260,300],s:[100,110,120,130,140],e:[250,310,375,400,400],n:[9,9,12,12,15],j:[3,3,4,4,5],monedas:[200,250,300,350,400],fosiles:[2,2,3,3,4]},
   jefeMetros:[1200,1400,1600,1800,2000],jefePremio:{monedas:150,oro:1,primeraMonedas:400,primeraOro:3},
   retos:{monedas:200,oro:2},                         /* cada reto de la semana */
   /* 23-dic: misiones, racha, temporada y eventos (fuente/regreso). Ningún premio da vidas.
@@ -79,3 +86,7 @@ try{if(localStorage.getItem("drQualAuto")==="1"){localStorage.removeItem("drQual
   del(id){delete cache[id];if(db)try{db.transaction("a","readwrite").objectStore("a").delete(id)}catch(e){}},
   all:()=>cache};
 })();
+/* aspecto elegido por el dueño del juego (fuente/ajustes_visuales.json): vale para quien todavía no cambió nada en su teléfono */
+(function(){const V=window.DR_VIS_DEF||{},pon=(k,v)=>{if(v!==undefined&&localStorage.getItem(k)===null)localStorage.setItem(k,v)};
+try{if(V.camara)pon("dr2cam",V.camara==="clasica"?"0":"1");if(V.calidad)pon("drQual",V.calidad);
+ if(V.grafica&&Object.keys(V.grafica).length&&localStorage.getItem("dr2GraphicsSettings")===null){localStorage.setItem("dr2GraphicsSettings",JSON.stringify(V.grafica));localStorage.setItem("dr2GfxVer","6")}}catch(e){}})();

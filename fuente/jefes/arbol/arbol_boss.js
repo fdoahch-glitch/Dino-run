@@ -116,7 +116,7 @@ function win(){try{window.drFases&&window.drFases.final()}catch(e){}state="dead"
  if(kind==="giant"){try{localStorage.setItem("drArbolWins",String((+(localStorage.getItem("drArbolWins")||0))+1))}catch(e){}
   try{window.drBossEscBase&&window.drBossEscBase()}catch(e){}try{window.drEntrada.derrota({g:M.g,h:GI.h,ancho:15,foco:.52,nombre:"Árbol Guardián",color:"#3c7a14",libre:"El Chilesaurio queda libre",mundo:2})}catch(e){console.warn(e)}
   F.act=false;seq=0;pendK=null}
- else{seq++;if(seq<3){pendK="small";pendT=16+Math.random()*6;toast("🌳 ¡Derrotaste al "+["primer","segundo","tercer"][seq-1]+" árbol menor! Sigue corriendo: faltan "+(3-seq),2.8)}
+ else{try{window.drM100("n")}catch(e){}seq++;if(seq<3){pendK="small";pendT=16+Math.random()*6;toast("🌳 ¡Derrotaste al "+["primer","segundo","tercer"][seq-1]+" árbol menor! Sigue corriendo: faltan "+(3-seq),2.8)}
   else{pendK="giant";pendT=24;toast("🌳 ¡Derrotaste a los 3 árboles menores! Sigue corriendo... algo grande anda cerca",3)}}}
 /* ---------- enganches con el juego ---------- */
 const iv=setInterval(()=>{if(!window.drBossAPI||!window.drBoneGot||!window.drReviveReset||!window.drBossEscBase||!window.drGet)return;clearInterval(iv);

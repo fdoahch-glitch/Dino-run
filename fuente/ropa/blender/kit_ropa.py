@@ -193,6 +193,10 @@ def ropa_botas(o):
         recorta(o, [(tubo_pie(s, .007), cu), (tubo_pierna(s, .030, .176, lambda y: .013 + max(0, y - .13) * .05, n=10), cu)], [(lambda co: .020 - A(co)[1], su)], .045, 3000, 4)
         f, cx, cz = ab.pierna(D, .172); r = f(AN) + .017; o.duro(malla_anillos([[B(s * (cx + math.sin(a) * q * k), y, cz + math.cos(a) * q * k) for a, q in zip(AN, r)] for y, k in ((.166, .93), (.170, 1.02), (.186, 1.04), (.190, .93))]), 0xe0b878, liso=True)
         for y in (.09, .11, .13, .15): f, cx, cz = ab.pierna(D, max(y, .1)); q = float(f(0.)[0]) + .017; o.duro(tubo([B(s * cx - .015, y - .004, cz + q - .005), B(s * cx, y, cz + q), B(s * cx + .015, y + .004, cz + q - .005)], [.03] * 3, 6), 0xf6e8c4, liso=True)
+def forro(o, respaldo=False):
+    """espalda de la camisa por dentro: tapa los huecos que quedan en la malla de Alan al quitarle su mochila"""
+    o.duro(tubo_torso(.44, .662, lambda y: -.005, n=14), tela(0x6b6526, 0x4d4a1c, 5), liso=True)
+    if respaldo: o.blando([(caja(B(0, .488, -.070), (1.30, .44, 1.95), bisel=.16, seg=3), tela(0x9a4a14, 0x70380f))], voxel=.055, tris=500, suave=2)
 def ropa_mochila(o):
     c = tela(0xd0722a, 0xa24e16, 3); C = lambda x, y, z: B(x, y, z)
     o.blando([(caja(C(0, .535, -.092), (1.42, .62, 1.75), bisel=.26, seg=4), c), (caja(C(0, .490, -.128), (.98, .36, .76), bisel=.15, seg=3), tela(0xbc6220, 0x8e4210)), (caja(C(.077, .488, -.09), (.26, .42, .66), bisel=.1, seg=3), 0x9a4a14), (caja(C(-.077, .488, -.09), (.26, .42, .66), bisel=.1, seg=3), 0x9a4a14)], voxel=.05, tris=3000, suave=2)
@@ -279,15 +283,84 @@ def ropa_antiparras(o):
     o.duro(malla_anillos([T(1.0, .002), T(.96, .0075), T(.75, .010), T(.45, .011), T(.15, .011)]), lambda co: lin(0xff6a10).lerp(lin(0xffd84a), max(0, min(1, (A(co)[1] - YE + .024) * 20))), liso=True)
     for s in (-1, 1): o.duro(tubo([B(s * .080, YE + .002, .062), B(s * .112, YE + .004, .034), B(s * .126, YE + .008, .006)], [.10] * 3, 8), 0x8a4a1c, liso=True)
 
+# ---------- prendas exclusivas: una por cada mundo completado al 100 % (24-dic) ----------
+def ropa_lava(o):
+    """Hornitos: pantalón de roca volcánica con grietas encendidas"""
+    ro = tela(0x3a3236, 0x211c20, 5); P = [(tubo_pierna(s, .070, .405, lambda y: .004), ro) for s in (-1, 1)]; R = []
+    for y in np.linspace(.368, .452, 8): r = ab.torso(D, .452)(AN) * np.interp(y, [.36, .42, .46], [.94, .94, .91]); R.append([B(math.sin(a) * q, y, math.cos(a) * q - .012) for a, q in zip(AN, r)])
+    P.append((malla_anillos(R), ro)); gr = lambda co: noise.noise(co * 1.7 + V(3, 1, 7)); lv = lambda co: lin(0xff5a0c).lerp(lin(0xffc22e), max(0, min(1, (3.6 - co.z) / 2.9)))
+    recorta(o, P, [(lambda co: .030 - abs(gr(co)), lv), (lambda co: .062 - abs(gr(co)), 0x8a1c08)], .05, 5000, 3)
+    for s in (-1, 1):
+        f, cx, cz = ab.pierna(D, .235); q = cz + float(f(0.)[0]); o.duro(placa([B(s * cx + dx, y, q + .004) for dx, y in ((-.026, .250), (-.012, .264), (.014, .262), (.027, .245), (.020, .220), (-.004, .210), (-.022, .222))], .16), 0x4a4046); liso(o, elip(B(s * cx, .238, q + .011), (.10, .05, .12)), 0xffa81e)
+        f, cx, cz = ab.pierna(D, .1); r = f(AN) + .007; o.duro(malla_anillos([[B(s * (cx + math.sin(a) * q2 * k), y, cz + math.cos(a) * q2 * k) for a, q2 in zip(AN, r)] for y, k in ((.066, .93), (.070, 1.02), (.092, 1.03), (.096, .93))]), 0xff7a14, liso=True)
+    r = ab.torso(D, .455)(AN) * .925; o.duro(malla_anillos([[B(math.sin(a) * q * k, y, math.cos(a) * q * k - .012) for a, q in zip(AN, r)] for y, k in ((.438, .94), (.441, 1.0), (.462, 1.0), (.465, .94))]), 0x141014, liso=True)
+    p = B(0, .452, float(ab.torso(D, .455)(0.)[0]) * .925 - .010); liso(o, elip(p, (.15, .07, .13)), 0xff9a1c)
+def ropa_poncho(o):
+    """Atacama: poncho de lana con greca en zigzag y las alas del pterodáctilo al pecho"""
+    m = lambda y: .010 + max(0, .50 - y) * .30
+    base_arriba(o, m, .190, tela(0xc9502a, 0xa83c1c, 4), hem=.392, tris=4200, vox=.055)
+    PF = ((-1, -.004), (-.8, .0022), (.8, .0022), (1, -.004))     # cintas con relieve: borde limpio en cualquier malla
+    for y, w, c in ((.4145, .0042, 0x1c9c9c), (.4255, .0026, 0xfff0cc), (.4765, .0026, 0xfff0cc), (.4875, .0042, 0xf7b52c)):
+        o.duro(malla_anillos([[B(math.sin(q) * r, y + k * w, math.cos(q) * r - .012) for q, r in zip(AN, ab.torso(D, max(y + k * w, .445))(AN) + m(y + k * w) + g)] for k, g in PF]), c, liso=True)
+    for s in (-1, 1):
+        for x, w, c in ((.148, .0040, 0xf7b52c), (.162, .0048, 0x1c9c9c), (.176, .0040, 0xfff0cc)):
+            o.duro(malla_anillos([[B(s * (x + k * w), .622 + math.cos(q) * r, math.sin(q) * r - .002) for q, r in zip(AN, ab.brazo(D, x + k * w)(AN) + .010 + g)] for k, g in PF]), c, liso=True)
+    pt = lambda a, y, g: (lambda q: B(math.sin(a) * q, y, math.cos(a) * q - .012))(float(ab.torso(D, max(y, .445))(a)[0]) + m(y) + g)
+    for i in range(18):     # greca: rombos tejidos, grandes y chicos
+        a = i * TAU / 18
+        for k, g, c in ((1., .0015, (0xf7b52c, 0x1c9c9c)[i % 2]), (.45, .0040, 0xfff0cc)):
+            o.duro(placa([pt(a + da * k, .451 + dy * k, g) for da, dy in ((-.165, 0), (0, .0185), (.165, 0), (0, -.0185))], .05, B(math.sin(a), 0, math.cos(a))), c)
+    o.blando([(cuello_tubo(.652, .048, .049, .012, inc=.005), tela(0x1c9c9c, 0x14807f, 8))], voxel=.045, tris=800, suave=1)
+    ala_ = [(0, .572), (.012, .580), (.030, .598), (.058, .588), (.050, .575), (.040, .578), (.032, .562), (.021, .566), (.010, .546), (0, .528)]
+    for s in (-1, 1):
+        q = [frente(y, s * x, .016)[0] for x, y in ala_]; o.duro(placa(q, .07), 0xfff0cc)
+    for a in np.linspace(-np.pi, np.pi, 30, endpoint=False):   # flecos
+        q = float(ab.torso(D, .445)(a)[0]) + m(.392) + .001; p = B(math.sin(a) * q, .396, math.cos(a) * q - .012); o.duro(cono(p, p + V(0, 0, -.17), .05, .025, 6), 0xf7b52c, liso=True)
+def ropa_bosque(o):
+    """Toqui: sombrero de hojas de la selva jurásica, con piñas y un brote de araucaria"""
+    c = tela(0x3f7a26, 0x2a5a18, 4); o.blando([(copa([(1.0, -.012), (1.02, .03), (1.0, .07), (.92, .105), (.78, .130), (.5, .146), (.2, .151), (.02, .151)]), c)], voxel=.05, tris=2200, suave=2)
+    pr = lambda h: float(np.interp(h, [0, .03, .07, .105, .130, .146], [1.02, 1.03, 1.0, .92, .78, .5]))
+    def hoja(a, h, l, w, col, sal=.030):
+        b = H(math.sin(a) * RX * pr(h), h, math.cos(a) * RZ * pr(h)); h2 = h - l * .72; q = pr(max(0, h2)) + sal / RX; p = H(math.sin(a) * RX * q, h2, math.cos(a) * RZ * q); t = MH.to_3x3() @ Vector((-math.cos(a), -math.sin(a), 0)) ; md = b.lerp(p, .45) + (p - b).cross(t).normalized() * (.10 if (p - b).cross(t).z > 0 else -.10); t = t * w
+        n = (p - b).cross(t).normalized() * .035; o.duro(malla_anillos([[b - t * .25 - n, b + t * .25 - n, b + t * .25 + n, b - t * .25 + n], [md - t - n, md + t - n, md + t * .2 + n * 2.2, md - t * .2 + n * 2.2], [p - t * .08 - n, p + t * .08 - n, p + t * .08 + n, p - t * .08 + n]]), col)
+    cs = (0x6fc02e, 0x4f9c22, 0x8ad43c, 0x3f8a1e)
+    for fila, (h, n, l, w) in enumerate(((.034, 21, .058, .024), (.064, 20, .060, .025), (.094, 17, .060, .026), (.121, 12, .058, .026), (.143, 7, .056, .024))):
+        for i in range(n): hoja((i + fila * .5) * TAU / n + random.uniform(-.05, .05), h, l * random.uniform(.92, 1.1), w, cs[(i + fila * 2) % 4], .034 if fila == 0 else .020)
+    o.duro(copa([(.97, -.004), (1.055, -.002), (1.075, .008), (1.055, .018), (.97, .020)]), tela(0x7a4a1e, 0x54300f, 6), liso=True)
+    for a, k in ((.42, 1.), (.62, .8)):
+        p = H(math.sin(a) * RX * 1.09, .016, math.cos(a) * RZ * 1.09); liso(o, elip(p, (.16 * k, .15 * k, .20 * k)), 0xb8702a)
+        for j in range(3): liso(o, toro(p + V(0, 0, (-.09 + j * .09) * k), .135 * k, .03, (0, 0, 0), n=12, m=6), 0x8a4c18)
+    t0 = H(0, .148, 0); t1 = H(.004, .200, -.004); liso(o, tubo([t0, t0.lerp(t1, .5) + V(.03, 0, 0), t1], [.05, .042, .03], 7), 0x6a7a24)
+    for i in range(7): a = i * TAU / 7; q = t1 + V(math.cos(a) * .27, math.sin(a) * .27, .10); o.duro(cono(t1, q, .055, .006, 6), cs[i % 3], liso=True)
+def ropa_marea(o):
+    """Loma Koken: botas de mar con cresta de ola y un amonite a cada lado"""
+    cu = lambda co: lin(0x0f7f9c).lerp(lin(0x2fc4cf), max(0, min(1, A(co)[1] / .17)))
+    for s in (-1, 1):
+        def ola(co, s=s): x, y, z = A(co); return .052 + .007 * math.sin(z * 78 + x * 30) - y
+        recorta(o, [(tubo_pie(s, .008), cu), (tubo_pierna(s, .030, .180, lambda y: .014 + max(0, y - .13) * .06, n=10), cu)], [(lambda co: .020 - A(co)[1], 0xf4fbff), (lambda co, ola=ola: ola(co) - .005, 0x0b4f78), (lambda co, ola=ola: ola(co) + .005, 0xffffff)], .042, 4200, 4)
+        f, cx, cz = ab.pierna(D, .172); r = f(AN) + .019; o.duro(malla_anillos([[B(s * (cx + math.sin(a) * q * k), y + .004 * math.sin(a * 5), cz + math.cos(a) * q * k) for a, q in zip(AN, r)] for y, k in ((.168, .93), (.172, 1.03), (.190, 1.06), (.195, .93))]), 0xf4fbff, liso=True)
+        f, cx, cz = ab.pierna(D, .125); x0 = cx + float(f(math.pi / 2)[0]) + .017; E = espiral(.026)
+        o.duro(aplasta([B(s * x0, .125 + v, cz + u) for u, v, _ in E], [g for *_, g in E], lambda i, s=s: V(-s, 0, 0), .035), 0xffb84a, liso=True)
+def ropa_cristal(o):
+    """Cerro Guido: mochila de roca con los cristales del guardián"""
+    c = tela(0x8d8a84, 0x5c5a58, 4); C = B
+    o.blando([(caja(C(0, .512, -.086), (1.50, .78, 2.22), bisel=.20, seg=2), c), (caja(C(.046, .462, -.122), (.66, .40, .74), bisel=.12, seg=2), tela(0x7a7672, 0x55524f)), (caja(C(-.046, .448, -.122), (.62, .40, .60), bisel=.12, seg=2), tela(0x9a958c, 0x6a665f)), (elip(C(.074, .535, -.09), (.18, .26, .62)), c), (elip(C(-.074, .545, -.09), (.18, .26, .56)), c)], voxel=.055, tris=3000, suave=0, rugoso=.05, escala_r=5)
+    o.blando([(elip(C(-.03, .618, -.092), (.52, .32, .10)), tela(0x7fae3a, 0x55822a, 6)), (elip(C(.055, .612, -.10), (.26, .26, .08)), 0x6a9a32)], voxel=.045, tris=700, suave=1)
+    cr = lambda p, d, l, g, col: o.duro(cono(p, p + d * l * .72, g, g * .92, 6), col) or o.duro(cono(p + d * l * .72, p + d * l, g * .92, .004, 6), 0xd8fffa)
+    for x, y, z, dx, dy, dz, l, g in ((0, .575, -.120, 0, .75, -.55, .95, .17), (-.036, .560, -.118, -.45, .7, -.5, .66, .125), (.036, .562, -.118, .45, .7, -.5, .70, .125), (-.016, .530, -.128, -.2, .15, -1, .52, .115), (.030, .528, -.128, .35, .05, -1, .46, .10), (-.052, .605, -.085, -.6, .8, -.1, .42, .085), (.056, .600, -.085, .6, .8, -.1, .44, .085)):
+        cr(C(x, y, z), B(dx, dy, dz).normalized(), l, g, lambda co: lin(0x12b8b4).lerp(lin(0x7ffbe8), max(0, min(1, (co.z - 5.2) / 1.5))))
+
 # id: (función, regiones que esconde, de qué regiones copia los pesos; None = pegado a la cabeza)
 PRENDAS = {
     'a1': (ropa_gafas, [], None), 'a6': (ropa_redondas, [], None), 'a7': (ropa_antiparras, [], None),
     'a2': (ropa_sombrero, ['casco'], None), 'a8': (ropa_jockey, ['casco'], None), 'a9': (ropa_gorro, ['casco'], None), 'sombrero': (ropa_safari, ['casco'], None),
     'a4': (ropa_polera, ['torso', 'cinturon', 'tirantes', 'colgante'], ['torso', 'piel', 'cinturon']), 'a5': (ropa_camisa, ['torso', 'cinturon', 'tirantes', 'colgante'], ['torso', 'piel', 'cinturon']), 'a10': (ropa_chaqueta, ['torso', 'cinturon', 'tirantes', 'colgante'], ['torso', 'piel', 'cinturon']), 'a11': (ropa_parka, ['torso', 'cinturon', 'tirantes', 'colgante'], ['torso', 'piel', 'cinturon']),
     'a3': (ropa_zapatillas, ['zapato'], ['zapato']), 'a12': (ropa_zapatillas2, ['zapato'], ['zapato']), 'botas': (ropa_botas, ['zapato'], ['zapato', 'pantalon']),
-    'pantalon': (ropa_pantalon, ['pantalon', 'cinturon'], ['pantalon', 'cinturon']), 'mochila': (ropa_mochila, ['mochila', 'colgante'], ['mochila'])}
+    'pantalon': (ropa_pantalon, ['pantalon', 'cinturon'], ['pantalon', 'cinturon']), 'mochila': (ropa_mochila, ['mochila', 'colgante'], ['mochila']),
+    'w0': (ropa_lava, ['pantalon', 'cinturon'], ['pantalon', 'cinturon']), 'w1': (ropa_poncho, ['torso', 'cinturon', 'tirantes', 'colgante'], ['torso', 'piel', 'cinturon']), 'w2': (ropa_bosque, ['casco'], None), 'w3': (ropa_marea, ['zapato'], ['zapato', 'pantalon']), 'w4': (ropa_cristal, ['mochila', 'colgante'], ['mochila'])}
 
-for k, m in (('a4', .008), ('a5', .016), ('a10', .017), ('a11', .024)): PRENDAS['tir_' + k] = ((lambda m: lambda o: tirantes(o, m))(m), [], ['torso', 'piel', 'cinturon'])
+for k, m in (('a4', .008), ('a5', .016), ('a10', .017), ('a11', .024), ('w1', .017)): PRENDAS['tir_' + k] = ((lambda m: lambda o: tirantes(o, m))(m), [], ['torso', 'piel', 'cinturon'])
+for k in ('mochila', 'w4'): PRENDAS['tir_' + k] = ((lambda r: lambda o: forro(o, r))(k == 'mochila'), [], ['mochila'])      # se agrega solo, igual que los tirantes, y no sale en el ícono
 PRENDAS['pelo'] = (pelo, [], None)                 # se agrega solo cuando el casco no va puesto
 ICONO = lambda n: n != 'pelo' and not n.startswith('tir_')
 def a_numpy(obs):
@@ -358,4 +431,7 @@ if __name__ == '__main__':
         if n == 'ropa_o_cabeza' or PRENDAS.get(n[5:], (0, 0))[1] == ['casco']:
             for ob in r:
                 if ob: ob.data.transform(Matrix.Rotation(-INC, 4, 'X'))
+        if n == 'ropa_w4':                              # la mochila de cristales, por el lado que se ve al correr
+            for ob in r:
+                if ob: ob.data.transform(Matrix.Rotation(2.7, 4, 'Z'))
     iconos(H_, ico, 240, 1.12)

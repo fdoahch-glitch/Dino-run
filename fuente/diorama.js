@@ -127,13 +127,14 @@ sun.position.set(-2,2.6,3);rim.position.set(3,1.5,-2);fill.position.set(2,.5,3);
 const alan=new T.Group();sceneC.add(alan);
 const LD=window.GLTFLoaderLocal||window.DR_GLTFLoader;
 /* alto en px de la referencia y giro de cada héroe */
-const HEROES={alan:{id:"drHero_alan",alt:"drChi_alan",h:540,ry:0,name:"Alan"},raptor:{id:"drHero_raptor",h:410,ry:.3,dx:-62,name:"Alan y el Velocirraptor"},chile:{id:"drChi_tripoM",h:395,ry:.6,dx:-30,name:"Alan y el Chilesaurio"}};
+const HEROES={alan:{id:"drHero_alan",alt:"drChi_alan",h:540,ry:0,name:"Alan"},raptor:{id:"drHero_raptor",h:410,ry:.3,dx:-62,name:"Alan y el Velocirraptor"},};
+for(const k in window.DR_MONTAS||{}){const m=window.DR_MONTAS[k];HEROES[k]={monta:1,h:m.h,ry:m.ry,dx:m.dx,name:"Alan y el "+m.n}}/* Alan montado (dinos/monturas.js) */
 /* héroe activo: en carrera se ve el elegido si es la montura; si no, Alan solo */
-const hk=()=>mode==="run"?(cur==="chile"?"chile":"alan"):cur;
+const hk=()=>mode==="run"?(HEROES[cur].monta?cur:"alan"):cur;
 const H={};/* cargados: {g(Group),ah,mixer,acts,fore,rz0,ready} */
-function loadHero(n){if(H[n])return H[n];const d=HEROES[n],e=document.getElementById(d.id)||(d.alt&&document.getElementById(d.alt)),o={g:new T.Group,ah:1,ready:false};H[n]=o;o.g.visible=false;alan.add(o.g);if(!e||!LD)return o;
- try{const s=atob(e.textContent.trim()),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);
-  new LD().parse(a.buffer,"",g=>{const m=g.scene;m.traverse(c=>{if(c.isMesh)c.frustumCulled=false});const b=new T.Box3().setFromObject(m);o.ah=Math.max(b.getSize(new T.Vector3()).y,.01);m.position.y=-b.min.y;o.cx=-(b.min.x+b.max.x)/2;m.position.x=o.cx;o.cz=-(b.min.z+b.max.z)/2;m.position.z=o.cz;
+function loadHero(n){if(H[n])return H[n];const d=HEROES[n],e=document.getElementById(d.id||"")||(d.alt&&document.getElementById(d.alt)),o={g:new T.Group,ah:1,ready:false};H[n]=o;o.g.visible=false;alan.add(o.g);if(!LD||!d.monta&&!e)return o;
+ try{const abre=f=>{if(d.monta)return window.drMontar(n,{saludo:true,alan:"drHero_alan"}).then(f);const s=atob(e.textContent.trim()),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);new LD().parse(a.buffer,"",f,x=>console.warn("DIO hero",n,x))};
+  const p=abre(g=>{const m=g.scene;m.traverse(c=>{if(c.isMesh)c.frustumCulled=false});const b=new T.Box3().setFromObject(m);o.ah=Math.max(b.getSize(new T.Vector3()).y,.01);m.position.y=-b.min.y;o.cx=-(b.min.x+b.max.x)/2;m.position.x=o.cx;o.cz=-(b.min.z+b.max.z)/2;m.position.z=o.cz;
    const holder=new T.Group;holder.add(m);o.g.add(holder);o.holder=holder;o.m=m;
    if(n==="alan"){const mx=new T.AnimationMixer(m);o.mixer=mx;const A=nm=>{const c=g.animations.find(x=>x.name===nm);return c?mx.clipAction(c):null};
     /* correr: se quita el avance propio del clip (si no, Alan se va y vuelve) */
@@ -146,10 +147,10 @@ function loadHero(n){if(H[n])return H[n];const d=HEROES[n],e=document.getElement
     mx.update(0);o.fore=m.getObjectByName("R_Forearm");o.rz0=o.fore?o.fore.rotation.z:0;o.head=m.getObjectByName("Head");o.lids=[];if(o.head){const hp=[.0019,.6942,.0096];for(const sx of[1,-1]){const ld=new T.Mesh(new T.SphereGeometry(1,18,12),new T.MeshStandardMaterial({color:0xe8b090,emissive:0x4a2a1c,roughness:.7,metalness:0}));{let sk=null;m.traverse(c=>{if(c.isSkinnedMesh&&!sk)sk=c});const bi=sk?sk.skeleton.bones.indexOf(o.head):-1;const v3=new T.Vector3(sx*.0363,.7795,.098);if(bi>=0){v3.applyMatrix4(sk.bindMatrix).applyMatrix4(sk.skeleton.boneInverses[bi])}else v3.set(sx*.0363-hp[0],.7899-hp[1],.098-hp[2]);ld.position.copy(v3)}ld.scale.set(.0235,.0165,.0085);ld._y=.0165;ld.scale.y=.0001;o.head.add(ld);o.lids.push(ld)}}}
    if(n==="alan"&&window.drViste)window.drViste(m);/* ropa puesta (ropa/ropa.js) */
    if(n==="raptor")addHands(o,m);
-   /* Alan protagonista sobre el Chilesaurio: un solo GLB con los clips del dino (Idle / Run) */
-   if(n==="chile"){const mx=new T.AnimationMixer(m),A={};for(const c of g.animations)A[c.name]=mx.clipAction(c);o.mixer2=mx;o.cA=A;o.want=null}
-   o.bn=idleBones(n,m);
-   o.ready=true;if(n===hk())o.g.visible=true},e=>console.warn("DIO hero",n,e))}catch(e){console.warn("DIO hero",n,e)}
+   /* Alan montado: clips del dino (Idle / Run) y la ropa puesta */
+   if(d.monta){if(window.drViste)window.drViste(g._alan);const mx=new T.AnimationMixer(m),A={};for(const c of g.animations)A[c.name]=mx.clipAction(c);o.mixer2=mx;o.cA=A;o.want=null}
+   o.bn=idleBones(d.monta?"monta":n,g._alan||m);
+   o.ready=true;if(n===hk())o.g.visible=true});if(p&&p.catch)p.catch(x=>console.warn("DIO hero",n,x))}catch(e){console.warn("DIO hero",n,e)}
  return o}
 /* el jinete del GLB no trae manos: se le agregan (piel + dedos) al hueso del torso, en las puntas de los antebrazos */
 function addHands(o,m){try{if(o.hg){for(const g of o.hg)g.parent&&g.parent.remove(g);o.hg=[]}const bone=m.getObjectByName("tripoSpine_3");if(!bone)return;m.updateMatrixWorld(true);
@@ -162,7 +163,7 @@ function addHands(o,m){try{if(o.hg){for(const g of o.hg)g.parent&&g.parent.remov
 /* animación de espera procedural sobre los huesos (los GLB de jinete no traen clips) */
 function idleBones(n,m){const L=[],add=(nm,ax,amp,f,ph)=>{const b=m.getObjectByName(nm.replace(/:/g,""));if(b)L.push({b,ax,amp,f,ph:ph||0,base:b.rotation[ax]})};
  if(n==="alan"){add("Spine01","x",.018,2.1);add("Spine02","x",.02,2.1,.4);add("Head","y",.16,.55);add("Head","x",.05,.9,1)}
- else if(n==="chile"){add("Spine01","x",.03,2.2);add("Spine02","x",.035,2.2,.4);add("Head","y",.22,.6);add("Head","x",.07,1.1,1);add("L_Upperarm","z",.05,1.4);add("R_Upperarm","z",.05,1.4,2);add("Waist","z",.02,1.1)}
+ else if(n==="monta"){add("Head","y",.2,.6);add("Head","x",.05,1.1,1);add("L_Forearm","z",.2,6.2)}
  else{for(let i=0;i<5;i++)add("tripo::Tail_"+i,"y",.12+.03*i,2.2,-i*.7);add("tripo::Spine_1","x",.025,2.0);add("tripo::Spine_2","x",.03,2.0,.5);add("tripo::Head_0","y",.18,.6);add("tripo::Head_1","x",.08,1.2,1);add("tripo::Head_2","y",.1,.6,.4)}
  return L}
 let cur="alan",mode="idle",tRun=0,runCb=null,runHero="alan";
@@ -182,7 +183,7 @@ function heroUpdate(dt,t){const n=hk(),o=H[n];if(!o||!o.ready)return;
  if(o.lids&&o.lids.length){let bb;const ph=(t+.7)%3.6,bl=ph<.18?Math.sin(ph/.18*Math.PI):0,ph2=(t+2.1)%7.3,bl2=ph2<.16?Math.sin(ph2/.16*Math.PI):0;bb=Math.min(1,Math.max(bl,bl2)*1.4);bb=Math.max(bb,window.__lidMin||0);for(const q of o.lids){q.visible=mode!=="run";q.scale.y=Math.max(.0001,q._y*bb)}}
  if(o.bn&&mode==="idle"){const rw=o.rw||0;for(const q of o.bn){const sw=q.base+q.amp*Math.sin(t*q.f+q.ph);q.b.rotation[q.ax]=rw>0.001?q.b.rotation[q.ax]*rw+sw*(1-rw):sw}}
  if(o.holder){const br=1+Math.sin(t*2.1)*.006;o.holder.scale.set(1,br,1);
-  if(n!=="alan"&&n!=="chile"){o.holder.position.y=Math.sin(t*1.7)*.012;o.holder.rotation.z=Math.sin(t*1.1)*.018}}}
+  if(n!=="alan"&&!HEROES[n].monta){o.holder.position.y=Math.sin(t*1.7)*.012;o.holder.rotation.z=Math.sin(t*1.1)*.018}}}
 function setHero(n){if(!HEROES[n])return;cur=n;try{localStorage.setItem("drHomeHero",n)}catch(e){}loadHero(n);showCur()}
 function next(){const ks=Object.keys(HEROES);setHero(ks[(ks.indexOf(cur)+1)%ks.length]);return cur}
 /* "Jugar": solo Alan se da vuelta y corre hacia adelante en diagonal; al terminar se llama cb (empieza la carrera) */
@@ -200,13 +201,13 @@ function update(t,dt,W,H_){U.uT.value=t;const H$=H_;
  const n=hk();heroUpdate(dt,t);
  const o=H[n],d=HEROES[n];
  /* pies en (372,990) de la referencia; d.h px de referencia por cada unidad de alto del modelo */
- const s=H$/RH,ox=(W-RW*s)/2,k=o&&o.ready?d.h*s/o.ah:1;
+ const s=H$/RH,ox=(W-RW*s)/2,tam=window.drTamIni?window.drTamIni(n):1,k=o&&o.ready?d.h*s*tam/o.ah:1;
  camPx.left=0;camPx.right=W;camPx.top=H$;camPx.bottom=0;camPx.updateProjectionMatrix();
  let px=-U.uSway.value.x*1.0*W/sx+(d.dx||0)*s,py=-U.uSway.value.y*1.0*H$/sy,sc=1,ry=d.ry+Math.sin(t*.25)*.1,hop=0;
  if(mode!=="run"&&n==="alan"&&o&&o.rw)ry+=Math.PI*.82*o.rw;
  if(mode==="run"){const p=Math.min(1,tRun/RUNT),e=p*p*(1.5-.5*p);px+=330*s*e;py-=130*s*e;sc=1+.4*e;ry=d.ry*(1-Math.min(1,tRun/.22))+1.3*Math.min(1,tRun/.22)}
  alan.scale.setScalar(k*sc);alan.position.set(ox+372*s+px,H$-990*s+py,0);alan.rotation.y=ry;
- const sh=sc*(n==="alan"?1:1.35);shadow.scale.set(150*s*sh,48*s*sh,1);shadow.position.set(ox+372*s+px,H$-992*s+py,-1);
+ const sh=sc*tam*(n==="alan"?1:1.35);shadow.scale.set(150*s*sh,48*s*sh,1);shadow.position.set(ox+372*s+px,H$-992*s+py,-1);
  PU.uPx.value=3*(window.devicePixelRatio||1);MU.uS.value=s*(window.devicePixelRatio||1);DU.uS.value=s*(window.devicePixelRatio||1)}
 let envOK=false;
 function mkEnv(R){envOK=true;try{const pm=new T.PMREMGenerator(R),sc=new T.Scene,g=new T.SphereGeometry(10,32,16),c=[];const P=g.attributes.position,tp=new T.Color(0xa9d4ff),hz=new T.Color(0xfff2d6),bt=new T.Color(0x56822f),cc=new T.Color;
