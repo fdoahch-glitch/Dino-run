@@ -263,7 +263,7 @@ setInterval(()=>{if(window.drRunning&&window.drRunning())return;for(const sc of 
 (function(){
 const CFG={easy:{hp:5,gap:3.6,vol:1,sway:.8,bone:2.2},medium:{hp:8,gap:2.8,vol:1,sway:1,bone:2.5},hard:{hp:12,gap:2.1,vol:2,sway:1.3,bone:2.8},extreme:{hp:16,gap:1.6,vol:2,sway:1.7,bone:3}};
 const dif=()=>{try{return localStorage.getItem("dr2Difficulty")||"easy"}catch(e){return"easy"}};
-const B={on:false};window.drPteroBoss=B;const BS=.85;
+const B={on:false};window.drPteroBoss=B;const BS=1.9;
 let P=null,shots=[],gT=6,atkT=2,boneT=1.2,t=0,hp=0,max=0,cfg=CFG.easy,bar=null,fill=null,hit=0,state="in",stT=0,pend=false;
 const css=document.createElement("style");css.textContent="#drBossBar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 92px);transform:translateX(-50%);z-index:60;width:min(64vw,260px);pointer-events:none;font:900 12px 'Trebuchet MS',sans-serif;color:#fff3c8;text-shadow:0 1px 2px #000;text-align:center;display:none}#drBossBar .bk{height:16px;border:2px solid #4a2410;border-radius:10px;background:#2a1608cc;overflow:hidden;margin-top:2px}#drBossBar .bf{height:100%;background:linear-gradient(#ff6a4a,#c4261c);transition:width .25s}";document.head.appendChild(css);
 function mkBar(){if(bar)return;bar=document.createElement("div");bar.id="drBossBar";bar.innerHTML='<div>🦖 Pterodáctilo del Bosque · <span class="h">🦴 huesos = golpe · 🟡 hueso dorado = golpe fuerte</span></div><div class="bk"><div class="bf"></div></div>';document.body.appendChild(bar);fill=bar.querySelector(".bf")}
@@ -271,7 +271,7 @@ const setBar=()=>{if(fill)fill.style.width=Math.max(0,hp/max*100)+"%"};
 function boneMesh(T){const g=new T.Group,m=new T.MeshLambertMaterial({color:0xfff2d0,emissive:0x665533});for(const s of[-1,1]){for(const z of[-.13,.13]){const b=new T.Mesh(new T.SphereGeometry(.24,10,8),m);b.position.set(s*.55,0,z);g.add(b)}}g.add(new T.Mesh(new T.CylinderGeometry(.11,.11,1.1,8).rotateZ(Math.PI/2),m));return g}
 B.start=function(){if(B.on||pend)return;const G=window.drGet&&window.drGet();if(!G)return;cfg=CFG[dif()]||CFG.easy;hp=max=cfg.hp;t=0;gT=6;atkT=2.5;boneT=1;hit=0;state="in";stT=0;pend=true;mkBar();
  window.drGetPtero(G.T).then(p=>{pend=false;P=p;if(!p.g.parent)G.sc.add(p.g);p.o=null;p.t=0;p.on=true;p.boss=true;p.amb=false;p.swoop=false;p.rel=true;p.g.visible=true;p.g.scale.setScalar(BS);p.g.rotation.set(.08,0,0);p.g.position.set(0,1.5,95);if(p.rock)p.rock.visible=false;B.on=true;bar.style.display="block";setBar();
-  try{(window.drToast||(()=>{}))("⚠️ ¡Llega el Pterodáctilo del Bosque! ¡Recoge 🦴 y el 🟡 hueso dorado para derrotarlo!",3)}catch(e){}}).catch(()=>{pend=false})};
+  setTimeout(()=>{if(B.on)try{(window.drToast||(()=>{}))("⚠️ ¡Recoge 🦴 y el 🟡 hueso dorado para derrotarlo!",3)}catch(e){}},2400)}).catch(()=>{pend=false})};
 B.stop=function(){B.on=false;pend=false;try{const G0=window.drGet();for(const o of(G0.pools.bone||[]).concat(G0.pools.gbone||[])){o.on=false;o.m.visible=false}}catch(e){}if(P){P.on=false;P.boss=false;P.g.visible=false;P.g.scale.setScalar(1);P.g.rotation.set(0,0,0)}for(const s of shots){if(s.m.parent)s.m.parent.remove(s.m)}shots=[];if(bar)bar.style.display="none"};
 window.drBoneGot=function(strong){if(!B.on||state!=="fight")return;const G=window.drGet(),A=window.drBossAPI;if(!G||!A||!P)return;const m=boneMesh(G.T);m.position.set(A.px(),1.4,0);G.sc.add(m);if(strong)m.scale.setScalar(1.8);shots.push({m,t:0,x0:A.px(),y0:1.4,z0:0,d:strong?3:1})};
 function win(G){state="dead";stT=0;if(bar)bar.querySelector(".h").textContent="¡Derrotado!";try{window.drBossEsc&&window.drBossEsc()}catch(e){}}
@@ -290,7 +290,7 @@ B.step=function(dt,G){const A=window.drBossAPI;if(!A)return;
  else if(state==="flee"){g.position.y+=dt*10;g.position.z+=dt*14;if(stT>2.5){B.on=false;B.stop()}}
  if(hit>0){hit-=dt;g.scale.setScalar(BS*(1+.18*Math.sin(hit*40)))}else if(state==="fight")g.scale.setScalar(BS);
  for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.t+=dt/.55;const k=Math.min(1,s.t),tp=g.position;s.m.position.set(s.x0+(tp.x-s.x0)*k,s.y0+(tp.y-s.y0)*k+Math.sin(k*Math.PI)*2.5,s.z0+(tp.z-s.z0)*k);s.m.rotation.z+=dt*14;s.m.rotation.x+=dt*6;
-  if(k>=1){if(s.m.parent)s.m.parent.remove(s.m);shots.splice(i,1);if(state==="fight"){hp-=s.d||1;hit=.5;setBar();if(hp<=0)win(G)}}}
+  if(k>=1){if(s.m.parent)s.m.parent.remove(s.m);shots.splice(i,1);if(state==="fight"){hp-=s.d||1;window.drFases&&window.drFases.golpe(g,1,"#ffe9b0",hp<=0);hit=.5;setBar();if(hp<=0)win(G)}}}
 };
 })();
 /* precarga: T-Rex y pterodáctilos listos y compilados antes de la primera aparición (sin tirón de ~0,4 s) */

@@ -18,9 +18,9 @@ const MUNDO=4; /* índice WIN de Loma Koken / Magallanes en el juego (si se reor
 const CFG={easy:{hp:10,gap:2.9,arp:1.9,mhp:3,mgap:3.2},medium:{hp:14,gap:2.5,arp:2.1,mhp:4,mgap:2.8},hard:{hp:18,gap:2.1,arp:2.3,mhp:5,mgap:2.4},extreme:{hp:24,gap:1.7,arp:2.5,mhp:6,mgap:2}};
 const dif=()=>{try{return localStorage.getItem("dr2Difficulty")||"easy"}catch(e){return"easy"}};
 const tieneHueso=()=>{try{const s=window.drSV;return!!(s&&s.shopOwn&&s.shopOwn.indexOf("z9")>=0)}catch(e){return false}};
-const LANES=window.drLanes=window.drLanes||[2.4,0,-2.4]/* el MISMO arreglo del juego: en el teléfono los carriles se ensanchan (≈3,56) */,ZC=29,ZM=16,EST_X=19; /* distancia del grande / de los pequeños; x del estuario (drM6 rcx ≈ 20,5) */
+const LANES=window.drLanes=window.drLanes||[2.4,0,-2.4]/* el MISMO arreglo del juego: en el teléfono los carriles se ensanchan (≈3,56) */,ZC=30,ZM=22,EST_X=19; /* distancia del grande / de los pequeños; x del estuario (drM6 rcx ≈ 20,5) */
 const C={on:false,mundo:MUNDO};window.drGolemAgua=C;
-let M=null,U=null,pend=false,state="off",stT=0,t=0,hp=0,max=0,cfg=CFG.easy,ronda=0,atkT=0,arT=0,gT=0,hit=0,enojo=false,f3=false,last=0,raf=0,d0=null,nAtk=0;
+let M=null,U=null,pend=false,state="off",stT=0,t=0,hp=0,max=0,cfg=CFG.easy,ronda=0,atkT=0,arT=0,gT=0,hit=0,enojo=false,f3=false,last=0,raf=0,d0=null,nAtk=0,gap=16;
 let rocas=[],chorros=[],olas=[],amos=[],warns=[],shots=[],fx=[],bar=null,fillEl=null,brillo=1;
 const b64=id=>{const el=document.getElementById(id);if(!el)return null;return Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0)).buffer};
 function parse(id){const GL=window.GLTFLoaderLocal,bin=b64(id);if(!GL||!bin)return Promise.reject("sin "+id);return new Promise((r,j)=>{try{new GL().parse(bin,"",r,j)}catch(e){j(e)}})}
@@ -63,8 +63,9 @@ function arponGeo(T){const parts=[],add=(g,x,y,z,rx,rz)=>{if(rx)g.rotateX(rx);if
   if(p.index)for(let i=0;i<p.index.count;i++)idx.push(p.index.getX(i)+off);else for(let i=0;i<P.count;i++)idx.push(i+off);off+=P.count});
  const g=new T.BufferGeometry;g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setAttribute("normal",new T.Float32BufferAttribute(nor,3));g.setAttribute("color",new T.Float32BufferAttribute(col,3));g.setIndex(idx);return g}
 function load(T){if(M)return Promise.resolve(M);if(load.p)return load.p;
- return load.p=Promise.all([parse("drGolemAguaGLB"),parse("drGolemAguaMiniGLB")]).then(([gl,gm])=>{
-  const big=actor(T,gl,13.8,false),mini=actor(T,gm,3.7,true);
+ /* 23-dic: los 3 mini jefes son el mismo golem, más verdoso y a media altura; golem_agua_mini.glb queda solo para los atacantes que corren */
+ return load.p=parse("drGolemAguaGLB").then(gl=>{const gm={scene:window.drCopiaJefe(gl.scene,[.62,1,.72]),animations:gl.animations};
+  const big=actor(T,gl,14.6,false),mini=actor(T,gm,7,true);
   const tx=c=>{const x=new T.CanvasTexture(c);if(T.SRGBColorSpace)x.colorSpace=T.SRGBColorSpace;return x};
   const glowT=tx(grad([[0,"rgba(235,252,255,1)"],[.35,"rgba(110,210,255,.75)"],[1,"rgba(30,120,255,0)"]]));
   const espT=tx(grad([[0,"rgba(255,255,255,.95)"],[.5,"rgba(225,245,255,.5)"],[1,"rgba(210,235,250,0)"]]));
@@ -116,16 +117,18 @@ function arponMesh(T,oro){const g=new T.Group,e=new T.Mesh(M.arG,oro?M.arMO:M.ar
 /* ---------- empezar / terminar ---------- */
 C.start=function(sinRondas){if(C.on||pend)return;const G=window.drGet&&window.drGet();if(!G)return;cfg=CFG[dif()]||CFG.easy;t=0;stT=0;hit=0;enojo=false;f3=false;ronda=sinRondas?4:1;nAtk=0;d0=null;pend=true;mkBar();
  const B=window.drPteroBoss;if(B)B.on=true; /* el resto del juego sabe que hay jefe (sin meteoritos ni T-Rex de frente) */
- load(G.T).then(m=>{pend=false;for(const X of[m.big,m.mini]){if(!X.g.parent)G.sc.add(X.g);quieto(X)}C.on=true;bar.style.display="block";
-  if(sinRondas)entra(G);else{entraMini(G);toast("🌊 ¡Los guardianes del estuario de Loma Koken! Vence a los 3 golems de agua pequeños con 🦴 arpones de hueso",3.4)}
+ load(G.T).then(m=>{pend=false;for(const X of[m.big,m.mini]){if(!X.g.parent)G.sc.add(X.g);quieto(X)}C.on=true;
+  if(sinRondas)entra(G);else{entraMini(G);setTimeout(()=>C.on&&state!=="esp"&&toast("🌊 Vence a los 3 golems menores con 🦴 arpones de hueso",3),2400)}
   last=performance.now();if(!raf)raf=requestAnimationFrame(loop)}).catch(e=>{pend=false;if(B)B.on=false;console.warn("golem agua",e)})};
 function sale(X,x,z){const g=X.g;g.visible=true;g.position.set(x,-X.h*.85,z);g.rotation.set(0,-.5,0);setBrillo(1,X);X.piv.scale.y=X.piv.scale.x}
 function entraMini(G){U=M.mini;state="min";stT=0;hp=max=cfg.mhp;brillo=1;nAtk=0;bar.classList.add("rd");sale(U,EST_X-3,52+ronda*4);play("Furia");
- setBar("🌊 Golem de agua pequeño "+ronda+" de 3 · <span class=\"h\">recoge 🦴 arpones de hueso</span>",1)}
-function entra(G){U=M.big;state="in";stT=0;hp=max=cfg.hp;brillo=1;nAtk=0;bar.classList.remove("rd");sale(U,EST_X,70);play("Furia");
+ bar.style.display="block";setBar("🌊 Golem menor "+ronda+" de 3 · <span class=\"h\">recoge 🦴 arpones de hueso</span>",1);
+ try{window.drEntrada.mini(ronda,"Golem menor","#0f8a8a")}catch(e){}}
+function entra(G){U=M.big;state="esp";stT=0;hp=max=cfg.hp;brillo=1;nAtk=0;bar.classList.remove("rd");sale(U,0,ZC);U.g.position.y=0;U.g.rotation.y=0;play("Quieto");
  setBar("🌊 Golem de Agua · guardián de Loma Koken · <span class=\"h\">recoge 🦴 arpones de hueso</span>",1);
- toast("🌊 ¡Sale del estuario el GOLEM DE AGUA! Tiene prisionero a Gonkoken. Recoge 🦴 arpones de hueso para vencerlo",3.4);
- setTimeout(()=>C.on&&toast(tieneHueso()?"🦴 Tu Hueso de Dinosaurio Tallado hace el doble de daño con cada arpón":"🦴 Consigue el Hueso de Dinosaurio Tallado (piezas especiales) para hacer el doble de daño",3),3800)}
+ bar.style.display="none";const va=()=>{if(!C.on||state!=="esp")return;state="fight";stT=0;t=0;atkT=2.2;arT=.4;gT=8;bar.style.display="block";toast("🌊 Tiene prisionero a Gonkoken. Recoge 🦴 arpones de hueso para vencerlo",3.4);
+ setTimeout(()=>C.on&&toast(tieneHueso()?"🦴 Tu Hueso de Dinosaurio Tallado hace el doble de daño con cada arpón":"🦴 Consigue el Hueso de Dinosaurio Tallado (piezas especiales) para hacer el doble de daño",3),3800)};
+ window.drEntrada.run({g:U.g,h:14.6,ancho:15,foco:.7,desde:-13,nombre:"Golem de Agua",sub:"Guardián de Loma Koken",color:"#0b4fc4",ruge:()=>play("Furia",.12)},va)}
 C.stop=function(){const was=C.on||pend;C.on=false;pend=false;state="off";U=null;if(M){quieto(M.big);quieto(M.mini)}
  for(const s of shots)if(s.m.parent)s.m.parent.remove(s.m);shots=[];for(const a of[rocas,chorros,olas,amos,warns])for(const x of a){x.on=false;x.m.visible=false}for(const f of fx){f.on=false;f.s.visible=false}
  desarponar();if(bar)bar.style.display="none";if(was&&window.drPteroBoss)window.drPteroBoss.on=false};
@@ -134,7 +137,7 @@ function loop(now){raf=0;if(!C.on)return;raf=requestAnimationFrame(loop);const d
  if(G.state!=="play"&&G.state!=="ready"){C.stop();return}
  if(G.paused){d0=A.dist();return}
  const d=A.dist();let ds=d0==null?0:d-d0;d0=d;if(!(ds>=0&&ds<8))ds=0;
- if(U){U.mix.update(dt);if(U.mini&&U.cabeza)U.cabeza.scale.setScalar(1.5)} /* pequeños: cabeza grande */
+ if(U)U.mix.update(dt);
  step(dt,ds,G,A)}
 const pelea=()=>state==="fight"||state==="mfight";
 function arpones(dt,A){arT-=dt;if(arT<=0){arT=cfg.arp;arponar(A.put2("bone",Math.floor(Math.random()*3),70,.9),false)}
@@ -156,12 +159,12 @@ function step(dt,ds,G,A){t+=dt;stT+=dt;if(!U)return;const g=U.g;
  else if(state==="mfight"){g.position.x=(ronda-2)*-1.6*Math.cos(t*.5)+Math.sin(t*.9)*1.1;g.position.z=ZM+Math.sin(t*.7)*.8;
   atkT-=dt;if(atkT<=0){atkT=cfg.mgap;play("Lanzar",.12);setTimeout(()=>{if(C.on&&state==="mfight")lanza(G,1,9,.5,.8,false)},500)}
   arpones(dt,A);
-  if(stT>45){state="flee";stT=0;try{window.drBossFail&&window.drBossFail()}catch(e){}toast("El golem pequeño volvió al estuario. ¡Vuelve a intentarlo!",2.6);g.rotation.y=Math.PI;play("Avanzar")}}
- else if(state==="mdead"){deshacer(G,dt,1.4,3);if(stT>3.2){quieto(U);if(ronda<3){state="pausa";stT=0}else{state="espera";stT=0;toast("🌊 ¡Venciste a los 3 golems pequeños! El estuario se agita...",2.8)}}}
- else if(state==="pausa"){if(stT>5){ronda++;entraMini(G)}}
- else if(state==="espera"){if(stT>3.2)entra(G)}
+  if(stT>45){state="flee";stT=0;try{window.drBossFail&&window.drBossFail()}catch(e){}toast("El golem menor volvió al estuario. ¡Vuelve a intentarlo!",2.6);g.rotation.y=Math.PI;play("Avanzar")}}
+ else if(state==="mdead"){deshacer(G,dt,1.4,3);if(stT>3.2){quieto(U);bar.style.display="none";if(ronda<3){state="pausa";stT=0;gap=14+Math.random()*6}else{state="espera";stT=0;gap=24;toast("🌊 ¡Venciste a los 3 golems menores! Sigue corriendo... algo grande anda cerca",3)}}}
+ else if(state==="pausa"){if(stT>gap){ronda++;entraMini(G)}}
+ else if(state==="espera"){if(stT>gap)entra(G)}
  /* --- Golem grande --- */
- else if(state==="in")subir(ZC,0,2.2,3.2,"fight");
+ else if(state==="esp"){} /* entrada con cámara cercana (entrada_inmodule.js) */
  else if(state==="fight"){
   g.position.set(Math.sin(t*.45)*1.3,0,ZC+Math.sin(t*.6)*1.2);g.rotation.y=-Math.sin(t*.45)*.06;
   atkT-=dt;if(atkT<=0){atkT=cfg.gap*(f3?.6:enojo?.72:1);nAtk++;
@@ -175,7 +178,7 @@ function step(dt,ds,G,A){t+=dt;stT+=dt;if(!U)return;const g=U.g;
  /* arpones lanzados por Alan */
  for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.t+=dt/.6;const k=Math.min(1,s.t),tp=g.position,hy=U.h*.6;s.m.position.set(s.x0+(tp.x-s.x0)*k,s.y0+(tp.y+hy-s.y0)*k+Math.sin(k*Math.PI)*2.2,s.z0+(tp.z-1.2-s.z0)*k);
   s.m.rotation.x=-.5+k*.9;
-  if(k>=1){if(s.m.parent)s.m.parent.remove(s.m);shots.splice(i,1);if(pelea()){hp-=s.d;hit=.4;brillo=.3+.7*Math.max(0,hp)/max;setBar(null,hp/max);play("Golpe",.08);
+  if(k>=1){if(s.m.parent)s.m.parent.remove(s.m);shots.splice(i,1);if(pelea()){hp-=s.d;window.drFases&&window.drFases.golpe(g,hy,"#d8f4ff",hp<=0);hit=.4;brillo=.3+.7*Math.max(0,hp)/max;setBar(null,hp/max);play("Golpe",.08);
    const p={x:tp.x,y:tp.y+hy,z:tp.z-1.5};gotas(G,p,"gota",9);gotas(G,p,"espuma",s.d>1?6:3);
    if(state==="fight"&&!enojo&&hp<=max*2/3){enojo=true;setTimeout(()=>C.on&&state==="fight"&&play("Furia",.15),650);try{window.drFases.cambio("Golem de Agua",2,"Ataca más rápido y manda dos olas")}catch(e){}}
    else if(state==="fight"&&enojo&&!f3&&hp<=max/3){f3=true;setTimeout(()=>C.on&&state==="fight"&&play("Furia",.2),650);try{window.drFases.cambio("Golem de Agua",3,"Olas en cadena y golpes dobles: lee el chorro")}catch(e){}}
@@ -211,14 +214,16 @@ function deshacer(G,dt,t0,t1){const g=U.g;if(stT>t0){const k=Math.min(1,(stT-t0)
  if(Math.random()<dt*(stT>t0?22:8))gotas(G,{x:g.position.x+(Math.random()-.5)*U.h*.4,y:Math.random()*U.h*.6*(stT>t0?.4:1),z:g.position.z-.5},Math.random()<.5?"espuma":"gota",1);
  brillo=Math.max(0,brillo-dt*.6);setBrillo(brillo)}
 function limpiaAtaques(){for(const a of[rocas,warns,amos])for(const x of a){x.on=false;x.m.visible=false}desarponar()}
-function venceMini(G){state="mdead";stT=0;limpiaAtaques();U.mix.stopAllAction();U.cur=null;play("Caer",.1);setBar("🌊 Golem de agua pequeño "+ronda+" de 3 · <span class=\"h\">¡Vencido!</span>",0);
- toast(ronda<3?"🦴 ¡Venciste al golem pequeño "+ronda+"! Sigue corriendo: faltan "+(3-ronda):"🦴 ¡Venciste al tercer golem pequeño!",2.6)}
+function venceMini(G){state="mdead";stT=0;limpiaAtaques();U.mix.stopAllAction();U.cur=null;play("Caer",.1);setBar("🌊 Golem menor "+ronda+" de 3 · <span class=\"h\">¡Vencido!</span>",0);
+ toast(ronda<3?"🦴 ¡Venciste al golem menor "+ronda+"! Sigue corriendo: faltan "+(3-ronda):"🦴 ¡Venciste al tercer golem menor!",2.6)}
 function win(G){try{window.drFases&&window.drFases.final()}catch(e){}state="dead";stT=0;limpiaAtaques();U.mix.stopAllAction();U.cur=null;play("Caer",.1);setBar("🌊 Golem de Agua · <span class=\"h\">¡Vencido!</span>",0);
  try{localStorage.setItem("drGolemAguaWins",String((+(localStorage.getItem("drGolemAguaWins")||0))+1))}catch(e){}
- try{window.drBossEsc&&window.drBossEsc()}catch(e){}setTimeout(()=>toast("🌊 ¡El Golem de Agua volvió al estuario! Gonkoken queda libre",3),2700)}
+ try{window.drBossEsc&&window.drBossEsc()}catch(e){}
+ try{window.drEntrada.derrota({g:U.g,h:14.6,ancho:15,foco:.66,nombre:"Golem de Agua",color:"#0b4fc4",libre:"Gonkoken queda libre",mundo:3})}catch(e){console.warn(e)}}
 /* ---------- pruebas ---------- */
 C.prueba=()=>{C.stop();C.start()};
 C.saltarRondas=()=>{if(!C.on)return C.start(true);if(["min","mfight","mdead","pausa","espera"].includes(state)){limpiaAtaques();quieto(M.mini);entra(window.drGet())}};
+C.entre=()=>C.on&&(state==="pausa"||state==="espera")&&stT<gap-4; /* carrera entre jefes: siguen los atacantes */
 C.estado=()=>({on:C.on,state,ronda,hp,max,enojo,huesoTienda:tieneHueso(),anim:U&&U.cur?U.cur.getClip().name:null,olas:olas.filter(o=>o.on).length,chorros:chorros.filter(c=>c.on).length,rocas:rocas.filter(r=>r.on).length,amonites:amos.filter(a=>a.on).length});
 C.ola=l=>{const G=window.drGet();if(M&&G&&U)ola(G,l==null?1:l,U.g.position.z-4,8)};
 C.roca=l=>{const G=window.drGet();if(M&&G&&U)roca(G,manoPos(G),l==null?1:l,12,.95,1)};

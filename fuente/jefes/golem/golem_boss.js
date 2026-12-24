@@ -24,16 +24,18 @@ const tieneCristal=()=>{try{const s=window.drSV;return!!(s&&s.shopOwn&&s.shopOwn
 const CFG={
  small:{easy:{hp:4,gap:3.6,sway:.8,cry:2.0,vel:20},medium:{hp:6,gap:3.1,sway:1,cry:2.2,vel:23},hard:{hp:9,gap:2.6,sway:1.3,cry:2.4,vel:26},extreme:{hp:12,gap:2.2,sway:1.6,cry:2.6,vel:29}},
  giant:{easy:{hp:10,gap:3.0,sway:.7,cry:2.0,vel:22},medium:{hp:14,gap:2.6,sway:.9,cry:2.2,vel:25},hard:{hp:18,gap:2.2,sway:1.1,cry:2.4,vel:28},extreme:{hp:24,gap:1.8,sway:1.4,cry:2.6,vel:31}}};
-const LANES=window.drLanes=window.drLanes||[2.4,0,-2.4]/* el MISMO arreglo del juego: en el teléfono los carriles se ensanchan (≈3,56) */,SM={h:3.4,z:14},GI={h:13.5,z:26};
+const LANES=window.drLanes=window.drLanes||[2.4,0,-2.4]/* el MISMO arreglo del juego: en el teléfono los carriles se ensanchan (≈3,56) */,SM={h:7,z:22},GI={h:14.6,z:29};
 const F={on:false,act:false};window.drGolemBoss=F;
 let M=null,pend=false,kind="small",state="in",stT=0,t=0,hp=0,max=0,cfg=null,sz=SM,atkT=2,cryT=1,hit=0,enojo=false,f3=false,last=0,raf=0,
     shots=[],cols=[],ribs=[],crys=[],chips=[],cracks=[],slam=null,thr=null,handRib=null,bar=null,fillEl=null,titleEl=null,seq=0,pendK=null,pendT=0,R={},RC=1,zFrom=95,roll=null;
 const b64=id=>{const el=document.getElementById(id);if(!el)return null;return Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0)).buffer};
 const toast=(m,d)=>{try{(window.drToast||(()=>{}))(m,d)}catch(e){}};
 /* ---------- modelo + animaciones ---------- */
-const MS={},LP={};/* dos modelos: el gigante (drGolemGLB) y el mini amigable de los 3 atacantes (drGolemMiniGLB) */
+let crudo=null;/* 23-dic: los 3 mini jefes son el mismo guardián, de piedra rojiza y a media altura; golem_mini.glb queda solo para los atacantes que corren */
+const lee=()=>crudo||(crudo=new Promise((res,rej)=>{const GL=window.GLTFLoaderLocal,bin=b64("drGolemGLB");if(!GL||!bin)return rej("sin guardián");try{new GL().parse(bin,"",res,rej)}catch(e){rej(e)}}).then(gl=>({giant:gl,small:{scene:window.drCopiaJefe(gl.scene,[1,.7,.52]),animations:gl.animations}})));
+const MS={},LP={};
 function load(T,k){k=k==="giant"?"giant":"small";if(MS[k])return Promise.resolve(MS[k]);if(LP[k])return LP[k];
- return LP[k]=new Promise((res,rej)=>{const GL=window.GLTFLoaderLocal,bin=b64(k==="giant"?"drGolemGLB":"drGolemMiniGLB")||b64("drGolemGLB");if(!GL||!bin)return rej("sin guardián");try{new GL().parse(bin,"",res,rej)}catch(e){rej(e)}}).then(gl=>{
+ return LP[k]=lee().then(G2=>{const gl=G2[k];
   const m=gl.scene;let mano=null,mats=[];
   m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;if(o.material){o.material.side=T.FrontSide;mats.push(o.material)}}if(o.isBone&&o.name==="RightHand")mano=o});
   m.updateMatrixWorld(true);const bx=new T.Box3().setFromObject(m),ctr=bx.getCenter(new T.Vector3());
@@ -79,9 +81,10 @@ const setBar=()=>{if(fillEl)fillEl.style.width=Math.max(0,hp/max*100)+"%"};
 function fight(k){if(F.on||pend)return;const G=window.drGet&&window.drGet();if(!G)return;kind=k;sz=k==="giant"?GI:SM;cfg=CFG[k][dif()]||CFG[k].easy;hp=max=cfg.hp;t=0;stT=0;state="in";atkT=3.2;cryT=1.2;hit=0;enojo=false;f3=false;thr=null;slam=null;pend=true;F.act=true;mkBar();mats(G.T);
  load(G.T,k).then(m=>{pend=false;if(!F.act)return;if(M&&M!==m){M.g.visible=false;M.mix.stopAllAction();M.cur=null}M=m;if(!m.g.parent)G.sc.add(m.g);m.g.visible=true;m.g.position.set(0,0,95);m.g.rotation.set(0,0,0);m.piv.scale.setScalar(sz.h/m.H);RC=sz.h*.25;m.rol.position.y=RC;m.piv.position.y=-RC;m.rol.rotation.set(0,0,0);
   m.mix.stopAllAction();m.cur=null;if(k==="giant")back();else corre(1.35);zFrom=95;F.on=true;
-  titleEl.textContent=k==="giant"?"🗿 Guardián de Roca · JEFE FINAL":"🗿 Guardián de Roca "+(seq+1)+" de 3";bar.style.display="block";setBar();bar.querySelector(".h").textContent="toma los 💎 cristales";
-  toast(k==="giant"?"🗿 ¡Llega el GUARDIÁN DE ROCA GIGANTE de Cerro Guido! Tiene prisionero al Stegouros: quiébralo con 💎":"🗿 ¡Un guardián de roca te cierra el paso! Esquiva sus columnas, salta las costillas y toma los 💎",3.4);
-  if(seq===0&&k!=="giant"||k==="giant"&&siempre())setTimeout(()=>F.on&&toast(tieneCristal()?"💎 Tu Cristal de Poder Geológico duplica el daño de cada cristal":"💎 Consigue el Cristal de Poder Geológico (piezas especiales) para hacer el doble de daño",3),3600);
+  titleEl.textContent=k==="giant"?"🗿 Guardián de Roca · JEFE FINAL":"🗿 Guardián menor "+(seq+1)+" de 3";bar.style.display="block";setBar();bar.querySelector(".h").textContent="toma los 💎 cristales";
+  if(k==="giant"){state="esp";m.g.position.set(0,0,sz.z);bar.style.display="none";window.drEntrada.run({g:m.g,h:GI.h,ancho:14.5,foco:.7,desde:-14,nombre:"Guardián de Roca",sub:"Guardián de Cerro Guido",color:"#2b8f86",ruge:()=>play("Gritar",.12)},()=>{if(!F.on||state!=="esp")return;state="fight";stT=0;t=0;atkT=2.2;bar.style.display="block";toast("🗿 Tiene prisionero al Stegouros: ¡quiébralo con 💎!",3)})}
+  else{try{window.drEntrada.mini(seq+1,"Guardián menor","#a2552c")}catch(e){}setTimeout(()=>F.on&&toast("🗿 ¡Cambia de carril cuando embista y toma los 💎!",3),2400)}
+  if(seq===0&&k!=="giant")setTimeout(()=>F.on&&toast(tieneCristal()?"💎 Tu Cristal de Poder Geológico duplica el daño de cada cristal":"💎 Consigue el Cristal de Poder Geológico (piezas especiales) para hacer el doble de daño",3),5800);
   last=performance.now();if(!raf)raf=requestAnimationFrame(loop)}).catch(e=>{pend=false;F.act=false;console.warn("guardián",e)})}
 function clearAll(){for(const s of shots)if(s.m.parent)s.m.parent.remove(s.m);shots=[];for(const a of[cols,ribs,crys,chips,cracks])for(const r of a){r.on=false;r.m.visible=false}if(handRib)handRib.visible=false}
 function endFight(){F.on=false;pend=false;thr=null;slam=null;if(M){M.g.visible=false;M.mix.stopAllAction();M.cur=null}clearAll();if(bar)bar.style.display="none"}
@@ -92,7 +95,7 @@ F.lanzar=()=>{if(!F.on||state!=="fight")return false;startThrow(window.drBossAPI
 F.embestir=()=>{if(!F.on||state!=="fight")return false;startRoll(window.drBossAPI);return true};
 F.cristal=()=>{const G=window.drGet&&window.drGet(),A=window.drBossAPI;if(!F.on||!G||!A)return false;throwCrystal(G,A);return true};
 F.ver=n=>{if(M)play(n,.1)};
-F.estado=()=>({seq,siguiente:pendK,falta:Math.round(pendT*10)/10,tipo:kind,estado:state,vida:hp,max,enojo,cristalTienda:tieneCristal(),anim:M&&M.cur?M.cur.getClip().name:null,columnas:cols.filter(c=>c.on).length,costillas:ribs.filter(c=>c.on).length,cristales:crys.filter(c=>c.on).length});
+F.entre=()=>!!pendK&&pendT>4&&!F.on;F.estado=()=>({seq,siguiente:pendK,falta:Math.round(pendT*10)/10,tipo:kind,estado:state,vida:hp,max,enojo,cristalTienda:tieneCristal(),anim:M&&M.cur?M.cur.getClip().name:null,columnas:cols.filter(c=>c.on).length,costillas:ribs.filter(c=>c.on).length,cristales:crys.filter(c=>c.on).length});
 F.acelerar=x=>{pendT=Math.min(pendT,x)};F.vida=v=>{if(v!=null)hp=v;return{hp,max,enojo,f3}};/* pruebas: poner la vida para ver las fases */
 /* ---------- ataques ---------- */
 function pickLanes(A,n){/* n carriles (1 o 2), siempre deja uno libre; casi siempre incluye el de Alan */
@@ -108,7 +111,7 @@ function launchRib(G,A,ln){const r=pool(ribs,ribMesh,G,6);if(!r)return;const p=n
 function throwCrystal(G,A){const m=cryMesh(G.T);m.position.set(A.px(),1.3,0);G.sc.add(m);const d=tieneCristal()?2:1;shots.push({m,t:0,x0:A.px(),y0:1.3,z0:0,d})}
 function shatter(G,big){/* esquirlas de roca que saltan del guardián (al recibir cristales y al derrumbarse) */
  const n=big?26:5,g=M.g.position,h=sz.h;for(let i=0;i<n;i++){const c=pool(chips,T=>{const m=new T.Mesh(R.chipGeo,R.chip);m.frustumCulled=false;return m},G,40);if(!c)break;
-  c.m.position.set(g.x+(Math.random()-.5)*h*.35,(big?.2+Math.random()*.7:.45+Math.random()*.25)*h,g.z+(Math.random()-.5)*2);c.m.scale.setScalar((big?.6+Math.random()*1.1:.35+Math.random()*.4)*h/4.6);
+  c.m.position.set(g.x+(Math.random()-.5)*h*.35,(big?.2+Math.random()*.7:.45+Math.random()*.25)*h,g.z+(Math.random()-.5)*2);c.m.scale.setScalar((big?.6+Math.random()*1.1:.35+Math.random()*.4)*(h>9?h/8.5:h/4.6));
   c.v=[(Math.random()-.5)*(big?9:6),(big?4:3)+Math.random()*6,-2-Math.random()*(big?7:4)];c.w=[Math.random()*8,Math.random()*8];c.life=big?2.6:1.4}}
 /* ---------- bucle ---------- */
 function loop(now){raf=0;if(!F.on)return;raf=requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;const G=window.drGet&&window.drGet(),A=window.drBossAPI;if(!G||!A||!M)return;
@@ -122,6 +125,7 @@ function step(dt,G,A){t+=dt;stT+=dt;const g=M.g,T=G.T,sp=Math.max(8,+A.speed()||
   else{/* el mini llega de lejos corriendo hacia Alan */
    const D=zFrom-sz.z,TT=D/24+.6,k=Math.min(1,stT/TT),e=1-(1-k)*(1-k),z=zFrom-D*e;g.position.set(g.position.x+(Math.sin(t*cfg.sway)*2.4*e-g.position.x)*Math.min(1,dt*3),0,z);
    if(k>=1){M.rol.rotation.x=0;state="fight";stT=0;atkT=Math.max(atkT,1.6);play("Gritar",.25)}}}
+ else if(state==="esp"){} /* entrada con cámara cercana (entrada_inmodule.js) */
  else if(state==="aviso"){/* grita en su sitio mientras se corre al carril que eligió */
   g.position.x+=(LANES[roll.ln]-g.position.x)*Math.min(1,dt*5);if(stT>.65){state="roll";stT=0;corre(1.5);roll.z=g.position.z}}
  else if(state==="roll"){/* embiste corriendo por el carril hacia Alan: no se salta, hay que cambiarse de carril */
@@ -165,7 +169,7 @@ function step(dt,G,A){t+=dt;stT+=dt;const g=M.g,T=G.T,sp=Math.max(8,+A.speed()||
   else if(c.z<-6){c.on=false;c.m.visible=false}}
  /* cristales lanzados por Alan */
  for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.t+=dt/.55;const k=Math.min(1,s.t),tp=g.position,ty=(state==="fight"?.62:.3)*sz.h;s.m.position.set(s.x0+(tp.x-s.x0)*k,s.y0+(ty-s.y0)*k+Math.sin(k*Math.PI)*2.5,s.z0+(tp.z-s.z0)*k);s.m.rotation.y+=dt*16;
-  if(k>=1){if(s.m.parent)s.m.parent.remove(s.m);shots.splice(i,1);if(state!=="dead"&&state!=="flee"){hp-=s.d;hit=.45;setBar();shatter(G,false);if(!thr&&!slam)play("Golpe",.08);
+  if(k>=1){if(s.m.parent)s.m.parent.remove(s.m);shots.splice(i,1);if(state!=="dead"&&state!=="flee"){hp-=s.d;window.drFases&&window.drFases.golpe(g,ty,"#7dfff0",hp<=0);hit=.45;setBar();shatter(G,false);if(!thr&&!slam)play("Golpe",.08);
    if(kind==="giant"&&!enojo&&hp<=max*2/3){enojo=true;setTimeout(()=>F.on&&state==="fight"&&play("Gritar",.15),500);try{window.drFases.cambio("Guardián de Roca",2,"Levanta columnas en DOS carriles: busca el libre")}catch(e){}}
    else if(kind==="giant"&&enojo&&!f3&&hp<=max/3){f3=true;setTimeout(()=>F.on&&state==="fight"&&play("Gritar",.2),500);try{window.drFases.cambio("Guardián de Roca",3,"Golpes al suelo en cadena: el camino libre se mueve")}catch(e){}}
    if(hp<=0)win()}}}
@@ -175,9 +179,10 @@ function step(dt,G,A){t+=dt;stT+=dt;const g=M.g,T=G.T,sp=Math.max(8,+A.speed()||
 function win(){try{window.drFases&&window.drFases.final()}catch(e){}state="dead";stT=0;M.rot=0;thr=null;slam=null;for(const a of[cols,ribs,crys,cracks])for(const r of a){r.on=false;r.m.visible=false}if(handRib)handRib.visible=false;
  if(bar)bar.querySelector(".h").textContent="¡Se derrumbó!";play("Caer",.1);
  if(kind==="giant"){try{localStorage.setItem("drGolemWins",String((+(localStorage.getItem("drGolemWins")||0))+1))}catch(e){}
-  try{window.drBossEscBase&&window.drBossEscBase()}catch(e){}toast("🏆 ¡Quebraste al Guardián de Roca! El Stegouros de Cerro Guido es libre",3.2);F.act=false;seq=0;pendK=null}
- else{seq++;if(seq<3){pendK="small";pendT=16+Math.random()*6;toast("🗿 ¡Quebraste al "+["primer","segundo","tercer"][seq-1]+" guardián de roca! Sigue corriendo: faltan "+(3-seq),2.8)}
-  else{pendK="giant";pendT=7;toast("🗿 ¡Quebraste a los 3 guardianes! La tierra tiembla: se acerca el JEFE FINAL...",3)}}}
+  try{window.drBossEscBase&&window.drBossEscBase()}catch(e){}try{window.drEntrada.derrota({g:M.g,h:GI.h,ancho:14.5,foco:.66,nombre:"Guardián de Roca",color:"#2b8f86",libre:"El Stegouros queda libre",mundo:4})}catch(e){console.warn(e)}
+  F.act=false;seq=0;pendK=null}
+ else{seq++;if(seq<3){pendK="small";pendT=16+Math.random()*6;toast("🗿 ¡Quebraste al "+["primer","segundo","tercer"][seq-1]+" guardián menor! Sigue corriendo: faltan "+(3-seq),2.8)}
+  else{pendK="giant";pendT=24;toast("🗿 ¡Quebraste a los 3 guardianes menores! Sigue corriendo... algo grande anda cerca",3)}}}
 /* ---------- enganches con el juego ---------- */
 const iv=setInterval(()=>{if(!window.drBossAPI||!window.drReviveReset||!window.drBossEscBase||!window.drGet)return;clearInterval(iv);
  const rr0=window.drReviveReset;window.drReviveReset=function(){F.stop();return rr0.apply(this,arguments)};

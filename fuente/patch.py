@@ -495,7 +495,7 @@ rep('b:()=>alanDino(()=>buildDino()),pk:{}}','b:()=>{let mt=0;try{mt=localStorag
 #  poderes_inmodule.js: medallones, poderes de los guardianes (alas, fuego, tormenta, tiempo lento, roca), fruta = corazón, ×2 real, un peligro por mundo.
 #  progreso_ui.js: marcador de poderes, metas al terminar, celebraciones y "El viaje de Alan" (Modo Historia).
 _a='window.drFichaCount=()=>{let n=0;for(let i=1;i<FD.length;i++)if(window.drFichaOK(i))n++;return n};'
-rep2(_a,_a+open('/tmp/dr/build/progreso_inmodule.js').read()+open('/tmp/dr/build/poderes_inmodule.js').read()+open('/tmp/dr/build/sensacion_inmodule.js').read()+open('/tmp/dr/build/mundos_inmodule.js').read()+open('/tmp/dr/build/choques_inmodule.js').read()+open('/tmp/dr/build/vida_inmodule.js').read())
+rep2(_a,_a+open('/tmp/dr/build/progreso_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/poderes_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/sensacion_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/mundos_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/choques_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/vida_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/jefes/entrada_inmodule.js',encoding='utf-8').read())
 s+='\n<script id="drProgresoJS">\n'+open('/tmp/dr/build/progreso_ui.js').read()+'\n</script>\n'
 #  (22-dic) la enredadera (agacharse) sale en todos los mundos, cada uno con su versión (mundos_inmodule.js)
 rep2('function put(kind,lane2,z,y){if(kind==="vine"&&WIN!==0&&WIN!==3)kind="log";','function put(kind,lane2,z,y){')
@@ -659,5 +659,7 @@ rep2('o.sp=Number(spI)||0;return drOldNetSendState(o)}})();','o.sp=Number(spI)||
 #  e) huella del juego: cambia con cualquier cambio del código
 import hashlib
 rep2('@@HUELLA@@',hashlib.sha1(s.encode()).hexdigest()[:10])
+# 71 (23-dic) ENTRADA DEL JEFE MÁXIMO (jefes/entrada_inmodule.js): mientras dura la cámara cercana la carrera se congela (dt=0)
+rep2('function step(dt){dt*=window.drTS||1;','function step(dt){dt*=window.drEnt?0:window.drTS||1;')
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))

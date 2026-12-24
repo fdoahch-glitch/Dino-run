@@ -96,10 +96,13 @@ window.drResPinta=(box,conTotales)=>{const r=window.drRunRes;if(!r){if(box.child
 const cel=mk("div");cel.id="drCel";let ahora=null;
 const TAP=e=>{for(const v of["pointerdown","pointerup","pointermove","touchstart","touchend","click","keydown"])e.addEventListener(v,x=>x.stopPropagation())};TAP(cel);
 function celebra(o){ahora=o;const k=K();cel.innerHTML='<div class="ry"></div>';const c=mk("div","cx");
- const im=mk("div","im",o.k==="dino"?'<img alt="" src="'+k.ukU("th"+TH[o.d])+'">':o.k==="mundo"?'<img alt="" src="'+k.urU("wd"+o.p)+'">':o.k==="final"?"🏆":"☠️");
- c.append(mk("h2","",o.t),im,mk("h3","",o.s),mk("p","",o.l));const fin=()=>{cel.classList.remove("on");ahora=null};
- if(o.k==="dino")c.append(k.kB("g","📖 Ver su ficha",()=>{fin();window.drOpenFicha&&window.drOpenFicha(o.d)}));c.append(k.kB("o","¡Seguir!",fin));cel.appendChild(c);cel.classList.add("on");
+ const im=mk("div","im",o.k==="dino"?'<img alt="" src="'+k.ukU("th"+TH[o.d])+'">':o.k==="mundo"||o.k==="jefe"?'<img alt="" src="'+k.urU("wd"+o.p)+'">':o.k==="final"?"🏆":"☠️");
+ c.append(mk("h2","",o.t),im,mk("h3","",o.s),mk("p","",o.l));const fin=()=>{cel.classList.remove("on");ahora=null;if(o.fin)o.fin()};
+ if(o.k==="dino")c.append(k.kB("g","📖 Ver su ficha",()=>{fin();window.drOpenFicha&&window.drOpenFicha(o.d)}));c.append(k.kB("o",o.b||"¡Seguir!",fin));cel.appendChild(c);cel.classList.add("on");
  try{navigator.vibrate&&navigator.vibrate([40,40,40,40,120])}catch(e){}}
+/* pantalla de victoria al vencer al jefe máximo (la llama entrada_inmodule.js al terminar la derrota); la carrera sigue congelada hasta tocar el botón */
+window.drVictoria=function(o,sigue){if(!K()){sigue();return}const r=window.drBossPremio||{},p=o.mundo;
+ celebra({k:"jefe",p,t:"¡VICTORIA!",s:"Venciste al "+o.nombre,l:"<b>"+o.libre+"</b><br>+"+fmt(r.c)+" monedas · +"+fmt(r.g)+(r.g===1?" huevo dorado":" huevos dorados")+(r.first&&window.drCapitulo?"<br>Nuevo poder: "+window.drCapitulo(p).poder:""),b:"🏃 Seguir corriendo",fin:sigue})};
 const abierta=i=>{const e=$(i);return!!e&&e.classList.contains("on")};
 
 /* ---------- El viaje de Alan ---------- */
