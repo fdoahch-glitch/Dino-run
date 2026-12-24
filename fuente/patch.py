@@ -316,6 +316,17 @@ s+='\n<script id="drUIRef">window.DR_UIREF='+_jj.dumps(_UR)+';</script>\n'
 # 44 (14-dic) Multijugador online: al tocar Volver no debe aparecer Game Over
 rep('function backHome(){hideHub();','function backHome(){window.__drnBackT=Date.now();hideHub();try{const d=document.getElementById("aDefeat");if(d)d.classList.remove("on");const dd=document.getElementById("drDefeat");if(dd)dd.hidden=true}catch(_){}')
 rep('showDefeatMenu=function(){drShowDefeatOriginal();','showDefeatMenu=function(){if(Date.now()-(window.__drnBackT||0)<4000)return;drShowDefeatOriginal();')
+# 68 (24-dic) "Volver" desde Multijugador online abría un menú COMPETIR antiguo ("Elige dónde quieres jugar"), repetido del de verdad. Se elimina:
+#    ahora vuelve a la pantalla Competir de donde se entró.
+_a=s.index(' <div id="drnHome">');_b=s.index(' <div id="drnLocalPane"',_a);assert _b-_a<700,_b-_a;s=s[:_a]+s[_b:]
+_a=s.index('$c("drnLocal").onclick=');_b=s.index('function buildLocalInputs()',_a);assert _b-_a<600,_b-_a;s=s[:_a]+s[_b:]
+rep('const paneIds=["drnHome",','const paneIds=[')
+rep('function showHub(id="drnHome"){','function showComp(){hideHub();drHome.style.display="none";drComp.style.display="flex"}function showHub(id){')
+rep('if(activePane&&activePane!=="drnHome"){if(activePane==="drnLanPane")drnLanReturnChoices();pane("drnHome");return}backHome()},true);','if(activePane==="drnLanPane")drnLanReturnChoices();showComp()},true);')
+rep('open:()=>showHub("drnHome")','open:()=>showComp()')
+assert 'drnHome' not in s
+#    y al volver de una carrera de dos se cierra también "¡Nuevo Récord!" (de la carrera de uno), que tapaba el inicio.
+rep('if(dd)dd.hidden=true}catch(_){}if(drHostEl)','if(dd)dd.hidden=true;const rc=document.getElementById("drRecord");if(rc)rc.hidden=true;const ar=document.getElementById("aRecord");if(ar)ar.classList.remove("on")}catch(_){}if(drHostEl)')
 s+='\n<script id="drDioramaJS">\n'+open('/tmp/dr/build/diorama.js').read()+'\n</script>\n'
 # fósiles de la bitácora hechos en Blender (fosiles/craneo.py y serie.py), en el orden de DR_FOSILES
 s+='\n<script id="drFosilesImg">window.DR_FOSILES_IMG='+_json.dumps({k:'data:image/webp;base64,'+base64.b64encode(open('/tmp/dr/build/fosiles/'+f,'rb').read()).decode() for k,f in enumerate(n+'.webp' for n in 'craneo ammonite hueso huella diente vertebra huevo garra coprolito restos'.split())})+'</script>\n'
