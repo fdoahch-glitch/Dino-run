@@ -201,13 +201,13 @@ function update(t,dt,W,H_){U.uT.value=t;const H$=H_;
  const n=hk();heroUpdate(dt,t);
  const o=H[n],d=HEROES[n];
  /* pies en (372,990) de la referencia; d.h px de referencia por cada unidad de alto del modelo */
- const s=H$/RH,ox=(W-RW*s)/2,k=o&&o.ready?d.h*s/o.ah:1;
+ const s=H$/RH,ox=(W-RW*s)/2,tam=window.drTamIni?window.drTamIni(n):1,k=o&&o.ready?d.h*s*tam/o.ah:1;
  camPx.left=0;camPx.right=W;camPx.top=H$;camPx.bottom=0;camPx.updateProjectionMatrix();
  let px=-U.uSway.value.x*1.0*W/sx+(d.dx||0)*s,py=-U.uSway.value.y*1.0*H$/sy,sc=1,ry=d.ry+Math.sin(t*.25)*.1,hop=0;
  if(mode!=="run"&&n==="alan"&&o&&o.rw)ry+=Math.PI*.82*o.rw;
  if(mode==="run"){const p=Math.min(1,tRun/RUNT),e=p*p*(1.5-.5*p);px+=330*s*e;py-=130*s*e;sc=1+.4*e;ry=d.ry*(1-Math.min(1,tRun/.22))+1.3*Math.min(1,tRun/.22)}
  alan.scale.setScalar(k*sc);alan.position.set(ox+372*s+px,H$-990*s+py,0);alan.rotation.y=ry;
- const sh=sc*(n==="alan"?1:1.35);shadow.scale.set(150*s*sh,48*s*sh,1);shadow.position.set(ox+372*s+px,H$-992*s+py,-1);
+ const sh=sc*tam*(n==="alan"?1:1.35);shadow.scale.set(150*s*sh,48*s*sh,1);shadow.position.set(ox+372*s+px,H$-992*s+py,-1);
  PU.uPx.value=3*(window.devicePixelRatio||1);MU.uS.value=s*(window.devicePixelRatio||1);DU.uS.value=s*(window.devicePixelRatio||1)}
 let envOK=false;
 function mkEnv(R){envOK=true;try{const pm=new T.PMREMGenerator(R),sc=new T.Scene,g=new T.SphereGeometry(10,32,16),c=[];const P=g.attributes.position,tp=new T.Color(0xa9d4ff),hz=new T.Color(0xfff2d6),bt=new T.Color(0x56822f),cc=new T.Color;

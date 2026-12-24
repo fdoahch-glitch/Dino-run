@@ -826,7 +826,7 @@ SK.push({name:"perfil",z:9e9,host:aScr("aPerfil"),on:aOn("aPerfil"),
   const p=el("div","kPanel kPf");c.appendChild(p);
   const hd=el("div","pfHead");hd.innerHTML='<div class="pfAva"><div class="pfAvc"><div class="pfAvs"><img class="base" alt="Alan" src="'+ukU("av_sq")+'">'+(window.DR_HAND?'<img class="hand" alt="" src="'+blobURL(window.DR_HAND)+'">':"")+'<img class="bl b1" alt="" src="'+ukU("blink_h")+'"><img class="bl b2" alt="" src="'+ukU("blink_c")+'"></div></div><img class="pfHat" alt="" src="'+ukU("av_hat")+'"></div>';
   const nm=el("div","pfNm"),nt=el("div","kTile pfName",'<span class="v">Jugador</span>');nt.appendChild(btn("pfPen","✏️",go("ren"),"Cambiar nombre"));nm.appendChild(nt);
-  const pickAlan=h=>{try{localStorage.setItem("drHomeHero",h)}catch(e){}const D=U3.dio;try{if(D&&D.setHero)D.setHero(h)}catch(e){}if(window.drSetSp)window.drSetSp(0)};
+  const pickAlan=window.drCorrerCon;
   const al=kB("g pfAlan","🏃 Correr con Alan",()=>elegirMonta(k.s,pickAlan));nm.appendChild(al);hd.appendChild(nm);p.appendChild(hd);
   const st=el("div","kG2 pfSt");for(const x of PF){const t=el("div","kTile"+(x[0]==="coins"?" pfCo":""),kI(x[1])+'<div><div class="l">'+x[2]+'</div><div class="v" data-k="'+x[0]+'">0</div></div>');st.appendChild(t)}p.appendChild(st);
   p.appendChild(el("div","kSub pfSec","Mis Dinosaurios"));const dn=el("div","pfDn");k.dn=[];
@@ -874,6 +874,8 @@ function openCard(sk,o){let m=Q(sk,".bfM");if(m)m.remove();m=el("div","bfM");con
  const bar=el("div","bfBar"+(o.col?" col":""));for(const b of(o.btns||[])){const x=kB(b.c||"",b.t,()=>{if(b.f)b.f();if(b.keep)return;m.remove()});bar.appendChild(x)}bar.appendChild(kB("s","Cerrar",()=>m.remove()));card.appendChild(bar);m.appendChild(card);
  m.addEventListener("click",e=>{if(e.target===m)m.remove()});sk.appendChild(m)}
 /* ¿Con quién corre Alan? A pie o montado en uno de los cinco dinos (24-dic: todos abiertos; dibujos de dinos/montas) */
+/* cambia el corredor de Alan (a pie o montado) en el inicio y en la carrera */
+window.drCorrerCon=h=>{try{localStorage.setItem("drHomeHero",h)}catch(e){}const D=U3.dio;try{if(D&&D.setHero)D.setHero(h)}catch(e){}if(window.drSetSp)window.drSetSp(0)};
 function elegirMonta(sk,pick){const G=window.drGet&&window.drGet(),va=G&&G.spI===0?(window.drMonta()||"alan"):"";
  openCard(sk,{title:"Correr con Alan",lines:["¿Con quién quieres correr?"]});const card=Q(sk,".bfM .bfCard"),g=el("div","mtG");card.classList.add("mtC");
  for(const h of["alan",...Object.keys(window.DR_MONTAS)]){const n=h==="alan"?"Alan a pie":window.DR_MONTAS[h].n;

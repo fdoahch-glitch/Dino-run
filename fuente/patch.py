@@ -710,6 +710,22 @@ _i=s.index('<h4>Skins</h4>'); _j=s.index('<h4>Mascota</h4>',_i); s=s[:_i]+s[_j:]
 _i=s.index('SKN.forEach((k,i)=>{if(i&&!SV.skO.includes(i))r.push('); _j=s.index('PETS.forEach(',_i); s=s[:_i]+s[_j:]
 rep2('else if(d.k!==void 0){const i=+d.k;if(SV.skO.includes(i)){SV.sk=i;setSp(spI,true)}else toast("Comp\\xE1rala en la Tienda")}','')
 rep2('S={tint(c){for(const mt of R.mats){mt.color.setHex(16777215);if(c)mt.color.lerp(new T.Color(c[1]),.35)}}','S={tint(){}')
+# 74 (24-dic) TAMAÑOS Y "EXPORTAR AJUSTES" (tamano.js y tamano_inmodule.js, pedido del usuario): cada corredor tiene su tamaño en la carrera y en el
+#    inicio, se mide sobre la pista de verdad y se exporta un archivo solo con lo visual. Reemplaza al control único "Tamaño del dinosaurio".
+#    ajustes_visuales.json = el archivo que él exportó: es el punto de partida del juego (para aplicarlo, copiarlo ahí tal cual y volver a armar).
+_v=_json.load(open('/tmp/dr/build/ajustes_visuales.json',encoding='utf-8'));assert not _v or _v.get('tipo')=='dinorun-ajustes-visuales',_v.get('tipo')
+rep2('<script id="drCfgJS">','<script id="drCfgJS">window.DR_VIS_DEF='+_json.dumps(_v,ensure_ascii=False).replace('</','<\\/')+';\n')
+s,_n=re.subn(r'<div class="dr2Group"><h3>🦖 Tamaño del dinosaurio</h3>.*?Tamaño original</button></div></div>','',s,flags=re.S);assert _n==1,_n
+rep2(' <div class="dr2Group" id="drSenGroup">',' <div class="dr2Group" id="drTmG"><h3>Tamaños y aspecto</h3><button type="button" id="drTmB">📏 Ajustar tamaños</button><button type="button" id="drTmE">⬇ Exportar ajustes</button><span class="dr2Sub">El archivo lleva solo lo visual: tamaños, cámara, luz y calidad. Tu avance no se incluye.</span></div>\n <div class="dr2Group" id="drSenGroup">')
+rep2('*(window.drUS||1);const cone','*(window.drTam?window.drTam(dino,spI):1);const cone')
+rep2('*(window.drUS||1)),laneT','*(window.drTam?window.drTam(d,sk):1)),laneT')
+rep2('t=inMenu?CM:CAMS[camI]','men=inMenu&&!window.drMide,t=men?CM:CAMS[camI]')
+rep2('fill.intensity+=((inMenu?.5:0)','fill.intensity+=((men?.5:0)')
+rep2('||(state==="play")){lob=0;return}','||state==="play"||window.drMide){lob=0;return}')
+rep2('window.drPerfCovered=function(playing){if(playing)return false;','window.drPerfCovered=function(playing){if(playing||window.drMide)return false;')
+rep2('const run=state==="play"&&speed>.5','const run=(state==="play"||window.drMide)&&speed>.5',2)
+rep2(' window.drMundos={reg,fRegla,refresca};\n})();\n',' window.drMundos={reg,fRegla,refresca};\n})();\n'+open('/tmp/dr/build/tamano_inmodule.js',encoding='utf-8').read())
+s+='\n<script id="drTamanoJS">\n'+open('/tmp/dr/build/tamano.js',encoding='utf-8').read()+'\n</script>\n'
 # HUELLA DEL JUEGO (paso 71 e): siempre lo ÚLTIMO, así cambia con cualquier cambio del código y no deja correr juntas dos versiones distintas
 import hashlib
 rep2('@@HUELLA@@',hashlib.sha1(s.encode()).hexdigest()[:10])
