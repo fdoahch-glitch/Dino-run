@@ -28,8 +28,9 @@
  /* 21-dic: en dificultad Fácil, mientras dura el encuentro con los jefes (atacantes, mini jefes y gigante) salen menos obstáculos en la pista: más espacio entre filas */
  window.drBossRelax=()=>bossOn&&dif()==="easy"?2.4:1;
  window.drBossEsc=()=>{if(!bossOn)return false;bossOn=false;bossWin=true;SV.jefes=SV.jefes||{};const first=!SV.jefes[POS()];const J=E().jefePremio||{monedas:150,oro:1,primeraMonedas:400,primeraOro:3};
-  const c=first?(J.primeraMonedas||400):(J.monedas||150),g=first?(J.primeraOro||3):(J.oro||1);coinsN+=c;runGold+=g;window.drBossPremio={c,g,first};SV.jefes[POS()]=(SV.jefes[POS()]|0)+1;try{window.drHistGana&&window.drHistGana(POS())}catch(e){console.warn(e)}
-  try{toast("🏆 ¡Venciste a "+JEFES[POS()]+"! +"+c+" monedas y +"+g+" 🌟",2.6)}catch(e){}beep(1400,.25);return true};
+  const c=first?(J.primeraMonedas||400):(J.monedas||150),g=first?(J.primeraOro||3):(J.oro||1);coinsN+=c;runGold+=g;SV.jefes[POS()]=(SV.jefes[POS()]|0)+1;try{window.drHistGana&&window.drHistGana(POS())}catch(e){console.warn(e)}
+  const jf=E().jefeFosiles||[3,1],nf=+jf[first?0:1]||0;window.drBossPremio={c,g,nf,first};try{window.drFosDa&&window.drFosDa(nf);save()}catch(e){console.warn(e)}
+  try{toast("🏆 ¡Venciste a "+JEFES[POS()]+"! +"+c+" monedas, +"+g+" 🌟"+(nf?" y +"+nf+" 🦴":""),2.6)}catch(e){}beep(1400,.25);return true};
  /* pelea final contra el T-Rex: solo en Modo Historia, con los 5 guardianes vencidos y mientras no se haya ganado (SV.rexFinal) */
  window.drFinalListo=()=>!!window.drHist&&window.drCarreraSolo()&&!SV.rexFinal&&window.drCap()===5;
  window.drFinalWin=()=>{SV.rexFinal=1;coinsN+=1000;runGold+=5;save()};

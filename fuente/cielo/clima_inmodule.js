@@ -57,7 +57,7 @@
  const hueco=z0=>{const a=Math.max(7,speed*.45),b=Math.max(4,speed*.25),Z=[];for(const o of all)if(o.on&&(o.y1>0||(o.k&&o.k[0]==="h"))&&o.z>0)Z.push(o.z);
   for(let z=z0;z<z0+Math.max(14,speed*.8);z+=1)if(!Z.some(v=>v>z-a&&v<z+b))return z;return 0};
  function lanza(){const n=NIV[(window.drDifNow&&window.drDifNow())||"easy"]||NIV.easy,z=hueco(Math.max(20,speed*n[0]));if(!z)return false;
-  const a=R()<.65?lane:Math.floor(R()*3),L=[a];if(R()<n[2])L.push((a+1+Math.floor(R()*2))%3);/* a lo más dos: queda uno libre */
+  const A=window.drAzar,a=A("rayo1")<.65?lane:Math.floor(A("rayo2")*3),L=[a];if(A("rayo3")<n[2])L.push((a+1+Math.floor(A("rayo4")*2))%3);/* a lo más dos: queda uno libre */
   for(const l of L){const o=put2("hrayo",l,z,0);if(!o)continue;o.t=-1;o.z0=z;const u=o.m.userData;u.a.visible=true;u.q.visible=u.l.visible=u.b.visible=false;u.b.geometry=GS[Math.floor(R()*3)]}
   const S=window.drSfx||{};S.nota&&(S.nota(1250,.09,.06,"square"),S.nota(1250,.09,.06,"square",.16));C.lanzados++;
   if(!avisado){avisado=true;toast("⚡ ¡Rayos! Sal del círculo antes de que caiga",2.8)}return true}
@@ -73,7 +73,7 @@
    else{o.t+=real;const b=brillo(o.t);u.b.visible=u.l.visible=b>.01;u.b.material.color.setScalar(b);u.l.material.color.setScalar(b*.9)}}
   if(state!=="play"||paused||!solo()||wxType!==2||wxK<.7||wxNext<2||jefe()||dist<150)return;
   const V=window.drVanguardia,va=V&&V.estado&&[].concat(V.estado().activas).some(Boolean),r=window.drMundos&&window.drMundos.reg;if(va||(r&&r.fase>0&&(window.drPos|0)<2))return;
-  cd-=real;if(cd<=0)cd=lanza()?(NIV[window.drDifNow()]||NIV.easy)[1]*(.8+R()*.5):.2;
+  cd-=real;if(cd<=0)cd=lanza()?(NIV[window.drDifNow()]||NIV.easy)[1]*(.8+window.drAzar("rayo5")*.5):.2;
  }catch(e){if(!window._drCliErr){window._drCliErr=1;console.warn("clima",e)}}};
  let tv=performance.now();
  const _fx=window.drFxCam;window.drFxCam=function(dt){_fx&&_fx(dt);const n=performance.now(),d=Math.min(.1,(n-tv)/1000);tv=n;const on=wxK>.02&&!inMenu;gotas.visible=salpica.visible=on;

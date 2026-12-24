@@ -62,7 +62,6 @@ rep('if(Math.random()<.1)put2("gegg"','if(Math.random()<window.DR_CFG.economia.h
 rep('else if(r<.58&&lives<3)put("relic"','else if(r<.55+window.DR_CFG.economia.reliquia&&lives<3)put("relic"')
 rep('lives=Math.min(5,lives+1);beep(700','lives=Math.min(window.DR_CFG.economia.vidasMax,lives+1);beep(700')
 rep('const score=()=>Math.floor(dist)+eggsN*10+bonus','const score=()=>Math.floor((Math.floor(dist)+eggsN*10+bonus)*(window.drDifMul?window.drDifMul("mulPuntaje"):1))')
-rep('if(SV.coins<pr2)toast("Te faltan monedas");else{SV.coins-=pr2;','if(c==="k"){if(window.drSkinBuy&&window.drSkinBuy(i))toast("\\xA1Comprado!")}else if(SV.coins<pr2)toast("Te faltan monedas");else{SV.coins-=pr2;')
 rep('if(p==="m5")eggsN=Math.round(eggsN*1.1)','if(p==="m5"){}')
 rep('if(p==="m13")eggsN=Math.round(eggsN*1.2)','if(p==="m13"){}')
 rep('if(p==="m15")eggsN=Math.round(eggsN*1.1)','if(p==="m15"){}')
@@ -564,9 +563,6 @@ rep2('tD.setHex(W.day);tN.setHex(W.night)','tD.setHex(W===WD[4]&&window.drPos===
 # 63 (23-dic) INFORME APROBADO: cada golpe quita UN corazón. Antes, con el T-Rex detrás (6 s tras el primer golpe), otro golpe terminaba la carrera
 #    aunque quedaran corazones. Ahora el T-Rex atrapa a Alan con el último corazón; en Extremo sigue atrapando al segundo golpe.
 rep2('if(drT.trex&&rexT>0&&chSt!==2){lives=0;','if(drT.trex&&rexT>0&&chSt!==2&&(lives<=1||drDifficulty==="extreme")){lives=0;')
-#    Aspectos: el color se pinta en la piel (conserva luces, rayas y escamas). Antes era una mezcla del 35 % casi blanca. No toca a Alan ni la montura.
-rep2('S={tint(c){for(const mt of R.mats){if(/16111a8e/.test(mt.name))continue;mt.color.setHex(16777215);if(c)mt.color.lerp(new T.Color(c[1]),.35)}}','S={tint(c){for(const mt of R.mats)if(!/16111a8e|cuero/.test(mt.name))window.drPiel(mt,c)}')
-rep2('function alanDino(fb){',open('/tmp/dr/build/piel_inmodule.js').read().replace('window.DR_FOTO_ASP',_json.dumps(_wb('aspecto.webp')))+'function alanDino(fb){')
 # 67 (23-dic) CARRERA RÁPIDA Y MODO HISTORIA SIN ADELANTOS. "Jugar Solo" pasa a "Carrera rápida": siempre se elige entre los mundos ya abiertos
 #    (el botón Mundos abre la misma lista) y nunca abre mundos nuevos. window.drHist = la carrera es del Modo Historia (progreso_inmodule.js).
 rep2('else if(a==="solo"){drHome.style.display="none";if(window.drPlaySaved&&window.drPlaySaved())return;window.drWorldPickOn=false;drLevelScreen.style.display="flex"}','else if(a==="solo"){window.drOpenWorlds()}')
@@ -641,7 +637,7 @@ rep2('*(window.drUpgMul?window.drUpgMul("suerte"):1))put(window.drPUp','*(window
 _AZ=lambda k,a,b:'(%s+window.drAzar("%s")*%s)'%(a,k,b)
 rep2('{meteorT=rnd(11,19);const o=put2("meteor",Math.random()<.55?lane:Math.floor(Math.random()*3),(Math.random()<.45?0:rnd(15,60))+speed*1.15)',
  '{meteorT='+_AZ('met',11,8)+';const o=put2("meteor",window.drAzar("met1")<.55&&!('+_DU+')?lane:Math.floor(window.drAzar("met2")*3),(window.drAzar("met3")<.45?0:'+_AZ('met4',15,45)+')+speed*1.15)')
-rep2('{wxType=pickWx();wxNext=rnd(16,26)}else{wxType=0;wxNext=rnd(40,80)}','{wxType=pickWx();wxNext='+_AZ('clima',16,10)+'}else{wxType=0;wxNext='+_AZ('clima1',40,40)+'}')
+rep2('{if(WIN===1&&Math.random()<.7)wxNext=rnd(35,60);else{wxType=pickWx();wxNext=rnd(20,30)}}else{wxType=0;wxNext=rnd(40,80)}','{if(WIN===1&&window.drAzar("clima3")<.7)wxNext='+_AZ('clima4',35,25)+';else{wxType=pickWx();wxNext='+_AZ('clima',20,10)+'}}else{wxType=0;wxNext='+_AZ('clima1',40,40)+'}')
 rep2('t=o[Math.floor(Math.random()*o.length)];wTint.copy(WT[t])','t=o[Math.floor(window.drAzar("clima2")*o.length)];wTint.copy(WT[t])')
 rep2('function resetW(){chSt=0;chT=rnd(38,54);','function resetW(){chSt=0;chT='+_AZ('per',38,16)+';')
 rep2('chSt=1;chW=2.4+rnd(0,1.2);','chSt=1;chW='+_AZ('per1',2.4,1.2)+';')
@@ -657,7 +653,7 @@ for _id in ['drVanguardiaJS','drJefeFinalJS','drArbolJS','drGolemJS','drColosoJS
     s=s[:_a]+_t+s[_b:]
 rep2('if(G.paused||V.on||pend)return;const p=window.drPos|0;','if(G.paused||window.drEspera||V.on||pend)return;const p=window.drPos|0;')
 #  b) salida: nada se mueve hasta el 3-2-1 compartido
-rep2('function step(dt){dt*=window.drTS||1;','function step(dt){if(window.drEspera)dt=0;dt*=window.drTS||1;')
+rep2('function step(dt){dt*=window.drTS||1;','function step(dt){const dtR=dt;if(window.drEspera)dt=0;dt*=window.drEnt?0:window.drTS||1;')  # drEspera: 3-2-1 del duelo · drEnt: entrada del jefe (72) · dtR: tiempo real (73)
 rep2('function act(a){if(paused||state==="catch")return;','function act(a){if(paused||state==="catch"||(window.drEspera&&state==="play"))return;')
 rep2('try{start()}finally{drDifficultyLaunch=p}}}function startLocalTurn','try{start()}finally{drDifficultyLaunch=p}}window.drDueloInicia()}function startLocalTurn')
 #  c) corte de la red: se dice en el marcador y en el resultado
@@ -669,14 +665,9 @@ rep2('const o=readCode($c("drnOfferIn").value,"D3"),pass=','const o=readCode($c(
 rep2('makeCode("D4",{v:1,answer','makeCode("D4",{v:1,gv:window.drVer(),answer')
 rep2('const a=readCode($c("drnAnswerIn").value,"D4");','const a=readCode($c("drnAnswerIn").value,"D4");{const g=a.gv||{},x=window.drVerMal(g.v,g.b);if(x)throw new Error(x)}')
 rep2('o.sp=Number(spI)||0;return drOldNetSendState(o)}})();','o.sp=Number(spI)||0;return drOldNetSendState(o)};\n'+open('/tmp/dr/build/duelo_inmodule.js',encoding='utf-8').read()+'})();')
-#  e) huella del juego: cambia con cualquier cambio del código
-import hashlib
-rep2('@@HUELLA@@',hashlib.sha1(s.encode()).hexdigest()[:10])
-# 71 (23-dic) ENTRADA DEL JEFE MÁXIMO (jefes/entrada_inmodule.js): mientras dura la cámara cercana la carrera se congela (dt=0)
-rep2('function step(dt){dt*=window.drTS||1;','function step(dt){dt*=window.drEnt?0:window.drTS||1;')
-# 70 (23-dic) SENSACIÓN EN CADA ACCIÓN (sensacion_inmodule.js, vibra.js)
+# 72 (23-dic) ENTRADA DEL JEFE MÁXIMO (jefes/entrada_inmodule.js): mientras dura la cámara cercana la carrera se congela (dt=0; ver el paso 71 b)
+# 73 (23-dic) SENSACIÓN EN CADA ACCIÓN (sensacion_inmodule.js, vibra.js)
 #  a) la sacudida es un temblor suave (drTiembla) y se apaga en tiempo real: durante la pausa de un golpe ya no queda congelada
-rep2('function step(dt){dt*=window.drTS||1;','function step(dt){const dtR=dt;dt*=window.drTS||1;')
 rep2('if(shake>0)shake-=dt;','if(shake>0)shake-=dtR;')
 rep2('+curveHere+rnd(-k,k),CC.y+rnd(-k,k),CC.z)','+curveHere+window.drTiembla(0,k),CC.y+window.drTiembla(1,k),CC.z)')
 #  b) Configuración: "Vibración del teléfono" y "Movimiento de cámara" a la vista. Este último estaba en Avanzado con el texto al revés
@@ -684,5 +675,32 @@ rep2('+curveHere+rnd(-k,k),CC.y+rnd(-k,k),CC.z)','+curveHere+window.drTiembla(0,
 rep2('  <label class="dr2Row"><span class="dr2Label">Reducir vibración de cámara</span><input id="dr2Shake" type="checkbox"></label>\n','')
 rep2(' <div class="dr2Group" id="drQGroup">',' <div class="dr2Group" id="drSenGroup"><h3>Sensación al jugar</h3>\n  <label class="dr2Row"><span class="dr2Label">Vibración del teléfono<span class="dr2Sub">Saltos, monedas, golpes y botones</span></span><input id="drVibraOn" type="checkbox" checked></label>\n  <label class="dr2Row"><span class="dr2Label">Movimiento de cámara<span class="dr2Sub">Acompaña los saltos y tiembla con los golpes</span></span><input id="dr2Shake" type="checkbox"></label>\n </div>\n <div class="dr2Group" id="drQGroup">')
 s+='\n<script id="drVibraUI">(function(){const c=document.getElementById("drVibraOn"),V=window.drVibra;if(!c||!V)return;c.checked=V.on;c.addEventListener("change",()=>{V.pon(c.checked);if(c.checked)try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}})})();</script>\n'
+# 75 (23-dic) RAZONES PARA VOLVER (regreso/): misiones de hoy, racha que se gana corriendo, retos de la semana, cofres, temporadas y eventos.
+#    explorador.js: objetos especiales, cofres que se abren en 3D y libreta de campo (temporada 1).
+#    Reemplaza la pantalla antigua de Misiones; la parte de la carrera va al final del módulo, después de los poderes.
+_i=s.index('/* ===== MISIONES DIARIAS + RACHA (mismo dise'); _j=s.index('/* ===== VIDA EN LAS PANTALLAS: Mi Perfil',_i); s=s[:_i]+s[_j:]
+_a=open('/tmp/dr/build/mundos_inmodule.js').read()
+rep2(_a,_a+open('/tmp/dr/build/regreso/regreso_inmodule.js').read())
+s+=glb('drRegKit','/tmp/dr/build/regreso/regreso_kit.glb')
+s+='\n<script id="drRegIco">\n'+open('/tmp/dr/build/regreso/iconos.js').read()+'</script>\n'
+s+=glb('drExpKit','/tmp/dr/build/regreso/explorador_kit.glb')
+s+='\n<script id="drExploradorJS">\n'+open('/tmp/dr/build/regreso/explorador.js').read()+'\n</script>\n'
+s+='\n<script id="drRegresoJS">\n'+open('/tmp/dr/build/regreso/regreso.js').read()+'\n</script>\n'
+# 76 (23-dic) ROPA DE ALAN (ropa/): prendas de Blender que Alan se pone de verdad, y el Ropero donde se prueban y se compran.
+#    Reemplaza los accesorios antiguos, que solo se pintaban sobre el dibujo del menú.
+_i=s.index('var ORD=["a4","a5","a3","a2","a1"];'); _i=s.rindex('(function(){',0,_i); _j=s.index('/* ===== MUNDOS: candado, meta y',_i); s=s[:_i]+s[_j:]
+rep2('a1 a2 a3 a4 a5 z1 z2','a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 z1 z2')
+s+=glb('drRopaKit','/tmp/dr/build/ropa/ropa_kit.glb')
+#    ropa.js va antes del módulo del juego: así Alan ya aparece vestido
+_i=s.index('<script type="module"'); s=s[:_i]+'<script id="drRopaIco">\n'+open('/tmp/dr/build/ropa/iconos.js').read()+'</script>\n<script id="drRopaJS">\n'+open('/tmp/dr/build/ropa/ropa.js').read()+'\n</script>\n'+s[_i:]
+#    Adiós a los "Aspectos" (colores del dinosaurio): se quitan de la ficha, de la tienda antigua y de la pintura de los modelos.
+_n=len(s); s=_re2.sub(r'const SKN=\[\["Original"\],.*?\]\];','const SKN=[["Original"]];',s,count=1); assert len(s)<_n
+_i=s.index('<h4>Skins</h4>'); _j=s.index('<h4>Mascota</h4>',_i); s=s[:_i]+s[_j:]
+_i=s.index('SKN.forEach((k,i)=>{if(i&&!SV.skO.includes(i))r.push('); _j=s.index('PETS.forEach(',_i); s=s[:_i]+s[_j:]
+rep2('else if(d.k!==void 0){const i=+d.k;if(SV.skO.includes(i)){SV.sk=i;setSp(spI,true)}else toast("Comp\\xE1rala en la Tienda")}','')
+rep2('S={tint(c){for(const mt of R.mats){if(/16111a8e/.test(mt.name))continue;mt.color.setHex(16777215);if(c)mt.color.lerp(new T.Color(c[1]),.35)}}','S={tint(){}')
+# HUELLA DEL JUEGO (paso 71 e): siempre lo ÚLTIMO, así cambia con cualquier cambio del código y no deja correr juntas dos versiones distintas
+import hashlib
+rep2('@@HUELLA@@',hashlib.sha1(s.encode()).hexdigest()[:10])
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))
