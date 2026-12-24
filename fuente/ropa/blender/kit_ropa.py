@@ -193,6 +193,10 @@ def ropa_botas(o):
         recorta(o, [(tubo_pie(s, .007), cu), (tubo_pierna(s, .030, .176, lambda y: .013 + max(0, y - .13) * .05, n=10), cu)], [(lambda co: .020 - A(co)[1], su)], .045, 3000, 4)
         f, cx, cz = ab.pierna(D, .172); r = f(AN) + .017; o.duro(malla_anillos([[B(s * (cx + math.sin(a) * q * k), y, cz + math.cos(a) * q * k) for a, q in zip(AN, r)] for y, k in ((.166, .93), (.170, 1.02), (.186, 1.04), (.190, .93))]), 0xe0b878, liso=True)
         for y in (.09, .11, .13, .15): f, cx, cz = ab.pierna(D, max(y, .1)); q = float(f(0.)[0]) + .017; o.duro(tubo([B(s * cx - .015, y - .004, cz + q - .005), B(s * cx, y, cz + q), B(s * cx + .015, y + .004, cz + q - .005)], [.03] * 3, 6), 0xf6e8c4, liso=True)
+def forro(o, respaldo=False):
+    """espalda de la camisa por dentro: tapa los huecos que quedan en la malla de Alan al quitarle su mochila"""
+    o.duro(tubo_torso(.44, .662, lambda y: -.005, n=14), tela(0x6b6526, 0x4d4a1c, 5), liso=True)
+    if respaldo: o.blando([(caja(B(0, .488, -.070), (1.30, .44, 1.95), bisel=.16, seg=3), tela(0x9a4a14, 0x70380f))], voxel=.055, tris=500, suave=2)
 def ropa_mochila(o):
     c = tela(0xd0722a, 0xa24e16, 3); C = lambda x, y, z: B(x, y, z)
     o.blando([(caja(C(0, .535, -.092), (1.42, .62, 1.75), bisel=.26, seg=4), c), (caja(C(0, .490, -.128), (.98, .36, .76), bisel=.15, seg=3), tela(0xbc6220, 0x8e4210)), (caja(C(.077, .488, -.09), (.26, .42, .66), bisel=.1, seg=3), 0x9a4a14), (caja(C(-.077, .488, -.09), (.26, .42, .66), bisel=.1, seg=3), 0x9a4a14)], voxel=.05, tris=3000, suave=2)
@@ -340,7 +344,7 @@ def ropa_marea(o):
 def ropa_cristal(o):
     """Cerro Guido: mochila de roca con los cristales del guardián"""
     c = tela(0x8d8a84, 0x5c5a58, 4); C = B
-    o.blando([(caja(C(0, .530, -.092), (1.46, .66, 1.80), bisel=.20, seg=2), c), (caja(C(.050, .478, -.122), (.66, .40, .70), bisel=.12, seg=2), tela(0x7a7672, 0x55524f)), (caja(C(-.046, .486, -.124), (.60, .40, .60), bisel=.12, seg=2), tela(0x9a958c, 0x6a665f)), (elip(C(.074, .535, -.09), (.18, .26, .62)), c), (elip(C(-.074, .545, -.09), (.18, .26, .56)), c)], voxel=.055, tris=3000, suave=0, rugoso=.05, escala_r=5)
+    o.blando([(caja(C(0, .512, -.086), (1.50, .78, 2.22), bisel=.20, seg=2), c), (caja(C(.046, .462, -.122), (.66, .40, .74), bisel=.12, seg=2), tela(0x7a7672, 0x55524f)), (caja(C(-.046, .448, -.122), (.62, .40, .60), bisel=.12, seg=2), tela(0x9a958c, 0x6a665f)), (elip(C(.074, .535, -.09), (.18, .26, .62)), c), (elip(C(-.074, .545, -.09), (.18, .26, .56)), c)], voxel=.055, tris=3000, suave=0, rugoso=.05, escala_r=5)
     o.blando([(elip(C(-.03, .618, -.092), (.52, .32, .10)), tela(0x7fae3a, 0x55822a, 6)), (elip(C(.055, .612, -.10), (.26, .26, .08)), 0x6a9a32)], voxel=.045, tris=700, suave=1)
     cr = lambda p, d, l, g, col: o.duro(cono(p, p + d * l * .72, g, g * .92, 6), col) or o.duro(cono(p + d * l * .72, p + d * l, g * .92, .004, 6), 0xd8fffa)
     for x, y, z, dx, dy, dz, l, g in ((0, .575, -.120, 0, .75, -.55, .95, .17), (-.036, .560, -.118, -.45, .7, -.5, .66, .125), (.036, .562, -.118, .45, .7, -.5, .70, .125), (-.016, .530, -.128, -.2, .15, -1, .52, .115), (.030, .528, -.128, .35, .05, -1, .46, .10), (-.052, .605, -.085, -.6, .8, -.1, .42, .085), (.056, .600, -.085, .6, .8, -.1, .44, .085)):
@@ -356,6 +360,7 @@ PRENDAS = {
     'w0': (ropa_lava, ['pantalon', 'cinturon'], ['pantalon', 'cinturon']), 'w1': (ropa_poncho, ['torso', 'cinturon', 'tirantes', 'colgante'], ['torso', 'piel', 'cinturon']), 'w2': (ropa_bosque, ['casco'], None), 'w3': (ropa_marea, ['zapato'], ['zapato', 'pantalon']), 'w4': (ropa_cristal, ['mochila', 'colgante'], ['mochila'])}
 
 for k, m in (('a4', .008), ('a5', .016), ('a10', .017), ('a11', .024), ('w1', .017)): PRENDAS['tir_' + k] = ((lambda m: lambda o: tirantes(o, m))(m), [], ['torso', 'piel', 'cinturon'])
+for k in ('mochila', 'w4'): PRENDAS['tir_' + k] = ((lambda r: lambda o: forro(o, r))(k == 'mochila'), [], ['mochila'])      # se agrega solo, igual que los tirantes, y no sale en el ícono
 PRENDAS['pelo'] = (pelo, [], None)                 # se agrega solo cuando el casco no va puesto
 ICONO = lambda n: n != 'pelo' and not n.startswith('tir_')
 def a_numpy(obs):
