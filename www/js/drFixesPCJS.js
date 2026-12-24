@@ -49,7 +49,9 @@ const iconURL=i=>{const c=icons()[i];return c?c.toDataURL("image/png"):""};
 
 /* ---------- elección de fósil (los no descubiertos salen más) ---------- */
 function found(){const s=SV();if(!s)return [];if(!Array.isArray(s.fosFound)||s.fosFound.length!==FOS.length)s.fosFound=FOS.map((_,i)=>(s.fosFound&&s.fosFound[i])|0);return s.fosFound}
-function pick(){const F=found();let tot=0;const w=FOS.map((f,i)=>{const v=(1/Math.max(1,f.r))*(F[i]?1:3);tot+=v;return v});let r=Math.random()*tot;for(let i=0;i<w.length;i++){r-=w[i];if(r<=0)return i}return 0}
+function pick(rnd){const F=found();let tot=0;const w=FOS.map((f,i)=>{const v=(1/Math.max(1,f.r))*(F[i]?1:3);tot+=v;return v});let r=(rnd||Math.random)()*tot;for(let i=0;i<w.length;i++){r-=w[i];if(r<=0)return i}return 0}
+/* entrega n fósiles (cofres y guardianes): suman a la bitácora y al saldo 🦴. Devuelve los nombres; «¡nuevo!» si no estaba en la bitácora */
+window.drFosDa=(n,rnd)=>{const s=SV();if(!s||!(n>0))return[];const L=[];for(let k=0;k<n;k++){const i=pick(rnd),F=found(),nw=!F[i];F[i]=(F[i]|0)+1;s.fos=(s.fos|0)+1;if(nw){s.fosNew=Array.isArray(s.fosNew)?s.fosNew:[];if(!s.fosNew.includes(i))s.fosNew.push(i)}L.push(FOS[i].n+(nw?" (¡nuevo!)":""))}return[...new Set(L)]};
 window.drFosHas=i=>!!window.DR_MODO_PRUEBA||((found()[i]|0)>0);
 window.drFosCount=i=>found()[i]|0;window.drPieInfo=id=>{const p=PIE.find(x=>x[0]===id);return p?{name:p[1],pts:p[2],fos:PIE_F[id]}:null};
 /* Mi Perfil: "Huellas fósiles" = huellas encontradas en la pista; "Minerales prehistóricos" = piezas minerales que tienes (antes siempre 0) */
@@ -263,7 +265,7 @@ setInterval(()=>{if(window.drRunning&&window.drRunning())return;for(const sc of 
 (function(){
 const CFG={easy:{hp:5,gap:3.6,vol:1,sway:.8,bone:2.2},medium:{hp:8,gap:2.8,vol:1,sway:1,bone:2.5},hard:{hp:12,gap:2.1,vol:2,sway:1.3,bone:2.8},extreme:{hp:16,gap:1.6,vol:2,sway:1.7,bone:3}};
 const dif=()=>{try{return localStorage.getItem("dr2Difficulty")||"easy"}catch(e){return"easy"}};
-const B={on:false};window.drPteroBoss=B;const BS=.85;
+const B={on:false};window.drPteroBoss=B;const BS=1.9;
 let P=null,shots=[],gT=6,atkT=2,boneT=1.2,t=0,hp=0,max=0,cfg=CFG.easy,bar=null,fill=null,hit=0,state="in",stT=0,pend=false;
 const css=document.createElement("style");css.textContent="#drBossBar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 92px);transform:translateX(-50%);z-index:60;width:min(64vw,260px);pointer-events:none;font:900 12px 'Trebuchet MS',sans-serif;color:#fff3c8;text-shadow:0 1px 2px #000;text-align:center;display:none}#drBossBar .bk{height:16px;border:2px solid #4a2410;border-radius:10px;background:#2a1608cc;overflow:hidden;margin-top:2px}#drBossBar .bf{height:100%;background:linear-gradient(#ff6a4a,#c4261c);transition:width .25s}";document.head.appendChild(css);
 function mkBar(){if(bar)return;bar=document.createElement("div");bar.id="drBossBar";bar.innerHTML='<div>🦖 Pterodáctilo del Bosque · <span class="h">🦴 huesos = golpe · 🟡 hueso dorado = golpe fuerte</span></div><div class="bk"><div class="bf"></div></div>';document.body.appendChild(bar);fill=bar.querySelector(".bf")}
@@ -271,7 +273,7 @@ const setBar=()=>{if(fill)fill.style.width=Math.max(0,hp/max*100)+"%"};
 function boneMesh(T){const g=new T.Group,m=new T.MeshLambertMaterial({color:0xfff2d0,emissive:0x665533});for(const s of[-1,1]){for(const z of[-.13,.13]){const b=new T.Mesh(new T.SphereGeometry(.24,10,8),m);b.position.set(s*.55,0,z);g.add(b)}}g.add(new T.Mesh(new T.CylinderGeometry(.11,.11,1.1,8).rotateZ(Math.PI/2),m));return g}
 B.start=function(){if(B.on||pend)return;const G=window.drGet&&window.drGet();if(!G)return;cfg=CFG[dif()]||CFG.easy;hp=max=cfg.hp;t=0;gT=6;atkT=2.5;boneT=1;hit=0;state="in";stT=0;pend=true;mkBar();
  window.drGetPtero(G.T).then(p=>{pend=false;P=p;if(!p.g.parent)G.sc.add(p.g);p.o=null;p.t=0;p.on=true;p.boss=true;p.amb=false;p.swoop=false;p.rel=true;p.g.visible=true;p.g.scale.setScalar(BS);p.g.rotation.set(.08,0,0);p.g.position.set(0,1.5,95);if(p.rock)p.rock.visible=false;B.on=true;bar.style.display="block";setBar();
-  try{(window.drToast||(()=>{}))("⚠️ ¡Llega el Pterodáctilo del Bosque! ¡Recoge 🦴 y el 🟡 hueso dorado para derrotarlo!",3)}catch(e){}}).catch(()=>{pend=false})};
+  setTimeout(()=>{if(B.on)try{(window.drToast||(()=>{}))("⚠️ ¡Recoge 🦴 y el 🟡 hueso dorado para derrotarlo!",3)}catch(e){}},2400)}).catch(()=>{pend=false})};
 B.stop=function(){B.on=false;pend=false;try{const G0=window.drGet();for(const o of(G0.pools.bone||[]).concat(G0.pools.gbone||[])){o.on=false;o.m.visible=false}}catch(e){}if(P){P.on=false;P.boss=false;P.g.visible=false;P.g.scale.setScalar(1);P.g.rotation.set(0,0,0)}for(const s of shots){if(s.m.parent)s.m.parent.remove(s.m)}shots=[];if(bar)bar.style.display="none"};
 window.drBoneGot=function(strong){if(!B.on||state!=="fight")return;const G=window.drGet(),A=window.drBossAPI;if(!G||!A||!P)return;const m=boneMesh(G.T);m.position.set(A.px(),1.4,0);G.sc.add(m);if(strong)m.scale.setScalar(1.8);shots.push({m,t:0,x0:A.px(),y0:1.4,z0:0,d:strong?3:1})};
 function win(G){state="dead";stT=0;if(bar)bar.querySelector(".h").textContent="¡Derrotado!";try{window.drBossEsc&&window.drBossEsc()}catch(e){}}
@@ -290,7 +292,7 @@ B.step=function(dt,G){const A=window.drBossAPI;if(!A)return;
  else if(state==="flee"){g.position.y+=dt*10;g.position.z+=dt*14;if(stT>2.5){B.on=false;B.stop()}}
  if(hit>0){hit-=dt;g.scale.setScalar(BS*(1+.18*Math.sin(hit*40)))}else if(state==="fight")g.scale.setScalar(BS);
  for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.t+=dt/.55;const k=Math.min(1,s.t),tp=g.position;s.m.position.set(s.x0+(tp.x-s.x0)*k,s.y0+(tp.y-s.y0)*k+Math.sin(k*Math.PI)*2.5,s.z0+(tp.z-s.z0)*k);s.m.rotation.z+=dt*14;s.m.rotation.x+=dt*6;
-  if(k>=1){if(s.m.parent)s.m.parent.remove(s.m);shots.splice(i,1);if(state==="fight"){hp-=s.d||1;hit=.5;setBar();if(hp<=0)win(G)}}}
+  if(k>=1){if(s.m.parent)s.m.parent.remove(s.m);shots.splice(i,1);if(state==="fight"){hp-=s.d||1;window.drFases&&window.drFases.golpe(g,1,"#ffe9b0",hp<=0);hit=.5;setBar();if(hp<=0)win(G)}}}
 };
 })();
 /* precarga: T-Rex y pterodáctilos listos y compilados antes de la primera aparición (sin tirón de ~0,4 s) */
@@ -306,7 +308,7 @@ window.drGuardarArchivo=function(nombre,texto,mime){mime=mime||"text/plain";
  const bl=new Blob([texto],{type:mime}),u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=nombre;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},4000)};
 /* ===== engranaje con Avanzado, nitidez nativa y analizador de FPS ===== */
 (function(){const css=document.createElement("style");css.textContent=
- "#dr2Settings:not(.drAdv)>div:not(.dr2Head):not(#drQGroup),#dr2Settings:not(.drAdv)>.dr2Group:not(#drQGroup),#dr2Settings:not(.drAdv)>.dr2Actions,#dr2Settings:not(.drAdv)>p.dr2Note{display:none!important}"+
+ "#dr2Settings:not(.drAdv)>div:not(.dr2Head):not(#drQGroup):not(#drSenGroup),#dr2Settings:not(.drAdv)>.dr2Group:not(#drQGroup):not(#drSenGroup),#dr2Settings:not(.drAdv)>.dr2Actions,#dr2Settings:not(.drAdv)>p.dr2Note{display:none!important}"+
  "#drAdvRow button{flex:1;padding:9px 10px;border:2px solid #d5b56b;border-radius:10px;background:#31583a;color:#fffbe6;font-weight:800;font-size:14px}#dr2Settings.drAdv #drAdvBtn{background:#6a4a12}"+
  "#dr2Settings label.dr2Row:has(#dr2Dynamic),#dr2Settings label.dr2Row:has(#dr2MinResolution),#dr2Settings label.dr2Row:has(#dr2FPSLimit),#dr2Settings label.dr2Row:has(#dr2MobileUnlock),#dr2Settings label.dr2Row:has(#dr2Resolution){display:none!important}";
  document.head.appendChild(css);
@@ -328,12 +330,12 @@ window.drGuardarArchivo=function(nombre,texto,mime){mime=mime||"text/plain";
 /* ===== v37: botón Actualización (solo en la app Android) ===== */
 (function(){if(!window.DinoAndroid)return;const css=document.createElement("style");css.textContent="#drUpdBtn{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:40;border:1px solid #ffd84b99;border-radius:12px;background:#173d10d9;color:#fff3c8;font:800 10px 'Trebuchet MS',sans-serif;padding:4px 8px;display:none}body.drHomeOn #drUpdBtn{display:block}";document.head.appendChild(css);
  const b=document.createElement("button");b.id="drUpdBtn";b.type="button";b.textContent="⟳ Actualización";document.body.appendChild(b);
- let ocupado=false;const go=()=>{if(ocupado)return;ocupado=true;b.textContent="⟳ Buscando…";try{DinoAndroid.buscarActualizacion()}catch(e){ocupado=false}};
+ let ocupado=false;const go=()=>{if(ocupado)return;ocupado=window.drUpdOcupado=true;b.textContent="⟳ Buscando…";try{DinoAndroid.buscarActualizacion()}catch(e){ocupado=window.drUpdOcupado=false}};
  b.addEventListener("click",e=>{e.stopPropagation();go()});["pointerdown","pointerup"].forEach(t=>b.addEventListener(t,e=>e.stopPropagation()));
  const b2=setInterval(()=>{const x=document.getElementById("drUpdBtn2");if(!x)return;clearInterval(b2);x.hidden=false;x.addEventListener("click",go)},400);
  window.drUpdEstado=function(o){const set=t=>{b.textContent=t;const x=document.getElementById("drUpdBtn2");if(x)x.textContent=t};
   if(o.estado==="descargando")set("⟳ Descargando "+(o.pct|0)+"%");else if(o.estado==="instalando")set("⟳ Instalando…");
-  else{ocupado=false;const m=o.estado==="al-dia"?"Ya tienes la última versión ("+o.version+")":o.estado==="listo"?"¡Actualizado! Reiniciando…":"No se pudo actualizar: "+(o.msg||"sin conexión");set("⟳ Actualización");try{window.drToast&&window.drToast(m,3)}catch(_){}}};
+  else{ocupado=window.drUpdOcupado=false;const m=o.estado==="al-dia"?"Ya tienes la última versión ("+o.version+")":o.estado==="listo"?"¡Actualizado! Reiniciando…":"No se pudo actualizar: "+(o.msg||"sin conexión");set("⟳ Actualización");try{window.drToast&&window.drToast(m,3)}catch(_){}}};
  try{b.title="Versión "+DinoAndroid.version()}catch(e){}})();
 /* ===== v37: botón Atrás de Android ===== */
 window.drAtras=function(){try{const S=document.getElementById("dr2Settings");if(S&&!S.hidden){const c=document.getElementById("dr2Close");if(c)c.click();return true}
@@ -424,7 +426,7 @@ setInterval(()=>{const SV=window.drSV;if(!SV||!window.DR_CFG)return;const P=wind
  try{if(window.drFichaCount&&window.drFichaCount()>=15)dar("fichas","¡Todas las fichas desbloqueadas!")}catch(e){}
  if(msg.length){try{window.drSave&&window.drSave()}catch(e){}const t=document.getElementById("aToast");if(t){t.textContent=msg.join(" · ");t.classList.add("on");setTimeout(()=>t.classList.remove("on"),4500)}}},2000);
 
-/* ===== MEJORAS DEL INFORME (interfaz): 🏆 Progreso (mejoras, retos semanales, logros, colecciones),
+/* ===== MEJORAS DEL INFORME (interfaz): 🏆 Progreso (mejoras, guardianes, logros, colecciones),
    preguntas del libro, filtros del ranking y acceso a las mascotas que faltaban en la pantalla pintada ===== */
 (function(){
 const SV=()=>window.drSV||{};
@@ -439,23 +441,7 @@ const DIFN={easy:"Fácil",medium:"Medio",hard:"Difícil",extreme:"Extremo"};
 const av=document.createElement("div");av.id="drAviso";document.body.appendChild(av);
 window.drAviso=function(list){list=[].concat(list||[]);list.forEach((t,i)=>setTimeout(()=>{const d=document.createElement("div");d.className="drAv";d.innerHTML=t;av.appendChild(d);requestAnimationFrame(()=>d.classList.add("on"));setTimeout(()=>{d.classList.remove("on");setTimeout(()=>d.remove(),400)},4200)},i*700))};
 
-/* ---------- retos semanales ---------- */
-const week=()=>Math.floor((Date.now()/864e5-4)/7);
-function rng(seed){let x=seed*9301+49297;return()=>{x=(x*9301+49297)%233280;return x/233280}}
-const TPL=[
- {t:"dist",f:w=>[900,1100,1300,1500,1700][w],tx:(v,w)=>"Recorre "+fmt(v)+" m en una carrera en "+WN(w),ok:(R,v)=>R.m>=v},
- {t:"eggs",f:w=>40+10*w,tx:(v,w)=>"Recoge "+v+" huevos en una carrera en "+WN(w),ok:(R,v)=>R.h>=v},
- {t:"nohit",f:w=>500+100*w,tx:(v,w)=>"Llega a "+fmt(v)+" m sin perder ninguna vida en "+WN(w),ok:(R,v)=>R.m>=v&&R.hits===0},
- {t:"esc",f:w=>2,tx:(v,w)=>"Escapa "+v+" veces del depredador en una carrera en "+WN(w),ok:(R,v)=>R.esc>=v},
- {t:"jefe",f:w=>1,tx:(v,w)=>"Vence al jefe de "+WN(w),ok:R=>!!R.jefe}];
-window.drRetos=function(){const S=SV(),wk=week(),r=rng(wk),pick=[],used={};while(pick.length<3){const i=Math.floor(r()*TPL.length);if(used[i])continue;used[i]=1;pick.push(i)}
- const top=Math.max(0,Math.min(4,(S.story|0)-1));
- if(!S.sem||S.sem.wk!==wk){S.sem={wk,done:[],bono:0}}
- return pick.map((ti,j)=>{const T=TPL[ti],w=Math.min(top,Math.floor(r()*5)),v=T.f(w);return{j,w,v,t:T.t,tx:T.tx(v,w),done:S.sem.done.includes(j),T}})};
-window.drRetosCheck=function(R){const S=SV(),P=EC().retos||{},out=[];const L=window.drRetos();
- L.forEach(x=>{if(x.done||R.w!==x.w||!x.T.ok(R,x.v))return;S.sem.done.push(x.j);S.coins=(S.coins|0)+(+P.monedas||0);S.gold=(S.gold|0)+(+P.oro||0);out.push("📅 <b>¡Reto semanal cumplido!</b><br>"+esc(x.tx)+"<br>+"+fmt(P.monedas)+" 🪙 · +"+(P.oro|0)+" 🌟")});
- if(S.sem.done.length>=3&&!S.sem.bono){S.sem.bono=1;S.gold=(S.gold|0)+(+P.bonoOro||0);out.push("🎁 <b>¡Completaste los 3 retos de la semana!</b> +"+(P.bonoOro|0)+" 🌟")}
- return out};
+/* los retos semanales se movieron a la pantalla Misiones (regreso/regreso.js) */
 
 /* ---------- logros ---------- */
 const tot=()=>SV().tot||{};
@@ -473,6 +459,12 @@ const LOG=[
  ["x5","Leyenda extrema","Vence a todos los guardianes en Extremo",()=>Object.keys(SV().medX||{}).length>=5,40,"Leyenda extrema"],
  ["d1","Rescatista","Rescata a los 5 dinosaurios chilenos",()=>Object.keys(SV().dinos||{}).length>=5,20,"Rescatista"],
  ["u1","Bien equipado","Lleva una mejora al nivel máximo",()=>["iman","x2","salto","suerte","escudo"].some(k=>window.drUpgCost&&window.drUpgCost(k)==null),5,""],
+ ["s1","Una semana seguida","Llega a 7 días de racha",()=>((SV().dly||{}).max|0)>=7,5,""],
+ ["s2","Un mes seguido","Llega a 30 días de racha",()=>((SV().dly||{}).max|0)>=30,20,"Infatigable"],
+ ["s3","Cien días","Llega a 100 días de racha",()=>((SV().dly||{}).max|0)>=100,50,"Eterno explorador"],
+ ["o1","Primer cofre","Abre tu primer cofre",()=>{const c=SV().cof;return!!c&&(c.n[1]|0)+(c.n[2]|0)+(c.n[3]|0)>c.p.length},2,""],
+ ["o2","Diario de campo","Escribe 5 páginas en tu libreta",()=>(SV().lib||[]).filter(p=>p.x.trim().length>=20).length>=5,5,"Escritor de campo"],
+ ["o3","Equipo completo","Reúne los 16 objetos de explorador",()=>Object.keys(SV().obj||{}).length>=16,20,"Explorador equipado"],
  ["c1","Paleontólogo","Completa la bitácora de fósiles",()=>!!(SV().premios||{}).bitacora,5,"Paleontólogo"],
  ["c2","Coleccionista","Completa la colección de piezas especiales",()=>!!(SV().premios||{}).piezas,5,"Coleccionista"],
  ["c3","Amigo de los dinosaurios chilenos","Desbloquea todas las fichas",()=>!!(SV().premios||{}).fichas,5,"Amigo de los dinosaurios chilenos"],
@@ -505,7 +497,7 @@ window.drQuiz=quiz;
 /* ---------- filtros del ranking ---------- */
 window.drRkChips=function(body){const cur=window.drRkDif||(window.drDifNow?window.drDifNow():"easy");const d=document.createElement("div");d.className="drRkF";
  d.innerHTML=["todas","easy","medium","hard","extreme"].map(k=>`<button data-rf="${k}" class="${k===cur?"on":""}">${k==="todas"?"Todas":DIFN[k]}</button>`).join("");body.insertBefore(d,body.firstChild);
- const r=document.createElement("button");r.className="drRkP";r.type="button";r.textContent="🏅 Retos, logros y colecciones";r.onclick=e=>{e.stopPropagation();window.drProgreso(["ret","log","col"],"🏅 Retos y logros")};body.insertBefore(r,d)};
+ const r=document.createElement("button");r.className="drRkP";r.type="button";r.textContent="🏅 Logros y colecciones";r.onclick=e=>{e.stopPropagation();window.drProgreso(["log","ret","col"],"🏅 Logros")};body.insertBefore(r,d)};
 /* Tienda: botón de mejoras permanentes */
 /* el botón ⚡ Mejoras ahora es la primera pestaña de la tienda (shop_iframe.js) */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-rf]");if(!b)return;e.stopPropagation();window.drRkDif=b.dataset.rf;window.drRkDraw&&window.drRkDraw()},true);
@@ -517,7 +509,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 const UPG=[["iman","🧲","Imán","Dura más tiempo"],["x2","✨","Todo ×2","Dura más tiempo"],["salto","🦘","Doble salto","Dura más tiempo"],["escudo","🛡️","Escudo","Aguanta un golpe más por nivel"],["suerte","🍀","Suerte","Salen más poderes"],["alas","🪽","Alas de pterodáctilo","Vuela más tiempo",()=>window.drPoderTiene&&window.drPoderTiene(1)],["poder","🔥","Poderes de los guardianes","Duran más tiempo",()=>window.drPoderTiene&&[0,2,3,4].some(window.drPoderTiene)]];
 const btn=document.createElement("button");btn.id="drMejBtn";btn.type="button";btn.title="Progreso: mejoras, retos y logros";btn.setAttribute("aria-label","Progreso: mejoras, retos y logros");btn.textContent="🏆";document.body.appendChild(btn);
 const P=document.createElement("div");P.id="drMej";P.innerHTML=`<div class="mc"><header><b>🏆 Progreso</b><span class="wal"></span><button class="x" aria-label="Cerrar">✕</button></header><nav></nav><main></main></div>`;document.body.appendChild(P);
-let tab="mej";const ALLT=[["mej","⚡ Mejoras"],["ret","📅 Retos"],["log","🏅 Logros"],["col","📚 Colecciones"]];let TABS=ALLT;
+let tab="mej";const ALLT=[["mej","⚡ Mejoras"],["log","🏅 Logros"],["ret","⚔️ Guardianes"],["col","📚 Colecciones"]];let TABS=ALLT;
 /* ya no hay botón 🏆 aparte: Mejoras se abre desde la Tienda; Retos, Logros y Colecciones desde el Ranking */
 window.drProgreso=function(keys,title){TABS=ALLT.filter(t=>keys.indexOf(t[0])>=0);tab=TABS[0][0];P.querySelector("header b").textContent=title;document.body.appendChild(P);P.classList.add("on");draw()};
 const nav=P.querySelector("nav"),main=P.querySelector("main");
@@ -527,10 +519,8 @@ function draw(){nav.style.display=TABS.length>1?"":"none";nav.innerHTML=TABS.map
   const ef=u[0]==="escudo"?(lv?"+"+lv+" golpes":"normal"):"+"+Math.round((+pa[u[0]]||.2)*lv*100)+"\u00a0%";
   return `<div class="row"><div class="ic">${u[1]}</div><div class="n"><b>${u[2]}</b><small>${u[3]} · ahora ${ef}</small><div class="lv">${Array.from({length:mx},(_,i)=>`<i class="${i<lv?"on":""}"></i>`).join("")}</div></div>${c==null?`<span class="ok">Máximo</span>`:`<button data-u="${u[0]}" ${(S.coins|0)<c?"class=\"off\"":""}>${fmt(c)} 🪙</button>`}</div>`}).join("")+`<p class="msg"></p>`;
   main.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{const r=window.drUpgBuy(b.dataset.u);const m=main.querySelector(".msg");if(r==="ok"){draw();main.querySelector(".msg").textContent="✓ ¡Mejora comprada!";const l=window.drLogrosCheck();if(l.length)window.drAviso(l)}else m.textContent=r==="falta"?"Te faltan monedas.":"Ya está al máximo."})}
- else if(tab==="ret"){const L=window.drRetos(),P2=EC().retos||{},d=new Date(),dl=7-((Math.floor(Date.now()/864e5-4))%7);
-  main.innerHTML=`<p class="h">Tres retos nuevos cada semana. Cada uno da ${fmt(P2.monedas)} 🪙 y ${P2.oro|0} 🌟, y los tres juntos ${P2.bonoOro|0} 🌟 más. Quedan ${dl} día${dl===1?"":"s"}.</p>`+L.map(x=>`<div class="row ${x.done?"dn":""}"><div class="ic">${x.done?"✅":"📅"}</div><div class="n"><b>${esc(x.tx)}</b><small>${esc(WN(x.w))}</small></div>${x.done?`<span class="ok">Cumplido</span>`:""}</div>`).join("")+
-  `<h4>Jefes de cada mundo</h4><p class="h">En el Modo Historia, al llegar lejos aparece el guardián del mundo. Al vencerlo ganas un gran premio y su poder.</p>`+[0,1,2,3,4].filter(w=>w<(S.story|0)).map(w=>{const n=((S.jefes||{})[w])|0,J=n?(window.drJefes||[])[w]||"":"guardián por descubrir";/* sin adelantar mundos ni jefes */return `<div class="row ${n?"dn":""}"><div class="ic">${n?"🏆":"⚠️"}</div><div class="n"><b>${esc(J.charAt(0).toUpperCase()+J.slice(1))}</b><small>${esc(WN(w))} · a los ${fmt(((EC().jefeMetros||[])[w])||0)} m</small></div><span class="ok">${n?"Vencido ×"+n:""}</span></div>`}).join("")}
- else if(tab==="log"){S.logros=S.logros||{};const tits=LOG.filter(l=>l[5]&&S.logros[l[0]]).map(l=>l[5]);
+ else if(tab==="ret"){main.innerHTML=`<h4>Jefes de cada mundo</h4><p class="h">En el Modo Historia, al llegar lejos aparece el guardián del mundo. Al vencerlo ganas un gran premio y su poder.</p>`+[0,1,2,3,4].filter(w=>w<(S.story|0)).map(w=>{const n=((S.jefes||{})[w])|0,J=n?(window.drJefes||[])[w]||"":"guardián por descubrir";/* sin adelantar mundos ni jefes */return `<div class="row ${n?"dn":""}"><div class="ic">${n?"🏆":"⚠️"}</div><div class="n"><b>${esc(J.charAt(0).toUpperCase()+J.slice(1))}</b><small>${esc(WN(w))} · a los ${fmt(((EC().jefeMetros||[])[w])||0)} m</small></div><span class="ok">${n?"Vencido ×"+n:""}</span></div>`}).join("")}
+ else if(tab==="log"){S.logros=S.logros||{};const tits=LOG.filter(l=>l[5]&&S.logros[l[0]]).map(l=>l[5]).concat(window.drTitulosExtra?window.drTitulosExtra():[]);
   main.innerHTML=`<div class="row"><div class="n"><b>Tu título</b><small>Se muestra en el ranking</small></div><select class="tit"><option value="">Sin título</option>${tits.map(t=>`<option ${S.titulo===t?"selected":""}>${esc(t)}</option>`).join("")}</select></div>`+
   LOG.map(l=>{const ok=!!S.logros[l[0]];return `<div class="row ${ok?"dn":""}"><div class="ic">${ok?"🏅":"🔒"}</div><div class="n"><b>${esc(l[1])}</b><small>${esc(l[2])}${l[5]?" · Título «"+esc(l[5])+"»":""}</small></div><span class="ok">+${l[4]} 🌟</span></div>`}).join("")+
   `<p class="h">Total: ${fmt(tot().m)} m · ${fmt(tot().runs)} carreras · ${fmt(tot().esc)} escapes</p>`;
@@ -665,6 +655,9 @@ b.addEventListener("click",e=>{e.stopPropagation();if(!A.on){A.on=true;A.t0=perf
    Fuera de la app (navegador) no se activa y queda el sistema antiguo. */
 (function(){
 const A=window.DinoAndroid;
+/* carrera en línea: igual que en LAN, no salen "¡Nuevo Récord!" ni la derrota encima del resultado de los dos (el récord igual se guarda) */
+setInterval(()=>{const x=window.drNetX,D=x&&x.DRN;if(!D||!D.active||D.mode!=="online")return;for(const i of["drRecord","drDefeat"]){const e=document.getElementById(i);if(e&&!e.hidden)e.hidden=true}
+ document.querySelectorAll("#aRecord.on,#aDefeat.on").forEach(e=>e.classList.remove("on"))},100);
 /* las pantallas antiguas de código QR ya no existen */
 {const q=document.createElement("style");q.textContent="#drHost,#drGuestScan,#drGuestCode{display:none!important}";document.head.appendChild(q)}
 if(!A||typeof A.lanCrear!=="function"){
@@ -673,9 +666,11 @@ if(!A||typeof A.lanCrear!=="function"){
   const x=window.drNetX;try{if(x&&x.dialog)x.dialog(r==="crear"?"Crear sala":"Unirse a sala",m,"📶");else if(x)x.toast(m,4)}catch(_){}},true);
  return}
 const X=()=>window.drNetX;
+/* si el juego se recarga (actualización) la app podía seguir anunciando la sala anterior */
+try{A.lanCerrar()}catch(e){}
 const DIFS=[["easy","Fácil"],["medium","Normal"],["hard","Difícil"],["extreme","Extrema"]];
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const S={rol:"",con:false,salas:new Map,world:0,diff:"medium",riv:null,enSala:false,busT:0,dc:null,corriendo:false};
+const S={rol:"",con:false,salas:new Map,world:0,diff:"medium",riv:null,enSala:false,busT:0,dc:null,corriendo:false,sala:null,rid:"",rec:null,mal:""};
 function miNombre(){let n="";try{n=localStorage.getItem("drPlayerName")||""}catch(e){}return(n||"Jugador").slice(0,14)}
 function guardaNombre(n){n=(String(n||"").trim()||"Jugador").slice(0,14);try{localStorage.setItem("drPlayerName",n)}catch(e){}const x=X();if(x)x.DRN.localName=n;return n}
 function misDinos(){const x=X();const l=x?x.dinos().filter(d=>d.ok):[];return l.length?l:[{i:0,n:"Alan",ok:true}]}
@@ -724,7 +719,7 @@ function ocultar(){el.style.display="none";pantalla="";document.body.classList.r
 /* ---------- buscar ---------- */
 function pintarBuscar(){pantalla="buscar";
  const l=[...S.salas.values()].filter(r=>Date.now()-r.t<6000);
- const lista=l.length?l.map(r=>{const inf=r.i||{};const sub=(inf.w!=null?nomMundo(inf.w):"")+(inf.d?" · "+nomDif(inf.d):"");return'<button class="lnSala" data-id="'+esc(r.id)+'"><i>🏕️</i><b>'+esc(r.n)+'</b><small>'+esc(sub||"Toca para entrar")+'</small></button>'}).join("")
+ const lista=l.length?l.map(r=>{const inf=r.i||{};const sub=(inf.w!=null?nomMundo(inf.w):"")+(inf.d?" · "+nomDif(inf.d):"")+(inf.c?" · en carrera, espera a que termine":"");return'<button class="lnSala" data-id="'+esc(r.id)+'"><i>🏕️</i><b>'+esc(r.n)+'</b><small>'+esc(sub||"Toca para entrar")+'</small></button>'}).join("")
   :'<div class="lnVacio"><span class="lnRad">📶</span>Buscando salas en tu Wi-Fi…<br><small>'+(Date.now()-S.busT>9000?"¿No aparece? Revisa que los dos estén en la <b>misma Wi-Fi</b> y que el otro ya tocó <b>Crear sala</b>.":"El otro jugador debe tocar <b>Crear sala</b>.")+'</small></div>';
  el.innerHTML=marco("Buscar partida",'<p class="l2sub">Salas en tu red Wi-Fi</p><div class="lnLista">'+lista+'</div><p class="lnSt" id="lnSt"></p><p class="lnFoot">No necesitas Internet: basta con estar en la misma Wi-Fi.</p>');mostrar()}
 function abrirBuscar(){cerrarTodo();S.rol="buscar";S.salas.clear();S.busT=Date.now();try{A.lanBuscar()}catch(e){}pintarBuscar()}
@@ -737,52 +732,83 @@ function pintarSala(msg,cls){pantalla="sala";const host=S.rol==="host",x=X();
  const c1='<div class="l2c p1"><h2 class="l2t">'+(host?"🏕️ Tú (anfitrión)":"Tú")+'</h2><input id="lnNom" maxlength="14" value="'+esc(yo)+'" aria-label="Tu nombre"><button class="l2b" data-a="dino">🦖 '+esc(nomDino(sp))+' ▸</button><small>'+(misDinos().length>1?"Toca para cambiar de dinosaurio":"Desbloquea más dinosaurios avanzando en el juego")+'</small></div>';
  const c2=r?'<div class="l2c p2"><h2 class="l2t">'+(host?"Rival":"🏕️ Anfitrión")+'</h2><div class="lnQ">'+esc(r.name)+'</div><div class="lnQ">🦖 '+esc(nomDino(r.sp))+'</div><small>'+(r.enSala?"✓ En la sala":"Terminando su carrera…")+'</small></div>'
   :'<div class="l2c p2"><h2 class="l2t">Rival</h2><div class="lnQ">⏳ Esperando jugador…</div><small>El otro jugador toca <b>Unirse a sala</b> en su teléfono.</small></div>';
- const listo=host&&S.con&&r&&r.enSala;
+ const listo=host&&S.con&&r&&r.enSala&&!S.mal;
  const pie=host?'<button class="l2go" data-a="go"'+(listo?"":" disabled")+'>¡A correr!</button>':'<p class="lnSt ok" style="font-size:clamp(14px,4vw,18px)">'+(S.con?"⏳ El anfitrión elige mundo y dificultad e inicia la carrera.":"")+'</p>';
  el.innerHTML=marco(host?"Tu sala":"Sala de "+esc(r?r.name:"…"),cfg+'<div class="l2cards">'+c1+c2+'</div><div class="l2bot"><p class="lnSt '+(cls||"")+'" id="lnSt">'+esc(msg||"")+'</p>'+pie+'</div>');mostrar();
  const inp=el.querySelector("#lnNom");if(inp)inp.addEventListener("change",()=>{inp.value=guardaNombre(inp.value);enviarYo()})}
 let ultMsg=["",""];function sala(msg,cls){if(msg!==undefined)ultMsg=[msg,cls||""];pintarSala(ultMsg[0],ultMsg[1])}
 function nombreSala(){return"Sala de "+miNombre()}
-function infoSala(){return JSON.stringify({w:S.world,d:S.diff,h:miNombre()})}
+function infoSala(){return JSON.stringify({w:S.world,d:S.diff,h:miNombre(),c:S.corriendo?1:0})}
+function anuncia(){if(S.rol==="host")try{A.lanActualizar(nombreSala(),infoSala())}catch(e){}}
 function abrirCrear(){cerrarTodo();S.rol="host";S.con=false;S.riv=null;const ws=misMundos();if(!ws.some(w=>w.i===S.world))S.world=ws[ws.length-1].i;const x=X();S.diff=(x&&x.diff())||"medium";guardaNombre(miNombre());
  try{A.lanCrear(nombreSala(),infoSala())}catch(e){}sala("Tu sala ya se ve en la Wi-Fi como «"+nombreSala()+"».","ok")}
-function unirse(id){const r=S.salas.get(id);if(!r)return;S.rol="guest";S.con=false;S.riv={name:(r.i&&r.i.h)||r.n.replace(/^Sala de /,""),sp:0,enSala:true};if(r.i){if(r.i.w!=null)S.world=r.i.w;if(r.i.d)S.diff=r.i.d}
+function unirse(id){const r=S.salas.get(id);if(!r)return;S.rol="guest";S.con=false;S.sala=r;S.rid="";S.riv={name:(r.i&&r.i.h)||r.n.replace(/^Sala de /,""),sp:0,enSala:true};if(r.i){if(r.i.w!=null)S.world=r.i.w;if(r.i.d)S.diff=r.i.d}
  try{A.lanUnirse(r.ip,String(r.p))}catch(e){}sala("Conectando con "+r.n+"…")}
 
 /* ---------- conexión con el juego: canal "falso" con la forma de un canal WebRTC ---------- */
 function enviar(o){if(!S.con)return;try{A.lanEnviar(JSON.stringify(o))}catch(e){}}
-function enviarYo(){enviar({type:"lan-yo",name:miNombre(),sp:miSp(),enSala:pantalla==="sala"})}
+function enviarYo(){const v=window.drVer();enviar({type:"lan-yo",name:miNombre(),sp:miSp(),enSala:pantalla==="sala",v:v.v,b:v.b})}
 function enlazar(){const x=X();if(!x)return;const D=x.DRN;
  const dc={readyState:"open",send:s=>{try{A.lanEnviar(String(s))}catch(e){}},close:()=>{}};S.dc=dc;
  D.mode="lan";D.role=S.rol==="host"?"host":"guest";D.authed=true;D.pc={close(){}};D.localName=miNombre();D.partnerName=S.riv?S.riv.name:"Rival";D.room=nombreSala();
  try{x.lanChannel(dc)}catch(e){}D.dc=dc;try{dc.onopen&&dc.onopen()}catch(e){}D.lanConnected=true}
 function soltar(){const x=X();if(!x)return;const D=x.DRN;if(S.dc){S.dc.readyState="closed";try{S.dc.onclose&&S.dc.onclose()}catch(e){}}S.dc=null;D.lanConnected=false;D.dc=null;D.pc=null}
-function cerrarTodo(){try{A.lanCerrar()}catch(e){}if(S.con)soltar();S.con=false;S.riv=null;S.rol=""}
+function cerrarTodo(){try{A.lanCerrar()}catch(e){}if(S.con)soltar();S.con=false;S.riv=null;S.rol="";S.rid="";S.mal="";finRec()}
 
-function correr(world,seed,diff){const x=X();if(!x)return;S.corriendo=true;ocultar();
+function correr(world,seed,diff){const x=X();if(!x)return;S.corriendo=true;ocultar();anuncia();
  try{x.setSp(miSp())}catch(e){}try{x.setDiff(diff)}catch(e){}x.DRN.world=world;x.DRN.localName=miNombre();
  x.launch(world,seed)}
-function empezar(){if(S.rol!=="host"||!S.con||!S.riv||!S.riv.enSala)return;const seed=(Math.random()*2147483646|0)+1;
- enviar({type:"avatar",sp:miSp(),name:miNombre()});enviar({type:"lan-go",world:S.world,seed,difficulty:S.diff,sp:miSp(),name:miNombre()});
+function empezar(){if(S.rol!=="host"||!S.con||!S.riv||!S.riv.enSala||S.mal)return;S.rid=Math.random().toString(36).slice(2);const seed=(Math.random()*2147483646|0)+1;
+ enviar({type:"avatar",sp:miSp(),name:miNombre()});enviar({type:"lan-go",world:S.world,seed,difficulty:S.diff,sp:miSp(),name:miNombre(),rid:S.rid});
  S.riv.enSala=false;correr(S.world,seed,S.diff)}
+
+/* ---------- se cortó la red en plena carrera: 20 s para volver a la MISMA carrera (23-dic) ----------
+   Cada teléfono sigue corriendo su pista. El invitado vuelve a llamar a la sala y muestra el número de la carrera (rid);
+   el anfitrión lo reconoce, y cada uno repite su resultado si ya terminó. Pasado el plazo, el rival se da por desconectado. */
+const PLAZO=20000;
+function finRec(){if(!S.rec)return;S.rec=null;try{window.drNetRecon(false)}catch(e){}}
+function puedeVolver(){const x=X(),D=x&&x.DRN,o=D&&D.opp||{};return!!(S.corriendo&&S.rid&&D&&D.active&&!o.fuera&&!(o.done&&D.finished))}
+function reanudada(){S.con=true;enlazar();finRec();enviarYo();try{window.drNetReenvia()}catch(e){}const x=X();if(x&&S.corriendo)x.toast("¡Conexión recuperada!",2)}
+function echar(){enviar({type:"lan-llena"});if(typeof A.lanSoltar==="function"){S.con=false;setTimeout(()=>{try{A.lanSoltar()}catch(e){}},150)}}
+setInterval(()=>{const r=S.rec;if(!r)return;const n=Date.now(),x=X();
+ if(n>r.fin){finRec();if(S.rol==="guest"){try{A.lanCerrar()}catch(e){}S.con=false}S.riv=null;if(x)try{x.rivalFuera()}catch(e){}return}
+ if(S.rol==="guest"&&!S.con&&n>r.prox&&S.sala){r.prox=n+7500;try{A.lanUnirse(S.sala.ip,String(S.sala.p))}catch(e){}}},400);
+
+/* sin conexión con el anfitrión: de vuelta a la lista de salas para reintentar */
+function volverABuscar(){setTimeout(()=>{if(S.rol==="guest"&&!S.con&&pantalla==="sala")abrirBuscar()},2500)}
+/* salir del duelo desde la pausa */
+window.drLanSalir=function(){if(!S.rol)return;cerrarTodo();S.corriendo=false;ocultar()};
 
 /* ---------- eventos que manda la app ---------- */
 window.drLanEv=function(js){let e;try{e=JSON.parse(js)}catch(_){return}
  if(e.t==="sala"){if(S.rol!=="buscar")return;let i=null;try{i=e.i?JSON.parse(e.i):null}catch(_){}const o=S.salas.get(e.id)||{};S.salas.set(e.id,{id:e.id,n:e.n||o.n||"Sala",ip:e.ip,p:e.p,i:i||o.i||null,t:Date.now()});if(pantalla==="buscar")pintarBuscar()}
  else if(e.t==="perdida"){for(const [k,r] of S.salas)if(r.n===e.n&&!r.i)S.salas.delete(k);if(pantalla==="buscar")pintarBuscar()}
- else if(e.t==="conectado"){S.con=true;enlazar();if(S.rol==="host"){S.riv={name:"Jugador",sp:0,enSala:false};sala("¡Un jugador entró a tu sala!","ok")}else{sala("¡Conectado! Elige tu dinosaurio.","ok")}
+ else if(e.t==="conectado"){S.con=true;S.mal="";
+  if(S.rec){if(S.rol==="guest")enviar({type:"lan-vuelvo",rid:S.rid});return}
+  enlazar();if(S.rol==="host"){S.riv={name:"Jugador",sp:0,enSala:false};if(!S.corriendo)sala("¡Un jugador entró a tu sala!","ok")}else{sala("¡Conectado! Elige tu dinosaurio.","ok")}
   enviarYo();if(S.rol==="host")enviar({type:"lan-cfg",world:S.world,difficulty:S.diff,name:miNombre(),sp:miSp()})}
- else if(e.t==="cerrado"){const era=S.con;S.con=false;soltar();if(!era)return;
-  const x=X();if(S.corriendo&&x&&x.DRN.active){x.DRN.opp=Object.assign({},x.DRN.opp||{},{done:true,name:"Rival desconectado"})}
+ else if(e.t==="cerrado"){const era=S.con;S.con=false;if(S.rec){S.rec.prox=Date.now()+1000;return}soltar();if(!era)return;
+  const x=X();if(puedeVolver()){S.rec={fin:Date.now()+PLAZO,prox:Date.now()+600};try{window.drNetRecon(true);x.toast("Se cortó la conexión. Intentando volver con tu rival…",3)}catch(_){}return}
+  if(S.corriendo&&x)try{x.rivalFuera()}catch(_){}
+  const llena=S.llena;S.llena=false;
   if(S.rol==="host"){S.riv=null;if(pantalla)sala("El otro jugador salió. Tu sala sigue visible.","err")}
-  else{S.riv=null;if(pantalla)sala("Se perdió la conexión con el anfitrión.","err");setTimeout(()=>{if(S.rol==="guest"&&!S.con&&pantalla==="sala")abrirBuscar()},2500)}}
- else if(e.t==="error"){const m=e.m||"Error de red";if(pantalla==="buscar"){const s=el.querySelector("#lnSt");if(s){s.textContent=m;s.className="lnSt err"}}else if(pantalla)sala(m,"err")}
+  else{S.riv=null;if(pantalla)sala(llena?"Esa sala ya está llena.":"Se perdió la conexión con el anfitrión.","err");volverABuscar()}}
+ else if(e.t==="error"){if(S.rec){S.rec.prox=Date.now()+1000;return}const m=e.m||"Error de red";if(pantalla==="buscar"){const s=el.querySelector("#lnSt");if(s){s.textContent=m;s.className="lnSt err"}}else if(pantalla){sala(m,"err");if(S.rol==="guest"&&!S.con)volverABuscar()}}
  else if(e.t==="msg"){let m;try{m=JSON.parse(e.d)}catch(_){return}recibir(m)}};
 function recibir(m){if(!m||typeof m!=="object")return;
- if(m.type==="lan-yo"){S.riv=Object.assign(S.riv||{},{name:String(m.name||"Rival").slice(0,14),sp:Number(m.sp)||0,enSala:!!m.enSala});const x=X();if(x)x.DRN.partnerName=S.riv.name;if(pantalla==="sala")sala();return}
+ if(m.type==="lan-vuelvo"){if(S.rol!=="host")return;if(S.rid&&m.rid===S.rid)reanudada();else enviar({type:"lan-no"});return}
+ if(m.type==="lan-no"){if(S.rec)S.rec.fin=0;return}
+ if(S.rec&&S.rol==="guest"&&m.type!=="lan-llena")reanudada();/* el anfitrión contestó: me reconoció */
+ if(S.rec&&S.rol==="host"){if(m.type==="lan-yo"){if(typeof A.lanSoltar==="function"){echar();return}S.rec.fin=0;}else return}
+ if(m.type==="lan-yo"){const mal=window.drVerMal(m.v,m.b);if(mal){S.mal=mal;ultMsg=[mal,"err"]}S.riv=Object.assign(S.riv||{},{name:String(m.name||"Rival").slice(0,14),sp:Number(m.sp)||0,enSala:!!m.enSala});const x=X();if(x)x.DRN.partnerName=S.riv.name;if(pantalla==="sala")sala();return}
  if(m.type==="lan-cfg"){if(S.rol==="guest"){if(Number.isInteger(m.world))S.world=m.world;if(m.difficulty)S.diff=m.difficulty;S.riv=Object.assign(S.riv||{},{name:String(m.name||S.riv&&S.riv.name||"Anfitrión").slice(0,14),sp:Number(m.sp)||0});if(pantalla==="sala")sala()}return}
- if(m.type==="lan-go"){if(S.rol==="guest"){S.world=m.world|0;S.diff=m.difficulty||"medium";correr(S.world,Number(m.seed)||1,S.diff)}return}
+ if(m.type==="lan-go"){if(S.rol==="guest"){if(S.mal){enviar({type:"bye"});return}S.rid=String(m.rid||"");S.world=m.world|0;S.diff=m.difficulty||"medium";correr(S.world,Number(m.seed)||1,S.diff)}return}
+ if(m.type==="lan-llena"){if(!S.rec)S.llena=true;return}
  if(m.type==="race-start")return;/* la carrera LAN la inicia "lan-go" */
+ /* ya volví a la sala: el rival terminó después. El resultado se dice en la sala (antes una ventana la tapaba y no dejaba jugar la revancha) */
+ if(!S.corriendo){if(m.type==="finish"){const x=X();if(!x)return;const os=Math.max(0,Number(m.score)||0),mi=Math.max(0,Number(x.DRN.mine)||0),nm=String(m.name||"Rival").slice(0,16);
+   x.DRN.opp=Object.assign({},x.DRN.opp||{},{score:os,done:true,name:nm});try{x.log()}catch(e){}if(pantalla==="sala")sala(nm+" terminó con "+os+" puntos y tú con "+mi+(mi===os?": ¡empate!":mi>os?": ¡ganaste!":". ¡Pide la revancha!"),"ok")}
+  if(m.type!=="avatar")return}
  if(m.type==="finish"){const x=X();if(x&&x.DRN.active&&!x.DRN.finished){/* yo sigo corriendo: solo aviso, el resultado sale cuando yo termine */
   const sc=Math.max(0,Number(m.score)||0),nm=String(m.name||"Rival").slice(0,16);x.DRN.opp=Object.assign({},x.DRN.opp||{},{score:sc,done:true,name:nm});try{x.toast("🏁 "+nm+" terminó con "+sc+" puntos. ¡Sigue corriendo!",2.6)}catch(e){}return}}
  const x=X();if(x)x.msg(m)}
@@ -800,7 +826,7 @@ el.addEventListener("click",e=>{const b=e.target.closest("[data-a],[data-id]");i
  else if(a==="go")empezar()});
 
 /* ---------- después de la carrera: volver a la sala para otra ---------- */
-function volverSala(){const x=X();S.corriendo=false;if(x){try{x.backHome()}catch(e){}try{x.DRN.active=false}catch(e){}}if(S.con){sala(S.rol==="host"?"Elige mundo y dificultad para la revancha.":"¡Listo para la revancha!","ok");enviarYo()}else if(S.rol==="host"){sala("Tu sala sigue visible en la Wi-Fi.","ok")}else{cerrarTodo();abrirBuscar()}}
+function volverSala(){const x=X();S.corriendo=false;finRec();anuncia();if(x){try{x.backHome()}catch(e){}try{x.DRN.active=false}catch(e){}}if(S.con){sala(S.rol==="host"?"Elige mundo y dificultad para la revancha.":"¡Listo para la revancha!","ok");enviarYo()}else if(S.rol==="host"){sala("Tu sala sigue visible en la Wi-Fi.","ok")}else{cerrarTodo();abrirBuscar()}}
 function botonResultado(){const x=X();if(!x||!x.result||!x.result.classList.contains("on")||!S.rol||S.rol==="buscar")return;const row=x.result.querySelector(".drnRow");if(!row||row.querySelector(".lnVolver"))return;
  const b=document.createElement("button");b.className="lnVolver";b.textContent="🏕️ Volver a la sala";b.onclick=e=>{e.preventDefault();e.stopPropagation();volverSala()};row.insertBefore(b,row.firstChild);
  const h=row.querySelector("#drnResultHome");if(h)h.onclick=ev=>{ev.preventDefault();cerrarTodo();S.corriendo=false;try{x.backHome()}catch(_){}}}
@@ -809,6 +835,22 @@ setInterval(()=>{if(S.corriendo)botonResultado()},400);
 setInterval(()=>{if(!S.corriendo)return;const rc=document.getElementById("drRecord");if(rc&&!rc.hidden)rc.hidden=true;const dd=document.getElementById("drDefeat");if(dd&&!dd.hidden)dd.hidden=true;
  document.querySelectorAll("#aRecord.on,#aDefeat.on").forEach(e=>e.classList.remove("on"))},100);
 window.drLanEstado=()=>({rol:S.rol,con:S.con,riv:S.riv,world:S.world,diff:S.diff,pantalla,salas:[...S.salas.values()]});
+})();
+/* ===== VIDA DE LA APP (23-dic): botón Atrás de Android y pantalla encendida ===== */
+(function(){
+/* Atrás: en carrera pausa; en un menú abierto toca su propio botón de volver; solo desde el inicio sale de la app. Antes sacaba de la app desde cualquier menú. */
+const antes=window.drAtras,LBL=/^[\s‹←⬅✕×]*(volver|cerrar|cancelar|atrás)/i;
+function arriba(e){const r=e.getBoundingClientRect();if(!r.width||!r.height)return false;const h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return!!h&&(h===e||e.contains(h))}
+window.drAtras=function(){try{if(antes&&antes())return true;
+ const g=window.drGameState&&window.drGameState();if(g&&g.state==="play"&&!g.inMenu&&window.drPausaYa){window.drPausaYa();return true}
+ const sh=document.getElementById("drShop");if(sh&&sh.style.display==="block"&&window.drCloseShop){window.drCloseShop();return true}
+ for(const b of document.querySelectorAll(".kBack,.l2back,button,[role=button]")){if((b.matches(".kBack,.l2back")||LBL.test(b.getAttribute("aria-label")||b.textContent||""))&&!b.disabled&&arriba(b)){b.click();return true}}
+ }catch(e){console.warn(e)}return false};
+/* La app mantenía la pantalla encendida SIEMPRE, también en menús y en pausa. Ahora solo corriendo, cargando una carrera o en una sala de red. */
+const A=window.DinoAndroid;if(!A||typeof A.mantenerPantalla!=="function")return;let ult=null;
+setInterval(()=>{let q=true;try{const l=document.getElementById("drLoading"),n=window.drLanEstado&&window.drLanEstado(),b=document.getElementById("drBoot");
+ q=!!(b||(window.drRunning&&window.drRunning())||(l&&!l.hidden)||window.drReviveTimer||(n&&(n.con||n.rol==="host"))||window.drUpdOcupado)}catch(e){}
+ if(q!==ult){ult=q;try{A.mantenerPantalla(q)}catch(e){}}},1000);
 })();
 
 /* ================= EDITOR VISUAL (sin código) =================

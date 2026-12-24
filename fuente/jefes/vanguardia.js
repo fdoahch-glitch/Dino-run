@@ -11,16 +11,16 @@
    Justicia: al elegir carril se calcula qué obstáculos habrá donde se crucen con el jugador; siempre queda un carril libre.
    Pruebas: drVanguardia.prueba() (oleada ya), drVanguardia.suelto(n) (n atacantes sueltos ya), drVanguardia.estado(). */
 (function(){
-const LANES=[2.4,0,-2.4];
+const LANES=window.drLanes=window.drLanes||[2.4,0,-2.4]/* el MISMO arreglo del juego: en el teléfono los carriles se ensanchan (≈3,56) */;
 /* por posición de mundo: modelo, medida mayor en metros, animación y su ritmo, color del polvo, y si vuela */
 const W={
- 0:{id:"drColosoMiniGLB",d:2.5,clip:"Avanzar",v:1.9,polvo:"255,150,70",n:"Colosos pequeños",e:"🌋"},
- 1:{id:"drJefeFinalGLB",d:3.3,clip:"Aleteo",v:1.5,vuela:1,polvo:"255,150,60",n:"pterodáctilos de fuego",e:"🔥"},
- 2:{id:"drArbolChicoGLB",d:2.5,clip:"Correr",v:1.25,polvo:"150,140,130",n:"arbolitos guardianes",e:"🌳"},
- 3:{id:"drGolemAguaMiniGLB",d:2.5,clip:"Avanzar",v:1.9,polvo:"190,230,255",n:"golems de agua",e:"💧"},
- 4:{id:"drGolemMiniGLB",d:2.5,clip:"Correr",v:1.25,polvo:"205,180,140",n:"guardianes de roca",e:"🪨"}};
+ 0:{id:"drColosoMiniGLB",d:2.5,clip:"Avanzar",v:1.9,polvo:"255,150,70",n:"Colosos pequeños",u:"un Coloso pequeño|salta o cambia de carril",e:"🌋"},
+ 1:{id:"drJefeFinalGLB",d:3.3,clip:"Aleteo",v:1.5,vuela:1,polvo:"255,150,60",n:"pterodáctilos de fuego",u:"un pterodáctilo de fuego|agáchate",e:"🔥"},
+ 2:{id:"drArbolChicoGLB",d:2.5,clip:"Correr",v:1.25,polvo:"150,140,130",n:"arbolitos guardianes",u:"un arbolito guardián|salta o cambia de carril",e:"🌳"},
+ 3:{id:"drGolemAguaMiniGLB",d:2.5,clip:"Avanzar",v:1.9,polvo:"190,230,255",n:"golems de agua",u:"un golem de agua|salta o cambia de carril",e:"💧"},
+ 4:{id:"drGolemMiniGLB",d:2.5,clip:"Correr",v:1.25,polvo:"205,180,140",n:"guardianes de roca",u:"un guardián de roca|salta o cambia de carril",e:"🪨"}};
 /* n, gap, vz: oleada antes de los 3 desafíos · cada: segundos entre atacantes sueltos · par: probabilidad de que vengan de a dos */
-const CFG={easy:{n:6,gap:1.9,vz:9,cada:[20,28],par:0},medium:{n:8,gap:1.6,vz:11,cada:[15,22],par:.2},hard:{n:10,gap:1.3,vz:13,cada:[12,18],par:.4},extreme:{n:12,gap:1.05,vz:15,cada:[9,14],par:.55}};
+const CFG={easy:{n:6,gap:1.9,vz:9,cada:[13,19],par:0},medium:{n:8,gap:1.6,vz:11,cada:[10,15],par:.2},hard:{n:10,gap:1.3,vz:13,cada:[8,12],par:.4},extreme:{n:12,gap:1.05,vz:15,cada:[6,10],par:.55}};
 const NMAX=4,Z0=78,DURO=["log","boulder","stump","anky","vine"];
 const dif=()=>{try{return localStorage.getItem("dr2Difficulty")||"easy"}catch(e){return"easy"}};
 const V={on:false};window.drVanguardia=V;
@@ -34,6 +34,8 @@ function modelo(T,p){const c=W[p];if(!c)return Promise.reject("sin mundo");const
 /* copia del modelo con esqueleto propio (comparte geometría y materiales: no gasta más memoria de video) */
 function copia(src){const c=src.clone(true),M=new Map;(function par(a,b){M.set(a,b);for(let i=0;i<a.children.length;i++)par(a.children[i],b.children[i])})(src,c);
  src.traverse(a=>{if(!a.isSkinnedMesh)return;const b=M.get(a);b.skeleton=a.skeleton.clone();b.skeleton.bones=a.skeleton.bones.map(x=>M.get(x));b.bindMatrix.copy(a.bindMatrix);b.bind(b.skeleton,b.bindMatrix)});return c}
+/* copia para los mini jefes: mismo modelo del jefe con materiales propios (comparte geometría y texturas) y un tinte opcional */
+window.drCopiaJefe=(src,c)=>{const m=copia(src),H=new Map;m.traverse(o=>{if(!o.isMesh||!o.material)return;const f=x=>{if(!H.has(x)){const y=x.clone();if(c&&y.color){y.color.r*=c[0];y.color.g*=c[1];y.color.b*=c[2]}H.set(x,y)}return H.get(x)};o.material=Array.isArray(o.material)?o.material.map(f):f(o.material)});return m};
 const lienzo=(T,n,f)=>{const cv=document.createElement("canvas");cv.width=cv.height=n;f(cv.getContext("2d"));const x=new T.CanvasTexture(cv);if(T.SRGBColorSpace)x.colorSpace=T.SRGBColorSpace;return x};
 function piezas(T){if(sombra)return;const rad=(a,b)=>x=>{const g=x.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,64,64)};
  sombra={g:new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),m:new T.MeshBasicMaterial({map:lienzo(T,64,rad("rgba(20,14,10,.62)","rgba(20,14,10,0)")),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3})};
@@ -67,18 +69,19 @@ function fin(sinCb){const f=cb;cb=null;const was=V.on||pend;limpia();pend=false;
 V.stop=function(){cb=null;return fin(false)};
 /* ---------- atacantes sueltos durante la carrera ---------- */
 let cola=0,esp=8,primera=true;
+const entre=()=>["drColoso","drGolemAgua","drArbolBoss","drGolemBoss","drJefeFinal"].some(k=>{const J=window[k];return J&&J.entre&&J.entre()});
 function vigila(){const G=window.drGet&&window.drGet(),A=window.drBossAPI,S=window.drBossState&&window.drBossState();if(!G||!A||!S||window.drVanguardiaOff)return;
  if(G.state!=="play"){if(G.state!=="ready"){primera=true;esp=4}return}
  if(G.paused||V.on||pend)return;const p=window.drPos|0;if(!W[p]||window.drL2&&window.drL2.on)return;
  const a=(window.DR_CFG&&window.DR_CFG.economia&&window.DR_CFG.economia.jefeMetros)||[1200,1400,1600,1800,2000],J=a[p]||a[a.length-1],m=S.dist;
- /* desde el primer cuarto del camino al jefe; se detienen un poco antes de la oleada, con el T-Rex encima o durante el jefe */
- if(m<J*.22||S.bossOn||S.chSt>0||(!S.bossDone&&m>J-140)||(B=window.drPteroBoss)&&B.on)return;
+ /* casi desde la partida; se detienen un poco antes de la oleada, con el T-Rex encima y mientras pelea un jefe. Entre un jefe y otro siguen atacando (23-dic) */
+ const en=entre();B=window.drPteroBoss;if(window.drEntrada&&window.drEntrada.on)return;if(m<J*.12||S.chSt>0||(!en&&(S.bossOn||(!S.bossDone&&m>J-140)||B&&B.on)))return;
  const r=window.drMundos&&window.drMundos.reg;if(r&&r.fase>0)return;
- esp-=.25;if(esp>0)return;cfg=CFG[dif()]||CFG.easy;esp=cfg.cada[0]+Math.random()*(cfg.cada[1]-cfg.cada[0]);V.suelto(Math.random()<cfg.par*(m>J*.5?1:.4)?2:1)}
+ esp-=en?.6:.25;if(esp>0)return; /* entre un jefe y otro atacan más seguido */cfg=CFG[dif()]||CFG.easy;esp=cfg.cada[0]+Math.random()*(cfg.cada[1]-cfg.cada[0]);V.suelto(Math.random()<cfg.par*(m>J*.5?1:.4)?2:1)}
 V.suelto=function(n){const G=window.drGet&&window.drGet(),p=window.drPos|0;if(!G||!W[p]||pend)return;cfg=CFG[dif()]||CFG.easy;preparar(G,p).then(()=>{if(V.on||pend)return;w=W[p];cola=n||1;spT=0;if(state==="off")state="pista";
   if(primera){primera=false;toast(w.e+" ¡Cuidado, un atacante de frente! "+COMO(),2.4)}arrancar()}).catch(e=>console.warn("atacantes",e))};
 /* ---------- bucle ---------- */
-function loop(now){raf=0;if(state==="off")return;raf=requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;const G=window.drGet&&window.drGet(),A=window.drBossAPI;if(!G||!A)return;
+function loop(now){raf=0;if(state==="off")return;raf=requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000)*(window.drTS||1);last=now;const G=window.drGet&&window.drGet(),A=window.drBossAPI;if(!G||!A)return;/* drTS: el tiempo lento también frena a los atacantes */
  if(G.state!=="play"&&G.state!=="ready"){if(V.on)V.stop();else limpia();return}
  if(G.paused){d0=A.dist();return}
  const d=A.dist();let ds=d0==null?0:d-d0;d0=d;if(!(ds>=0&&ds<8))ds=0;step(dt,ds,G,A)}
@@ -87,7 +90,7 @@ function carril(G,A){const sp=A.speed(),tc=Z0/(sp+cfg.vz),z=sp*tc,oc=new Set,mal
  for(const k of DURO)for(const o of G.pools[k]||[]){if(!o.on)continue;const l=LANES.findIndex(x=>Math.abs(x-o.baseX)<.6);if(l<0)continue;if(Math.abs(o.z-z)<8)oc.add(l);if((k==="vine"||k==="anky")&&o.z>z-8&&o.z<Z0)mal.add(l)}
  for(const b of pool)if(b.on&&Math.abs((b.z/(sp+cfg.vz)-tc)*sp)<11)oc.add(b.l);
  const lib=[0,1,2].filter(l=>!oc.has(l)&&new Set([...oc,l]).size<3);if(!lib.length)return -1;const bien=lib.filter(l=>!mal.has(l)),L=bien.length?bien:lib,me=A.lane();
- if(L.includes(me)&&Math.random()<.55)return me;return L[Math.floor(Math.random()*L.length)]}
+ if(L.includes(me)&&(V.alFrente||Math.random()<.55))return me;/* alFrente: lo pide el tutorial */return L[Math.floor(Math.random()*L.length)]}
 function lanza(G,A){const b=pool.find(x=>!x.on);if(!b)return false;const l=carril(G,A);if(l<0)return false;
  b.on=true;b.l=l;b.z=Z0;b.y=0;b.hit=false;b.aire=false;b.pt=0;b.ph=Math.random()*6;b.a.time=Math.random()*b.k.clip.duration;b.a.timeScale=b.k.c.v;b.g.visible=true;return true}
 function step(dt,ds,G,A){t+=dt;stT+=dt;spT-=dt;
@@ -102,7 +105,7 @@ function step(dt,ds,G,A){t+=dt;stT+=dt;spT-=dt;
    if(b.aire&&y<.05){for(let i=0;i<3;i++)puff(x,.3,b.z,1.7)}b.aire=y>.05;b.pt-=dt;if(!b.aire&&b.pt<=0){b.pt=.16;puff(x,.22,b.z+.5,1)}}
   b.y=y;b.g.position.set(x,0,b.z);b.piv.position.y=y;b.piv.rotation.x=inc;b.a.timeScale=b.aire?c.v*.35:c.v;b.mix.update(dt);
   b.av.visible=b.z>34;b.av.position.y=(c.vuela?y+1.6:y+c.d+1)+Math.sin(t*9)*.15;b.so.position.y=.07;b.so.scale.set(c.d*(1.05-y*.08),1,c.d*(.8-y*.08));
-  if(!b.hit&&Math.abs(b.z)<1.1&&Math.abs(x-px)<1.15&&(c.vuela?!ag&&py<2.6:py<1.35)){b.hit=true;hits++;try{A.hurt(null)}catch(e){}}
+  if(!b.hit&&Math.abs(b.z)<1.1&&Math.abs(x-px)<1.15&&(c.vuela?!ag&&py<2.6:py<1.35)){b.hit=true;hits++;try{A.hurt(null,c.u)}catch(e){}}
   if(b.z<-7){b.on=false;b.g.visible=false;setBar()}}
  for(const q of puffs){if(q.t>=.55)continue;q.t+=dt;q.s.position.z-=ds;const k=q.t/.55;if(k>=1){q.t=9;q.s.visible=false;continue}q.s.position.y+=dt*.9;q.s.scale.setScalar(q.e*(.6+k*1.3));q.s.material.opacity=.55*(1-k)}}
 /* ---------- pruebas ---------- */

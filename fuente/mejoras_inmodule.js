@@ -14,13 +14,14 @@
  const _col=collect;collect=function(o){const k=o&&o.k;_col(o);try{if(k==="magnet")mag=12*window.drUpgMul("iman");else if(k==="x2")x2=12*window.drUpgMul("x2");else if(k==="dj")dj=30*window.drUpgMul("salto");else if(k==="shield"&&window.drUpgLv("escudo")>0)shExtra=window.drUpgLv("escudo")}catch(e){}};
  /* escudo mejorado: aguanta golpes extra según el nivel */
  let shExtra=0,runHits=0;
- const _hurt=hurt;hurt=function(o){const L=lives,had=shield;_hurt(o);if(had&&!shield&&shExtra>0&&inv>0&&lives===L){shExtra--;shield=true;try{toast("🛡️ ¡Escudo reforzado! Le quedan "+(shExtra+1)+" golpes",1.4)}catch(e){}}if(lives<L)runHits++};
+ const _hurt=hurt;hurt=function(o,q){const L=lives,had=shield;_hurt(o,q);if(had&&!shield&&shExtra>0&&inv>0&&lives===L){shExtra--;shield=true;try{toast("🛡️ ¡Escudo reforzado! Le quedan "+(shExtra+1)+" golpes",1.4)}catch(e){}}if(lives<L)runHits++};
  /* --- jefe por mundo --- */
  /* 20-dic: mundos ORDENADOS POR AÑO DE HALLAZGO. Posición (window.drPos) 0 Hornitos, 1 Atacama, 2 Toqui, 3 Loma Koken, 4 Cerro Guido.
     Todo lo que es progreso (desbloqueo, jefes ganados, ranking) va por posición; el escenario/colores por "casilla" WIN (drSLOT). */
  const JEFES=["el Coloso de Lava de Hornitos","el Pterodáctilo de Fuego de Atacama","el Árbol Guardián del Valle del Toqui","el Golem de Agua de Loma Koken","el Guardián de Roca de Cerro Guido"];
  const POS=()=>window.drPos|0;
  window.drJefes=JEFES;window.drBossState=()=>({bossOn,bossDone,bossSeen,chSt,dist:Math.floor(dist),parts:parts.visible});
+ let guardian=false;/* true: pelea con los guardianes (atacantes, 3 mini jefes y jefe máximo), no la persecución antigua */
  let bossOn=false,bossDone=false,bossExt=false,bossSeen=false,bossWin=false;
  const bossDist=()=>{const a=E().jefeMetros||[1200,1400,1600,1800,2000];return a[POS()]||a[a.length-1]};
  window.drBossFail=()=>{bossOn=false};window.drBossOn=()=>bossOn;
@@ -28,7 +29,8 @@
  window.drBossRelax=()=>bossOn&&dif()==="easy"?2.4:1;
  window.drBossEsc=()=>{if(!bossOn)return false;bossOn=false;bossWin=true;SV.jefes=SV.jefes||{};const first=!SV.jefes[POS()];const J=E().jefePremio||{monedas:150,oro:1,primeraMonedas:400,primeraOro:3};
   const c=first?(J.primeraMonedas||400):(J.monedas||150),g=first?(J.primeraOro||3):(J.oro||1);coinsN+=c;runGold+=g;SV.jefes[POS()]=(SV.jefes[POS()]|0)+1;try{window.drHistGana&&window.drHistGana(POS())}catch(e){console.warn(e)}
-  try{toast("🏆 ¡Venciste a "+JEFES[POS()]+"! +"+c+" monedas y +"+g+" 🌟",2.6)}catch(e){}beep(1400,.25);return true};
+  const jf=E().jefeFosiles||[3,1],nf=+jf[first?0:1]||0;window.drBossPremio={c,g,nf,first};try{window.drFosDa&&window.drFosDa(nf);save()}catch(e){console.warn(e)}
+  try{toast("🏆 ¡Venciste a "+JEFES[POS()]+"! +"+c+" monedas, +"+g+" 🌟"+(nf?" y +"+nf+" 🦴":""),2.6)}catch(e){}beep(1400,.25);return true};
  /* pelea final contra el T-Rex: solo en Modo Historia, con los 5 guardianes vencidos y mientras no se haya ganado (SV.rexFinal) */
  window.drFinalListo=()=>!!window.drHist&&window.drCarreraSolo()&&!SV.rexFinal&&window.drCap()===5;
  window.drFinalWin=()=>{SV.rexFinal=1;coinsN+=1000;runGold+=5;save()};
@@ -45,10 +47,12 @@
  window.drFrameTick=dt=>{try{
   if(state!=="play")return;
   /* jefe */
-  if(!bossDone&&chSt===0&&dist>=bossDist()&&!(window.drL2&&window.drL2.on)&&(!window.drJefeSale||window.drJefeSale(POS()))){bossDone=true;bossOn=true;bossExt=false;bossSeen=false;if(window.drTrexFinal&&window.drTrexFinal.listo()){try{window.drTrexFinal.start()}catch(e){}return}const arranca=()=>{if(window.drGolemAgua&&POS()===3){try{window.drGolemAgua.start()}catch(e){}return true}if(window.drColoso&&POS()===0){try{window.drColoso.start()}catch(e){}return true}if(POS()===1&&window.drPteroBoss){try{window.drPteroBoss.start()}catch(e){}return true}if(POS()===2&&window.drArbolBoss){try{window.drArbolBoss.start()}catch(e){}return true}if(POS()===4&&window.drGolemBoss){try{window.drGolemBoss.start()}catch(e){}return true}return false};
+  if(!bossDone&&chSt===0&&dist>=bossDist()&&!(window.drL2&&window.drL2.on)&&(!window.drJefeSale||window.drJefeSale(POS()))){bossDone=true;bossOn=true;guardian=true;bossExt=false;bossSeen=false;if(window.drTrexFinal&&window.drTrexFinal.listo()){try{window.drTrexFinal.start()}catch(e){}return}const arranca=()=>{if(window.drGolemAgua&&POS()===3){try{window.drGolemAgua.start()}catch(e){}return true}if(window.drColoso&&POS()===0){try{window.drColoso.start()}catch(e){}return true}if(POS()===1&&window.drPteroBoss){try{window.drPteroBoss.start()}catch(e){}return true}if(POS()===2&&window.drArbolBoss){try{window.drArbolBoss.start()}catch(e){}return true}if(POS()===4&&window.drGolemBoss){try{window.drGolemBoss.start()}catch(e){}return true}return false};
    /* 21-dic: primero la oleada de ATACANTES que corren de frente, luego los 3 desafíos (mini jefes) y al final el jefe real (ver jefes/vanguardia.js) */
-   if(window.drVanguardia&&[0,1,2,3,4].includes(POS())&&window.drVanguardia.run(POS(),arranca))return;if(arranca())return;chT=0;fc=true;try{toast("⚠️ ¡Se acerca "+JEFES[POS()]+"! ¡Escapa para ganar un gran premio!",2.6)}catch(e){}}
-  if(bossOn){if(chSt===2&&!bossExt){bossExt=true;chD*=1.7}if(chSt>0)bossSeen=true;else if(bossSeen){bossOn=false;try{toast("El jefe se escapó. ¡Inténtalo en la próxima carrera!",2)}catch(e){}}}
+   if(window.drVanguardia&&[0,1,2,3,4].includes(POS())&&window.drVanguardia.run(POS(),arranca))return;if(arranca())return;guardian=false;chT=0;fc=true;try{toast("⚠️ ¡Se acerca "+JEFES[POS()]+"! ¡Escapa para ganar un gran premio!",2.6)}catch(e){}}
+  /* 23-dic: el T-Rex que persigue salía a mitad del encuentro y, al irse, el juego daba al guardián por escapado: se vencía al jefe máximo sin premio ni mundo nuevo */
+  if(bossOn&&guardian){chT=Math.max(chT,14);if(chSt===1)chSt=0}
+  else if(bossOn){if(chSt===2&&!bossExt){bossExt=true;chD*=1.7}if(chSt>0)bossSeen=true;else if(bossSeen){bossOn=false;try{toast("El jefe se escapó. ¡Inténtalo en la próxima carrera!",2)}catch(e){}}}
   /* partículas */
   const q=(localStorage.getItem("drQual")||"medio"),P=POS()===4?PHOJA:PCOL[WIN];/* Cerro Guido: hojas rojas de lenga que vuelan */
   if(!P||q==="bajo"){parts.visible=false;return}

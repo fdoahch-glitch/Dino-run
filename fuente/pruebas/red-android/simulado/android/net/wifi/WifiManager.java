@@ -1,0 +1,1 @@
+package android.net.wifi; public class WifiManager{public class MulticastLock{boolean h;public void setReferenceCounted(boolean b){}public boolean isHeld(){return h;}public void acquire(){h=true;}public void release(){h=false;}}public MulticastLock createMulticastLock(String s){return new MulticastLock();}}

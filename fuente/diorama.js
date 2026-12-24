@@ -144,6 +144,7 @@ function loadHero(n){if(H[n])return H[n];const d=HEROES[n],e=document.getElement
     o.acts={ch:A("cheer"),rn:rc?mx.clipAction(rc):null};if(o.acts.ch){o.acts.ch.play();o.acts.ch.timeScale=0;o.acts.ch.time=0}
     if(o.acts.rn){o.acts.rn.play();o.acts.rn.setEffectiveWeight(0);o.acts.rn.timeScale=1.3}
     mx.update(0);o.fore=m.getObjectByName("R_Forearm");o.rz0=o.fore?o.fore.rotation.z:0;o.head=m.getObjectByName("Head");o.lids=[];if(o.head){const hp=[.0019,.6942,.0096];for(const sx of[1,-1]){const ld=new T.Mesh(new T.SphereGeometry(1,18,12),new T.MeshStandardMaterial({color:0xe8b090,emissive:0x4a2a1c,roughness:.7,metalness:0}));{let sk=null;m.traverse(c=>{if(c.isSkinnedMesh&&!sk)sk=c});const bi=sk?sk.skeleton.bones.indexOf(o.head):-1;const v3=new T.Vector3(sx*.0363,.7795,.098);if(bi>=0){v3.applyMatrix4(sk.bindMatrix).applyMatrix4(sk.skeleton.boneInverses[bi])}else v3.set(sx*.0363-hp[0],.7899-hp[1],.098-hp[2]);ld.position.copy(v3)}ld.scale.set(.0235,.0165,.0085);ld._y=.0165;ld.scale.y=.0001;o.head.add(ld);o.lids.push(ld)}}}
+   if(n==="alan"&&window.drViste)window.drViste(m);/* ropa puesta (ropa/ropa.js) */
    if(n==="raptor")addHands(o,m);
    /* Alan protagonista sobre el Chilesaurio: un solo GLB con los clips del dino (Idle / Run) */
    if(n==="chile"){const mx=new T.AnimationMixer(m),A={};for(const c of g.animations)A[c.name]=mx.clipAction(c);o.mixer2=mx;o.cA=A;o.want=null}

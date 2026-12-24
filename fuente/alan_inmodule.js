@@ -63,7 +63,7 @@ function glbDino(fb,KEY){const fbD=fb(),g=new T.Group,holder=new T.Group;g.add(h
     const nb=new T.Box3().setFromObject(piv),nc=nb.getCenter(new T.Vector3());piv.position.set(-nc.x,-nb.min.y,-nc.z);
     const feet=[];m.traverse(o=>{if(o.isBone&&/(toe|foot|ball)/i.test(o.name)&&!/twist|end|nub/i.test(o.name))feet.push(o)});piv.updateMatrixWorld(true);
     let fy=1e9;const tv=new T.Vector3();for(const f of feet){f.getWorldPosition(tv);fy=Math.min(fy,tv.y)}const nb2=new T.Box3().setFromObject(piv,true);const sole=feet.length?Math.max(0,fy-nb2.min.y):0;
-    gl._al={m,mix,A,piv,hip:null,hip0:hip?hip.position.clone():null,hipB:hip,arms,aw:0,feet,sole,lw:[],base:piv.position.y}}
+    gl._al={m,mix,A,piv,hip:null,hip0:hip?hip.position.clone():null,hipB:hip,arms,aw:0,feet,sole,lw:[],base:piv.position.y};if(KEY==="alan"&&window.drViste)window.drViste(m)}
    R=gl._al;act=null;R.gk=null;if(g.parent===null&&!e.owner)return;holder.remove(fbD.g);holder.add(R.piv);play(state==="play"?"run":"idle");R.mix.update(0)
   }).catch(err=>{console.warn("GLB 3D",KEY,err);e.owner=null})}
  return D}

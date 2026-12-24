@@ -1,5 +1,5 @@
 
-/* ===== MEJORAS DEL INFORME (interfaz): 🏆 Progreso (mejoras, retos semanales, logros, colecciones),
+/* ===== MEJORAS DEL INFORME (interfaz): 🏆 Progreso (mejoras, guardianes, logros, colecciones),
    preguntas del libro, filtros del ranking y acceso a las mascotas que faltaban en la pantalla pintada ===== */
 (function(){
 const SV=()=>window.drSV||{};
@@ -14,23 +14,7 @@ const DIFN={easy:"Fácil",medium:"Medio",hard:"Difícil",extreme:"Extremo"};
 const av=document.createElement("div");av.id="drAviso";document.body.appendChild(av);
 window.drAviso=function(list){list=[].concat(list||[]);list.forEach((t,i)=>setTimeout(()=>{const d=document.createElement("div");d.className="drAv";d.innerHTML=t;av.appendChild(d);requestAnimationFrame(()=>d.classList.add("on"));setTimeout(()=>{d.classList.remove("on");setTimeout(()=>d.remove(),400)},4200)},i*700))};
 
-/* ---------- retos semanales ---------- */
-const week=()=>Math.floor((Date.now()/864e5-4)/7);
-function rng(seed){let x=seed*9301+49297;return()=>{x=(x*9301+49297)%233280;return x/233280}}
-const TPL=[
- {t:"dist",f:w=>[900,1100,1300,1500,1700][w],tx:(v,w)=>"Recorre "+fmt(v)+" m en una carrera en "+WN(w),ok:(R,v)=>R.m>=v},
- {t:"eggs",f:w=>40+10*w,tx:(v,w)=>"Recoge "+v+" huevos en una carrera en "+WN(w),ok:(R,v)=>R.h>=v},
- {t:"nohit",f:w=>500+100*w,tx:(v,w)=>"Llega a "+fmt(v)+" m sin perder ninguna vida en "+WN(w),ok:(R,v)=>R.m>=v&&R.hits===0},
- {t:"esc",f:w=>2,tx:(v,w)=>"Escapa "+v+" veces del depredador en una carrera en "+WN(w),ok:(R,v)=>R.esc>=v},
- {t:"jefe",f:w=>1,tx:(v,w)=>"Vence al jefe de "+WN(w),ok:R=>!!R.jefe}];
-window.drRetos=function(){const S=SV(),wk=week(),r=rng(wk),pick=[],used={};while(pick.length<3){const i=Math.floor(r()*TPL.length);if(used[i])continue;used[i]=1;pick.push(i)}
- const top=Math.max(0,Math.min(4,(S.story|0)-1));
- if(!S.sem||S.sem.wk!==wk){S.sem={wk,done:[],bono:0}}
- return pick.map((ti,j)=>{const T=TPL[ti],w=Math.min(top,Math.floor(r()*5)),v=T.f(w);return{j,w,v,t:T.t,tx:T.tx(v,w),done:S.sem.done.includes(j),T}})};
-window.drRetosCheck=function(R){const S=SV(),P=EC().retos||{},out=[];const L=window.drRetos();
- L.forEach(x=>{if(x.done||R.w!==x.w||!x.T.ok(R,x.v))return;S.sem.done.push(x.j);S.coins=(S.coins|0)+(+P.monedas||0);S.gold=(S.gold|0)+(+P.oro||0);out.push("📅 <b>¡Reto semanal cumplido!</b><br>"+esc(x.tx)+"<br>+"+fmt(P.monedas)+" 🪙 · +"+(P.oro|0)+" 🌟")});
- if(S.sem.done.length>=3&&!S.sem.bono){S.sem.bono=1;S.gold=(S.gold|0)+(+P.bonoOro||0);out.push("🎁 <b>¡Completaste los 3 retos de la semana!</b> +"+(P.bonoOro|0)+" 🌟")}
- return out};
+/* los retos semanales se movieron a la pantalla Misiones (regreso/regreso.js) */
 
 /* ---------- logros ---------- */
 const tot=()=>SV().tot||{};
@@ -48,6 +32,12 @@ const LOG=[
  ["x5","Leyenda extrema","Vence a todos los guardianes en Extremo",()=>Object.keys(SV().medX||{}).length>=5,40,"Leyenda extrema"],
  ["d1","Rescatista","Rescata a los 5 dinosaurios chilenos",()=>Object.keys(SV().dinos||{}).length>=5,20,"Rescatista"],
  ["u1","Bien equipado","Lleva una mejora al nivel máximo",()=>["iman","x2","salto","suerte","escudo"].some(k=>window.drUpgCost&&window.drUpgCost(k)==null),5,""],
+ ["s1","Una semana seguida","Llega a 7 días de racha",()=>((SV().dly||{}).max|0)>=7,5,""],
+ ["s2","Un mes seguido","Llega a 30 días de racha",()=>((SV().dly||{}).max|0)>=30,20,"Infatigable"],
+ ["s3","Cien días","Llega a 100 días de racha",()=>((SV().dly||{}).max|0)>=100,50,"Eterno explorador"],
+ ["o1","Primer cofre","Abre tu primer cofre",()=>{const c=SV().cof;return!!c&&(c.n[1]|0)+(c.n[2]|0)+(c.n[3]|0)>c.p.length},2,""],
+ ["o2","Diario de campo","Escribe 5 páginas en tu libreta",()=>(SV().lib||[]).filter(p=>p.x.trim().length>=20).length>=5,5,"Escritor de campo"],
+ ["o3","Equipo completo","Reúne los 16 objetos de explorador",()=>Object.keys(SV().obj||{}).length>=16,20,"Explorador equipado"],
  ["c1","Paleontólogo","Completa la bitácora de fósiles",()=>!!(SV().premios||{}).bitacora,5,"Paleontólogo"],
  ["c2","Coleccionista","Completa la colección de piezas especiales",()=>!!(SV().premios||{}).piezas,5,"Coleccionista"],
  ["c3","Amigo de los dinosaurios chilenos","Desbloquea todas las fichas",()=>!!(SV().premios||{}).fichas,5,"Amigo de los dinosaurios chilenos"],
@@ -80,7 +70,7 @@ window.drQuiz=quiz;
 /* ---------- filtros del ranking ---------- */
 window.drRkChips=function(body){const cur=window.drRkDif||(window.drDifNow?window.drDifNow():"easy");const d=document.createElement("div");d.className="drRkF";
  d.innerHTML=["todas","easy","medium","hard","extreme"].map(k=>`<button data-rf="${k}" class="${k===cur?"on":""}">${k==="todas"?"Todas":DIFN[k]}</button>`).join("");body.insertBefore(d,body.firstChild);
- const r=document.createElement("button");r.className="drRkP";r.type="button";r.textContent="🏅 Retos, logros y colecciones";r.onclick=e=>{e.stopPropagation();window.drProgreso(["ret","log","col"],"🏅 Retos y logros")};body.insertBefore(r,d)};
+ const r=document.createElement("button");r.className="drRkP";r.type="button";r.textContent="🏅 Logros y colecciones";r.onclick=e=>{e.stopPropagation();window.drProgreso(["log","ret","col"],"🏅 Logros")};body.insertBefore(r,d)};
 /* Tienda: botón de mejoras permanentes */
 /* el botón ⚡ Mejoras ahora es la primera pestaña de la tienda (shop_iframe.js) */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-rf]");if(!b)return;e.stopPropagation();window.drRkDif=b.dataset.rf;window.drRkDraw&&window.drRkDraw()},true);
@@ -92,7 +82,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 const UPG=[["iman","🧲","Imán","Dura más tiempo"],["x2","✨","Todo ×2","Dura más tiempo"],["salto","🦘","Doble salto","Dura más tiempo"],["escudo","🛡️","Escudo","Aguanta un golpe más por nivel"],["suerte","🍀","Suerte","Salen más poderes"],["alas","🪽","Alas de pterodáctilo","Vuela más tiempo",()=>window.drPoderTiene&&window.drPoderTiene(1)],["poder","🔥","Poderes de los guardianes","Duran más tiempo",()=>window.drPoderTiene&&[0,2,3,4].some(window.drPoderTiene)]];
 const btn=document.createElement("button");btn.id="drMejBtn";btn.type="button";btn.title="Progreso: mejoras, retos y logros";btn.setAttribute("aria-label","Progreso: mejoras, retos y logros");btn.textContent="🏆";document.body.appendChild(btn);
 const P=document.createElement("div");P.id="drMej";P.innerHTML=`<div class="mc"><header><b>🏆 Progreso</b><span class="wal"></span><button class="x" aria-label="Cerrar">✕</button></header><nav></nav><main></main></div>`;document.body.appendChild(P);
-let tab="mej";const ALLT=[["mej","⚡ Mejoras"],["ret","📅 Retos"],["log","🏅 Logros"],["col","📚 Colecciones"]];let TABS=ALLT;
+let tab="mej";const ALLT=[["mej","⚡ Mejoras"],["log","🏅 Logros"],["ret","⚔️ Guardianes"],["col","📚 Colecciones"]];let TABS=ALLT;
 /* ya no hay botón 🏆 aparte: Mejoras se abre desde la Tienda; Retos, Logros y Colecciones desde el Ranking */
 window.drProgreso=function(keys,title){TABS=ALLT.filter(t=>keys.indexOf(t[0])>=0);tab=TABS[0][0];P.querySelector("header b").textContent=title;document.body.appendChild(P);P.classList.add("on");draw()};
 const nav=P.querySelector("nav"),main=P.querySelector("main");
@@ -102,10 +92,8 @@ function draw(){nav.style.display=TABS.length>1?"":"none";nav.innerHTML=TABS.map
   const ef=u[0]==="escudo"?(lv?"+"+lv+" golpes":"normal"):"+"+Math.round((+pa[u[0]]||.2)*lv*100)+"\u00a0%";
   return `<div class="row"><div class="ic">${u[1]}</div><div class="n"><b>${u[2]}</b><small>${u[3]} · ahora ${ef}</small><div class="lv">${Array.from({length:mx},(_,i)=>`<i class="${i<lv?"on":""}"></i>`).join("")}</div></div>${c==null?`<span class="ok">Máximo</span>`:`<button data-u="${u[0]}" ${(S.coins|0)<c?"class=\"off\"":""}>${fmt(c)} 🪙</button>`}</div>`}).join("")+`<p class="msg"></p>`;
   main.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{const r=window.drUpgBuy(b.dataset.u);const m=main.querySelector(".msg");if(r==="ok"){draw();main.querySelector(".msg").textContent="✓ ¡Mejora comprada!";const l=window.drLogrosCheck();if(l.length)window.drAviso(l)}else m.textContent=r==="falta"?"Te faltan monedas.":"Ya está al máximo."})}
- else if(tab==="ret"){const L=window.drRetos(),P2=EC().retos||{},d=new Date(),dl=7-((Math.floor(Date.now()/864e5-4))%7);
-  main.innerHTML=`<p class="h">Tres retos nuevos cada semana. Cada uno da ${fmt(P2.monedas)} 🪙 y ${P2.oro|0} 🌟, y los tres juntos ${P2.bonoOro|0} 🌟 más. Quedan ${dl} día${dl===1?"":"s"}.</p>`+L.map(x=>`<div class="row ${x.done?"dn":""}"><div class="ic">${x.done?"✅":"📅"}</div><div class="n"><b>${esc(x.tx)}</b><small>${esc(WN(x.w))}</small></div>${x.done?`<span class="ok">Cumplido</span>`:""}</div>`).join("")+
-  `<h4>Jefes de cada mundo</h4><p class="h">En el Modo Historia, al llegar lejos aparece el guardián del mundo. Al vencerlo ganas un gran premio y su poder.</p>`+[0,1,2,3,4].filter(w=>w<(S.story|0)).map(w=>{const n=((S.jefes||{})[w])|0,J=n?(window.drJefes||[])[w]||"":"guardián por descubrir";/* sin adelantar mundos ni jefes */return `<div class="row ${n?"dn":""}"><div class="ic">${n?"🏆":"⚠️"}</div><div class="n"><b>${esc(J.charAt(0).toUpperCase()+J.slice(1))}</b><small>${esc(WN(w))} · a los ${fmt(((EC().jefeMetros||[])[w])||0)} m</small></div><span class="ok">${n?"Vencido ×"+n:""}</span></div>`}).join("")}
- else if(tab==="log"){S.logros=S.logros||{};const tits=LOG.filter(l=>l[5]&&S.logros[l[0]]).map(l=>l[5]);
+ else if(tab==="ret"){main.innerHTML=`<h4>Jefes de cada mundo</h4><p class="h">En el Modo Historia, al llegar lejos aparece el guardián del mundo. Al vencerlo ganas un gran premio y su poder.</p>`+[0,1,2,3,4].filter(w=>w<(S.story|0)).map(w=>{const n=((S.jefes||{})[w])|0,J=n?(window.drJefes||[])[w]||"":"guardián por descubrir";/* sin adelantar mundos ni jefes */return `<div class="row ${n?"dn":""}"><div class="ic">${n?"🏆":"⚠️"}</div><div class="n"><b>${esc(J.charAt(0).toUpperCase()+J.slice(1))}</b><small>${esc(WN(w))} · a los ${fmt(((EC().jefeMetros||[])[w])||0)} m</small></div><span class="ok">${n?"Vencido ×"+n:""}</span></div>`}).join("")}
+ else if(tab==="log"){S.logros=S.logros||{};const tits=LOG.filter(l=>l[5]&&S.logros[l[0]]).map(l=>l[5]).concat(window.drTitulosExtra?window.drTitulosExtra():[]);
   main.innerHTML=`<div class="row"><div class="n"><b>Tu título</b><small>Se muestra en el ranking</small></div><select class="tit"><option value="">Sin título</option>${tits.map(t=>`<option ${S.titulo===t?"selected":""}>${esc(t)}</option>`).join("")}</select></div>`+
   LOG.map(l=>{const ok=!!S.logros[l[0]];return `<div class="row ${ok?"dn":""}"><div class="ic">${ok?"🏅":"🔒"}</div><div class="n"><b>${esc(l[1])}</b><small>${esc(l[2])}${l[5]?" · Título «"+esc(l[5])+"»":""}</small></div><span class="ok">+${l[4]} 🌟</span></div>`}).join("")+
   `<p class="h">Total: ${fmt(tot().m)} m · ${fmt(tot().runs)} carreras · ${fmt(tot().esc)} escapes</p>`;

@@ -47,7 +47,7 @@ for a,b in [('Exquirla','Esquirla'),('P\\u00fallida','Pulida'),('Púllida','Puli
 # 13b (quitado: era solo para PC)
 rep('if(spI===0||spI===6||!SP[spI]||!SP[spI].b)spI=1;','if(spI===6||!SP[spI]||!SP[spI].b)spI=0;')
 # 14 visibilidad robusta (al inicio del <head>) + selector directo de dino
-rep('<head><meta charset="utf-8">','<head><meta charset="utf-8">\n<script id="drVisFix">'+open('/tmp/dr/build/prelude.js').read()+'</script>\n<script id="drMedidor">'+open('/tmp/dr/build/medidor.js').read()+'</script>')
+rep('<head><meta charset="utf-8">','<head><meta charset="utf-8">\n<script id="drVisFix">'+open('/tmp/dr/build/prelude.js').read()+'</script>\n<script id="drVibraJS">'+open('/tmp/dr/build/vibra.js').read()+'</script>\n<script id="drMedidor">'+open('/tmp/dr/build/medidor.js').read()+'</script>')
 rep('function setSp(i,quiet){','window.drSetSp=i=>setSp(i);function setSp(i,quiet){')
 # 15 configuración global + economía balanceada + ajustes
 import json as _json
@@ -62,7 +62,6 @@ rep('if(Math.random()<.1)put2("gegg"','if(Math.random()<window.DR_CFG.economia.h
 rep('else if(r<.58&&lives<3)put("relic"','else if(r<.55+window.DR_CFG.economia.reliquia&&lives<3)put("relic"')
 rep('lives=Math.min(5,lives+1);beep(700','lives=Math.min(window.DR_CFG.economia.vidasMax,lives+1);beep(700')
 rep('const score=()=>Math.floor(dist)+eggsN*10+bonus','const score=()=>Math.floor((Math.floor(dist)+eggsN*10+bonus)*(window.drDifMul?window.drDifMul("mulPuntaje"):1))')
-rep('if(SV.coins<pr2)toast("Te faltan monedas");else{SV.coins-=pr2;','if(c==="k"){if(window.drSkinBuy&&window.drSkinBuy(i))toast("\\xA1Comprado!")}else if(SV.coins<pr2)toast("Te faltan monedas");else{SV.coins-=pr2;')
 rep('if(p==="m5")eggsN=Math.round(eggsN*1.1)','if(p==="m5"){}')
 rep('if(p==="m13")eggsN=Math.round(eggsN*1.2)','if(p==="m13"){}')
 rep('if(p==="m15")eggsN=Math.round(eggsN*1.1)','if(p==="m15"){}')
@@ -291,7 +290,7 @@ def _edjs():
     return e[:i]+'\n})();\n'
 if EDITOR:
     rep('<title>','<title>Editor · ',1) if s.count('<title>')==1 else None
-s+='\n<script id="drFixesPCJS">\nwindow.DR_HAND="data:image/webp;base64,'+base64.b64encode(open('/tmp/dr/build/hand_anim.webp','rb').read()).decode()+'";\n'+open('/tmp/dr/build/fixes.js').read()+open('/tmp/dr/build/extremo.js').read()+open('/tmp/dr/build/ajustes.js').read()+(open('/tmp/dr/build/ajustes_editor.js').read() if EDITOR else '')+open('/tmp/dr/build/mejoras.js').read()+open('/tmp/dr/build/analizador.js').read()+open('/tmp/dr/build/lan.js').read()+_edjs()+'\n</script>\n'
+s+='\n<script id="drFixesPCJS">\nwindow.DR_HAND="data:image/webp;base64,'+base64.b64encode(open('/tmp/dr/build/hand_anim.webp','rb').read()).decode()+'";\n'+open('/tmp/dr/build/fixes.js').read()+open('/tmp/dr/build/extremo.js').read()+open('/tmp/dr/build/ajustes.js').read()+(open('/tmp/dr/build/ajustes_editor.js').read() if EDITOR else '')+open('/tmp/dr/build/mejoras.js').read()+open('/tmp/dr/build/analizador.js').read()+open('/tmp/dr/build/lan.js').read()+open('/tmp/dr/build/vida.js').read()+_edjs()+'\n</script>\n'
 # 43e (19-dic) arranque directo al inicio 3D: la pantalla de carga (#drBoot) ya no se quita cuando el juego arma el menú
 #    antiguo, sino cuando interfaz.js dibujó el inicio 3D completo (drBootUI) o falló WebGL; respaldo: 20 s.
 rep("window.drBootDone=function(){var b=document.getElementById('drBoot');if(b)b.remove();clearTimeout(window.__drBootWd)};",
@@ -317,6 +316,17 @@ s+='\n<script id="drUIRef">window.DR_UIREF='+_jj.dumps(_UR)+';</script>\n'
 # 44 (14-dic) Multijugador online: al tocar Volver no debe aparecer Game Over
 rep('function backHome(){hideHub();','function backHome(){window.__drnBackT=Date.now();hideHub();try{const d=document.getElementById("aDefeat");if(d)d.classList.remove("on");const dd=document.getElementById("drDefeat");if(dd)dd.hidden=true}catch(_){}')
 rep('showDefeatMenu=function(){drShowDefeatOriginal();','showDefeatMenu=function(){if(Date.now()-(window.__drnBackT||0)<4000)return;drShowDefeatOriginal();')
+# 68 (24-dic) "Volver" desde Multijugador online abría un menú COMPETIR antiguo ("Elige dónde quieres jugar"), repetido del de verdad. Se elimina:
+#    ahora vuelve a la pantalla Competir de donde se entró.
+_a=s.index(' <div id="drnHome">');_b=s.index(' <div id="drnLocalPane"',_a);assert _b-_a<700,_b-_a;s=s[:_a]+s[_b:]
+_a=s.index('$c("drnLocal").onclick=');_b=s.index('function buildLocalInputs()',_a);assert _b-_a<600,_b-_a;s=s[:_a]+s[_b:]
+rep('const paneIds=["drnHome",','const paneIds=[')
+rep('function showHub(id="drnHome"){','function showComp(){hideHub();drHome.style.display="none";drComp.style.display="flex"}function showHub(id){')
+rep('if(activePane&&activePane!=="drnHome"){if(activePane==="drnLanPane")drnLanReturnChoices();pane("drnHome");return}backHome()},true);','if(activePane==="drnLanPane")drnLanReturnChoices();showComp()},true);')
+rep('open:()=>showHub("drnHome")','open:()=>showComp()')
+assert 'drnHome' not in s
+#    y al volver de una carrera de dos se cierra también "¡Nuevo Récord!" (de la carrera de uno), que tapaba el inicio.
+rep('if(dd)dd.hidden=true}catch(_){}if(drHostEl)','if(dd)dd.hidden=true;const rc=document.getElementById("drRecord");if(rc)rc.hidden=true;const ar=document.getElementById("aRecord");if(ar)ar.classList.remove("on")}catch(_){}if(drHostEl)')
 s+='\n<script id="drDioramaJS">\n'+open('/tmp/dr/build/diorama.js').read()+'\n</script>\n'
 # fósiles de la bitácora hechos en Blender (fosiles/craneo.py y serie.py), en el orden de DR_FOSILES
 s+='\n<script id="drFosilesImg">window.DR_FOSILES_IMG='+_json.dumps({k:'data:image/webp;base64,'+base64.b64encode(open('/tmp/dr/build/fosiles/'+f,'rb').read()).decode() for k,f in enumerate(n+'.webp' for n in 'craneo ammonite hueso huella diente vertebra huevo garra coprolito restos'.split())})+'</script>\n'
@@ -340,8 +350,18 @@ s+='\n<script id="drMundo4JS">\n'+open('/tmp/dr/build/mundo4/toqui2.js').read()+
 # 50 (19-dic) MUNDO "Hornitos 2.0": el Mundo 4 (Humedal de Hornitos) con todo el escenario hecho en Blender (mundo5/blender/kit_hornitos2.py → hornitos2_kit.glb).
 #    Aparte de los mundos clásicos y de los otros 2.0 (que no cambian), con tarjeta propia en Mundos. scenery(ds) avisa a hornitos2.js cuánto avanzar.
 rep('try{window.drM4Step&&window.drM4Step(ds)}catch(e){}','try{window.drM4Step&&window.drM4Step(ds)}catch(e){}try{window.drM5Step&&window.drM5Step(ds)}catch(e){}')
-s+=glb('drMundo5Kit','/tmp/dr/build/mundo5/hornitos2_kit.glb')
+s+=glb('drMundo5Kit','/tmp/dr/build/mundo5/hornitos2_kit_paleta.glb')  # colores de mundo5/paleta.py sobre hornitos2_kit.glb (Blender)
 s+='\n<script id="drMundo5JS">\n'+open('/tmp/dr/build/mundo5/hornitos2.js').read()+'\n</script>\n'
+# 50b (23-dic) CIELOS: degradado, nubes, atardecer, estrellas y tormenta propios de cada mundo (cielo/cielo.js; textura de cielo/nubes.py)
+rep('sc.background.copy(cb);drFogObj.color.copy(cb);','sc.background.copy(cb);drFogObj.color.copy(cb);try{window.drCielo&&window.drCielo.paso(sc.background,drFogObj.color,nk,wxK,flash,sunM,moonM,drLin)}catch(e){console.warn("cielo",e)}')
+#   clima (cielo/clima_inmodule.js): atardecer a los 90 s, noche de 105 a 185 s y amanecer hasta los 205 s; en Atacama llueve muy de vez en cuando
+_n='D<90?0:D<105?(D-90)/15:D<185?1:1-(D-185)/20'
+rep('(window.drDNt||0)%360,nk=dnc<172?0:dnc<188?(dnc-172)/16:dnc<346?1:1-(dnc-346)/14','(window.drDNt||0)%205,nk='+_n.replace('D','dnc'))
+rep('(window.drDNt||0)%360,nk=d<172?0:d<188?(d-172)/16:d<346?1:1-(d-346)/14','(window.drDNt||0)%205,nk='+_n.replace('D','d'))
+rep('if(wxType===0){wxType=pickWx();wxNext=rnd(16,26)}','if(wxType===0){if(WIN===1&&Math.random()<.7)wxNext=rnd(35,60);else{wxType=pickWx();wxNext=rnd(20,30)}}')
+rep('(1-.35*wxK)','(1-.6*wxK)')
+rep('{flash=.18;beep(70,.5,"sawtooth")}','{window.drRayoLejos&&window.drRayoLejos()}')
+s+='\n<script id="drCieloJS">\nwindow.DR_NUBES="data:image/webp;base64,'+base64.b64encode(open('/tmp/dr/build/cielo/nubes.webp','rb').read()).decode()+'";\n'+open('/tmp/dr/build/cielo/cielo.js',encoding='utf-8').read()+'\n</script>\n'
 # 51 (19-dic) MUNDO "Magallanes 2.0": el Mundo 5 (Llanura de Magallanes) con todo el escenario hecho en Blender (mundo6/blender/kit_lomakoken3.py → lomakoken3_kit.glb; 23-dic: costa con el mar a la derecha).
 #    scenery(ds) avisa a magallanes2.js cuánto avanzar.
 rep('try{window.drM5Step&&window.drM5Step(ds)}catch(e){}','try{window.drM5Step&&window.drM5Step(ds)}catch(e){}try{window.drM6Step&&window.drM6Step(ds)}catch(e){}')
@@ -495,8 +515,11 @@ rep('b:()=>alanDino(()=>buildDino()),pk:{}}','b:()=>{let mt=0;try{mt=localStorag
 #  poderes_inmodule.js: medallones, poderes de los guardianes (alas, fuego, tormenta, tiempo lento, roca), fruta = corazón, ×2 real, un peligro por mundo.
 #  progreso_ui.js: marcador de poderes, metas al terminar, celebraciones y "El viaje de Alan" (Modo Historia).
 _a='window.drFichaCount=()=>{let n=0;for(let i=1;i<FD.length;i++)if(window.drFichaOK(i))n++;return n};'
-rep2(_a,_a+open('/tmp/dr/build/progreso_inmodule.js').read()+open('/tmp/dr/build/poderes_inmodule.js').read()+open('/tmp/dr/build/sensacion_inmodule.js').read()+open('/tmp/dr/build/mundos_inmodule.js').read())
+rep2(_a,_a+open('/tmp/dr/build/progreso_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/poderes_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/sensacion_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/mundos_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/choques_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/vida_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/jefes/entrada_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/cielo/clima_inmodule.js',encoding='utf-8').read())
 s+='\n<script id="drProgresoJS">\n'+open('/tmp/dr/build/progreso_ui.js').read()+'\n</script>\n'
+# 70 (23-dic) PRIMEROS 60 SEGUNDOS GUIADOS: tutorial jugable de la primera carrera (tutorial_inmodule.js). Va al final del módulo del juego,
+#    después de las reglas de los mundos, para mandar sobre ellas mientras dura.
+rep2(' window.drMundos={reg,fRegla,refresca};\n})();',' window.drMundos={reg,fRegla,refresca};\n})();\n'+open('/tmp/dr/build/tutorial_inmodule.js').read())
 #  (22-dic) la enredadera (agacharse) sale en todos los mundos, cada uno con su versión (mundos_inmodule.js)
 rep2('function put(kind,lane2,z,y){if(kind==="vine"&&WIN!==0&&WIN!==3)kind="log";','function put(kind,lane2,z,y){')
 #  el mundo siguiente ya no depende del puntaje (lo abre progreso_inmodule.js al terminar la carrera)
@@ -551,9 +574,6 @@ rep2('tD.setHex(W.day);tN.setHex(W.night)','tD.setHex(W===WD[4]&&window.drPos===
 # 63 (23-dic) INFORME APROBADO: cada golpe quita UN corazón. Antes, con el T-Rex detrás (6 s tras el primer golpe), otro golpe terminaba la carrera
 #    aunque quedaran corazones. Ahora el T-Rex atrapa a Alan con el último corazón; en Extremo sigue atrapando al segundo golpe.
 rep2('if(drT.trex&&rexT>0&&chSt!==2){lives=0;','if(drT.trex&&rexT>0&&chSt!==2&&(lives<=1||drDifficulty==="extreme")){lives=0;')
-#    Aspectos: el color se pinta en la piel (conserva luces, rayas y escamas). Antes era una mezcla del 35 % casi blanca. No toca a Alan ni la montura.
-rep2('S={tint(c){for(const mt of R.mats){if(/16111a8e/.test(mt.name))continue;mt.color.setHex(16777215);if(c)mt.color.lerp(new T.Color(c[1]),.35)}}','S={tint(c){for(const mt of R.mats)if(!/16111a8e|cuero/.test(mt.name))window.drPiel(mt,c)}')
-rep2('function alanDino(fb){',open('/tmp/dr/build/piel_inmodule.js').read().replace('window.DR_FOTO_ASP',_json.dumps(_wb('aspecto.webp')))+'function alanDino(fb){')
 # 67 (23-dic) CARRERA RÁPIDA Y MODO HISTORIA SIN ADELANTOS. "Jugar Solo" pasa a "Carrera rápida": siempre se elige entre los mundos ya abiertos
 #    (el botón Mundos abre la misma lista) y nunca abre mundos nuevos. window.drHist = la carrera es del Modo Historia (progreso_inmodule.js).
 rep2('else if(a==="solo"){drHome.style.display="none";if(window.drPlaySaved&&window.drPlaySaved())return;window.drWorldPickOn=false;drLevelScreen.style.display="flex"}','else if(a==="solo"){window.drOpenWorlds()}')
@@ -570,5 +590,128 @@ s+='\n<script id="drIcos">\n'+open('/tmp/dr/build/poderes/iconos.js').read()+'</
 s,_n=re.subn(r'window\.DR_PETGLB=\{[^}]*\};',lambda m:open('/tmp/dr/build/mascotas/modelos.js').read().split('*/\n',1)[1].strip(),s); assert _n==1,_n
 _a=s.index('const PETGLB={'); _b=s.index('};',_a)+2
 s=s[:_a]+'const PETGLB={m1:["p_m1",{fly:1,h:.62}],m2:["p_m2",{h:.62}],m3:["p_m3",{h:.7}],m4:["p_m4",{h:.72}],m5:["p_m5",{h:.72}],m6:["p_m6",{h:.66}],m7:["p_m7",{h:.72}],m8:["p_m8",{h:.7}],m9:["p_m9",{h:.56}],m10:["p_m10",{h:.82}],m11:["p_m11",{h:.74}],m12:["p_m12",{h:.8}]};'+s[_b:]
+# 68 (23-dic) CHOQUES "SIN OBSTÁCULO" (choques_inmodule.js; T-Rex y Alan hundidos: trex/trex.js; arcos: mundos_inmodule.js bajaArco)
+#  a) los jefes y atacantes usan el MISMO arreglo de carriles del juego: en el teléfono el carril lateral está en 3,56 y ellos dibujaban en 2,4
+rep2('const LANES=[2.4,0,-2.4];const SPAN=160','const LANES=window.drLanes=window.drLanes||[2.4,0,-2.4];const SPAN=160')
+rep2('hurt:o=>hurt(o),','hurt:(o,q)=>hurt(o,q),')
+#  b) el obstáculo golpeado ya no desaparece: queda a la vista, corrido a un lado, y no vuelve a golpear
+rep2('if(inv>0)return;if(o){o.on=false;o.m.visible=false}if(shield)','if(inv>0)return;if(o){o.gol=1;o.gt=0;o.gs=0}if(shield)')
+rep2('if(inVisibleRange){o.m.position.x=o.x;','if(inVisibleRange){o.m.position.x=o.x+(o.gol?window.drEmpuja(o,dt):0);')
+rep2('if(window.drL2.p1dead||!o.on||','if(window.drL2.p1dead||!o.on||o.gol||')
+rep2('if(!o)return;o.on=true;','if(!o)return;o.on=true;o.gol=o.gs=0;')
+rep2('if(!o)return null;o.on=true;','if(!o)return null;o.on=true;o.gol=o.gs=0;')
+#     (la mascota que rompe troncos también pasa el motivo del golpe)
+rep2('const _hu=hurt;hurt=function(o){','const _hu=hurt;hurt=function(o,q){')
+rep2('return _hu(o)','return _hu(o,q)')
+#  c) el meteorito dice su nombre al golpear
+rep2('Math.abs(px-o.x)<1.3&&py<1.4)hurt(null)','Math.abs(px-o.x)<1.3&&py<1.4)hurt(null,"un meteorito|sal del círculo")')
+rep2('Math.abs(px-LANES[r.lane])<1.25&&py<1.5)hurt(null)','Math.abs(px-LANES[r.lane])<1.25&&py<1.5)hurt(null,"una roca que cayó del cielo|cambia de carril")')
+# 69 (23-dic) DINOSAURIO FUERA DE LA PISTA: la escena del T-Rex quedaba activa al volver al inicio desde la derrota y el juego no volvía a colocar al corredor
+rep2('const g=dino.g,w=clock*speed*.55;if(window.drRexCatch&&window.drRexCatch.anim){}','const g=dino.g,w=clock*speed*.55;if(window.drRexCatch&&window.drRexCatch.anim&&(state==="ready"||state==="play")){window.drRexCatch.clear();g.position.set(px,.15,0)}if(window.drRexCatch&&window.drRexCatch.anim){}')
+rep2('function returnToOriginalHome(){hideDefeatMenu();endRun();paused=false;state="ready";','function returnToOriginalHome(){hideDefeatMenu();endRun();paused=false;state="ready";lane=1;py=0;vy=0;')
+#     sin tamaño de pantalla (al volver a la app) no se recalculan los carriles: darían un valor inválido
+rep2('function drFitLanes(){try{','function drFitLanes(){if(!(innerWidth>0&&innerHeight>0))return;try{')
+# 70 (23-dic) VIDA DE LA APP Y RED (vida_inmodule.js, vida.js, lan.js): salir, volver, apagarse, batería, sonido y desconexiones
+#  a) la cuenta 3-2-1 de revivir seguía corriendo fuera de la app; y una carrera que empezaba mientras cargaba en segundo plano arrancaba sola al volver
+rep2('pz.classList.remove("cd")}if(state==="play")doPause()};document.addEventListener("visibilitychange",()=>{if(document.hidden)drPausaYa()});',
+ 'pz.classList.remove("cd")}if(window.drReviveTimer){clearInterval(window.drReviveTimer);window.drReviveTimer=null;const c=$("drReviveCountdown");if(c)c.remove();inv=Math.max(inv,1.4);paused=false}if(state==="play")doPause();try{window.drAnotaCarrera&&window.drAnotaCarrera()}catch(e){}};document.addEventListener("visibilitychange",()=>{if(document.hidden||(state==="play"&&!paused))drPausaYa()});')
+#  b) sonido: no se enciende solo si está apagado, en pausa o fuera de la app
+rep2('if(ac.state!=="running")ac.resume();return ac}','if(ac.state!=="running"&&(!window.drSonOK||window.drSonOK()))ac.resume();return ac}')
+rep2('if(!ac)return;if(document.hidden)ac.suspend();else ac.resume()});','if(ac&&window.drSonU)window.drSonU()});')
+#  c) en pausa y en el inicio (la carrera no se ve) el mundo se calcula 10 veces por segundo, no 60. No cambia ninguna imagen.
+rep2('step(paused?0:Math.min(.05,raw));','if((paused||(state!=="play"&&document.body.classList.contains("drHomeOn")))&&(window.drOcio=(window.drOcio|0)+1)%6);else step(paused?0:Math.min(.05,raw));')
+#  d) online: el anfitrión comparaba la contraseña con un dato vacío y rechazaba SIEMPRE al invitado
+rep2('DRN.onlineNonce=bytesB64u(randBytes(16));','DRN.nonce=DRN.onlineNonce=bytesB64u(randBytes(16));')
+#  e) rival desconectado: un solo camino para LAN y online, con resultado claro (antes: "Esperando que termine el rival…" para siempre)
+rep2('function hideRemoteModel(){','window.drRivalFuera=()=>{if(!DRN.active)return;const o=DRN.opp||{};if(o.done)return;DRN.opp=Object.assign({score:0,dist:0,lane:1,py:0},o,{done:true,fuera:true,name:o.name||DRN.partnerName||"Rival"});updateRemoteModel();if(DRN.finished)showNetResult();else toast("El rival se desconect\\xF3. \\xA1Sigue corriendo!",3)};function hideRemoteModel(){')
+rep2('if(m.type==="bye"){DRN.opp={...DRN.opp||{},done:true,name:"Rival desconectado"};showNetResult("El otro jugador se desconect\\xF3.")}','if(m.type==="bye")window.drRivalFuera()')
+rep2('dc.onclose=()=>{DRN.authed=false;onlineStatus("La conexi\\xF3n online se cerr\\xF3.")}','dc.onclose=()=>{if(DRN.dc!==dc)return;DRN.authed=false;onlineStatus("La conexi\\xF3n online se cerr\\xF3.");window.drRivalFuera()}')
+rep2('if(pc.connectionState==="failed"||pc.connectionState==="disconnected")onlineStatus("Conexi\\xF3n interrumpida: "+pc.connectionState)','if(DRN.pc!==pc)return;if(pc.connectionState==="failed"||pc.connectionState==="disconnected")onlineStatus("Conexi\\xF3n interrumpida: "+pc.connectionState);if(pc.connectionState==="failed")window.drRivalFuera()')
+rep2('||!DRN.opp.done||DRN.opp.name==="Rival desconectado")return;','||!DRN.opp.done||DRN.opp.fuera)return;')
+rep2('$c("drnResultState").textContent=DRN.opp&&DRN.opp.done?','$c("drnResultState").textContent=DRN.opp&&DRN.opp.fuera?"El rival se desconect\\xF3. \\xA1Ganaste la carrera!":DRN.opp&&DRN.opp.done?')
+#     online: al iniciar salía el menú de dificultad en vez de la carrera (solo LAN lo evitaba); y 20 s sin noticias = rival desconectado
+rep2('$c("hud").style.visibility=cb2.style.visibility="visible";start()}function startLocalTurn','$c("hud").style.visibility=cb2.style.visibility="visible";DRN.oppAt=performance.now();{const p=drDifficultyLaunch;drDifficultyLaunch=true;try{start()}finally{drDifficultyLaunch=p}}}function startLocalTurn')
+rep2('if(DRN.opp&&now-(DRN.oppAt||0)>5e3)hideRemoteModel()','if(DRN.opp&&now-(DRN.oppAt||0)>5e3)hideRemoteModel();if(DRN.mode==="online"&&!document.hidden&&now-DRN.oppAt>2e4)window.drRivalFuera()')
+#  f) duelo: sin "Reiniciar" en la pausa; "Menú" avisa al rival y cierra la conexión; el rival no puede reanudar mi carrera si estoy fuera de la app
+rep2('paused=false;pz.hidden=true;openMenu();reset();state="ready"}','paused=false;pz.hidden=true;openMenu();reset();state="ready";window.drNetSalir&&window.drNetSalir()}')
+rep2('const drOldDoPause=doPause;doPause=function(){const was=paused;drOldDoPause();','const drEnDuelo=()=>DRN.active&&(DRN.mode==="lan"||DRN.mode==="online");window.drNetSalir=()=>{if(!drEnDuelo())return;drNetSend({type:"bye"});DRN.active=false;setTimeout(()=>{window.drLanSalir&&window.drLanSalir();backHome()},120)};const drOldDoPause=doPause;doPause=function(){const was=paused;drOldDoPause();{const b=pz.querySelector("[data-a=re]");if(b)b.style.display=drEnDuelo()?"none":""}')
+rep2('else if(m.action==="resume"){if(paused&&!cdT)','else if(m.action==="resume"){if(paused&&!cdT&&!document.hidden)')
+rep2('window.drNetX={DRN,','window.drNetX={DRN,log:()=>drLogNet(),rivalFuera:()=>window.drRivalFuera(),')
+# 71 (23-dic) DUELO JUSTO (duelo_inmodule.js, prelude.js, lan.js): misma pista, salida sincronizada, control de versión y reconexión LAN
+#  a) pista: cada tirada que decide algo de la carrera usa la semilla del duelo (drAzar)
+_DU='window.drEnDuelo&&window.drEnDuelo()'
+rep2('function drSeedRandom(){drRandState=DRN.seed>>>0||1}','let drFilaD=0;function drSeedRandom(){window.drAzarIni(DRN.seed);drFilaD=0}')
+rep2('{const old=Math.random;Math.random=drNextRandom;try{return drSpawnRowOriginal(z)}','{const old=Math.random;drRandState=Math.floor(window.drAzarH("fila",++drFilaD)*4294967295)||1;Math.random=drNextRandom;try{return drSpawnRowOriginal(z)}')
+rep2('cur+=(Math.max(15,speed*.85)+rnd(0,6))*drDifficultySpacing','cur+=(window.drHueco||(x=>x))(Math.max(15,speed*.85)+rnd(0,6))*drDifficultySpacing')
+rep2('&&lives<3)put("relic",f,z,.9)','&&(lives<3||'+_DU+'))put("relic",f,z,.9)')
+rep2('*(window.drUpgMul?window.drUpgMul("suerte"):1))put(window.drPUp','*(window.drUpgMul&&!('+_DU+')?window.drUpgMul("suerte"):1))put(window.drPUp')
+_AZ=lambda k,a,b:'(%s+window.drAzar("%s")*%s)'%(a,k,b)
+rep2('{meteorT=rnd(11,19);const o=put2("meteor",Math.random()<.55?lane:Math.floor(Math.random()*3),(Math.random()<.45?0:rnd(15,60))+speed*1.15)',
+ '{meteorT='+_AZ('met',11,8)+';const o=put2("meteor",window.drAzar("met1")<.55&&!('+_DU+')?lane:Math.floor(window.drAzar("met2")*3),(window.drAzar("met3")<.45?0:'+_AZ('met4',15,45)+')+speed*1.15)')
+rep2('{if(WIN===1&&Math.random()<.7)wxNext=rnd(35,60);else{wxType=pickWx();wxNext=rnd(20,30)}}else{wxType=0;wxNext=rnd(40,80)}','{if(WIN===1&&window.drAzar("clima3")<.7)wxNext='+_AZ('clima4',35,25)+';else{wxType=pickWx();wxNext='+_AZ('clima',20,10)+'}}else{wxType=0;wxNext='+_AZ('clima1',40,40)+'}')
+rep2('t=o[Math.floor(Math.random()*o.length)];wTint.copy(WT[t])','t=o[Math.floor(window.drAzar("clima2")*o.length)];wTint.copy(WT[t])')
+rep2('function resetW(){chSt=0;chT=rnd(38,54);','function resetW(){chSt=0;chT='+_AZ('per',38,16)+';')
+rep2('chSt=1;chW=2.4+rnd(0,1.2);','chSt=1;chW='+_AZ('per1',2.4,1.2)+';')
+rep2('if(fc||Math.random()<.78){chSt=2;chD=rnd(7.5,11)*','if(fc||window.drAzar("per2")<.78){chSt=2;chD='+_AZ('per3',7.5,3.5)+'*')
+rep2('else{chSt=0;chT=rnd(34,62);toast("El rugido','else{chSt=0;chT='+_AZ('per4',34,28)+';toast("El rugido')
+rep2('if(chD<=0){chSt=0;chT=rnd(52,90);','if(chD<=0){chSt=0;chT='+_AZ('per5',52,38)+';')
+#     jefes y atacantes: cada tirada de su código tiene su propia serie
+for _id in ['drVanguardiaJS','drJefeFinalJS','drArbolJS','drGolemJS','drColosoJS','drGolemAguaJS']:
+    _a=s.index('<script id="%s">'%_id);_b=s.index('</script>',_a);_n=[0]
+    def _az(m,_id=_id,_n=_n):
+        _n[0]+=1;return 'drAzar("%s%d")'%(_id[2:-2],_n[0])
+    _t=re.sub(r'Math\.random\(\)',_az,s[_a:_b]);assert _n[0]>3,_id
+    s=s[:_a]+_t+s[_b:]
+rep2('if(G.paused||V.on||pend)return;const p=window.drPos|0;','if(G.paused||window.drEspera||V.on||pend)return;const p=window.drPos|0;')
+#  b) salida: nada se mueve hasta el 3-2-1 compartido
+rep2('function step(dt){dt*=window.drTS||1;','function step(dt){const dtR=dt;if(window.drEspera)dt=0;dt*=window.drEnt?0:window.drTS||1;')  # drEspera: 3-2-1 del duelo · drEnt: entrada del jefe (72) · dtR: tiempo real (73)
+rep2('function act(a){if(paused||state==="catch")return;','function act(a){if(paused||state==="catch"||(window.drEspera&&state==="play"))return;')
+rep2('try{start()}finally{drDifficultyLaunch=p}}}function startLocalTurn','try{start()}finally{drDifficultyLaunch=p}}window.drDueloInicia()}function startLocalTurn')
+#  c) corte de la red: se dice en el marcador y en el resultado
+rep2('(DRN.opp.done?" \\xB7 termin\\xF3":"")','(DRN.opp.done?" \\xB7 termin\\xF3":window.drNetRec?" \\xB7 reconectando\\u2026":"")')
+rep2('"El rival obtuvo m\\xE1s puntos.":"Esperando que termine el rival\\u2026"','"El rival obtuvo m\\xE1s puntos.":window.drNetRec?"Se cort\\xF3 la conexi\\xF3n con el rival. Esperando que vuelva\\u2026":"Esperando que termine el rival\\u2026"')
+#  d) versión en los códigos online (D3 y D4)
+rep2('const obj={v:1,room,name,','const obj={v:1,gv:window.drVer(),room,name,')
+rep2('const o=readCode($c("drnOfferIn").value,"D3"),pass=','const o=readCode($c("drnOfferIn").value,"D3");{const g=o.gv||{},x=window.drVerMal(g.v,g.b);if(x)throw new Error(x)}const pass=')
+rep2('makeCode("D4",{v:1,answer','makeCode("D4",{v:1,gv:window.drVer(),answer')
+rep2('const a=readCode($c("drnAnswerIn").value,"D4");','const a=readCode($c("drnAnswerIn").value,"D4");{const g=a.gv||{},x=window.drVerMal(g.v,g.b);if(x)throw new Error(x)}')
+rep2('o.sp=Number(spI)||0;return drOldNetSendState(o)}})();','o.sp=Number(spI)||0;return drOldNetSendState(o)};\n'+open('/tmp/dr/build/duelo_inmodule.js',encoding='utf-8').read()+'})();')
+# 72 (23-dic) ENTRADA DEL JEFE MÁXIMO (jefes/entrada_inmodule.js): mientras dura la cámara cercana la carrera se congela (dt=0; ver el paso 71 b)
+# 73 (23-dic) SENSACIÓN EN CADA ACCIÓN (sensacion_inmodule.js, vibra.js)
+#  a) la sacudida es un temblor suave (drTiembla) y se apaga en tiempo real: durante la pausa de un golpe ya no queda congelada
+rep2('if(shake>0)shake-=dt;','if(shake>0)shake-=dtR;')
+rep2('+curveHere+rnd(-k,k),CC.y+rnd(-k,k),CC.z)','+curveHere+window.drTiembla(0,k),CC.y+window.drTiembla(1,k),CC.z)')
+#  b) Configuración: "Vibración del teléfono" y "Movimiento de cámara" a la vista. Este último estaba en Avanzado con el texto al revés
+#     ("Reducir vibración" marcado = con vibración).
+rep2('  <label class="dr2Row"><span class="dr2Label">Reducir vibración de cámara</span><input id="dr2Shake" type="checkbox"></label>\n','')
+rep2(' <div class="dr2Group" id="drQGroup">',' <div class="dr2Group" id="drSenGroup"><h3>Sensación al jugar</h3>\n  <label class="dr2Row"><span class="dr2Label">Vibración del teléfono<span class="dr2Sub">Saltos, monedas, golpes y botones</span></span><input id="drVibraOn" type="checkbox" checked></label>\n  <label class="dr2Row"><span class="dr2Label">Movimiento de cámara<span class="dr2Sub">Acompaña los saltos y tiembla con los golpes</span></span><input id="dr2Shake" type="checkbox"></label>\n </div>\n <div class="dr2Group" id="drQGroup">')
+s+='\n<script id="drVibraUI">(function(){const c=document.getElementById("drVibraOn"),V=window.drVibra;if(!c||!V)return;c.checked=V.on;c.addEventListener("change",()=>{V.pon(c.checked);if(c.checked)try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}})})();</script>\n'
+# 75 (23-dic) RAZONES PARA VOLVER (regreso/): misiones de hoy, racha que se gana corriendo, retos de la semana, cofres, temporadas y eventos.
+#    explorador.js: objetos especiales, cofres que se abren en 3D y libreta de campo (temporada 1).
+#    Reemplaza la pantalla antigua de Misiones; la parte de la carrera va al final del módulo, después de los poderes.
+_i=s.index('/* ===== MISIONES DIARIAS + RACHA (mismo dise'); _j=s.index('/* ===== VIDA EN LAS PANTALLAS: Mi Perfil',_i); s=s[:_i]+s[_j:]
+_a=open('/tmp/dr/build/mundos_inmodule.js').read()
+rep2(_a,_a+open('/tmp/dr/build/regreso/regreso_inmodule.js').read())
+s+=glb('drRegKit','/tmp/dr/build/regreso/regreso_kit.glb')
+s+='\n<script id="drRegIco">\n'+open('/tmp/dr/build/regreso/iconos.js').read()+'</script>\n'
+s+=glb('drExpKit','/tmp/dr/build/regreso/explorador_kit.glb')
+s+='\n<script id="drExploradorJS">\n'+open('/tmp/dr/build/regreso/explorador.js').read()+'\n</script>\n'
+s+='\n<script id="drRegresoJS">\n'+open('/tmp/dr/build/regreso/regreso.js').read()+'\n</script>\n'
+# 76 (23-dic) ROPA DE ALAN (ropa/): prendas de Blender que Alan se pone de verdad, y el Ropero donde se prueban y se compran.
+#    Reemplaza los accesorios antiguos, que solo se pintaban sobre el dibujo del menú.
+_i=s.index('var ORD=["a4","a5","a3","a2","a1"];'); _i=s.rindex('(function(){',0,_i); _j=s.index('/* ===== MUNDOS: candado, meta y',_i); s=s[:_i]+s[_j:]
+rep2('a1 a2 a3 a4 a5 z1 z2','a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 z1 z2')
+s+=glb('drRopaKit','/tmp/dr/build/ropa/ropa_kit.glb')
+#    ropa.js va antes del módulo del juego: así Alan ya aparece vestido
+_i=s.index('<script type="module"'); s=s[:_i]+'<script id="drRopaIco">\n'+open('/tmp/dr/build/ropa/iconos.js').read()+'</script>\n<script id="drRopaJS">\n'+open('/tmp/dr/build/ropa/ropa.js').read()+'\n</script>\n'+s[_i:]
+#    Adiós a los "Aspectos" (colores del dinosaurio): se quitan de la ficha, de la tienda antigua y de la pintura de los modelos.
+_n=len(s); s=_re2.sub(r'const SKN=\[\["Original"\],.*?\]\];','const SKN=[["Original"]];',s,count=1); assert len(s)<_n
+_i=s.index('<h4>Skins</h4>'); _j=s.index('<h4>Mascota</h4>',_i); s=s[:_i]+s[_j:]
+_i=s.index('SKN.forEach((k,i)=>{if(i&&!SV.skO.includes(i))r.push('); _j=s.index('PETS.forEach(',_i); s=s[:_i]+s[_j:]
+rep2('else if(d.k!==void 0){const i=+d.k;if(SV.skO.includes(i)){SV.sk=i;setSp(spI,true)}else toast("Comp\\xE1rala en la Tienda")}','')
+rep2('S={tint(c){for(const mt of R.mats){if(/16111a8e/.test(mt.name))continue;mt.color.setHex(16777215);if(c)mt.color.lerp(new T.Color(c[1]),.35)}}','S={tint(){}')
+# HUELLA DEL JUEGO (paso 71 e): siempre lo ÚLTIMO, así cambia con cualquier cambio del código y no deja correr juntas dos versiones distintas
+import hashlib
+rep2('@@HUELLA@@',hashlib.sha1(s.encode()).hexdigest()[:10])
 open(sys.argv[1],'w',encoding='utf-8').write(s)
 print('ok',len(s))

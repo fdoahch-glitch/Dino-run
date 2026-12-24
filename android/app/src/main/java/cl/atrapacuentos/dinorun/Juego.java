@@ -232,17 +232,51 @@ public class Juego extends Activity {
         }
     }
 
-    @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) { ocultarBarras(); pedir60Hz(); } }
-    @Override protected void onResume() { super.onResume(); if (web != null) web.onResume(); ocultarBarras(); }
+    static final String PAUSAR = "(function(){try{if(window.drPausaYa)drPausaYa()}catch(e){}})()";
+    boolean visible = false;
+
+    /** Sin foco (cortina de avisos, llamada, diálogo del sistema) el juego se pausa: antes Alan seguía corriendo detrás. */
+    @Override public void onWindowFocusChanged(boolean f) {
+        super.onWindowFocusChanged(f);
+        if (f) { ocultarBarras(); pedir60Hz(); }
+        else if (web != null) web.evaluateJavascript(PAUSAR, null);
+    }
+    @Override protected void onStart() {
+        super.onStart();
+        visible = true;
+        if (web != null) web.resumeTimers();
+        if (lan != null) lan.despertar();
+    }
+    @Override protected void onResume() { super.onResume(); if (web != null) { web.resumeTimers(); web.onResume(); } ocultarBarras(); }
+    /**
+     * Fuera de la vista (inicio, otra app, pantalla apagada): se detienen los temporizadores del juego, que antes seguían
+     * gastando batería. Se espera un segundo para que la pausa y el guardado alcancen a terminar. Con un rival conectado
+     * se dejan andar, para que el juego atienda sus mensajes.
+     */
+    @Override protected void onStop() {
+        visible = false;
+        if (lan != null) lan.dormir();
+        ui.postDelayed(this::detenerTemporizadores, 1000);
+        super.onStop();
+    }
+
+    void detenerTemporizadores() {
+        if (visible || web == null) return;
+        if (lan != null && lan.conectada()) { ui.postDelayed(this::detenerTemporizadores, 5000); return; }
+        web.pauseTimers();
+    }
+
     @Override protected void onPause() {
-        if (web != null) { web.evaluateJavascript("(function(){try{if(window.drPausaYa)drPausaYa();else if(window.drRunning&&drRunning()&&window.drAtras)drAtras()}catch(e){}})()", null); web.onPause(); }
+        if (web != null) { web.evaluateJavascript(PAUSAR, null); web.onPause(); }
         super.onPause();
     }
 
     @Override protected void onDestroy() {
-        if (lan != null) lan.cerrar();
+        ui.removeCallbacksAndMessages(null);
+        if (lan != null) lan.destruir();
         // Suelta el WebView viejo (su memoria gráfica se quedaba ocupada al recrear la pantalla)
-        if (web != null) { WebView w = web; web = null; android.view.ViewParent p = w.getParent(); if (p instanceof android.view.ViewGroup) ((android.view.ViewGroup) p).removeView(w); w.destroy(); }
+        if (web != null) { WebView w = web; web = null; w.resumeTimers();   // los temporizadores son de todo el proceso: no dejarlos detenidos para la próxima pantalla
+            android.view.ViewParent p = w.getParent(); if (p instanceof android.view.ViewGroup) ((android.view.ViewGroup) p).removeView(w); w.destroy(); }
         super.onDestroy();
     }
 
@@ -303,18 +337,29 @@ public class Juego extends Activity {
                 File viejo = new File(getFilesDir(), "sitio_viejo");
                 borrar(viejo);
                 carpetaSitio().renameTo(viejo);
-                if (!tmp.renameTo(carpetaSitio())) throw new Exception("no se pudo instalar");
+                if (!tmp.renameTo(carpetaSitio())) { viejo.renameTo(carpetaSitio()); throw new Exception("no se pudo instalar"); }
                 borrar(viejo);
                 avisarJuego("listo", ",version:" + nueva);
                 ui.postDelayed(() -> { if (web != null) { web.clearCache(true); web.loadUrl(urlInicio()); } }, 1200);
             } catch (Exception e) {
-                String m = String.valueOf(e.getMessage()).replace("'", " ").replace("\\", " ");
+                borrar(tmp);
+                String m = motivo(e);
                 avisarJuego("error", ",msg:'" + m + "'");
             } finally {
                 zip.delete();
                 actualizando = false;
             }
         }).start();
+    }
+
+    /** Mensaje claro y seguro para meterlo en el JavaScript (sin comillas ni saltos de línea). */
+    static String motivo(Exception e) {
+        if (e instanceof java.net.UnknownHostException || e instanceof java.net.ConnectException || e instanceof java.net.NoRouteToHostException) return "no hay conexión a Internet";
+        if (e instanceof java.net.SocketTimeoutException) return "la conexión está muy lenta, inténtalo de nuevo";
+        if (e instanceof java.net.SocketException || e instanceof java.io.EOFException || e instanceof java.net.ProtocolException || e instanceof javax.net.ssl.SSLException) return "se cortó la conexión, inténtalo de nuevo";
+        String m = String.valueOf(e.getMessage());
+        if (m.contains("ENOSPC") || m.contains("No space left")) return "no queda espacio en el teléfono";
+        return m.replaceAll("[^\\p{L}\\p{N} .,:/-]", " ");
     }
 
     static HttpURLConnection abrir(String url) throws Exception {
@@ -374,6 +419,13 @@ public class Juego extends Activity {
     class Puente {
         /** Nivel Extremo: pide 60, 90 o 120 Hz a la pantalla (se vuelve a 60 al salir de Extremo). */
         @JavascriptInterface public void pedirHz(int hz) { hzObjetivo = (hz == 90 || hz == 120) ? hz : 60; ui.post(() -> pedir60Hz()); }
+        /** Pantalla siempre encendida solo mientras se corre o hay sala de red; en menús y en pausa se apaga según el teléfono. */
+        @JavascriptInterface public void mantenerPantalla(boolean si) {
+            ui.post(() -> {
+                if (si) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            });
+        }
         @JavascriptInterface public String hzSoportados() { return Juego.this.hzSoportados(); }
         @JavascriptInterface public void buscarActualizacion() { Juego.this.buscarActualizacion(); }
         @JavascriptInterface public String version() { return "app " + BuildConfig.VERSION_CODE + " · juego " + versionJuego() + " · pantalla " + hzPantalla() + " Hz · sostenido " + (sostenido ? "sí" : "no") + " · modo juego sí"; }
@@ -387,6 +439,7 @@ public class Juego extends Activity {
         }
         @JavascriptInterface public void lanEnviar(String texto) { lan.enviar(texto); }
         @JavascriptInterface public void lanCerrar() { lan.cerrar(); }
+        @JavascriptInterface public void lanSoltar() { lan.soltar(); }
         @JavascriptInterface public String guardarArchivo(String nombre, String texto, String mime) {
             String r = guardar(nombre, texto, mime == null ? "text/plain" : mime);
             ui.post(() -> Toast.makeText(Juego.this, r, Toast.LENGTH_LONG).show());

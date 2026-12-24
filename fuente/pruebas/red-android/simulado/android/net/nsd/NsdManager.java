@@ -1,0 +1,5 @@
+package android.net.nsd; public class NsdManager{public static final int PROTOCOL_DNS_SD=1,FAILURE_ALREADY_ACTIVE=3;public int reg=0,bus=0;
+public interface RegistrationListener{void onServiceRegistered(NsdServiceInfo s);void onRegistrationFailed(NsdServiceInfo s,int c);void onServiceUnregistered(NsdServiceInfo s);void onUnregistrationFailed(NsdServiceInfo s,int c);}
+public interface DiscoveryListener{void onDiscoveryStarted(String t);void onDiscoveryStopped(String t);void onStartDiscoveryFailed(String t,int c);void onStopDiscoveryFailed(String t,int c);void onServiceFound(NsdServiceInfo s);void onServiceLost(NsdServiceInfo s);}
+public interface ResolveListener{void onResolveFailed(NsdServiceInfo s,int c);void onServiceResolved(NsdServiceInfo s);}
+public void registerService(NsdServiceInfo s,int p,RegistrationListener l){reg++;}public void unregisterService(RegistrationListener l){reg--;}public void discoverServices(String t,int p,DiscoveryListener l){bus++;}public void stopServiceDiscovery(DiscoveryListener l){bus--;}public void resolveService(NsdServiceInfo s,ResolveListener l){}}

@@ -70,7 +70,7 @@ body[data-ui] .pfCol .kFoot .kB{font-size:calc(var(--u)*4.7)!important;padding-l
 #drVia .vB{grid-column:1/3}#drVia .vB .kB{width:100%;--bh:calc(var(--u)*13.5);font-size:calc(var(--u)*5.6)}
 #drVia .vT{flex:none;text-align:center;font:700 calc(var(--u)*4.2)/1.3 DRBaloo,sans-serif;color:#fffbe6;text-shadow:0 1px 3px #000,0 0 6px #000}
 #drVia .vD .kB{width:100%;--bh:calc(var(--u)*19);font-size:calc(var(--u)*6.2)}
-#drPru{width:100%;margin-top:8px}
+#drPru,#drTutR{width:100%;margin-top:8px}
 `;document.head.appendChild(st);
 
 /* ---------- marcador de poderes ---------- */
@@ -96,10 +96,13 @@ window.drResPinta=(box,conTotales)=>{const r=window.drRunRes;if(!r){if(box.child
 const cel=mk("div");cel.id="drCel";let ahora=null;
 const TAP=e=>{for(const v of["pointerdown","pointerup","pointermove","touchstart","touchend","click","keydown"])e.addEventListener(v,x=>x.stopPropagation())};TAP(cel);
 function celebra(o){ahora=o;const k=K();cel.innerHTML='<div class="ry"></div>';const c=mk("div","cx");
- const im=mk("div","im",o.k==="dino"?'<img alt="" src="'+k.ukU("th"+TH[o.d])+'">':o.k==="mundo"?'<img alt="" src="'+k.urU("wd"+o.p)+'">':o.k==="final"?"🏆":"☠️");
- c.append(mk("h2","",o.t),im,mk("h3","",o.s),mk("p","",o.l));const fin=()=>{cel.classList.remove("on");ahora=null};
- if(o.k==="dino")c.append(k.kB("g","📖 Ver su ficha",()=>{fin();window.drOpenFicha&&window.drOpenFicha(o.d)}));c.append(k.kB("o","¡Seguir!",fin));cel.appendChild(c);cel.classList.add("on");
+ const im=mk("div","im",o.k==="dino"?'<img alt="" src="'+k.ukU("th"+TH[o.d])+'">':o.k==="mundo"||o.k==="jefe"?'<img alt="" src="'+k.urU("wd"+o.p)+'">':o.k==="final"?"🏆":"☠️");
+ c.append(mk("h2","",o.t),im,mk("h3","",o.s),mk("p","",o.l));const fin=()=>{cel.classList.remove("on");ahora=null;if(o.fin)o.fin()};
+ if(o.k==="dino")c.append(k.kB("g","📖 Ver su ficha",()=>{fin();window.drOpenFicha&&window.drOpenFicha(o.d)}));c.append(k.kB("o",o.b||"¡Seguir!",fin));cel.appendChild(c);cel.classList.add("on");
  try{navigator.vibrate&&navigator.vibrate([40,40,40,40,120])}catch(e){}}
+/* pantalla de victoria al vencer al jefe máximo (la llama entrada_inmodule.js al terminar la derrota); la carrera sigue congelada hasta tocar el botón */
+window.drVictoria=function(o,sigue){if(!K()){sigue();return}const r=window.drBossPremio||{},p=o.mundo;
+ celebra({k:"jefe",p,t:"¡VICTORIA!",s:"Venciste al "+o.nombre,l:"<b>"+o.libre+"</b><br>+"+fmt(r.c)+" monedas · +"+fmt(r.g)+(r.g===1?" huevo dorado":" huevos dorados")+(r.nf?"<br>+"+fmt(r.nf)+(r.nf===1?" fósil":" fósiles"):"")+(r.first&&window.drCapitulo?"<br>Nuevo poder: "+window.drCapitulo(p).poder:""),b:"🏃 Seguir corriendo",fin:sigue})};
 const abierta=i=>{const e=$(i);return!!e&&e.classList.contains("on")};
 
 /* ---------- El viaje de Alan ---------- */
@@ -127,7 +130,9 @@ window.drViaje=function(){const k=K();if(!k||!window.drCapitulo)return;via.inner
 
 /* ---------- Configuración: modo prueba / progreso real ---------- */
 function ajustes(){const r=$("drAdvRow");if(!r||$("drPru"))return;const real=!window.DR_MODO_PRUEBA,b=mk("button");b.type="button";b.id="drPru";b.textContent=real?"🔓 Volver al modo prueba (Carrera rápida con todo abierto)":"🗺️ Jugar con progreso real (desde cero)";
- b.onclick=()=>{try{localStorage.setItem("drModo",real?"prueba":"real")}catch(e){}location.reload()};r.insertAdjacentElement("afterend",b)}
+ b.onclick=()=>{try{localStorage.setItem("drModo",real?"prueba":"real")}catch(e){}location.reload()};r.insertAdjacentElement("afterend",b);
+ /* 23-dic: volver a ver el tutorial de la primera carrera (tutorial_inmodule.js) */
+ if(window.drTuto){const t=mk("button");t.type="button";t.id="drTutR";t.textContent="🎓 Repetir el tutorial";t.onclick=()=>{window.drTuto.repetir();t.textContent="✅ Saldrá en tu próxima carrera"};b.insertAdjacentElement("afterend",t)}}
 
 function monta(){document.body.append(pod,pops,meta,via,cel);setInterval(pinta,100);
  setInterval(()=>{ajustes();if(window.drSyncTxt)window.drSyncTxt();if(ahora||!(window.drCola||[]).length||!K())return;if(abierta("aDefeat")||abierta("aRecord")||document.body.classList.contains("drHomeOn"))celebra(window.drCola.shift())},400)}
