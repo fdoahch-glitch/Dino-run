@@ -79,7 +79,7 @@ def main():
         rel = np.linalg.inv(D.G0[D.nom.index(r['hueso'])]) @ C @ np.array(r['E']) @ Ci; tt, q, e = trs(rel); base = pose(r, A)
         P = np.concatenate([np.array([o.matrix_world @ v.co for v in o.data.vertices]) for o in (r['dM'],)]); alto = float((r['E'] @ montar.V((0, 0, .983 - 0))).z - P[:, 2].min()); err = D.error, A.error
         s = montar.montar(d, saludo=True); D.prepara(s['dM']); pon(k + '_s', malla(s, D, s['corte'][1], len(s['tack'].data.polygons))); sal = pose(s, A)
-        a = montar.montar(d, inclina=30); aga = pose(a, A); dif = lambda o: {n: v[:4] for n, v in o.items() if max(abs(x - y) for x, y in zip(v[:4], base[n][:4])) > 1e-4}
+        a = montar.montar(d, inclina=108); aga = pose(a, A); dif = lambda o: {n: v[:4] for n, v in o.items() if max(abs(x - y) for x, y in zip(v[:4], base[n][:4])) > 1e-4}
         info[k] = dict(hueso=r['hueso'], t=tt, q=q, e=round(e, 6), alto=round(alto, 4), escala=montar.MEDIDAS[d]['S'], pose=base, saludo=dif(sal), agacha=dif(aga)); print('EXPORTA', d, 'triángulos', t, 'error', err, 'alto', round(alto, 3))
     c, o = '/tmp/mk_c.png', '/tmp/mk_o.png'; textura.crear(c, o); im = []
     b = io.BytesIO(); Image.open(c).save(b, 'WEBP', quality=90, method=6); im.append(b.getvalue()); b = io.BytesIO(); Image.open(o).resize((128, 4), Image.NEAREST).save(b, 'WEBP', lossless=True); im.append(b.getvalue())

@@ -65,7 +65,7 @@ function build(){const MT=mats();M7.mats=MT;root=new T.Group;root.name="drM7";ro
  const O0=new T.Object3D,byK={};for(const m of MP)(byK[m[3]]=byK[m[3]]||[]).push(m);
  for(const k in byK){if(!K[k])continue;const im=IM(K[k],k==='torres'?MT.far:MT.mtn,byK[k].length,true);byK[k].forEach(([x,z,s],i)=>{O0.position.set(x,-3,z);O0.scale.setScalar(s);O0.rotation.set(0,k==="torres"?i*.25:ru(-.3,.3),0);O0.updateMatrix();im.setMatrixAt(i,O0.matrix)})}
  if(K.vega){const v=IM(K.vega,MT.vega,1,true);O0.position.set(0,-2.4,232);O0.scale.set(1,1,3.4);O0.rotation.set(0,0,0);O0.updateMatrix();v.setMatrixAt(0,O0.matrix)}
- M7.ready=true}
+ M7.gD={near:M7.DE};M7.gG={near:M7.GR};window.drVista.prepara([M7.gD,M7.gG,...groups]);M7.ready=true}
 function zlAt(z){const p=tiles[0]?tiles[0].z:0;let zl=((z-p)%TL+TL)%TL;if(zl>TL/2)zl-=TL;return zl}
 function spawn(r,o,z){let x=0;for(let t=0;t<12;t++){const side=r.lado||(rnd()<(r.der||.5)?-1:1),rg=side>0&&r.xl?r.xl:r.x;x=side*(rg[0]+(rg[1]-rg[0])*Math.pow(rnd(),1.7));if(side<0)break;
   /* en el acantilado: nada atravesado en una pared (0 y 4,2 m desde el borde) */
@@ -76,14 +76,14 @@ function spawn(r,o,z){let x=0;for(let t=0;t<12;t++){const side=r.lado||(rnd()<(r
  if(r.mira===2){o.fl=1;o.ry=(x>0?.35:-.35)}}
 function groundAt(x,z){const p=tiles[0].z;let zl=((z-p)%TL+TL)%TL;if(zl>TL/2)zl-=TL;return gH(x,zl)}
 let O=null;
-function place(){if(!O)O=new T.Object3D;const SH=M7.SH,V=window.drVista;let shk=0,tn=0,tf=0;
- for(const t of V.orden(tiles)){if(!V.tramo(t.z,TL+2))continue;O.position.set(0,0,t.z);O.rotation.set(0,0,0);O.scale.set(1,1,1);O.updateMatrix();TI.setMatrixAt(tn+tf,O.matrix);M7.GR.setMatrixAt(tn+tf,O.matrix);
-  if(t.z<FAR+12){M7.DN.setMatrixAt(tn,O.matrix);M7.DE.setMatrixAt(tn,O.matrix);tn++}else M7.DF.setMatrixAt(tf++,O.matrix)}
- TI.count=M7.GR.count=tn+tf;M7.DN.count=M7.DE.count=tn;M7.DF.count=tf;for(const m of[TI,M7.DN,M7.DF,M7.DE,M7.GR])m.instanceMatrix.needsUpdate=true;
- for(const gr of groups){let c0=0;for(const o of gr.it){const z=o.z;if(z>(gr.r.maxZ||205)||z<(gr.r.minZ||-99))continue;const x=o.x;if(!V.ve(x,z,gr.rad*o.s+1.5))continue;
-   O.position.set(x,groundAt(o.x,z)-.05,z);O.rotation.set(0,o.ry,0);O.scale.set(o.s*o.fl,o.s,o.s);O.updateMatrix();gr.near.setMatrixAt(c0++,O.matrix);
+function place(){if(!O)O=new T.Object3D;const SH=M7.SH,V=window.drVista;let shk=0,tn=0,tf=0,dc=0,dl=0;const gD=M7.gD,gG=M7.gG;let gc=0,gl=0;
+ for(const t of V.orden(tiles)){if(!V.tramo(t.z,TL+2))continue;O.position.set(0,0,t.z);O.rotation.set(0,0,0);O.scale.set(1,1,1);O.updateMatrix();TI.setMatrixAt(tn+tf,O.matrix);if(V.lejos(gG,t.z-TL/2))gG.far.setMatrixAt(gl++,O.matrix);else M7.GR.setMatrixAt(gc++,O.matrix);
+  if(t.z<FAR+12){M7.DN.setMatrixAt(tn,O.matrix);if(V.lejos(gD,t.z-TL/2))gD.far.setMatrixAt(dl++,O.matrix);else M7.DE.setMatrixAt(dc++,O.matrix);tn++}else M7.DF.setMatrixAt(tf++,O.matrix)}
+ TI.count=tn+tf;M7.DN.count=tn;M7.DF.count=tf;for(const m of[TI,M7.DN,M7.DF])m.instanceMatrix.needsUpdate=true;V.fin(gD,dc,dl);V.fin(gG,gc,gl);
+ for(const gr of groups){let c0=0,c1=0;for(const o of gr.it){const z=o.z;if(z>(gr.r.maxZ||205)||z<(gr.r.minZ||-99))continue;const x=o.x;if(!V.ve(x,z,gr.rad*o.s+1.5))continue;
+   O.position.set(x,groundAt(o.x,z)-.05,z);O.rotation.set(0,o.ry,0);O.scale.set(o.s*o.fl,o.s,o.s);O.updateMatrix();if(V.lejos(gr,z-gr.rad*o.s))gr.far.setMatrixAt(c1++,O.matrix);else gr.near.setMatrixAt(c0++,O.matrix);
    if(gr.r.sh&&z<FAR+30){const w=gr.r.sh*o.s;O.position.y+=.06;O.rotation.set(0,0,0);O.scale.set(w*1.15,1,w);O.position.x+=.35;O.position.z+=.45;O.updateMatrix();SH.setMatrixAt(shk++,O.matrix)}}
-  gr.near.count=c0;gr.near.instanceMatrix.needsUpdate=true}
+  V.fin(gr,c0,c1)}
  SH.count=shk;SH.instanceMatrix.needsUpdate=true}
 /* polvo de arena al correr: nubecitas claras detrás del jugador */
 let DU=null,duI=0,duAcc=0,wasAir=false;
@@ -128,7 +128,8 @@ function enforce(g){const want=M7.want&&g.WIN===M7.WIN&&M7.aqui()&&M7.ready&&!(w
  if(want!==M7.on)setOn(g,want);
  if(!M7.on){if(root.parent)root.parent.remove(root);return}
  skinCoins(g,true);
- for(const k in OB)for(const o of g.pools[k]||[]){const s=obst.get(o);if(!s||!o.m.visible)continue;s.mesh.visible=true;
+ for(const k in OB)for(const o of g.pools[k]||[]){const s=obst.get(o);if(!s||!o.m.visible)continue;if(s.mesh.parent!==o.m)o.m.add(s.mesh);/* 24-dic: al volver de otro mundo el juego vacía el obstáculo y quedaba INVISIBLE */s.mesh.visible=true;
+  if(s.mesh.userData.drSkin&&!window.drPielLista(s.mesh))continue;/* su modelo aún no carga: se ve la figura original */
   for(const c of o.m.children)if(c!==s.mesh&&c.visible&&!c.userData.m2&&!c.userData.m3&&!c.userData.m4&&!c.userData.m5&&!c.userData.m6){c.visible=false;OFF.push(c)}}
  for(const o of g.sc.children)if(o.visible&&cls(o)){o.visible=false;OFF.push(o)}
  /* bruma más lejana SOLO durante este dibujo (como Aysén 2.0): sin esto los árboles del fondo salen blanquecinos */

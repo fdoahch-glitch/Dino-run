@@ -83,19 +83,19 @@ function build(){const MT=mats();M4.mats=MT;root=new T.Group;root.name="drM4";ro
  if(K.volcan){const v=IM(K.volcan,brumaMat(MT.mtn,4,27),1,true);O0.position.set(...VOL);O0.scale.setScalar(1);O0.rotation.set(0,0,0);O0.updateMatrix();v.setMatrixAt(0,O0.matrix);smoke()}
  nieve();
  if(K.vega){const v=IM(K.vega,MT.vega,1,true);O0.position.set(0,-1.6,232);O0.scale.set(1,1,3.4);O0.rotation.set(0,0,0);O0.updateMatrix();v.setMatrixAt(0,O0.matrix)}
- M4.ready=true}
+ M4.gD={near:M4.DE};window.drVista.prepara([M4.gD,...groups]);M4.ready=true}
 function spawn(r,o,z){const side=rnd()<.5?-1:1,x=side*(r.x[0]+(r.x[1]-r.x[0])*Math.pow(rnd(),1.7));
  o.x=x;o.z=z;o.s=ru(r.s[0],r.s[1]);o.ry=rnd()*TAU;o.fl=rnd()<.5?-1:1}
 function groundAt(x,z){const p=tiles[0].z;let zl=((z-p)%TL+TL)%TL;if(zl>TL/2)zl-=TL;return gH(x,zl)}
 let O=null;
-function place(){if(!O)O=new T.Object3D;const dlw=window.drDLW||0,SH=M4.SH,V=window.drVista;let shk=0,tn=0,tf=0;
+function place(){if(!O)O=new T.Object3D;const dlw=window.drDLW||0,SH=M4.SH,V=window.drVista;let shk=0,tn=0,tf=0,dc=0,dl=0;const gD=M4.gD;
  for(const t of V.orden(tiles)){if(!V.tramo(t.z,TL+2))continue;O.position.set(0,0,t.z);O.rotation.set(0,0,0);O.scale.set(1,1,1);O.updateMatrix();TI.setMatrixAt(tn+tf,O.matrix);
-  if(t.z<FAR+12){M4.DN.setMatrixAt(tn,O.matrix);M4.DE.setMatrixAt(tn,O.matrix);M4.PA.setMatrixAt(tn,O.matrix);tn++}else{M4.DF.setMatrixAt(tf,O.matrix);M4.PF.setMatrixAt(tf++,O.matrix)}}
- TI.count=tn+tf;M4.DN.count=M4.DE.count=M4.PA.count=tn;M4.DF.count=M4.PF.count=tf;for(const m of[TI,M4.DN,M4.DF,M4.DE,M4.PA,M4.PF])m.instanceMatrix.needsUpdate=true;
- for(const gr of groups){let c0=0;for(const o of gr.it){const z=o.z;if(z>(gr.r.maxZ||205)||z<(gr.r.minZ||-99))continue;const x=o.x+(o.x>0?1:-1)*dlw;if(!V.ve(x,z,gr.rad*o.s+1.5))continue;
-   O.position.set(x,groundAt(x,z)-.05,z);O.rotation.set(0,o.ry,0);O.scale.set(o.s*o.fl,o.s,o.s);O.updateMatrix();gr.near.setMatrixAt(c0++,O.matrix);
+  if(t.z<FAR+12){M4.DN.setMatrixAt(tn,O.matrix);if(V.lejos(gD,t.z-TL/2))gD.far.setMatrixAt(dl++,O.matrix);else M4.DE.setMatrixAt(dc++,O.matrix);M4.PA.setMatrixAt(tn,O.matrix);tn++}else{M4.DF.setMatrixAt(tf,O.matrix);M4.PF.setMatrixAt(tf++,O.matrix)}}
+ TI.count=tn+tf;M4.DN.count=M4.PA.count=tn;M4.DF.count=M4.PF.count=tf;for(const m of[TI,M4.DN,M4.DF,M4.PA,M4.PF])m.instanceMatrix.needsUpdate=true;V.fin(gD,dc,dl);
+ for(const gr of groups){let c0=0,c1=0;for(const o of gr.it){const z=o.z;if(z>(gr.r.maxZ||205)||z<(gr.r.minZ||-99))continue;const x=o.x+(o.x>0?1:-1)*dlw;if(!V.ve(x,z,gr.rad*o.s+1.5))continue;
+   O.position.set(x,groundAt(x,z)-.05,z);O.rotation.set(0,o.ry,0);O.scale.set(o.s*o.fl,o.s,o.s);O.updateMatrix();if(V.lejos(gr,z-gr.rad*o.s))gr.far.setMatrixAt(c1++,O.matrix);else gr.near.setMatrixAt(c0++,O.matrix);
    if(gr.r.sh&&z<FAR+30){const w=gr.r.sh*o.s;O.position.y+=.06;O.rotation.set(0,0,0);O.scale.set(w*1.15,1,w);O.position.x+=.35;O.position.z+=.45;O.updateMatrix();SH.setMatrixAt(shk++,O.matrix)}}
-  gr.near.count=c0;gr.near.instanceMatrix.needsUpdate=true}
+  V.fin(gr,c0,c1)}
  SH.count=shk;SH.instanceMatrix.needsUpdate=true}
 /* polvo de la llanura al correr: nubecitas de arena y ceniza detrás del jugador */
 let DU=null,duI=0,duAcc=0,wasAir=false;
@@ -143,7 +143,8 @@ function enforce(g){const want=M4.want&&g.WIN===M4.WIN&&M4.ready&&!(window.drM2&
  if(want!==M4.on)setOn(g,want);
  if(!M4.on){if(root.parent)root.parent.remove(root);return}
  skinCoins(g,true);
- for(const k in OB)for(const o of g.pools[k]||[]){const s=obst.get(o);if(!s||!o.m.visible)continue;s.mesh.visible=true;
+ for(const k in OB)for(const o of g.pools[k]||[]){const s=obst.get(o);if(!s||!o.m.visible)continue;if(s.mesh.parent!==o.m)o.m.add(s.mesh);/* 24-dic: al volver de otro mundo el juego vacía el obstáculo y quedaba INVISIBLE */s.mesh.visible=true;
+  if(s.mesh.userData.drSkin&&!window.drPielLista(s.mesh))continue;/* su modelo aún no carga: se ve la figura original */
   for(const c of o.m.children)if(c!==s.mesh&&c.visible&&!c.userData.m2&&!c.userData.m3&&!c.userData.m4){c.visible=false;OFF.push(c)}}
  for(const o of g.sc.children)if(o.visible&&cls(o)){o.visible=false;OFF.push(o)}}
 function restore(){for(let i=0;i<OFF.length;i++)OFF[i].visible=true;OFF.length=0}

@@ -42,6 +42,8 @@
  window.drObstSkin=function(k,Z,tag){if(!TIPOS[k])return null;try{return crea(k,Z,tag)}catch(e){console.warn("mundos piel",e);return null}};
  /* la enredadera y el anquilosaurio (ahora un esqueleto fósil) se visten con el modelo del mundo en todos los mundos */
  function viste(o,k){if(o.vsk)return;o.vsk=1;const s=crea(k,null,"m6"),v=[...o.m.children];o.m.add(s);/* la figura antigua se apaga solo cuando ya hay modelo que mostrar */const f=()=>{for(const c of v)c.visible=false};KIT?f():esperan.push(f)}
+ /* ¿la piel ya tiene un modelo a la vista? Si no (kit aún cargando), se vuelve a pedir y el mundo deja puesta la figura original: nunca un obstáculo invisible */
+ window.drPielLista=function(g){const v=g.userData.vars,p=g.userData.pos;if(v[p]&&v[p].visible)return true;if(KIT)muestra(g,POS());for(const q in v)if(v[q].visible)return true;return false};
  /* si cambia el mundo, cada piel muestra la suya */
  let posV=-1;function refresca(){const p=POS();if(p===posV)return;posV=p;for(const g of hechas)if(g.userData.pos!==p)muestra(g,p)}
  const _go=window.drGo;window.drGo=function(p){const r=_go.apply(this,arguments);try{refresca()}catch(e){}return r};

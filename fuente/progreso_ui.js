@@ -133,10 +133,10 @@ window.drViaje=function(){const k=K();if(!k||!window.drCapitulo)return;via.inner
  /* Alan parte corriendo desde el inicio y recién ahí empieza la carrera */
  const ir=(p,nivel)=>{cierra();let ya=0;const f=()=>{if(ya)return;ya=1;const h=$("drHome");if(h)h.style.display="none";window.drCapituloIr(p,nivel)},D=window.drDioGet&&window.drDioGet();try{if(D&&D.play&&D.play(f)){setTimeout(f,2400);return}}catch(e){}f()};
  /* 24-dic (pedido del dueño): hasta vencer al primer guardián solo hay una bienvenida, sin nombre ni dino del primer mundo.
-    La primera vez el botón lleva directo al tutorial, en Fácil y sin preguntar la dificultad; al terminarlo sigue la historia (animación inicial: ver window.drHistoriaIntro
+    La primera vez el botón pregunta la dificultad (Fácil, Difícil o Extremo) y sigue con el tutorial; al terminarlo sigue la historia (animación inicial: ver window.drHistoriaIntro
     en tutorial_inmodule.js). El reto diario sigue en Misiones. */
  if(window.drCap()===0){const nueva=!(window.drSV||{}).hi,d=mk("div","vW",'<h3>¡Te damos la bienvenida!</h3><p>Acompaña a Alan en un viaje lleno de aventuras y descubre, paso a paso, los secretos de los dinosaurios de Chile.</p><p class="in"><b>Cómo jugar</b>Desliza el dedo para cambiar de carril, saltar y agacharte.'+(nueva?" Primero practicarás un momento y después empieza la historia.":"")+"</p>");
-  d.appendChild(k.kB("g",nueva?"Comenzar historia":"Continuar historia",()=>{if(nueva&&window.drTuto)window.drTuto.repetir();ir(0,nueva?"easy":"")}));L.classList.add("bv");L.appendChild(d);via.classList.add("on");return}
+  d.appendChild(k.kB("g",nueva?"Comenzar historia":"Continuar historia",()=>{if(nueva&&window.drTuto)window.drTuto.repetir();ir(0)}));L.classList.add("bv");L.appendChild(d);via.classList.add("on");return}
  L.appendChild(mk("div","vT","Los dinosaurios de Chile están atrapados. Ayuda a Alan a encontrarlos: cada capítulo revela el siguiente."));
  const boton=(d,c,t,p)=>{const b=mk("div","vB");b.appendChild(k.kB(c,t,()=>ir(p)));d.appendChild(b)};
  let actual=null;for(let p=0;p<=Math.min(4,cap);p++){const x=window.drCapitulo(p,true),d=mk("div","vC");
