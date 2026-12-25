@@ -516,7 +516,7 @@ rep('b:()=>alanDino(()=>buildDino()),pk:{}}','b:()=>{const mt=window.drMonta();r
 #  poderes_inmodule.js: medallones, poderes de los guardianes (alas, fuego, tormenta, tiempo lento, roca), fruta = corazón, ×2 real, un peligro por mundo.
 #  progreso_ui.js: marcador de poderes, metas al terminar, celebraciones y "El viaje de Alan" (Modo Historia).
 _a='window.drFichaCount=()=>{let n=0;for(let i=1;i<FD.length;i++)if(window.drFichaOK(i))n++;return n};'
-rep2(_a,_a+open('/tmp/dr/build/progreso_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/poderes_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/sensacion_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/mundos_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/choques_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/vida_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/jefes/entrada_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/cielo/clima_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/jefes/metas_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/mundo100_inmodule.js',encoding='utf-8').read())
+rep2(_a,_a+open('/tmp/dr/build/progreso_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/poderes_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/sensacion_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/mundos_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/choques_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/vida_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/jefes/entrada_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/cielo/clima_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/jefes/metas_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/mundo100_inmodule.js',encoding='utf-8').read()+open('/tmp/dr/build/gestos_inmodule.js',encoding='utf-8').read())
 s+='\n<script id="drProgresoJS">\n'+open('/tmp/dr/build/progreso_ui.js').read()+'\n</script>\n'
 # 70 (23-dic) PRIMEROS 60 SEGUNDOS GUIADOS: tutorial jugable de la primera carrera (tutorial_inmodule.js). Va al final del módulo del juego,
 #    después de las reglas de los mundos, para mandar sobre ellas mientras dura.
@@ -739,6 +739,12 @@ rep2('if(!gl._dr){const m=gl.scene,mats=[];','if(!gl._dr){window.drAgacha&&windo
 rep2('m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=true;o.receiveShadow=false;o.userData.drShadowCaster=true;','m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;window.drVista.actor(o);o.castShadow=true;o.receiveShadow=false;o.userData.drShadowCaster=true;',2)
 #    e) el medidor dice a cuántos Hz va la pantalla: con 90 Hz, un cuadro que se atrasa un poco baja de golpe a 45 o a 30 FPS.
 rep2('+" ms":"N/D")+(window.drWxTag?window.drWxTag():"")','+" ms":"N/D")+(window.drHz&&window.drHz.raw?" \\xB7 pantalla "+window.drHz.raw+" Hz":"")+(window.drWxTag?window.drWxTag():"")')
+# 78 (25-dic) GESTOS (gestos.js y gestos_inmodule.js, pedido del usuario): en el inicio los dinos mueven cuello, cola, manos y se sacuden, y Alan salta,
+#    aplaude y se prepara; en la carrera Alan reacciona. Son giros de huesos sobre la animación que ya corre: ni modelos ni dibujos nuevos.
+_i=s.index('<script type="module"'); s=s[:_i]+'<script id="drGestosJS">\n'+open('/tmp/dr/build/gestos.js',encoding='utf-8').read()+'\n</script>\n'+s[_i:]
+rep2('const s=gl._esc||(CHI_H[k]||2)/R.h;','if(gl._gs){if(!gl._gsm){gl._gsm=1;window.drGestos.envuelve(R.mix,gl._gs)}gl._gs.corta();g.userData.gs=gl._gs}const s=gl._esc||(CHI_H[k]||2)/R.h;')
+rep2('const sdm=showDefeatMenu;','const sdm=window.drReac.derrota(showDefeatMenu);')
+rep2('else if(state==="over"){g.rotation.z+=','else if(state==="over"&&window.drReac&&window.drReac.cae(g,dt,w))g.position.set(px,0,0);else if(state==="over"){g.rotation.z+=')
 # HUELLA DEL JUEGO (paso 71 e): siempre lo ÚLTIMO, así cambia con cualquier cambio del código y no deja correr juntas dos versiones distintas
 import hashlib
 rep2('@@HUELLA@@',hashlib.sha1(s.encode()).hexdigest()[:10])

@@ -63,7 +63,7 @@ window.drCatchInstall=function(C,X){
   if(C.anim)return true;
   const rexM=X.rexM(),dino=X.dino();
   if(!rexM||!rexM.g||!dino||!dino.g||!rexM.ready)return false;
-  C.busy=true;C.anim=true;C.eaten=false;C.bit=false;C.roar=false;C.roar0=false;C.cb=cb;C.t0=performance.now();cbDone=false;
+  {const x=dino.g.userData.gs;if(x)x.corta()}/* sin el gesto que estuviera haciendo (gestos.js) */C.busy=true;C.anim=true;C.eaten=false;C.bit=false;C.roar=false;C.roar0=false;C.cb=cb;C.t0=performance.now();cbDone=false;
   X.state("catch");const g=rexM.g;g.visible=true;
   p0=X.chase()>.02?{x:g.position.x,z:g.position.z}:{x:X.px()*.4,z:-4.9};
   const d=dino.g;d0={x:d.position.x,y:d.position.y,z:d.position.z,sx:d.scale.x,sy:d.scale.y,sz:d.scale.z,rx:d.rotation.x,ry:d.rotation.y,rz:d.rotation.z};

@@ -7,7 +7,17 @@ const TH={4:0,3:1,2:2,1:3,5:4};/* índice del dino → miniatura th0..th4 */
 const st=mk("style");st.textContent=`
 /* marcador de poderes */
 #pw{display:none!important}body.drL2On #pw:not(:empty){display:block!important}
-#drPod{position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + var(--hudH,29vw) + 8px);z-index:17;display:flex;flex-direction:column;gap:5px;pointer-events:none;opacity:0;transition:opacity .2s}#drPod.on{opacity:1}body.drJefe #drPod,body.drJefe #cb2{margin-top:38px}body.drJefe #drMeta{opacity:0!important}
+#drPod{position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + var(--hudH,29vw) + 8px);z-index:17;display:flex;flex-direction:column;gap:5px;pointer-events:none;opacity:0;transition:opacity .2s}#drPod.on{opacity:1}body.drJefe #drMeta{opacity:0!important}
+/* 25-dic (pedido del dueño): mientras hay jefes, arriba queda despejado. Los poderes bajan a una fila chica junto al borde de abajo y el botón de cámara queda en su icono */
+body.drJefe #drPod{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 50px);right:8px;margin-top:0!important;flex-direction:row;flex-wrap:wrap-reverse}
+body.drJefe #drPod .pd{height:28px;gap:4px;padding-right:8px}body.drJefe #drPod .pd img{width:32px;height:32px}body.drJefe #drPod .pd i{width:26px;height:7px}body.drJefe #drPod .pd span{font-size:13px}body.drJefe #drPod .pd .ie{width:26px;font-size:16px;line-height:28px}
+body.drJefe #drPorque{top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);margin-top:0!important}
+body.drJefe #cb2{margin-top:38px;font-size:0!important;opacity:.6;min-width:0!important;padding:6px 8px!important}body.drJefe #cb2::before{content:"🎥";font-size:15px}
+body.drJefe #drPops{top:58%}
+/* los avisos cortos también bajan: antes caían justo sobre la cara del jefe */
+body.drJefe.drJefe #drTT{top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);margin-top:0!important}body.drJefe.drPqOn #drTT{bottom:calc(env(safe-area-inset-bottom,0px) + 140px)}
+/* cámara cercana del jefe (entrada y derrota): solo el jefe */
+body.drEntCine :is(#drPod,#drMeta,#drMJ,#cb2,#drPops){visibility:hidden!important}
 #drPod .pd{display:flex;align-items:center;gap:6px;height:34px;padding-right:9px;border-radius:17px;background:linear-gradient(#5c2f10ee,#36190aee);box-shadow:0 0 0 2px #d9a441,0 3px 6px #0007;animation:pdIn .25s cubic-bezier(.2,1.6,.4,1)}
 #drPod .pd img{width:38px;height:38px;margin:-2px 0 -2px -3px;flex:none}
 #drPod .pd i{display:block;width:52px;height:9px;border-radius:5px;background:#1c0c04;overflow:hidden;box-shadow:inset 0 0 0 1px #0008}

@@ -134,7 +134,7 @@ const hk=()=>mode==="run"?(HEROES[cur].monta?cur:"alan"):cur;
 const H={};/* cargados: {g(Group),ah,mixer,acts,fore,rz0,ready} */
 function loadHero(n){if(H[n])return H[n];const d=HEROES[n],e=document.getElementById(d.id||"")||(d.alt&&document.getElementById(d.alt)),o={g:new T.Group,ah:1,ready:false};H[n]=o;o.g.visible=false;alan.add(o.g);if(!LD||!d.monta&&!e)return o;
  try{const abre=f=>{if(d.monta)return window.drMontar(n,{saludo:true,alan:"drHero_alan"}).then(f);const s=atob(e.textContent.trim()),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);new LD().parse(a.buffer,"",f,x=>console.warn("DIO hero",n,x))};
-  const p=abre(g=>{const m=g.scene;m.traverse(c=>{if(c.isMesh)c.frustumCulled=false});const b=new T.Box3().setFromObject(m);o.ah=Math.max(b.getSize(new T.Vector3()).y,.01);m.position.y=-b.min.y;o.cx=-(b.min.x+b.max.x)/2;m.position.x=o.cx;o.cz=-(b.min.z+b.max.z)/2;m.position.z=o.cz;
+  const p=abre(g=>{const m=g.scene;/* gestos (gestos.js): Alan solo se prepara para la carrera; montado, se mueven él y el dino */o.gs=n==="alan"?window.drGestos&&window.drGestos(m,{azar:window.drGestos.SOLO,hueco:[1.6,3]}):g._gs;o.gd=g._gd;m.traverse(c=>{if(c.isMesh)c.frustumCulled=false});const b=new T.Box3().setFromObject(m);o.ah=Math.max(b.getSize(new T.Vector3()).y,.01);m.position.y=-b.min.y;o.cx=-(b.min.x+b.max.x)/2;m.position.x=o.cx;o.cz=-(b.min.z+b.max.z)/2;m.position.z=o.cz;
    const holder=new T.Group;holder.add(m);o.g.add(holder);o.holder=holder;o.m=m;
    if(n==="alan"){const mx=new T.AnimationMixer(m);o.mixer=mx;const A=nm=>{const c=g.animations.find(x=>x.name===nm);return c?mx.clipAction(c):null};
     /* correr: se quita el avance propio del clip (si no, Alan se va y vuelve) */
@@ -173,7 +173,7 @@ loadHero("alan");loadHero(cur);
 /* sombra de contacto */
 const shc=document.createElement("canvas");shc.width=shc.height=64;{const x=shc.getContext("2d"),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,"rgba(10,25,0,.5)");g.addColorStop(1,"rgba(10,25,0,0)");x.fillStyle=g;x.fillRect(0,0,64,64)}
 const shT=keep(new T.CanvasTexture(shc)),shadow=new T.Mesh(keep(new T.PlaneGeometry(1,1)),keep(new T.MeshBasicMaterial({map:shT,transparent:true,depthWrite:false})));shadow.renderOrder=-1;sceneC.add(shadow);
-function heroUpdate(dt,t){const n=hk(),o=H[n];if(!o||!o.ready)return;
+function heroUpdate(dt,t){const n=hk(),o=H[n];if(!o||!o.ready)return;const gg=[o.gs,o.gd];for(const x of gg)x&&x.pre();
  if(n==="alan"&&o.mixer){const a=o.acts;
   if(mode==="idle"){const tg=0;o.rw=(o.rw||0)+(tg-(o.rw||0))*Math.min(1,dt*3.5);const rw=o.rw;
    if(a.ch)a.ch.setEffectiveWeight(1-rw);if(a.rn){a.rn.setEffectiveWeight(rw);a.rn.timeScale=1.55}o.mixer.update(dt);
@@ -183,12 +183,13 @@ function heroUpdate(dt,t){const n=hk(),o=H[n];if(!o||!o.ready)return;
  if(o.lids&&o.lids.length){let bb;const ph=(t+.7)%3.6,bl=ph<.18?Math.sin(ph/.18*Math.PI):0,ph2=(t+2.1)%7.3,bl2=ph2<.16?Math.sin(ph2/.16*Math.PI):0;bb=Math.min(1,Math.max(bl,bl2)*1.4);bb=Math.max(bb,window.__lidMin||0);for(const q of o.lids){q.visible=mode!=="run";q.scale.y=Math.max(.0001,q._y*bb)}}
  if(o.bn&&mode==="idle"){const rw=o.rw||0;for(const q of o.bn){const sw=q.base+q.amp*Math.sin(t*q.f+q.ph);q.b.rotation[q.ax]=rw>0.001?q.b.rotation[q.ax]*rw+sw*(1-rw):sw}}
  if(o.holder){const br=1+Math.sin(t*2.1)*.006;o.holder.scale.set(1,br,1);
+  if(o.gd)o.gd.calla=mode==="run";for(const x of gg)x&&x.post(dt);if(n==="alan"&&o.gs)o.holder.position.y=o.gs.alto*o.ah;
   if(n!=="alan"&&!HEROES[n].monta){o.holder.position.y=Math.sin(t*1.7)*.012;o.holder.rotation.z=Math.sin(t*1.1)*.018}}}
 function setHero(n){if(!HEROES[n])return;cur=n;try{localStorage.setItem("drHomeHero",n)}catch(e){}loadHero(n);showCur()}
 function next(){const ks=Object.keys(HEROES);setHero(ks[(ks.indexOf(cur)+1)%ks.length]);return cur}
 /* "Jugar": solo Alan se da vuelta y corre hacia adelante en diagonal; al terminar se llama cb (empieza la carrera) */
-function play(cb){if(mode==="run")return false;mode="run";tRun=0;runCb=cb||null;showCur();return true}
-function reset(){mode="idle";tRun=0;runCb=null;showCur()}
+function play(cb){if(mode==="run")return false;mode="run";tRun=0;runCb=cb||null;showCur();{const o=H[hk()];if(o&&o.gs)o.gs.pon("arranca",1.5)}/* parte con los brazos en alto y mira hacia atrás */return true}
+function reset(){mode="idle";tRun=0;runCb=null;for(const k in H){const o=H[k];o.gs&&o.gs.corta();o.gd&&o.gd.corta()}showCur()}
 showCur();
 
 /* ---------------- ciclo ---------------- */

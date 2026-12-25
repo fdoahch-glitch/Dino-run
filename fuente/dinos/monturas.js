@@ -2,7 +2,7 @@
    Une en memoria tres modelos que el juego ya trae: el dino (drChi_…), Alan y la montura hecha en Blender a la medida de ese dino
    (dinos/monturas_kit.glb, ver dinos/montura3d). La montura usa el MISMO esqueleto del dino: se mueve con él y cuesta una llamada de dibujo;
    las riendas van aparte porque cambian al saludar. Alan cuelga del hueso del lomo, sentado con la pose que calculó Blender.
-   drMontar(clave,{saludo,alan}) → promesa de {scene,animations,_esc,_alan}, igual que un GLB cargado. */
+   drMontar(clave,{saludo,alan}) → promesa de {scene,animations,_esc,_alan,_gs,_gd}, igual que un GLB cargado. */
 (function(){
 /* k: clave del modelo · sp: ficha del dino en el juego · esc: tamaño en la carrera · h, ry, dx: alto en px, giro y lugar en el inicio */
 const M=window.DR_MONTAS={
@@ -16,12 +16,19 @@ window.drMonta=()=>{let h="";try{h=localStorage.getItem("drHomeHero")||""}catch(
 const lee=id=>new Promise((ok,mal)=>{const e=document.getElementById(id),GL=window.GLTFLoaderLocal||window.DR_GLTFLoader;if(!e||!GL)return mal(new Error("falta "+id));
  const x=e.textContent.trim();new GL().parse((window.drB64?window.drB64(x):Uint8Array.from(atob(x),c=>c.charCodeAt(0))).buffer,"",ok,mal)});
 let kit=null;
+/* riendas: al soltar la mano izquierda se usan las de una mano; si suelta las dos, quedan apoyadas en la silla (misma malla, otra forma: ninguna llamada de dibujo más) */
+const SUE={};
+function sueltas(g,k){if(SUE[k])return SUE[k];const c=g.clone(),p=c.attributes.position;let a=1e9,b=-1e9;for(let i=0;i<p.count;i++){const z=p.getZ(i);a=Math.min(a,z);b=Math.max(b,z)}
+ for(let i=0;i<p.count;i++){const u=1-Math.min(1,(p.getZ(i)-a)/((b-a)*.5));if(u>0){const s=u*u*(3-2*u);p.setY(i,p.getY(i)-.07*s);p.setX(i,p.getX(i)*(1-.35*s))}}return SUE[k]=c}
+function riendas(s,K,k){const g0=s.geometry,una=K.scene.getObjectByName(k+"_s").geometry,dos=K.scene.getObjectByName(k+"_r").geometry;return(l,r)=>{const g=r>.3?sueltas(dos,k):l>.3?una:g0;if(s.geometry!==g)s.geometry=g}}
 window.drMontar=async(clave,o)=>{o=o||{};const m=M[clave],T=window.THREE;
  const[K,D,A]=await Promise.all([kit||(kit=lee("drMonturas").catch(e=>{kit=null;throw e})),lee("drChi_"+m.k),lee(o.alan&&document.getElementById(o.alan)?o.alan:"drChi_alan")]);
  window.drAgacha&&window.drAgacha(D,m.k);
  const X=K.asset.extras[m.k],raiz=D.scene,alan=A.scene;let piel=null;raiz.traverse(q=>{if(q.isSkinnedMesh&&!piel)piel=q});
+ /* gestos (gestos.js): se crean con los dos esqueletos en reposo, antes de sentar a Alan */
+ let rie=null;const gs=window.drGestos&&window.drGestos(alan,{monta:true,azar:o.saludo&&window.drGestos.MONTADO,hueco:[2.2,4.2],riendas:(l,r)=>rie&&rie(l,r)}),gd=o.saludo&&window.drGestosDino&&window.drGestosDino(raiz,m.k,{azar:true});
  /* montura y riendas sobre el esqueleto del dino */
- for(const n of[m.k,m.k+(o.saludo?"_s":"_r")]){const g=K.scene.getObjectByName(n),s=new T.SkinnedMesh(g.geometry,g.material);s.name="montura";s.position.copy(piel.position);s.quaternion.copy(piel.quaternion);s.scale.copy(piel.scale);piel.parent.add(s);s.bind(piel.skeleton,piel.bindMatrix)}
+ for(const n of[m.k,m.k+(o.saludo?"_s":"_r")]){const g=K.scene.getObjectByName(n),s=new T.SkinnedMesh(g.geometry,g.material);s.name="montura";s.position.copy(piel.position);s.quaternion.copy(piel.quaternion);s.scale.copy(piel.scale);piel.parent.add(s);s.bind(piel.skeleton,piel.bindMatrix);if(n!==m.k)rie=riendas(s,K,m.k)}
  /* Alan sentado */
  const B={};alan.traverse(q=>{if(q.isBone)B[q.name]=q});
  for(const n in X.pose){const b=B[n],v=X.pose[n];if(b){b.quaternion.fromArray(v);b.position.fromArray(v,4)}}
@@ -38,5 +45,5 @@ window.drMontar=async(clave,o)=>{o=o||{};const m=M[clave],T=window.THREE;
   if(c.name==="Duck")for(const n in X.agacha)if(B[n]){const q=X.agacha[n];c.tracks.push(new Q(B[n].uuid+".quaternion",[0,c.duration],[...q,...q]))}
   if(c.name==="Run")for(const[n,a]of[["Spine01",.05],["NeckTwist01",-.045]])if(B[n]){const t=[],v=[],b=new T.Quaternion().fromArray(X.pose[n]),d=new T.Quaternion,e=new T.Vector3(1,0,0);
    for(let i=0;i<=16;i++){t.push(c.duration*i/16);d.setFromAxisAngle(e,a*Math.sin(i/16*Math.PI*4)).premultiply(b);v.push(d.x,d.y,d.z,d.w)}c.tracks.push(new Q(B[n].uuid+".quaternion",t,v))}}
- return{scene:raiz,animations:D.animations,_esc:m.esc,_alan:alan}};
+ return{scene:raiz,animations:D.animations,_esc:m.esc,_alan:alan,_gs:gs,_gd:gd}};
 })();
