@@ -161,7 +161,7 @@ body[data-ui]:not(.ui3dFail) .uiRefBg .uiFall{display:none}
 .uiSm.t{background:linear-gradient(#5fd0c4,#23978a 60%,#167468);border:.16em solid #0c4a42}
 .uiSm.g{background:linear-gradient(#2f5a2a,#1d3d1a);border:.13em solid #b9d77a;font-size:.86em;-webkit-text-stroke:0}
 .uiSm:active{transform:scale(.96)}
-body[data-ui].uiHomeVis #drAnBtn,body[data-ui].uiHomeVis #drLockBox,body[data-ui].uiHomeVis #drUpdBtn,body[data-ui].uiHomeVis #dr2Gear{opacity:0!important;pointer-events:none!important}
+body[data-ui].uiHomeVis #drAnBtn,body[data-ui].uiHomeVis #drLockBox,body[data-ui].uiHomeVis #drUpdBtn{opacity:0!important;pointer-events:none!important}
 /* estilo de las demás pantallas con texturas de la referencia */
 .uiB.uiO,.uiB.uiG,.uiB.uiBl,.uiB.uiP{background:none;border:0;box-shadow:none;isolation:isolate}
 .uiB.uiO:before,.uiB.uiG:before,.uiB.uiBl:before,.uiB.uiP:before{content:"";position:absolute;inset:0;z-index:-1;border-style:solid;border-width:calc(var(--u)*4.4);border-image:var(--uiBtnImg) 46 fill / calc(var(--u)*4.4) stretch;filter:drop-shadow(0 calc(var(--u)*.8) calc(var(--u)*1.2) #0008)}
