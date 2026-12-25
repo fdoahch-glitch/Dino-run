@@ -65,6 +65,7 @@ function build(){const MT=mats();M7.mats=MT;root=new T.Group;root.name="drM7";ro
  const O0=new T.Object3D,byK={};for(const m of MP)(byK[m[3]]=byK[m[3]]||[]).push(m);
  for(const k in byK){if(!K[k])continue;const im=IM(K[k],k==='torres'?MT.far:MT.mtn,byK[k].length,true);byK[k].forEach(([x,z,s],i)=>{O0.position.set(x,-3,z);O0.scale.setScalar(s);O0.rotation.set(0,k==="torres"?i*.25:ru(-.3,.3),0);O0.updateMatrix();im.setMatrixAt(i,O0.matrix)})}
  if(K.vega){const v=IM(K.vega,MT.vega,1,true);O0.position.set(0,-2.4,232);O0.scale.set(1,1,3.4);O0.rotation.set(0,0,0);O0.updateMatrix();v.setMatrixAt(0,O0.matrix)}
+ if(M7.det){M7.det.suelo=groundAt;M7.det.build(T,root)}
  M7.gD={near:M7.DE};M7.gG={near:M7.GR};window.drVista.prepara([M7.gD,M7.gG,...groups]);M7.ready=true}
 function zlAt(z){const p=tiles[0]?tiles[0].z:0;let zl=((z-p)%TL+TL)%TL;if(zl>TL/2)zl-=TL;return zl}
 function spawn(r,o,z){let x=0;for(let t=0;t<12;t++){const side=r.lado||(rnd()<(r.der||.5)?-1:1),rg=side>0&&r.xl?r.xl:r.x;x=side*(rg[0]+(rg[1]-rg[0])*Math.pow(rnd(),1.7));if(side<0)break;
@@ -85,18 +86,6 @@ function place(){if(!O)O=new T.Object3D;const SH=M7.SH,V=window.drVista;let shk=
    if(gr.r.sh&&z<FAR+30){const w=gr.r.sh*o.s;O.position.y+=.06;O.rotation.set(0,0,0);O.scale.set(w*1.15,1,w);O.position.x+=.35;O.position.z+=.45;O.updateMatrix();SH.setMatrixAt(shk++,O.matrix)}}
   V.fin(gr,c0,c1)}
  SH.count=shk;SH.instanceMatrix.needsUpdate=true}
-/* polvo de arena al correr: nubecitas claras detrás del jugador */
-let DU=null,duI=0,duAcc=0,wasAir=false;
-function dustTex(){const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d"),g=x.createRadialGradient(32,32,2,32,32,31);
- g.addColorStop(0,"rgba(190,184,196,.95)");g.addColorStop(.5,"rgba(176,170,184,.55)");g.addColorStop(1,"rgba(170,164,178,0)");x.fillStyle=g;x.fillRect(0,0,64,64);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
-function dustEmit(px,n,up){for(let k=0;k<n;k++){const d=DU[duI++%DU.length];d.life=1;d.vx=(Math.random()-.5)*1.6;d.vy=up*(.5+Math.random()*.6);d.vz=-.4-Math.random()*.8;d.sz=.6+Math.random()*.5;
-  d.sp.position.set(px+(Math.random()-.5)*.5,.4,-.7-Math.random()*.4);d.sp.visible=true}}
-function dustStep(ds,dt){if(!DU){const tx=dustTex();DU=[];for(let i=0;i<20;i++){const sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,depthTest:false,opacity:0}));sp.visible=false;sp.renderOrder=4;root.add(sp);DU.push({sp,life:0,vx:0,vy:0,vz:0,sz:1})}}
- const B=window.drBossAPI,g=G();if(!B||!g)return;const px=B.px(),py=B.py(),air=py>.06;
- if(g.state==="play"&&!air){duAcc+=dt*13;while(duAcc>=1){duAcc--;dustEmit(px,1,.9)}}
- if(wasAir&&!air)dustEmit(px,7,1.6);wasAir=air;
- for(const d of DU){if(d.life<=0)continue;d.life-=dt/.95;if(d.life<=0){d.sp.visible=false;continue}const p=d.sp.position;p.x+=d.vx*dt;p.y+=d.vy*dt;p.z+=d.vz*dt-ds;
-  const a=1-d.life;d.sp.scale.setScalar(d.sz*(1+a*2.4));d.sp.material.opacity=.62*Math.min(1,d.life*2.2)}}
 /* moneda morada con dinosaurio (la misma de Toqui 2.0 y Hornitos 2.0) (misma colisión, cambia lo que se ve) */
 const CO=new WeakMap();
 function skinCoins(g,on){const geo=K&&K.moneda_dino?(window.drBoostGeo?window.drBoostGeo(K.moneda_dino):K.moneda_dino):null;if(!geo||!g.pools||!g.pools.coin)return;for(const o of g.pools.coin){const m=o.m;if(!m||!m.isMesh)continue;let s=CO.get(m);
@@ -104,9 +93,9 @@ function skinCoins(g,on){const geo=K&&K.moneda_dino?(window.drBoostGeo?window.dr
   if(on){if(m.geometry!==geo){m.geometry=geo;m.material=M7.mats.coin}}else if(m.geometry!==s.g){m.geometry=s.g;m.material=s.m}}}
 /* avance: lo llama scenery(ds) del juego (mismo ds que obstáculos y premios) */
 let lastT=0;
-window.drM7Step=function(ds){if(!M7.on||!M7.ready)return;const now=performance.now(),dt=lastT?Math.min(.05,(now-lastT)/1000):.016;lastT=now;try{dustStep(ds,dt)}catch(e){}
+window.drM7Step=function(ds){if(!M7.on||!M7.ready)return;const now=performance.now(),dt=lastT?Math.min(.05,(now-lastT)/1000):.016;lastT=now;
  for(const t of tiles){t.z-=ds;if(t.z<ZMIN)t.z+=LOOP}
- for(const gr of groups)for(const o of gr.it){o.z-=ds;if(o.z<ZMIN+4)spawn(gr.r,o,o.z+LOOP)}};/* se colocan al dibujar (hook), con la cámara de ese cuadro */
+ for(const gr of groups)for(const o of gr.it){o.z-=ds;if(o.z<ZMIN+4)spawn(gr.r,o,o.z+LOOP)}if(M7.det)M7.det.step(G(),ds,dt)};/* se colocan al dibujar (hook), con la cámara de ese cuadro */
 /* qué se esconde del mundo clásico mientras corres en Cerro Guido: suelo, pista, árboles, rocas, cerros, rayos de luz; el cielo y el sol quedan */
 function isClassic(o){if(o===root||o.userData.m2||o.userData.m3||o.userData.m4||o.userData.m5||o.userData.m6||o.name==="drM2")return false;
  if(o.isInstancedMesh)return true;
@@ -138,7 +127,7 @@ const FG={f:null,n:0,r:0};
 function restore(){for(let i=0;i<OFF.length;i++)OFF[i].visible=true;OFF.length=0;if(FG.f){FG.f.near=FG.n;FG.f.far=FG.r;FG.f=null}}
 /* se aplica justo antes de cada dibujo de la escena (después de que el juego mueve todo) */
 let hooked=false;function hook(){const R=window.drR;if(!R||hooked)return;hooked=true;const r0=R.render;
- R.render=function(s,c){try{const g=G();if(g&&s===g.sc){M7.cam=c;if(M7.want&&g.WIN===M7.WIN&&M7.aqui()&&!M7.ready)load().catch(e=>console.warn("M7",e));if(M7.ready){enforce(g);if(M7.on){window.drVista.prep(c);place()}}}}catch(e){console.warn("M7",e)}try{return r0.call(this,s,c)}finally{if(OFF.length||FG.f)restore()}}}
+ R.render=function(s,c){try{const g=G();if(g&&s===g.sc){M7.cam=c;if(M7.want&&g.WIN===M7.WIN&&M7.aqui()&&!M7.ready)load().catch(e=>console.warn("M7",e));if(M7.ready){enforce(g);if(M7.on){window.drVista.prep(c);place();if(M7.det)M7.det.dibuja(g,R,c)}}}}catch(e){console.warn("M7",e)}try{return r0.call(this,s,c)}finally{if(OFF.length||FG.f)restore()}}}
 const iv=setInterval(()=>{if(window.drR&&G()){clearInterval(iv);hook();if(M7.want)load().catch(e=>console.warn("M7",e))}},300);
 M7.load=load;M7.sync=()=>{const g=G();if(g&&M7.ready){enforce(g);restore()}};M7.count=()=>{let tri=0,calls=0;if(root)root.traverse(o=>{if(o.isMesh&&o.visible){const n=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;if(o.isInstancedMesh){if(o.count){tri+=n*o.count;calls++}}else{tri+=n;calls++}}});return{tri:Math.round(tri),calls}};
 })();

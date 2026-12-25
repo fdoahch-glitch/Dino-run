@@ -8,6 +8,8 @@ Idle, Neck_Look, Run, Duck (agachado corriendo) y Jump (despegue y encogido).
 - `arte/`: Mi Perfil (Mis Dinosaurios), Bitácora, miniaturas de fichas y respaldo 2,5D (paso 13d).
 - `herramientas/`: prep.mjs (orienta, alto 1, atlas del Atacama) → rig.mjs (esqueleto, pesos, animaciones; puntos en configs.mjs)
   → opt.mjs (WebP + cuantización). perfil*.py y cards.py arman las imágenes.
+- `herramientas/unir_ata/`: el Atacamatitán venía en 46 piezas que se separaban al moverse; malla.py + pinta.py lo unen en una sola
+  malla cerrada (25-dic). `n_ata.glb` sale de ahí. Si se vuelve a correr rig.mjs sobre las piezas, hay que repetir la unión.
 - En carrera: dinos_step.js mezcla Correr/Agacharse/Saltar.
 
 ## Alan montado en los 5 dinos (24-dic)

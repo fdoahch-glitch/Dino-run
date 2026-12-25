@@ -189,12 +189,14 @@ requestAnimationFrame(frame);
 /* ---------- MÓVIL (vertical): botones flotantes, monedas y aviso ---------- */
 (function(){const st=document.createElement("style");st.textContent=`
 #drTestBadge{font-size:11px;padding:3px 9px;top:calc(env(safe-area-inset-top,0px) + 4px)}
+/* 25-dic: engranaje oscuro antiguo oculto en todas las pantallas. Sigue en el DOM porque el engranaje café del inicio (interfaz.js) abre la configuración con su click */
+#dr2Gear{display:none!important}
  body:not(.drHomeOn) #drLockBox{display:none!important}`;document.head.appendChild(st)})();
 function mobFix(){const stg=$("drStage");const pc=isPC();
- const g=$("dr2Gear"),t=$("drTestBtn"),b=$("drTestBadge");
+ const t=$("drTestBtn"),b=$("drTestBadge");
  if(b)b.textContent=pc?"🧪 MODO PRUEBA · todo desbloqueado para hacer pruebas":"🧪 MODO PRUEBA";
  if(!stg)return;const r=stg.getBoundingClientRect();const home=document.body.classList.contains("drHomeOn")&&!document.querySelector(".aScr.on");
- [[g,0],[t,1]].forEach(([e,i])=>{if(!e)return;
+ [[t,1]].forEach(([e,i])=>{if(!e)return;
   if(pc||!home||!r.height){e.style.removeProperty("top");e.style.removeProperty("left");e.style.removeProperty("right");e.style.removeProperty("width");e.style.removeProperty("height");return}
   const s=Math.max(36,Math.min(44,r.width*.1));
   e.style.setProperty("left",(r.left+8)+"px","important");e.style.setProperty("right","auto","important");

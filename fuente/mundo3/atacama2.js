@@ -60,6 +60,7 @@ function build(){const MT=mats();M3.mats=MT;root=new T.Group;root.name="drM3";ro
  const O0=new T.Object3D,byK={};for(const m of MP)(byK[m[3]]=byK[m[3]]||[]).push(m);
  for(const k in byK){const im=IM(K[k],MT[k]&&MT[k].map?MT[k]:MT.mtn,byK[k].length,true);byK[k].forEach(([x,z,s],i)=>{O0.position.set(x,-6,z);O0.scale.setScalar(s);O0.rotation.set(0,ru(-.3,.3),0);O0.updateMatrix();im.setMatrixAt(i,O0.matrix)})}
  if(K.vega){const v=IM(K.vega,MT.vega,1,true);O0.position.set(0,.6,172);O0.scale.setScalar(1);O0.rotation.set(0,0,0);O0.updateMatrix();v.setMatrixAt(0,O0.matrix)}
+ if(M3.det){M3.det.suelo=groundAt;M3.det.build(T,root)}
  M3.gD={near:M3.DE};window.drVista.prepara([M3.gD,...groups]);M3.ready=true}
 function spawn(r,o,z){const side=rnd()<.5?-1:1,x=side*(r.x[0]+(r.x[1]-r.x[0])*Math.pow(rnd(),1.5));o.x=x;o.z=z;o.s=ru(r.s[0],r.s[1]);o.ry=rnd()*TAU;o.fl=rnd()<.5?-1:1}
 function groundAt(x,z){const p=tiles[0].z;let zl=((z-p)%TL+TL)%TL;if(zl>TL/2)zl-=TL;return gH(x,zl)}
@@ -73,18 +74,6 @@ function place(){if(!O)O=new T.Object3D;const dlw=window.drDLW||0,SH=M3.SH,V=win
    if(gr.r.sh&&z<FAR+30){const w=gr.r.sh*o.s;O.position.y+=.06;O.rotation.set(0,0,0);O.scale.set(w*1.15,1,w);O.position.x+=.35;O.position.z+=.45;O.updateMatrix();SH.setMatrixAt(shk++,O.matrix)}}
   V.fin(gr,c0,c1)}
  SH.count=shk;SH.instanceMatrix.needsUpdate=true}
-/* polvo del desierto al correr: nubecitas de arena detrás del jugador */
-let DU=null,duI=0,duAcc=0,wasAir=false;
-function dustTex(){const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d"),g=x.createRadialGradient(32,32,2,32,32,31);
- g.addColorStop(0,"rgba(240,214,170,.95)");g.addColorStop(.5,"rgba(232,200,150,.55)");g.addColorStop(1,"rgba(226,192,140,0)");x.fillStyle=g;x.fillRect(0,0,64,64);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
-function dustEmit(px,n,up){for(let k=0;k<n;k++){const d=DU[duI++%DU.length];d.life=1;d.vx=(Math.random()-.5)*1.6;d.vy=up*(.5+Math.random()*.6);d.vz=-.4-Math.random()*.8;d.sz=.6+Math.random()*.5;
-  d.sp.position.set(px+(Math.random()-.5)*.5,.4,-.7-Math.random()*.4);d.sp.visible=true}}
-function dustStep(ds,dt){if(!DU){const tx=dustTex();DU=[];for(let i=0;i<20;i++){const sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,depthTest:false,opacity:0}));sp.visible=false;sp.renderOrder=4;root.add(sp);DU.push({sp,life:0,vx:0,vy:0,vz:0,sz:1})}}
- const B=window.drBossAPI,g=G();if(!B||!g)return;const px=B.px(),py=B.py(),air=py>.06;
- if(g.state==="play"&&!air){duAcc+=dt*13;while(duAcc>=1){duAcc--;dustEmit(px,1,.9)}}
- if(wasAir&&!air)dustEmit(px,7,1.6);wasAir=air;
- for(const d of DU){if(d.life<=0)continue;d.life-=dt/.95;if(d.life<=0){d.sp.visible=false;continue}const p=d.sp.position;p.x+=d.vx*dt;p.y+=d.vy*dt;p.z+=d.vz*dt-ds;
-  const a=1-d.life;d.sp.scale.setScalar(d.sz*(1+a*2.4));d.sp.material.opacity=.62*Math.min(1,d.life*2.2)}}
 /* moneda dorada con dinosaurio (misma colisión, cambia lo que se ve) */
 const CO=new WeakMap();
 function skinCoins(g,on){const geo=K&&K.moneda_dino?(window.drBoostGeo?window.drBoostGeo(K.moneda_dino):K.moneda_dino):null;if(!geo||!g.pools||!g.pools.coin)return;for(const o of g.pools.coin){const m=o.m;if(!m||!m.isMesh)continue;let s=CO.get(m);
@@ -92,9 +81,9 @@ function skinCoins(g,on){const geo=K&&K.moneda_dino?(window.drBoostGeo?window.dr
   if(on){if(m.geometry!==geo){m.geometry=geo;m.material=M3.mats.coin}}else if(m.geometry!==s.g){m.geometry=s.g;m.material=s.m}}}
 /* avance: lo llama scenery(ds) del juego (mismo ds que obstáculos y premios) */
 let lastT=0;
-window.drM3Step=function(ds){if(!M3.on||!M3.ready)return;const now=performance.now(),dt=lastT?Math.min(.05,(now-lastT)/1000):.016;lastT=now;try{dustStep(ds,dt)}catch(e){}
+window.drM3Step=function(ds){if(!M3.on||!M3.ready)return;const now=performance.now(),dt=lastT?Math.min(.05,(now-lastT)/1000):.016;lastT=now;
  for(const t of tiles){t.z-=ds;if(t.z<ZMIN)t.z+=LOOP}
- for(const gr of groups)for(const o of gr.it){o.z-=ds;if(o.z<ZMIN+4)spawn(gr.r,o,o.z+LOOP)}};/* se colocan al dibujar (hook), con la cámara de ese cuadro */
+ for(const gr of groups)for(const o of gr.it){o.z-=ds;if(o.z<ZMIN+4)spawn(gr.r,o,o.z+LOOP)}if(M3.det)M3.det.step(G(),ds,dt)};/* se colocan al dibujar (hook), con la cámara de ese cuadro */
 /* qué se esconde del mundo 2 clásico mientras corres en Atacama 2.0: suelo, pista, rocas, matas, cordillera; el cielo y el sol quedan */
 function isClassic(o){if(o===root||o.userData.m2||o.userData.m3||o.name==="drM2")return false;
  if(o.isInstancedMesh)return true;
@@ -126,7 +115,7 @@ function enforce(g){const want=M3.want&&g.WIN===M3.WIN&&M3.ready&&!(window.drM2&
 function restore(){for(let i=0;i<OFF.length;i++)OFF[i].visible=true;OFF.length=0}
 /* se aplica justo antes de cada dibujo de la escena (después de que el juego mueve todo) */
 let hooked=false;function hook(){const R=window.drR;if(!R||hooked)return;hooked=true;const r0=R.render;
- R.render=function(s,c){try{const g=G();if(g&&s===g.sc){if(M3.want&&g.WIN===M3.WIN&&!M3.ready)load().catch(e=>console.warn("M3",e));if(M3.ready){enforce(g);if(M3.on){window.drVista.prep(c);place()}}}}catch(e){console.warn("M3",e)}try{return r0.call(this,s,c)}finally{if(OFF.length)restore()}}}
+ R.render=function(s,c){try{const g=G();if(g&&s===g.sc){if(M3.want&&g.WIN===M3.WIN&&!M3.ready)load().catch(e=>console.warn("M3",e));if(M3.ready){enforce(g);if(M3.on){window.drVista.prep(c);place();if(M3.det)M3.det.dibuja(g,R,c)}}}}catch(e){console.warn("M3",e)}try{return r0.call(this,s,c)}finally{if(OFF.length)restore()}}}
 const iv=setInterval(()=>{if(window.drR&&G()){clearInterval(iv);hook();if(M3.want)load().catch(e=>console.warn("M3",e))}},300);
 M3.load=load;M3.sync=()=>{const g=G();if(g&&M3.ready){enforce(g);restore()}};M3.count=()=>{let tri=0,calls=0;if(root)root.traverse(o=>{if(o.isMesh&&o.visible){const n=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;if(o.isInstancedMesh){if(o.count){tri+=n*o.count;calls++}}else{tri+=n;calls++}}});return{tri:Math.round(tri),calls}};
 })();
