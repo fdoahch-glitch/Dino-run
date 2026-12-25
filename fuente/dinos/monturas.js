@@ -18,6 +18,7 @@ const lee=id=>new Promise((ok,mal)=>{const e=document.getElementById(id),GL=wind
 let kit=null;
 window.drMontar=async(clave,o)=>{o=o||{};const m=M[clave],T=window.THREE;
  const[K,D,A]=await Promise.all([kit||(kit=lee("drMonturas").catch(e=>{kit=null;throw e})),lee("drChi_"+m.k),lee(o.alan&&document.getElementById(o.alan)?o.alan:"drChi_alan")]);
+ window.drAgacha&&window.drAgacha(D,m.k);
  const X=K.asset.extras[m.k],raiz=D.scene,alan=A.scene;let piel=null;raiz.traverse(q=>{if(q.isSkinnedMesh&&!piel)piel=q});
  /* montura y riendas sobre el esqueleto del dino */
  for(const n of[m.k,m.k+(o.saludo?"_s":"_r")]){const g=K.scene.getObjectByName(n),s=new T.SkinnedMesh(g.geometry,g.material);s.name="montura";s.position.copy(piel.position);s.quaternion.copy(piel.quaternion);s.scale.copy(piel.scale);piel.parent.add(s);s.bind(piel.skeleton,piel.bindMatrix)}
@@ -33,6 +34,7 @@ window.drMontar=async(clave,o)=>{o=o||{};const m=M[clave],T=window.THREE;
  /* Alan acompaña los clips: se inclina al agacharse y el torso amortigua el galope */
  const Q=T.QuaternionKeyframeTrack;
  for(const c of D.animations){
+  if(c.name==="Duck"&&c._dr&&c._dr.k1<1){const e=X.e,a=[e/c._dr.z,e/c._dr.k1,e/c._dr.z];c.tracks.push(new T.VectorKeyframeTrack(asiento.uuid+".scale",[0,c.duration],[...a,...a]))}/* el dino se achata, Alan no */
   if(c.name==="Duck")for(const n in X.agacha)if(B[n]){const q=X.agacha[n];c.tracks.push(new Q(B[n].uuid+".quaternion",[0,c.duration],[...q,...q]))}
   if(c.name==="Run")for(const[n,a]of[["Spine01",.05],["NeckTwist01",-.045]])if(B[n]){const t=[],v=[],b=new T.Quaternion().fromArray(X.pose[n]),d=new T.Quaternion,e=new T.Vector3(1,0,0);
    for(let i=0;i<=16;i++){t.push(c.duration*i/16);d.setFromAxisAngle(e,a*Math.sin(i/16*Math.PI*4)).premultiply(b);v.push(d.x,d.y,d.z,d.w)}c.tracks.push(new Q(B[n].uuid+".quaternion",t,v))}}

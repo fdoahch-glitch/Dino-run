@@ -505,7 +505,7 @@ rep2('cur+=(Math.max(15,speed*.85)+rnd(0,6))*drDifficultySpacing','cur+=(Math.ma
 #   (dinos/monturas_kit.glb, taller en dinos/montura3d). Corredores "M_<dino>". Se elige en Perfil > Correr con Alan (localStorage drHomeHero)
 #   y reemplaza a Alan en la carrera y en el inicio. Ya no existe n_chile_alan.glb (Alan repetido dentro del dino).
 s+=glb('drMonturas','/tmp/dr/build/dinos/monturas_kit.glb')
-s+='\n<script id="drMonturasJS">\n'+open('/tmp/dr/build/dinos/monturas.js',encoding='utf-8').read()+'\nwindow.DR_MONTA_IMG={'+','.join('%s:"data:image/webp;base64,%s"'%(_k,base64.b64encode(open('/tmp/dr/build/dinos/montas/'+_k+'.webp','rb').read()).decode()) for _k in ('alan','chile','atacama','arackar','stego','gonkoken'))+'};\n</script>\n'
+s+='\n<script id="drMonturasJS">\n'+open('/tmp/dr/build/dinos/agacha.js',encoding='utf-8').read()+open('/tmp/dr/build/dinos/monturas.js',encoding='utf-8').read()+'\nwindow.DR_MONTA_IMG={'+','.join('%s:"data:image/webp;base64,%s"'%(_k,base64.b64encode(open('/tmp/dr/build/dinos/montas/'+_k+'.webp','rb').read()).decode()) for _k in ('alan','chile','atacama','arackar','stego','gonkoken'))+'};\n</script>\n'
 rep('const el=document.getElementById("drChi_"+k),GL=window.GLTFLoaderLocal;if(!el||!GL)return null;','if(k.slice(0,2)==="M_"){const e={owner:null,p:window.drMontar(k.slice(2)).then(g=>{if(window.drViste)window.drViste(g._alan);return g})};L.push(e);return e}\n const el=document.getElementById("drChi_"+k),GL=window.GLTFLoaderLocal;if(!el||!GL)return null;')
 rep('const s=(CHI_H[k]||2)/R.h;','const s=gl._esc||(CHI_H[k]||2)/R.h;')
 rep('[1,2,3,4,5].includes(spI)','([1,2,3,4,5].includes(spI)||/^M_/.test(dino.chi))')
@@ -727,6 +727,18 @@ rep2('window.drPerfCovered=function(playing){if(playing)return false;','window.d
 rep2('const run=state==="play"&&speed>.5','const run=(state==="play"||window.drMide)&&speed>.5',2)
 rep2(' window.drMundos={reg,fRegla,refresca};\n})();\n',' window.drMundos={reg,fRegla,refresca};\n})();\n'+open('/tmp/dr/build/tamano_inmodule.js',encoding='utf-8').read())
 s+='\n<script id="drTamanoJS">\n'+open('/tmp/dr/build/tamano.js',encoding='utf-8').read()+'\n</script>\n'
+# 77 (24-dic) CORRECCIONES PEDIDAS POR EL USUARIO:
+#    a) "el dinosaurio sale de la pista y solo se ve la mascota": al volver a usar un modelo ya cargado se medía todavía colgado del corredor anterior,
+#       que podía haber quedado en un carril lateral; esa distancia (3,56 m) quedaba sumada para siempre. Ahora se descuelga antes de medir.
+rep2('const s=gl._esc||(CHI_H[k]||2)/R.h;R.piv.scale.setScalar(s);','R.piv.removeFromParent();const s=gl._esc||(CHI_H[k]||2)/R.h;R.piv.scale.setScalar(s);')
+#    b) si un modelo falla al leerse, no queda roto para siempre: se saca de la lista y se vuelve a intentar.
+rep2('}).catch(err=>{console.warn("dino chileno 3D",k,err);e.owner=null})}','}).catch(err=>{console.warn("dino chileno 3D",k,err);e.owner=null;const L=CHI_POOL[k],i=L?L.indexOf(e):-1;if(i>=0)L.splice(i,1);if(!S&&(D._int=(D._int||0)+1)<6)setTimeout(()=>{if(g.parent)start()},400)})}')
+#    c) agacharse de verdad (dinos/agacha.js); los montados lo piden en monturas.js.
+rep2('if(!gl._dr){const m=gl.scene,mats=[];','if(!gl._dr){window.drAgacha&&window.drAgacha(gl,k);const m=gl.scene,mats=[];')
+#    d) el corredor también usa una copia más liviana en carrera (vista.js, V.actor): las dos formas de leer modelos la piden al cargar.
+rep2('m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=true;o.receiveShadow=false;o.userData.drShadowCaster=true;','m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;window.drVista.actor(o);o.castShadow=true;o.receiveShadow=false;o.userData.drShadowCaster=true;',2)
+#    e) el medidor dice a cuántos Hz va la pantalla: con 90 Hz, un cuadro que se atrasa un poco baja de golpe a 45 o a 30 FPS.
+rep2('+" ms":"N/D")+(window.drWxTag?window.drWxTag():"")','+" ms":"N/D")+(window.drHz&&window.drHz.raw?" \\xB7 pantalla "+window.drHz.raw+" Hz":"")+(window.drWxTag?window.drWxTag():"")')
 # HUELLA DEL JUEGO (paso 71 e): siempre lo ÚLTIMO, así cambia con cualquier cambio del código y no deja correr juntas dos versiones distintas
 import hashlib
 rep2('@@HUELLA@@',hashlib.sha1(s.encode()).hexdigest()[:10])

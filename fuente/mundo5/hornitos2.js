@@ -77,7 +77,7 @@ function build(){const MT=mats();M5.mats=MT;root=new T.Group;root.name="drM5";ro
  if(K.volcan){const v=IM(K.volcan,MT.mtn,1,true);O0.position.set(20,-4,285);O0.scale.setScalar(.9);O0.rotation.set(0,0,0);O0.updateMatrix();v.setMatrixAt(0,O0.matrix)}
  if(K.vega){const v=IM(K.vega,MT.vega,1,true);O0.position.set(0,0,290);O0.scale.set(1,1,1);O0.rotation.set(0,0,0);O0.updateMatrix();v.setMatrixAt(0,O0.matrix)}
  if(M5.det){M5.det.suelo=groundAt;M5.det.build(T,root)}
- M5.ready=true}
+ M5.gD={near:M5.DE};window.drVista.prepara([M5.gD,...groups]);M5.ready=true}
 function zlAt(z){const p=tiles[0]?tiles[0].z:0;let zl=((z-p)%TL+TL)%TL;if(zl>TL/2)zl-=TL;return zl}
 function spawn(r,o,z){let x=0;
  if(r.lago){const y=-zlAt(z);o.x=rcx(y)+ru(-1.2,1.2);o.z=z;o.s=ru(r.s[0],r.s[1]);o.ry=ru(-.5,.5);o.fl=1;o.lago=1;return}
@@ -86,14 +86,14 @@ function spawn(r,o,z){let x=0;
  o.x=x;o.z=z;o.s=ru(r.s[0],r.s[1]);o.ry=rnd()*TAU;o.fl=rnd()<.5?-1:1}
 function groundAt(x,z){const p=tiles[0].z;let zl=((z-p)%TL+TL)%TL;if(zl>TL/2)zl-=TL;return gH(x,zl)}
 let O=null;
-function place(){if(!O)O=new T.Object3D;const dlw=window.drDLW||0,SH=M5.SH,V=window.drVista;let shk=0,tn=0,tf=0;
+function place(){if(!O)O=new T.Object3D;const dlw=window.drDLW||0,SH=M5.SH,V=window.drVista;let shk=0,tn=0,tf=0,dc=0,dl=0;const gD=M5.gD;
  for(const t of V.orden(tiles)){if(!V.tramo(t.z,TL+2))continue;O.position.set(0,0,t.z);O.rotation.set(0,0,0);O.scale.set(1,1,1);O.updateMatrix();TI.setMatrixAt(tn+tf,O.matrix);
-  if(t.z<FAR+12){M5.DN.setMatrixAt(tn,O.matrix);M5.DE.setMatrixAt(tn,O.matrix);M5.RI.setMatrixAt(tn,O.matrix);M5.OR.setMatrixAt(tn,O.matrix);tn++}else M5.DF.setMatrixAt(tf++,O.matrix)}
- TI.count=tn+tf;M5.DN.count=M5.DE.count=M5.RI.count=M5.OR.count=tn;M5.DF.count=tf;for(const m of[TI,M5.DN,M5.DF,M5.DE,M5.RI,M5.OR])m.instanceMatrix.needsUpdate=true;
- for(const gr of groups){let c0=0;for(const o of gr.it){const z=o.z;if(z>(gr.r.maxZ||110)||z<(gr.r.minZ||-99))continue;const x=o.x+(o.x>0?1:-1)*dlw;if(!V.ve(o.lago?o.x:x,z,gr.rad*o.s+1.5))continue;
-   O.position.set(o.lago?o.x:x,o.lago?-.22:groundAt(x,z)-.05,z);O.rotation.set(0,o.ry,0);O.scale.set(o.s*o.fl,o.s,o.s);O.updateMatrix();gr.near.setMatrixAt(c0++,O.matrix);
+  if(t.z<FAR+12){M5.DN.setMatrixAt(tn,O.matrix);if(V.lejos(gD,t.z-TL/2))gD.far.setMatrixAt(dl++,O.matrix);else M5.DE.setMatrixAt(dc++,O.matrix);M5.RI.setMatrixAt(tn,O.matrix);M5.OR.setMatrixAt(tn,O.matrix);tn++}else M5.DF.setMatrixAt(tf++,O.matrix)}
+ TI.count=tn+tf;M5.DN.count=M5.RI.count=M5.OR.count=tn;M5.DF.count=tf;for(const m of[TI,M5.DN,M5.DF,M5.RI,M5.OR])m.instanceMatrix.needsUpdate=true;V.fin(gD,dc,dl);
+ for(const gr of groups){let c0=0,c1=0;for(const o of gr.it){const z=o.z;if(z>(gr.r.maxZ||110)||z<(gr.r.minZ||-99))continue;const x=o.x+(o.x>0?1:-1)*dlw;if(!V.ve(o.lago?o.x:x,z,gr.rad*o.s+1.5))continue;
+   O.position.set(o.lago?o.x:x,o.lago?-.22:groundAt(x,z)-.05,z);O.rotation.set(0,o.ry,0);O.scale.set(o.s*o.fl,o.s,o.s);O.updateMatrix();if(V.lejos(gr,z-gr.rad*o.s))gr.far.setMatrixAt(c1++,O.matrix);else gr.near.setMatrixAt(c0++,O.matrix);
    if(gr.r.sh&&z<FAR+30){const w=gr.r.sh*o.s;O.position.y+=.06;O.rotation.set(0,0,0);O.scale.set(w*1.15,1,w);O.position.x+=.35;O.position.z+=.45;O.updateMatrix();SH.setMatrixAt(shk++,O.matrix)}}
-  gr.near.count=c0;gr.near.instanceMatrix.needsUpdate=true}
+  V.fin(gr,c0,c1)}
  SH.count=shk;SH.instanceMatrix.needsUpdate=true}
 /* moneda dorada con dinosaurio (misma colisión, cambia lo que se ve) */
 const CO=new WeakMap();
@@ -130,6 +130,7 @@ function enforce(g){const want=M5.want&&g.WIN===M5.WIN&&M5.ready&&!(window.drM2&
  if(!M5.on){if(root.parent)root.parent.remove(root);return}
  skinCoins(g,true);
  for(const k in OB)for(const o of g.pools[k]||[]){const s=obst.get(o);if(!s||!o.m.visible)continue;if(s.mesh.parent!==o.m)o.m.add(s.mesh);/* 24-dic: al volver de otro mundo el juego vacía el obstáculo y quedaba INVISIBLE */s.mesh.visible=true;
+  if(s.mesh.userData.drSkin&&!window.drPielLista(s.mesh))continue;/* su modelo aún no carga: se ve la figura original */
   for(const c of o.m.children)if(c!==s.mesh&&c.visible&&!c.userData.m2&&!c.userData.m3&&!c.userData.m4&&!c.userData.m5){c.visible=false;OFF.push(c)}}
  for(const o of g.sc.children)if(o.visible&&(cls(o)||isPolvo(o))){o.visible=false;OFF.push(o)}}
 /* polvo blanco del juego detrás del jugador (nube de 90 puntos con textura): en Hornitos 2.0 manchaba el caliche claro */

@@ -199,6 +199,14 @@ public class Juego extends Activity {
                 getWindow().setAttributes(lp);
             }
         } catch (Exception ignored) { }
+        // Android 15+: algunas marcas suben la pantalla a 90/120 Hz cada vez que se toca, aunque el juego pida 60. A 90 Hz un cuadro
+        // que tarda 12 ms se muestra recién al segundo refresco y el juego cae de 60 a 45 FPS: por eso se apaga ese "impulso al tocar".
+        try {
+            if (Build.VERSION.SDK_INT >= 35) {
+                getWindow().setFrameRateBoostOnTouchEnabled(hzObjetivo > 60);
+                if (web != null) web.setRequestedFrameRate(hzObjetivo);
+            }
+        } catch (Throwable ignored) { }
     }
 
     /** Hz que la pantalla ofrece con la resolución actual, por ejemplo "60,90,120". */

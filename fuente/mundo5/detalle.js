@@ -23,6 +23,8 @@ function mata(){const p=[],c=[],hoja=(a,l,w,inc)=>{const s=Math.sin(a),k=Math.co
  const g=new T.BufferGeometry;g.setAttribute("position",new T.Float32BufferAttribute(p,3));g.setAttribute("color",new T.Float32BufferAttribute(c,3));
  const n=new Float32Array(p.length);for(let i=1;i<n.length;i+=3)n[i]=1;g.setAttribute("normal",new T.BufferAttribute(n,3));return g}
 D.build=(t,r)=>{T=t;root=r;O=new T.Object3D;
+ /* 24-dic: el contorno de cada obstáculo se calcula al cargar el mundo; antes se calculaba la primera vez que salía, en plena carrera */
+ for(const k of["log","boulder","stump","vine","fosil"])window.drKitPieza&&window.drKitPieza("o0_"+k,g=>{const a=g.children.find(x=>x.isMesh);if(a)inflada(a.geometry,(k==="fosil"?.018:.05)/a.scale.x)});
  const im=(g,m,n,o)=>{const x=new T.InstancedMesh(g,m,n);x.frustumCulled=false;x.count=0;x.userData.m5=1;x.renderOrder=o;root.add(x);return x};
  SO=im(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:lienzo(),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),NS,2);
  MA=im(mata(),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),MATAS,0);
