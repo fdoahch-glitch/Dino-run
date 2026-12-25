@@ -71,12 +71,25 @@
  const tapado=l=>{const lejos=Math.max(16,speed*.9);for(const o of all)if(o.on&&(o.y1>0||(o.k&&o.k[0]==="h"))&&o.z>-2&&o.z<lejos&&Math.abs(o.baseX-LANES[l])<.4)return true;return false};/* ¿hay algo que golpee en ese carril dentro del próximo segundo? */
  const reg={pisa:0,t:0,cd:12,fase:0,l:1,tipo:0,ph:0,gol:0,sig:0,tut:{}};
  const franja=new T.Mesh(new T.PlaneGeometry(2.3,60).rotateX(-PI/2),new T.MeshBasicMaterial({color:0xff5a1a,transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));franja.visible=false;franja.renderOrder=2;sc.add(franja);
- const viento=document.createElement("div");viento.id="drViento";viento.style.cssText="position:fixed;inset:0;z-index:54;pointer-events:none;opacity:0;transition:opacity .5s;background:repeating-linear-gradient(8deg,rgba(255,240,200,0) 0 38px,rgba(255,236,190,.42) 40px 43px,rgba(255,240,200,0) 44px 90px);mix-blend-mode:screen";document.body.appendChild(viento);
+ /* ráfaga de Atacama (25-dic): vetas de arena que cruzan la pantalla, dibujadas dentro del 3D en UN solo dibujo que solo pinta las vetas.
+    Antes era una capa de la página a pantalla completa con mezcla "screen" y un degradado que se repintaba en cada cuadro: el teléfono tenía que
+    copiar y mezclar la imagen entera del juego cada vez, y los FPS caían a la mitad mientras soplaba. No volver a poner capas con mezcla sobre el juego. */
+ const VU={t:{value:0},k:{value:0},l:{value:1},asp:{value:2},uLin:drLin};
+ const viento=(()=>{const N=30,g=new T.InstancedBufferGeometry;g.setAttribute("position",new T.Float32BufferAttribute([-.5,-.5,0,.5,-.5,0,.5,.5,0,-.5,.5,0],3));g.setIndex([0,1,2,0,2,3]);
+  const a=new Float32Array(N*4);for(let i=0;i<N;i++){a[i*4]=(i+J(i,1,2)*.7)/N;a[i*4+1]=J(i,3,4);a[i*4+2]=J(i,5,6);a[i*4+3]=J(i,7,8)}g.setAttribute("aR",new T.InstancedBufferAttribute(a,4));g.instanceCount=N;
+  const m=new T.Mesh(g,new T.ShaderMaterial({glslVersion:T.GLSL3,uniforms:VU,transparent:true,depthWrite:false,depthTest:false,side:T.DoubleSide,fog:false,
+   /* x e y en anchos de pantalla: largo .5 a 1,3, grosor de 3 a 7 puntos, 8 grados de inclinación */
+   vertexShader:"in vec4 aR;uniform float t,l,asp;out vec2 q;out float al;void main(){float L=.5+.8*aR.z,h=.008+.010*aR.w,x=(fract(aR.y+t*(1.5+1.1*aR.w))-.5)*(1.+L)*1.02+position.x*L,y=(aR.x-.5)*(asp+.16)+position.y*h;"
+    +"vec2 p=vec2(x,y-x*.139)*2.;q=position.xy*2.;al=.55+.45*aR.z;gl_Position=vec4(p.x*l,p.y/asp,0.,1.);}",
+   fragmentShader:"layout(location=0) out highp vec4 fragColor;in vec2 q;in float al;uniform float k,uLin;void main(){vec3 c=vec3(1.,.95,.80);float a=k*al*(1.-q.y*q.y)*smoothstep(1.,.35,abs(q.x));fragColor=vec4(mix(c,pow(c,vec3(2.2)),uLin),a*.5);}"}));
+  m.name="drViento";m.frustumCulled=false;m.renderOrder=8;m.visible=false;sc.add(m);return m})();
+ let vieK=0,vieQ=0;/* cuánto se ve y cuánto se pide: 0 sin viento, .55 aviso, .9 ráfaga: entra y sale en medio segundo */
+ const sopla=(k,dt)=>{vieK+=Math.max(-dt*2,Math.min(dt*2,k-vieK));viento.visible=vieK>.01;if(viento.visible){VU.k.value=vieK;VU.l.value=reg.l;VU.t.value=(VU.t.value+dt)%600;VU.asp.value=1/cam.aspect}};
  const _fa=window.drFrameTick;
- const reinicia=()=>{reg.t=0;reg.cd=14+R()*6;reg.fase=0;franja.visible=false;viento.style.opacity=0;reg.gol=0};
- window.drFrameTick=function(dt){_fa&&_fa(dt);try{refresca();
-  if(state!=="play"||paused||!solo()||jefe()||dist<150){franja.visible=false;viento.style.opacity=0;if(reg.fase&&state!=="play")reinicia();return}
-  const p=POS(),real=dt/(window.drTS||1),F=DF[dif()||"easy"]||1;if(p>1){franja.visible=false;viento.style.opacity=0;return}
+ const reinicia=()=>{reg.t=0;reg.cd=14+R()*6;reg.fase=0;franja.visible=false;reg.gol=0};
+ window.drFrameTick=function(dt){_fa&&_fa(dt);vieQ=0;try{refresca();
+  if(state!=="play"||paused||!solo()||jefe()||dist<150){franja.visible=false;if(reg.fase&&state!=="play")reinicia();return}
+  const p=POS(),real=dt/(window.drTS||1),F=DF[dif()||"easy"]||1;if(p>1){franja.visible=false;return}
   reg.t+=real;
   if(p===0){/* HORNITOS: un carril se pone al rojo; se salta o se cambia de carril */
    if(reg.fase===0&&reg.t>=reg.cd){reg.fase=1;reg.t=0;reg.l=Math.floor(R()*3);reg.gol=0;const S_=S();S_.golpe&&S_.golpe(70,45,.8,.14,"sine");S_.aire&&S_.aire(300,120,1.2,.05,.8);if(!reg.tut.h){reg.tut.h=1;toast("🔥 ¡Suelo caliente! El carril rojo quema: salta o cámbiate",3)}}
@@ -93,10 +106,10 @@
      else{const nl=lane+reg.l;const libre=nl>=0&&nl<=2&&!tapado(nl);
       if(libre){lane=nl;const S_=S();S_.aire&&S_.aire(900,400,.25,.09,1);vib(20);const F2=X();if(F2.estalla)F2.estalla(px,1,.2,"#ecc98a",14,4)}}}
      if(reg.t>=3){reg.fase=0;reg.t=0;reg.cd=(11+R()*5)*F}}
-   viento.style.opacity=reg.fase===1?.55:reg.fase===2?.9:0;if(reg.fase){viento.style.transform="scaleX("+reg.l+")";viento.style.backgroundPositionX=(clock*-900*reg.l)%90+"px"}}
+   vieQ=reg.fase===1?.55:reg.fase===2?.9:0}
  }catch(e){if(!window._drMunErr){window._drMunErr=1;console.warn("mundos",e)}}};
  const _rr=window.drReviveReset;window.drReviveReset=function(){_rr&&_rr();reinicia();posV=-1;refresca()};
  /* enredadera y fósil de cada mundo: se preparan al empezar */
- const _fx=window.drFxCam;window.drFxCam=function(dt){_fx&&_fx(dt);for(const[n,k]of[["vine","vine"],["anky","fosil"]]){const P=pools[n];if(P&&!P._ok){P._ok=1;try{for(const o of P)viste(o,k)}catch(e){console.warn(n,e)}}}};
+ const _fx=window.drFxCam;window.drFxCam=function(dt){_fx&&_fx(dt);if(state!=="play")vieQ=0;if(vieQ||vieK)sopla(inMenu?vieK=0:vieQ,paused?0:dt);for(const[n,k]of[["vine","vine"],["anky","fosil"]]){const P=pools[n];if(P&&!P._ok){P._ok=1;try{for(const o of P)viste(o,k)}catch(e){console.warn(n,e)}}}};
  window.drMundos={reg,fRegla,refresca};
 })();
