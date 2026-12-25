@@ -33,13 +33,14 @@
   "#drMJ>b{display:block;font:400 14px/1.2 DRLilita,'Trebuchet MS',sans-serif;color:#ffd84b;white-space:nowrap}#drMJ>div{display:flex;gap:6px;margin-top:2px}"+
   "#drMJ span{flex:1 1 0;min-width:0;display:block;text-align:center;font:800 15px/1.25 DRBaloo,'Trebuchet MS',sans-serif;color:#fff;white-space:nowrap}#drMJ span.m{flex-grow:1.35}#drMJ em{font-style:normal;font-size:13px;margin-right:2px}#drMJ i{display:block;height:5px;border-radius:3px;background:#1d0a02;overflow:hidden}#drMJ u{display:block;height:100%;width:100%;transform-origin:0 0;transform:scaleX(0);background:linear-gradient(90deg,#ffd84b,#ff9a3a)}"+
   "#drMJ span.ok{color:#a6f07a}#drMJ span.ok u{background:#6fd13c}#drMJ span.sube{animation:drMjS .3s ease-out}@keyframes drMjS{40%{transform:scale(1.22)}}"+
-  "body.drMjOn #drPod,body.drMjOn #drMeta,body.drMjOn #drPorque{margin-top:54px}body.drMjOn.drMetaOn #drPod,body.drMjOn.drPqOn #drPod{margin-top:112px}body.drMjOn.drMetaOn #drTT{margin-top:54px}";
+  /* a los 7 s se guarda el título y queda solo la fila de números: tapa menos */"#drMJ>b{overflow:hidden;max-height:18px;transition:max-height .3s,opacity .3s}body.drMjC #drMJ>b{max-height:0;opacity:0}#drMJ>div{margin-top:0}"+
+  "#drPod,#drMeta,#drPorque{transition:margin-top .3s,opacity .2s}body.drMjOn #drPod,body.drMjOn #drMeta,body.drMjOn #drPorque{margin-top:54px}body.drMjOn.drMjC:not(.drMetaOn):not(.drPqOn) #drPod{margin-top:36px}body.drMjOn.drMetaOn #drPod,body.drMjOn.drPqOn #drPod{margin-top:112px}body.drMjOn.drMetaOn #drTT{margin-top:54px}";
  document.head.appendChild(css);
  const el=document.createElement("div");el.id="drMJ";el.innerHTML="<b>⚔️ Te falta para el guardián</b><div>"+K.map(([k,i])=>'<span class="'+k+'"><em>'+i+"</em><q></q><i><u></u></i></span>").join("")+"</div>";document.body.appendChild(el);
  const st=document.createElement("style");st.textContent="#drMJ q{quotes:none}#drMJ q::before,#drMJ q::after{content:none}";document.head.appendChild(st);
  const celda={},puesto={};for(const[k]of K){const s=el.querySelector("."+k);celda[k]={s,t:s.querySelector("q"),b:s.querySelector("u")}}
  const tuto=()=>document.body.classList.contains("drTutOn");
- function pinta(){const on=state==="play"&&!tuto()&&pend()&&!document.body.classList.contains("drHomeOn");document.body.classList.toggle("drMjOn",on);if(!on)return;const q=pide(),f=falta();
+ let tit=0;function pinta(){const on=state==="play"&&!tuto()&&pend()&&!document.body.classList.contains("drHomeOn");document.body.classList.toggle("drMjOn",on);if(!on){tit=0;document.body.classList.remove("drMjC");return}{const h=performance.now();if(!tit)tit=h;document.body.classList.toggle("drMjC",h-tit>7000)}const q=pide(),f=falta();
   for(const[k]of K){const x=celda[k],n=k==="m"?Math.ceil(f.m/10)*10:f[k],t=f[k]?num(n)+(k==="m"?" m":""):"✓";if(puesto[k]!==t){if(k!=="m"&&puesto[k]!=null){x.s.classList.remove("sube");void x.s.offsetWidth;x.s.classList.add("sube")}puesto[k]=t;x.t.textContent=t;x.s.classList.toggle("ok",!f[k])}
    x.b.style.transform="scaleX("+(q[k]?Math.min(1,v(k)/q[k]):1).toFixed(3)+")"}}
  setInterval(()=>{try{pinta()}catch(e){}},120);
@@ -52,7 +53,7 @@
     if(lives<vL)zF=dist+3;vL=lives;/* la fila en que se golpeó no cuenta */
     const paso=speed*dt*(window.drTS||1);let fila=false,salto=false,gol=false;
     for(const o of all){if(!o.on||!(o.y1>0)||o.z>0||o.z+paso<=0)continue;fila=true;if(o.gol)gol=true;else if(py>.3&&!(o.y0>0)&&Math.abs(o.x-px)<1.3)salto=true}
-    if(fila&&!gol&&dist>zF){zF=dist+4;const k=salto?"s":"e";if(ve)c[k]++;M1(k)}
+    if(fila&&!gol&&dist>zF){zF=dist+4;const k=salto?"s":"e";if(ve)c[k]++;M1(k);window.drReac&&window.drReac.pasa(k)}
     if(ve){const f=falta();for(const[k,i,n]of K)if(!f[k]&&!ya[k]&&pide()[k]){ya[k]=true;if(!M.lista())toast(i+" ¡"+n[0].toUpperCase()+n.slice(1)+" completos! Te faltan "+texto(),2.4);beep(1200,.12)}
     /* recordatorio: ya están los metros y falta otra cosa */
     if(!f.m&&!M.lista()&&dist>avis){if(avis)toast("⚔️ Para enfrentar al guardián te faltan "+texto(),2.6);avis=dist+700}}}}

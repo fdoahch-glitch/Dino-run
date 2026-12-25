@@ -130,6 +130,6 @@
  window.drSen={aire,golpe,nota,polvo,corRoto,destello,chispazo,sacude:k=>{shake=Math.max(shake,k)},pausa:(t,f)=>{paro=Math.max(paro,t);paroF=f==null?.05:f},
   impacto(x,y,z,color,fuerza){const f=fuerza||1;chispazo(x,y,z,2.6*f);const F=X();if(F.estalla)F.estalla(x,y,z,color||"#ffd84b",12*f,5);paro=Math.max(paro,.04*f);paroF=.05;shake=Math.max(shake,.2*f);vib(f>1?VIB.golpe:VIB.rompe)},
   rompe(x,z){chispazo(x,1,z,2.2);shake=Math.max(shake,.12);vib(VIB.rompe)},
-  porPoco(){vib(VIB.porPoco);aire(1400,500,.22,.06,1);incl.v+=lane<1?.35:lane>1?-.35:0;polvo(px,.1,6,3)},
+  porPoco(){window.drReac&&window.drReac.porPoco();vib(VIB.porPoco);aire(1400,500,.22,.06,1);incl.v+=lane<1?.35:lane>1?-.35:0;polvo(px,.1,6,3)},
   estado:()=>({sq,paro,cadena,alt:alt.x,incl:incl.x,fondo:fondo.x,estelas:vivos,salG,shake})};
 })();

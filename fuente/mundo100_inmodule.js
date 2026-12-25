@@ -22,7 +22,7 @@
   if(hay)save()}
  const cuenta=()=>state==="play"&&window.drCarreraSolo()&&!document.body.classList.contains("drTutOn");
  /* suma n a la misión k del mundo en que se corre */
- window.drM100=Object.assign((k,n)=>{if(!cuenta())return;const p=POS(),o=de(p),a=+o[k]||0;o[k]=a+(n||1);if(cayo(p)&&a<pide(p,k)&&o[k]>=pide(p,k))revisa(p)},
+ window.drM100=Object.assign((k,n)=>{if(!cuenta())return;if(k==="n"&&window.drReac)window.drReac.mini();const p=POS(),o=de(p),a=+o[k]||0;o[k]=a+(n||1);if(cayo(p)&&a<pide(p,k)&&o[k]>=pide(p,k))revisa(p)},
   {ver:p=>({p,pct:pct(p),abierto:cayo(p),prenda:!!obj("m1R")[p],premio:premio(p),lista:lista(p)}),pct,cayo,revisa,pon:(p,o)=>{Object.assign(de(p),o);save()}});
  /* frutas: el ×2 también las duplica */
  const _c=collect;collect=function(o){const f=!!o&&o.on&&o.k==="food",r=_c.apply(this,arguments);if(f&&!o.on)window.drM100("f",x2>0?2:1);return r};
