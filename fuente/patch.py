@@ -745,6 +745,10 @@ _i=s.index('<script type="module"'); s=s[:_i]+'<script id="drGestosJS">\n'+open(
 rep2('const s=gl._esc||(CHI_H[k]||2)/R.h;','if(gl._gs){if(!gl._gsm){gl._gsm=1;window.drGestos.envuelve(R.mix,gl._gs)}gl._gs.corta();g.userData.gs=gl._gs}const s=gl._esc||(CHI_H[k]||2)/R.h;')
 rep2('const sdm=showDefeatMenu;','const sdm=window.drReac.derrota(showDefeatMenu);')
 rep2('else if(state==="over"){g.rotation.z+=','else if(state==="over"&&window.drReac&&window.drReac.cae(g,dt,w))g.position.set(px,0,0);else if(state==="over"){g.rotation.z+=')
+# 79 (25-dic) MÚSICA REAL (musica/): un tema por mundo, uno de inicio y uno de jefes. split.py copia los .ogg a www/musica/.
+_t=_json.load(open('/tmp/dr/build/musica/temas.json'))
+_a=open('/tmp/dr/build/vida_inmodule.js',encoding='utf-8').read()
+rep2(_a,_a+open('/tmp/dr/build/musica/musica_inmodule.js',encoding='utf-8').read().replace('@@TEMAS@@',_json.dumps(_t['temas'])).replace('@@BORDE@@',str(_t['borde'])))
 # HUELLA DEL JUEGO (paso 71 e): siempre lo ÚLTIMO, así cambia con cualquier cambio del código y no deja correr juntas dos versiones distintas
 import hashlib
 rep2('@@HUELLA@@',hashlib.sha1(s.encode()).hexdigest()[:10])

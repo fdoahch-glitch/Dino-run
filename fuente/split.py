@@ -35,6 +35,10 @@ for m in re.finditer(r'<script([^>]*)>',s):
     res.append(s[pos:m.start()]+rep);pos=end+9
 res.append(s[pos:]);s=''.join(res)
 open(out+'/index.html','w',encoding='utf-8').write(s)
+# 3) música: archivos aparte, el juego los lee cuando los necesita
+m=os.path.join(os.path.dirname(os.path.abspath(__file__)),'musica');os.makedirs(out+'/musica')
+for f in sorted(os.listdir(m)):
+    if f.endswith('.ogg'):shutil.copy(os.path.join(m,f),out+'/musica/'+f)
 tot=0
 for r,_,fs in os.walk(out):
     for f in fs:

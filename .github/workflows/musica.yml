@@ -1,0 +1,86 @@
+name: Música IA
+
+# Genera la música del juego con ACE-Step 1.5 (MIT) en CPU. No compila la app ni publica nada: deja los audios en bruto en la
+# carpeta musica-cruda/ de la MISMA rama donde se corre. Después: fuente/musica/LEEME.md.
+# SIN actions/cache a propósito: los modelos pesan ~10 GB y desalojarían la clave de firma del APK, que vive en ese caché.
+
+on:
+  workflow_dispatch:
+    inputs:
+      temas:
+        description: 'Lista JSON de temas'
+        default: '["inicio","hornitos","tolar","toqui","loma_koken","cerro_guido","jefe"]'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: musica-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix:
+        tema: ${{ fromJSON(inputs.temas) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Espacio y ffmpeg
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/share/dotnet || true
+          sudo apt-get update -y && sudo apt-get install -y ffmpeg libsndfile1
+          df -h / | tail -1; free -g | head -2; nproc
+      - name: Instalar ACE-Step
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.local/bin:$PATH"
+          git clone --depth 1 https://github.com/ACE-Step/ACE-Step-1.5.git /tmp/ace
+          cd /tmp/ace && uv sync
+      - name: Generar
+        env:
+          ACE_ROOT: /tmp/ace
+          SALIDA: /tmp/salida
+          TEMA: ${{ matrix.tema }}
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: cd /tmp/ace && uv run python "$GITHUB_WORKSPACE/fuente/musica/generar.py" "$TEMA"
+      - name: Comprimir casi sin pérdida
+        run: |
+          mkdir -p /tmp/cruda
+          for f in /tmp/salida/*.wav; do ffmpeg -v error -y -i "$f" -ar 48000 -ac 2 -c:a libopus -b:a 256k "/tmp/cruda/$(basename "$f" .wav).opus"; done
+          ls -la /tmp/cruda
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cruda-${{ matrix.tema }}
+          path: /tmp/cruda/*.opus
+          if-no-files-found: error
+
+  guardar:
+    needs: generar
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cruda-*
+          path: musica-cruda
+          merge-multiple: true
+      - name: Guardar en la rama
+        env:
+          RAMA: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add musica-cruda
+          git diff --cached --quiet && exit 0
+          git commit -m "Música en bruto generada con ACE-Step"
+          git pull --rebase origin "$RAMA"
+          git push origin "HEAD:$RAMA"
