@@ -17,7 +17,7 @@
   resolución dinámica + sombras adaptativas, modelos y texturas comprimidos.
 -->
 <html lang="es"><head><meta charset="utf-8">
-<script id="drCfgJS">window.DR_VIS_DEF={};
+<script id="drCfgJS">window.DR_VIS_DEF={"tipo": "dinorun-ajustes-visuales", "version": 1, "fecha": "2026-12-25T00:45:52.824Z", "nota": "Solo aspecto visual, sin avance del juego. Tamaños en % del tamaño original.", "tamanos": {"carrera": {"alan": 100, "chile": 78, "atacama": 85, "arackar": 81, "stego": 66, "gonkoken": 64, "d4": 59, "d1": 78, "d2": 56, "d3": 61, "d5": 60}, "inicio": {"alan": 82, "chile": 126, "atacama": 126, "arackar": 108, "stego": 107, "gonkoken": 96}}, "camara": "alta", "calidad": "alto", "grafica": {"light": 150, "fog": true, "tone": false, "aniso": true, "shadows": true, "shake": true}, "pantalla": {"ancho": 392, "alto": 874, "dpr": 2.75}};
 /* ===== CONFIGURACIÓN GLOBAL DEL JUEGO (DR_CFG) =====
    Valores por defecto. Lo que se cambia en la tienda o en el Editor se guarda encima (localStorage "drCfgUser"). */
 (function(){
@@ -152,7 +152,7 @@ window.drFpsCap=window.drExtOn?window.drExt.fps:60;
  const H=window.drAzarH=(k,n)=>{let h=(2166136261^S)>>>0;k+=":"+n;for(let i=0;i<k.length;i++)h=Math.imul(h^k.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;h=Math.imul(h,3266489909);h^=h>>>16;return(h>>>0)/4294967296};
  window.drAzarIni=s=>{S=s>>>0;N={}};
  window.drAzar=k=>{if(!window.drEnDuelo||!window.drEnDuelo())return Math.random();return H(k,N[k]=(N[k]|0)+1)};
- window.DR_RED_V="b02a1b5e10";
+ window.DR_RED_V="a50c6fdddb";
 })();
 </script>
 <script id="drVibraJS">/* ===== VIBRACIÓN DEL TELÉFONO (23-dic) — va en el <head>, antes que todo =====
