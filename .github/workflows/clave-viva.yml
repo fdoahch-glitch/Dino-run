@@ -1,0 +1,23 @@
+name: Mantener viva la clave de firma
+
+# GitHub borra las cachés que nadie usa en 7 días, y ahí está la copia de la clave de firma del APK.
+# Leerla cada 2 días reinicia ese plazo. Cuando exista el secreto DINORUN_KEYSTORE_B64 y una
+# compilación haya salido bien con él, este archivo y la caché ya no hacen falta.
+
+on:
+  schedule:
+    - cron: '17 9 */2 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  clave:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: dinorun-debug-keystore-v1
+          fail-on-cache-miss: true
