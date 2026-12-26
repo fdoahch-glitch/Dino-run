@@ -16,6 +16,18 @@ Releases y en el juego basta tocar **⟳ Actualización** (pantalla de inicio o 
 y se reinicia con la versión nueva. Solo hay que instalar un APK nuevo si cambia la app
 (`android/`).
 
+## Repo privado o público
+Las dos formas sirven. La app no inicia sesión en GitHub (y **nunca** debe llevar un token dentro), así
+que con este repo privado no puede leer sus Releases. Por eso cada compilación copia `DinoRun.apk`,
+`sitio.zip` y `version.json` al repo público `fdoahch-glitch/Dinorun-actualizaciones`, que no tiene
+código. La app consulta los dos repos y usa la versión más alta.
+
+- Descarga del APK sin cuenta: <https://github.com/fdoahch-glitch/Dinorun-actualizaciones/releases/latest/download/DinoRun.apk>
+- Se prepara una sola vez: crear ese repo público y guardar aquí el secreto de Actions
+  `ACTUALIZACIONES_TOKEN`, un token *fine-grained* limitado a ese repo con permiso
+  **Contents: Read and write**. Si vence, la compilación falla en el último paso y se renueva.
+- La Release en borrador `clave-de-firma` guarda la clave con que se firma el APK: **no borrarla**.
+
 ## Para IAs (ChatGPT, Codex, Claude): trabajo en curso
 - **Toqui 2.0 (Mundo 3 rehecho en Blender):** antes de hacer cualquier cosa lee
   `fuente/mundo4/PROMPT_CHATGPT.md` y `fuente/mundo4/PROGRESO.md`. Haz la primera casilla sin

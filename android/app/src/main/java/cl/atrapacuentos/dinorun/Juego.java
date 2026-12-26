@@ -49,7 +49,6 @@ import java.util.zip.ZipInputStream;
 public class Juego extends Activity {
 
     static final String HOST = "appassets.androidplatform.net";
-    static final String REPO = "https://github.com/fdoahch-glitch/Dino-run/releases";
 
     WebView web;
     WebViewAssetLoader cargador;
@@ -311,10 +310,10 @@ public class Juego extends Activity {
         new Thread(() -> {
             File tmp = new File(getFilesDir(), "sitio_nuevo"), zip = new File(getCacheDir(), "sitio.zip");
             try {
-                JSONObject v = new JSONObject(new String(bajar(REPO + "/latest/download/version.json"), StandardCharsets.UTF_8));
-                int nueva = v.optInt("build", 0);
-                if (nueva <= versionJuego()) { avisarJuego("al-dia", ",version:" + versionJuego()); return; }
-                HttpURLConnection c = abrir(REPO + "/download/build-" + nueva + "/sitio.zip");
+                Actualizaciones a = Actualizaciones.buscar(u -> new String(bajar(u), StandardCharsets.UTF_8), versionJuego());
+                if (a == null) { avisarJuego("al-dia", ",version:" + versionJuego()); return; }
+                int nueva = a.build;
+                HttpURLConnection c = abrir(a.urlSitio());
                 long total = c.getContentLength(), leido = 0; int ultimo = -1;
                 try (InputStream in = new BufferedInputStream(c.getInputStream()); OutputStream out = new FileOutputStream(zip)) {
                     byte[] buf = new byte[1 << 16]; int n;
@@ -379,6 +378,7 @@ public class Juego extends Activity {
             c.setRequestProperty("User-Agent", "DinoRun-App");
             int code = c.getResponseCode();
             if (code >= 300 && code < 400) { url = new URL(new URL(url), c.getHeaderField("Location")).toString(); c.disconnect(); continue; }
+            if (code == 404) throw new Actualizaciones.SinArchivo(code);
             if (code != 200) throw new Exception("GitHub respondió " + code);
             return c;
         }
