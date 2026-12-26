@@ -19,6 +19,8 @@ jobs:
     env:
       # número de versión: sigue después de las compilaciones antiguas (build-17) para instalar encima
       NUM: ${{ github.run_number }}
+      # huella SHA-256 (pública) del certificado con que se firman todas las versiones
+      HUELLA: 5E8453FBD4A1FFC4A257F63C8B3B4116263052C1BB93B95951484EA8942ECAD1
     steps:
       - uses: actions/checkout@v4
 
@@ -35,18 +37,41 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Clave de firma estable (para instalar encima sin desinstalar)
-        uses: actions/cache@v4
+      # La clave de firma vive en el secreto DINORUN_KEYSTORE_B64 (permanente). Mientras el secreto no
+      # exista se usa la copia de la caché de Actions. NUNCA se crea una clave nueva: con otra clave el
+      # APK no se instala encima del anterior.
+      - name: Clave de firma desde el secreto
+        id: secreto
+        env:
+          CLAVE_B64: ${{ secrets.DINORUN_KEYSTORE_B64 }}
+        run: |
+          mkdir -p ~/.android
+          if [ -z "$CLAVE_B64" ]; then
+            echo "hay=no" >> "$GITHUB_OUTPUT"
+            echo "::warning::Falta el secreto DINORUN_KEYSTORE_B64: se usa la copia de la caché."
+            exit 0
+          fi
+          printf '%s' "$CLAVE_B64" | base64 -di > ~/.android/debug.keystore
+          echo "hay=si" >> "$GITHUB_OUTPUT"
+
+      - name: Clave de firma desde la caché (solo si falta el secreto)
+        if: steps.secreto.outputs.hay == 'no'
+        uses: actions/cache/restore@v4
         with:
           path: ~/.android/debug.keystore
           key: dinorun-debug-keystore-v1
 
-      - name: Crear la clave si no existe
+      - name: Comprobar que es la clave de siempre
         run: |
-          mkdir -p ~/.android
-          if [ ! -f ~/.android/debug.keystore ]; then
-            keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android \
-              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          if [ ! -s ~/.android/debug.keystore ]; then
+            echo "::error::No hay clave de firma. Restaura el secreto DINORUN_KEYSTORE_B64 desde el respaldo."
+            exit 1
+          fi
+          H=$(keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey \
+            | sed -n 's/^.*SHA256: *//p' | head -1 | tr -d ': ')
+          if [ "$H" != "$HUELLA" ]; then
+            echo "::error::La clave no es la de siempre (huella '$H'). No se compila."
+            exit 1
           fi
 
       - name: Meter el juego dentro de la app y armar el paquete de actualización
@@ -67,12 +92,23 @@ jobs:
           ./gradlew assembleRelease --no-daemon --stacktrace
           cp app/build/outputs/apk/release/app-release.apk ../DinoRun.apk
 
+      - name: Comprobar la firma del APK antes de publicar
+        run: |
+          S=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$S" verify --print-certs DinoRun.apk | tee /tmp/firma.txt
+          if ! grep -qi "certificate SHA-256 digest: $HUELLA" /tmp/firma.txt; then
+            echo "::error::El APK salió con otra firma. No se publica."
+            exit 1
+          fi
+
       - uses: actions/upload-artifact@v4
         with:
           name: DinoRun-apk
           path: DinoRun.apk
 
+      # En otras ramas (ejecución manual) solo se compila y se comprueba la firma
       - name: Publicar en Releases (APK + actualización del juego)
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
