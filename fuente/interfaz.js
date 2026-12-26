@@ -1044,6 +1044,8 @@ function rkLayout(r){const st=Q(r,"#rkStage");if(!st)return;const u=parseFloat(s
   S(Q(st,"#rkFoot"),"top",(pBot+10*u)+"px");S(Q(st,"#rkBack"),"top",(pBot+46*u)+"px");
   const b=headH,uu=Math.min(innerWidth*.01,innerHeight*.0052,b/33),cs="left:"+st.offsetLeft+"px;top:0px;width:"+st.offsetWidth+"px;height:"+b+"px;--u:"+uu.toFixed(3)+"px;padding-top:"+Math.max(0,Math.min(b*.06,8)).toFixed(1)+"px";if(hd.dataset.st!==cs){hd.dataset.st=cs;hd.style.cssText=cs}}
 function tick(){
+ /* 26-dic: con el diseño jurásico (jurasico/) estas pieles no se arman ni dibujan; quedan por si el diseño nuevo no puede encender */
+ if(window.drJur&&window.drJur.on){if(U3.R){u3Stop();u3Dispose()}return}
  try{hubLogo()}catch(e){}
  const G=window.drGet&&window.drGet();let top=null;
  let homeV=false;for(const k of SK){if(!ensure(k))continue;let on=false;try{on=k.on()}catch(e){}if(k.name==="home")homeV=on;if(!on)continue;if(!top||k.z>=top.z)top=k;try{k.sync&&k.sync(k)}catch(e){}try{reserve(k)}catch(e){}if(k.win)fitWin(k)}

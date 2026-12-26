@@ -744,6 +744,34 @@ _i=s.index('<script type="module"'); s=s[:_i]+'<script id="drGestosJS">\n'+open(
 rep2('const s=gl._esc||(CHI_H[k]||2)/R.h;','if(gl._gs){if(!gl._gsm){gl._gsm=1;window.drGestos.envuelve(R.mix,gl._gs)}gl._gs.corta();g.userData.gs=gl._gs}const s=gl._esc||(CHI_H[k]||2)/R.h;')
 rep2('const sdm=showDefeatMenu;','const sdm=window.drReac.derrota(showDefeatMenu);')
 rep2('else if(state==="over"){g.rotation.z+=','else if(state==="over"&&window.drReac&&window.drReac.cae(g,dt,w))g.position.set(px,0,0);else if(state==="over"){g.rotation.z+=')
+# 79 (26-dic) DISEÑO JURÁSICO (jurasico/, aprobado por el dueño): inicio con portal y todas las pantallas nuevas. El juego sigue igual por dentro; las pantallas
+#    antiguas quedan ocultas y sus botones los usa el diseño nuevo (jurasico/puente.js). split.py copia la carpeta a www/jur/.
+rep2('window.drNetX={DRN,','window.drJ={dif:l=>applyDifficulty(l),rk:t=>drRkList(t),snd:()=>SND.on,mudo:()=>toggleSnd(),hud:()=>({p:score(),v:lives,h:eggsN,c:coinsN,g:runGold,m:Math.floor(dist)}),eligiendo:()=>!drDifficultyPanel.hidden&&drDifficultyPanel.style.display!=="none"};window.drNetX={DRN,')
+rep2('window.drPerfCovered=function(playing){if(playing||window.drMide)return false;','window.drPerfCovered=function(playing){if(playing||window.drMide)return false;if(window.drJur&&window.drJur.tapa&&window.drJur.tapa())return true;')
+#    textos antiguos: los mundos se llaman por su lugar en el juego (salas y listas usaban los nombres de antes del 20-dic)
+rep2('const drWorldOpts=()=>WD.map((w,i)=>`<option value="${i}">${escN(w.n||"Mundo "+(i+1))}</option>`)','const drWorldOpts=()=>window.drWN.map((n,i)=>`<option value="${i}">${escN(n)}</option>`)')
+rep2('(WD[CFG.world]?WD[CFG.world].n:"Mundo")','(window.drWN[CFG.world]||"Mundo")')
+rep2('if(!CFG.worldSet&&typeof WIN==="number")CFG.world=WIN;','if(!CFG.worldSet)CFG.world=window.drPos|0;CFG.world=Math.min(CFG.world,Math.max(0,(SV.story||1)-1));')
+rep2('CFG.world=(CFG.world+1)%WD.length;','CFG.world=(CFG.world+1)%Math.max(1,Math.min(5,SV.story||1));')
+rep2('const n=(WD[w]&&WD[w].n)||"\\u2014"','const n=window.drWN[w]||"\\u2014"')
+for _a,_b in (('"Bosque de Ays\\xE9n \\xB7 Mundo 1"','"Bosque de Ays\\xE9n"'),('"Desierto de Atacama \\xB7 Mundo 2"','"Quebrada del Tolar"'),('"Valle del Toqui \\xB7 Mundo 3"','"Valle del Toqui"'),('"Humedal de Hornitos \\xB7 Mundo 4"','"Humedal de Hornitos"'),('"Llanura de Magallanes \\xB7 Mundo 5"','"Loma Koken"')):rep2('{n:'+_a,'{n:'+_b)
+rep2('<span id="wn">Bosque de Aysén · Mundo 1</span>','<span id="wn">Humedal de Hornitos</span>')
+s,_n=re.subn(r'const drLevelNames=\[[^\]]*\];','const drLevelNames=window.drWN||["Humedal de Hornitos","Quebrada del Tolar","Valle del Toqui","Loma Koken","Cerro Guido"];',s);assert _n==1,_n
+rep2('"Compilando shaders\\u2026"','"Preparando la pista\\u2026"')
+s,_n=re.subn(r'<p>Conexi\\xF3n directa P2P mediante WebRTC\..*?</p>',lambda m:'<p>Los dos celulares quedan conectados directamente. T\\xFA mandas un c\\xF3digo y tu amigo te responde con otro.</p>',s);assert _n==1,_n
+s,_n=re.subn(r'La conexi\\xF3n de juego es directa por WebRTC DataChannel y se configura sin servidores STUN/TURN\. En algunos navegadores la red local puede bloquear conexiones entre dispositivos; ambos','Los dos celulares',s);assert _n==1,_n
+rep2('Comparte el c\\xF3digo D3 y espera la respuesta D4.','Comparte el c\\xF3digo y espera la respuesta.')
+rep2('Respuesta D4 lista. Env\\xEDala al anfitri\\xF3n','Respuesta lista. Env\\xEDala a tu amigo')
+_jd='/tmp/dr/build/jurasico/'
+rep2('</head>','<link rel="stylesheet" href="jur/estilo.css"><link rel="stylesheet" href="jur/juego.css">\n<script>/* diseño jurásico: encendido mientras no falle; falla() devuelve las pantallas anteriores */window.drJur={on:1,falla:function(){var j=window.drJur;if(!j.on)return;j.on=0;j.tapa=j.premio=null;var e=document.getElementById("jur");if(e)e.remove();document.body.classList.remove("drJurOn","drJurMenu");window.drBootUI&&setTimeout(window.drBootUI,1500)}};</script></head>')
+assert 'jur/juego.css' in s
+_i=s.rindex('</body>') if '</body>' in s else len(s)
+s=s[:_i]+'\n'+open(_jd+'marco.html',encoding='utf-8').read()+'<script type="module" src="jur/arranque.js" onerror="window.drJur.falla()"></script>\n'+s[_i:]
+import os,hashlib
+_h=hashlib.sha1()
+for _r,_d,_f in sorted(os.walk(_jd)):
+    for _x in sorted(_f):_h.update(_x.encode());_h.update(open(os.path.join(_r,_x),'rb').read())
+s+='\n<!-- jurasico '+_h.hexdigest()[:10]+' -->\n'
 # HUELLA DEL JUEGO (paso 71 e): siempre lo ÚLTIMO, así cambia con cualquier cambio del código y no deja correr juntas dos versiones distintas
 import hashlib
 rep2('@@HUELLA@@',hashlib.sha1(s.encode()).hexdigest()[:10])

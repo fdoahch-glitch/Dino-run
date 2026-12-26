@@ -117,7 +117,7 @@ window.drResPinta=(box,conTotales)=>{const r=window.drRunRes;if(!r){if(box.child
 /* ---------- celebraciones ---------- */
 const cel=mk("div");cel.id="drCel";let ahora=null;
 const TAP=e=>{for(const v of["pointerdown","pointerup","pointermove","touchstart","touchend","click","keydown"])e.addEventListener(v,x=>x.stopPropagation())};TAP(cel);
-function celebra(o){ahora=o;const k=K();cel.innerHTML='<div class="ry"></div>';const c=mk("div","cx");
+function celebra(o){ahora=o;if(window.drJur&&window.drJur.on&&window.drJur.premio){window.drJur.premio(o,()=>{ahora=null;if(o.fin)o.fin()});return}const k=K();cel.innerHTML='<div class="ry"></div>';const c=mk("div","cx");
  const im=mk("div","im",o.k==="dino"?'<img alt="" src="'+k.ukU("th"+TH[o.d])+'">':o.k==="mundo"||o.k==="jefe"?'<img alt="" src="'+k.urU("wd"+o.p)+'">':o.k==="ropa"?'<img alt="" style="object-fit:contain;padding:12%;box-sizing:border-box" src="'+((window.DR_ROPA_ICO||{})[o.id]||"")+'">':o.k==="final"?"🏆":"☠️");
  c.append(mk("h2","",o.t),im,mk("h3","",o.s),mk("p","",o.l));const fin=()=>{cel.classList.remove("on");ahora=null;if(o.fin)o.fin()};
  if(o.k==="dino")c.append(k.kB("g","📖 Ver su ficha",()=>{fin();window.drOpenFicha&&window.drOpenFicha(o.d)}));if(o.k==="ropa"&&window.drOpenRop)c.append(k.kB("g","👕 Ponérsela",()=>{fin();window.drRopa.pon(o.id,true);window.drOpenRop(o.id)}));c.append(k.kB("o",o.b||"¡Seguir!",fin));cel.appendChild(c);cel.classList.add("on");

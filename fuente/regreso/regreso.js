@@ -252,5 +252,5 @@ window.drCloseMis=cierra2;
 /* número rojo en el botón Misiones del inicio (interfaz.js lo copia desde aquí) */
 function punto(){const b=[...document.querySelectorAll('#drStage [data-dr="mis"]')][0];if(!b)return;const n=porCobrar(),t=n.h+n.s+n.t;let d=b.querySelector(".drMisDot");if(!t){if(d)d.remove();return}if(!d){d=mk("span","drMisDot");b.appendChild(d)}if(d.textContent!==String(t))d.textContent=t}
 setInterval(()=>{const h=document.body.classList.contains("drHomeOn");if(h&&!root.classList.contains("on"))punto()},3000);setTimeout(punto,2500);
-window.drRegreso={abreCofre,da,pide,st,temporada,evento,nivel,premioN,porCobrar,racha,cobra,pinta,metasE};/* pruebas */
+window.drRegreso={abreCofre,da,pide,st,temporada,evento,nivel,premioN,porCobrar,racha,cobra,pinta,metasE,mision,reto,RACHA,META,SEM_OK,AMB};/* pruebas */
 })();

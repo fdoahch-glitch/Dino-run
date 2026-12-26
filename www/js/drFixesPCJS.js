@@ -236,7 +236,7 @@ const im=new Image();im.className="drHand";im.alt="";im.src=window.DR_HAND;im.st
 "¿Sabías que el Atacamatitán era un titanosaurio gigante que vivió en el actual Desierto de Atacama?",
 "¿Sabías que Arackar licanantay significa «huesos de Atacama» en idioma kunza?",
 "¿Sabías que el Stegouros, de Magallanes, tenía una cola plana con forma de hacha?",
-"¿Sabías que Gonkoken significa «parecido a un guanaco» en la lengua aonikenk?",
+"¿Sabías que Gonkoken significa «parecido a un pato o cisne silvestre» en la lengua aonikenk?",
 "¿Sabías que en las Termas del Flaco, en O'Higgins, se pueden ver huellas de dinosaurios?",
 "¿Sabías que los dinosaurios vivieron hace entre 230 y 66 millones de años?",
 "¿Sabías que las aves de hoy son descendientes de los dinosaurios?",
@@ -436,7 +436,7 @@ const EC=()=>(window.DR_CFG&&window.DR_CFG.economia)||{};
 const fmt=n=>(+n||0).toLocaleString("es-CL");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const save=()=>{try{window.drSave&&window.drSave()}catch(e){}};
-const WN=i=>{const a=window.drWN||["Bosque de Aysén","Quebrada del Tolar","Valle del Toqui","Humedal de Hornitos","Llanura de Magallanes"];return String(a[i]||("Mundo "+(i+1))).replace(/\s*·\s*Mundo\s*\d+/,"")};
+const WN=i=>{const a=window.drWN||["Humedal de Hornitos","Quebrada del Tolar","Valle del Toqui","Loma Koken","Cerro Guido"];return String(a[i]||("Mundo "+(i+1))).replace(/\s*·\s*Mundo\s*\d+/,"")};
 const DIFN={easy:"Fácil",medium:"Medio",hard:"Difícil",extreme:"Extremo"};
 
 /* ---------- avisos ---------- */
@@ -471,6 +471,7 @@ const LOG=[
  ["c2","Coleccionista","Completa la colección de piezas especiales",()=>!!(SV().premios||{}).piezas,5,"Coleccionista"],
  ["c3","Amigo de los dinosaurios chilenos","Desbloquea todas las fichas",()=>!!(SV().premios||{}).fichas,5,"Amigo de los dinosaurios chilenos"],
  ["q1","Lector del libro","Responde bien 5 preguntas del libro",()=>((SV().quiz||{}).ok|0)>=5,5,"Lector del libro"]];
+window.DR_LOG=LOG;
 window.drLogrosCheck=function(){const S=SV(),out=[];S.logros=S.logros||{};LOG.forEach(l=>{if(S.logros[l[0]])return;let ok=false;try{ok=l[3]()}catch(e){}if(!ok)return;S.logros[l[0]]=Date.now();S.gold=(S.gold|0)+l[4];out.push("🏅 <b>Logro: "+esc(l[1])+"</b><br>+"+l[4]+" 🌟"+(l[5]?" · Nuevo título: «"+esc(l[5])+"»":""))});return out};
 window.drTituloNow=()=>{const S=SV();return S.titulo||""};
 setInterval(()=>{if(!window.drSV)return;const m=window.drLogrosCheck();if(m.length){save();window.drAviso(m)}},5000);
@@ -486,6 +487,7 @@ const QZ=[
  ["Gonkoken","¿A qué grupo de dinosaurios pertenecía el Gonkoken?",["A los de pico de pato","A los acorazados con cola de mazo","A los voladores"]],
  ["Fósiles","¿Qué es un fósil?",["Restos o huellas de seres vivos muy antiguos conservados en las rocas","Una piedra preciosa","Un tipo de volcán"]],
  ["Libro","¿Quién escribió «Huellas: Dinosaurios chilenos»?",["Marité Villablanca","Gabriela Mistral","Pablo Neruda"]]];
+window.DR_QZ=QZ;
 const qb=document.createElement("div");qb.id="drQuiz";document.body.appendChild(qb);
 function quiz(){const S=SV();S.quiz=S.quiz||{n:0,ok:0,i:0};const q=QZ[(S.quiz.i|0)%QZ.length];S.quiz.i=(S.quiz.i|0)+1;
  const ord=[0,1,2].sort(()=>Math.random()-.5),pr=+EC().preguntaMonedas||100;

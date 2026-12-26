@@ -234,7 +234,7 @@ const im=new Image();im.className="drHand";im.alt="";im.src=window.DR_HAND;im.st
 "¿Sabías que el Atacamatitán era un titanosaurio gigante que vivió en el actual Desierto de Atacama?",
 "¿Sabías que Arackar licanantay significa «huesos de Atacama» en idioma kunza?",
 "¿Sabías que el Stegouros, de Magallanes, tenía una cola plana con forma de hacha?",
-"¿Sabías que Gonkoken significa «parecido a un guanaco» en la lengua aonikenk?",
+"¿Sabías que Gonkoken significa «parecido a un pato o cisne silvestre» en la lengua aonikenk?",
 "¿Sabías que en las Termas del Flaco, en O'Higgins, se pueden ver huellas de dinosaurios?",
 "¿Sabías que los dinosaurios vivieron hace entre 230 y 66 millones de años?",
 "¿Sabías que las aves de hoy son descendientes de los dinosaurios?",

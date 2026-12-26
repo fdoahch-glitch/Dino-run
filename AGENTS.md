@@ -30,6 +30,7 @@ bajar la calidad en celular y eso aquí está prohibido.
 
 ## Mapa del repo
 - `fuente/` – código y scripts con que se arma el juego.
+- `fuente/jurasico/` – el diseño jurásico (inicio con portal y todas las pantallas); ver su `LEEME.md`.
 - `www/` – el juego listo (generado).
 - `android/` – la app nativa (`Juego.java`).
 - `.claude/skills/` – guías para IA (no forman parte del juego).
