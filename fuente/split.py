@@ -1,6 +1,9 @@
 import re,json,os,sys,shutil
 src,out=sys.argv[1],sys.argv[2]
+# lo que subió el editor de Windows (cambios_editor.js) no se genera aquí: se conserva
+_ed=out+'/cambios_editor.js';_ed=open(_ed,'rb').read() if os.path.exists(_ed) else None
 shutil.rmtree(out,ignore_errors=True);os.makedirs(out+'/js');os.makedirs(out+'/three')
+if _ed is not None:open(out+'/cambios_editor.js','wb').write(_ed)
 s=open(src,encoding='utf-8').read()
 # 1) Three.js: módulos a archivos + importmap estático
 tag='<script type="application/json" id="drThreeZip">'

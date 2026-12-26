@@ -1,0 +1,38 @@
+{
+  "name": "dinorun-editor",
+  "productName": "Editor Dino Run",
+  "version": "1.0.0",
+  "description": "Editor visual de Dino Run para Windows: edita el juego y sube los cambios a GitHub",
+  "main": "main.js",
+  "author": "Atrapa Cuentos",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "cl.atrapacuentos.dinorun.editor",
+    "productName": "Editor Dino Run",
+    "files": ["main.js", "preload.js", "github.js", "inicio.html", "icono.png"],
+    "directories": { "output": "dist" },
+    "win": {
+      "icon": "icono.png",
+      "target": ["nsis", "portable"]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Editor Dino Run",
+      "artifactName": "Editor-DinoRun-Instalador-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "Editor-DinoRun-Portable-${version}.exe"
+    }
+  }
+}
