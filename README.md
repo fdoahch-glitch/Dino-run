@@ -22,3 +22,17 @@ y se reinicia con la versión nueva. Solo hay que instalar un APK nuevo si cambi
   marcar, márcala `- [x]` solo si quedó comprobada y agrega tu avance al final de la bitácora.
 - Cómo se hizo un mundo 2.0: `fuente/mundo3/GUIA_PASO_A_PASO.md`.
 - Original del juego para armarlo (`patch.py`): `fuente/original/`.
+
+## Editor visual para Windows (`editor-pc/`)
+Programa `.exe` (Electron) para editar el juego pieza por pieza: pantallas (fondos, botones, textos,
+logo), objetos de la pista y del escenario (GLB), tienda, dinosaurios, mascotas y economía. Se
+arrastran imágenes o `.glb` desde Windows y se sueltan sobre el elemento.
+
+- Descarga: Releases → **Editor Dino Run para Windows** (`editor-pc-v…`).
+- La primera vez pide un token de GitHub (fine-grained, solo este repo, *Contents: Read and write*).
+- Al abrir baja `www/` de la rama `main` y enciende el editor (`window.DR_EDITOR`).
+- **⬆ Guardar y subir a GitHub** escribe `www/cambios_editor.js` (`window.DR_EDITOR_PACK`, lo lee
+  `fuente/cfg.js`) en `main` → se compila el APK y en el celular basta **⟳ Actualización**.
+- Respaldo de cada subida en `Documentos\Editor Dino Run\respaldos`.
+- `.github/workflows/editor-pc.yml` compila el `.exe` en cada cambio de `editor-pc/` (Release con
+  `--latest=false` para no tapar la del APK).

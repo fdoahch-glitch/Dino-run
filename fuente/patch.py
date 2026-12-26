@@ -53,7 +53,7 @@ rep('function setSp(i,quiet){','window.drSetSp=i=>setSp(i);function setSp(i,quie
 import json as _json
 EDITOR='--editor' in sys.argv
 if EDITOR: sys.argv.remove('--editor')
-rep('<script id="drVisFix">','<script id="drCfgJS">'+open('/tmp/dr/build/cfg.js').read()+'</script>\n<script id="drVisFix">')
+rep('<script id="drVisFix">','<script src="cambios_editor.js"></script>\n<script id="drCfgJS">'+open('/tmp/dr/build/cfg.js').read()+'</script>\n<script id="drVisFix">')
 for _ in range(5): pass
 rep('PK.jump=12.5;PK.lives=3','',5)
 rep('SV.eggs=Math.max(SV.eggs,999)','SV.eggs=Math.max(SV.eggs,9999);SV.gold=Math.max(SV.gold|0,500)')
@@ -285,9 +285,8 @@ _sin_img('gMk("drGuestScan","')
 _sin_img('gMk("drGuestCode","')
 def _edjs():
     e=open('/tmp/dr/build/editor.js').read()
-    if EDITOR: return 'window.DR_EDITOR=1;\n'+e
-    i=e.index('/* ---------- INTERFAZ ---------- */')
-    return e[:i]+'\n})();\n'
+    # la interfaz del editor va siempre, pero solo se activa con window.DR_EDITOR (archivo del editor o programa de Windows)
+    return ('window.DR_EDITOR=1;\n' if EDITOR else '')+e
 if EDITOR:
     rep('<title>','<title>Editor · ',1) if s.count('<title>')==1 else None
 s+='\n<script id="drFixesPCJS">\nwindow.DR_HAND="data:image/webp;base64,'+base64.b64encode(open('/tmp/dr/build/hand_anim.webp','rb').read()).decode()+'";\n'+open('/tmp/dr/build/fixes.js').read()+open('/tmp/dr/build/extremo.js').read()+open('/tmp/dr/build/ajustes.js').read()+(open('/tmp/dr/build/ajustes_editor.js').read() if EDITOR else '')+open('/tmp/dr/build/mejoras.js').read()+open('/tmp/dr/build/analizador.js').read()+open('/tmp/dr/build/lan.js').read()+open('/tmp/dr/build/vida.js').read()+_edjs()+'\n</script>\n'

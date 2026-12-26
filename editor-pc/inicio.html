@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Editor Dino Run</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#5a3315,#1e0f05);color:#3a220e;font:600 15px/1.45 system-ui,"Segoe UI",sans-serif}
+.c{width:min(640px,94vw);background:#f6ead0;border:5px solid #7a4a1e;border-radius:22px;padding:22px 24px;box-shadow:0 14px 40px #000a}
+h1{margin:0 0 4px;font:900 28px system-ui;color:#54230d;display:flex;gap:12px;align-items:center}h1 img{width:52px;height:52px;border-radius:12px}
+p{margin:6px 0}small{color:#7a5a3a}
+label{display:block;margin:10px 0 4px;font-weight:800}
+input{width:100%;padding:9px 11px;border:2px solid #c9a46a;border-radius:10px;font:700 15px system-ui;background:#fff}
+.fila{display:flex;gap:10px}.fila>div{flex:1}
+button{border:0;border-radius:12px;padding:11px 18px;font:900 16px system-ui;color:#fff;background:#4f9a14;box-shadow:0 3px 0 #2f5e0a;cursor:pointer;margin-top:14px}
+button.s{background:#8a6a4a;box-shadow:0 3px 0 #54391f}button:disabled{opacity:.6;cursor:wait}
+ol{margin:6px 0 0;padding-left:22px}a{color:#1d6fb0;cursor:pointer}
+.err{color:#a33b22;font-weight:800;min-height:20px;margin-top:8px;white-space:pre-wrap}
+.barra{height:16px;border-radius:9px;background:#e0c592;overflow:hidden;margin:12px 0 6px;border:2px solid #c9a46a}.barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4f9a14,#8bd13a);transition:width .25s}
+[hidden]{display:none!important}
+</style></head>
+<body><div class="c">
+ <h1><img src="icono.png" alt="">Editor Dino Run</h1>
+ <section id="token" hidden>
+  <p>Para que tus cambios se suban solos a GitHub, pega <b>una sola vez</b> un token de tu cuenta. Queda guardado cifrado en este PC.</p>
+  <ol>
+   <li><a data-u="https://github.com/settings/personal-access-tokens/new">Abre esta página de GitHub</a> (crear token "fine-grained").</li>
+   <li>Ponle un nombre (ej.: <i>Editor Dino Run</i>) y en <b>Expiration</b> elige la fecha más lejana.</li>
+   <li>En <b>Repository access</b> elige <i>Only select repositories</i> → <b>dino-run</b>.</li>
+   <li>En <b>Permissions → Repository permissions → Contents</b> elige <b>Read and write</b>.</li>
+   <li>Toca <b>Generate token</b>, cópialo y pégalo aquí abajo.</li>
+  </ol>
+  <label>Token de GitHub</label><input id="tk" type="password" placeholder="github_pat_…" autocomplete="off">
+  <div class="fila"><div><label>Repositorio</label><input id="repo"></div><div style="flex:.5"><label>Rama</label><input id="rama"></div></div>
+  <div class="err" id="e1"></div>
+  <button id="ok">Guardar y abrir el juego</button> <button class="s" id="volver" hidden>Volver sin cambiar</button>
+ </section>
+ <section id="carga" hidden>
+  <p id="txt">Preparando…</p>
+  <div class="barra"><i id="bar"></i></div>
+  <small>La primera vez baja el juego completo (unos 60 MB). Después solo baja lo que cambió.</small>
+  <div class="err" id="e2"></div>
+  <button id="reint" hidden>Reintentar</button> <button class="s" id="sinred" hidden>Abrir la copia que ya tengo</button> <button class="s" id="cambiar" hidden>Cambiar token</button>
+ </section>
+</div>
+<script>
+const $=id=>document.getElementById(id),pc=window.drPC;
+document.querySelectorAll("[data-u]").forEach(a=>a.onclick=()=>pc.abrir(a.dataset.u));
+const modo=new URLSearchParams(location.search).get("modo")||"";
+pc.alProgreso(d=>{$("txt").textContent=d.texto;$("bar").style.width=Math.round((d.p||0)*100)+"%"});
+async function sync(){$("token").hidden=true;$("carga").hidden=false;["reint","sinred","cambiar"].forEach(i=>$(i).hidden=true);$("e2").textContent="";
+ const r=await pc.sincronizar();
+ if(r.ok){$("bar").style.width="100%";$("txt").textContent="Abriendo el juego con el editor…";setTimeout(()=>pc.abrirJuego(),300);return}
+ $("e2").textContent="No se pudo bajar el juego: "+r.error;$("reint").hidden=false;$("cambiar").hidden=false;$("sinred").hidden=!r.hayJuego}
+async function pedirToken(c,puedeVolver){$("carga").hidden=true;$("token").hidden=false;$("repo").value=c.repo;$("rama").value=c.rama;$("volver").hidden=!puedeVolver;
+ if(c.hayToken)$("tk").placeholder="(ya hay un token guardado: déjalo vacío para mantenerlo)";$("tk").focus()}
+$("ok").onclick=async()=>{$("ok").disabled=true;$("e1").textContent="Comprobando el token en GitHub…";
+ const r=await pc.guardarToken({token:$("tk").value,repo:$("repo").value,rama:$("rama").value});$("ok").disabled=false;
+ if(!r.ok){$("e1").textContent=r.error;return}$("e1").textContent="";sync()};
+$("tk").onkeydown=e=>{if(e.key==="Enter")$("ok").click()};
+$("volver").onclick=()=>sync();$("reint").onclick=()=>sync();$("sinred").onclick=()=>pc.abrirJuego();
+$("cambiar").onclick=async()=>pedirToken(await pc.config(),true);
+(async()=>{const c=await pc.config();if(!c.hayToken||modo==="token")pedirToken(c,c.hayToken);else sync()})();
+</script>
+</body></html>
