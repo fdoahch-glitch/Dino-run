@@ -1,5 +1,7 @@
 /* Lo que las pantallas necesitan saber de la partida, leído siempre en vivo del juego. */
 export const MU = [["arackar", "Arackar", 1993, "Humedal de Hornitos", 2], ["ata", "Atacamatitán", 2001, "Quebrada del Tolar", 1], ["chile", "Chilesaurus", 2004, "Valle del Toqui", 4], ["gonk", "Gonkoken", 2013, "Loma Koken", 5], ["stego", "Stegouros", 2018, "Cerro Guido", 3]];   // clave, nombre, año, lugar, número de dinosaurio en el juego
+/* el juego llama «atacama» y «gonkoken» a dos monturas que aquí (dibujos y pantallas) son «ata» y «gonk» */
+const ALIAS = {ata: "atacama", gonk: "gonkoken"}; export const alJuego = k => ALIAS[k] || k, deJuego = k => Object.keys(ALIAS).find(x => ALIAS[x] === k) || k;
 export const SV = () => window.drSV, ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k) || ""; localStorage.setItem(k, v) } catch (e) {} return "" };
 export const MON = {c: ["coins", "i_moneda", "monedas", "moneda"], g: ["gold", "i_oro", "huevos dorados", "huevo dorado"], f: ["fos", "i_fosil", "fósiles", "fósil"]};
 export const saldo = k => { const s = SV(); return k === "c" ? s.coins | 0 : k === "g" ? s.gold | 0 : Math.max(0, (s.fos | 0) - (s.fosSp | 0)) };

@@ -6,6 +6,7 @@ import * as T from "three";
 import {abre, cierra, conecta, precarga, S as ES, refresca} from "./pantallas.js";
 import {creaCofre} from "./cofre.js";
 import {creaPuente} from "./puente.js";
+import {alJuego} from "./datos.js";
 const leer = id => new Promise((ok, mal) => { const e = document.getElementById(id), G = window.GLTFLoaderLocal || window.DR_GLTFLoader; if (!e || !G) return mal(new Error("falta " + id)); new G().parse(window.drB64(e.textContent.trim()).buffer, "", ok, mal) });
 const $ = s => document.querySelector(s), marco = $("#j-marco"), ui = $("#j-ui"), luz = $("#j-luz"), quieto = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), suave = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x) }, mez = (a, b, k) => a + (b - a) * k;
@@ -23,8 +24,12 @@ const tex = (u, flip = true) => tl.loadAsync(u).then(t => { t.colorSpace = T.SRG
 const glb = async u => { const b = await (await fetch(u)).arrayBuffer(); return new Promise((ok, mal) => new (window.GLTFLoaderLocal || window.DR_GLTFLoader)().parse(b, "", ok, mal)) };
 
 const U = {uT: {value: 0}, uPV: {value: PV0}, uE: {value: 0}, uP: {value: 0}};   // uE: energía del portal, uP: portal sobre el agua
-const RUIDO = `float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+/* ruido del agua, el viento y el portal: antes se calculaba punto por punto (4 fórmulas por muestra, hasta 12 muestras por píxel); ahora los mismos
+   valores están en una textura de 256 × 256 y cada muestra es una sola lectura. Mismo dibujo, mucho menos trabajo para la GPU */
+const NR = 256, uN = {value: (() => { const f = x => x - Math.floor(x), d = new Uint16Array(NR * NR); for (let y = 0; y < NR; y++) for (let x = 0; x < NR; x++) { let a = f(x * 123.34), b = f(y * 456.21); const k = a * (a + 45.32) + b * (b + 45.32); a += k; b += k; d[y * NR + x] = T.DataUtils.toHalfFloat(f(a * b)) } const t = new T.DataTexture(d, NR, NR, T.RedFormat, T.HalfFloatType); t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; return t })()};
+U.uN = uN;
+const RUIDO = `uniform sampler2D uN;
+float vn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return texture2D(uN,(mod(i,${NR}.)+f+.5)/${NR}.).r;}
 float fb(vec2 p){return vn(p)*.55+vn(p*2.1+7.)*.3+vn(p*4.3+3.)*.15;}`;
 
 /* ---------- escenas ---------- */
@@ -37,6 +42,23 @@ const cielo = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({depthT
 cielo.frustumCulled = false; cielo.renderOrder = -9; fondo.add(cielo);
 
 /* una capa pintada en Blender, proyectada desde la cámara original sobre su plano */
+/* solo se dibuja la parte de cada capa que tiene pintura: el resto era transparente y la GPU lo calculaba igual (entre 56 % y 97 % de cada capa).
+   La imagen se divide en celdas; las que tienen algo pintado (más una de margen, por el vaivén del viento y del agua) se llevan al plano de la capa */
+const COL = 24, FIL = 40, vt = new T.Vector4;
+function recorta(t, o, w, h) {
+  const n = 6, c = document.createElement("canvas"); c.width = COL * n; c.height = FIL * n; const x = c.getContext("2d", {willReadFrequently: true}); x.drawImage(t.image, 0, 0, c.width, c.height); const D = x.getImageData(0, 0, c.width, c.height).data, hay = new Uint8Array(COL * FIL), P = [];
+  for (let i = 0; i < c.width * c.height; i++) if (D[i * 4 + 3]) hay[(FIL - 1 - (i / c.width / n | 0)) * COL + (i % c.width / n | 0)] = 1;
+  o.updateMatrixWorld(true); const M = new T.Matrix4().multiplyMatrices(PV0, o.matrixWorld), esq = [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]].map(([a, b]) => { vt.set(a, b, 0, 1).applyMatrix4(M); return [a, b, vt.x, vt.y, vt.w] });
+  const corta = (L, f) => { const R = []; for (let i = 0; i < L.length; i++) { const a = L[i], b = L[(i + 1) % L.length], p = f(a), q = f(b); if (p >= 0) R.push(a); if (p >= 0 !== q >= 0) { const k = p / (p - q); R.push(a.map((v, j) => v + (b[j] - v) * k)) } } return R };
+  for (let j = 0; j < FIL; j++) {
+    const v0 = j / FIL * 2 - 1, v1 = (j + 1) / FIL * 2 - 1, fila = corta(corta(corta(esq, p => p[4] - .05), p => p[3] - v0 * p[4]), p => v1 * p[4] - p[3]); if (fila.length < 3) continue;
+    for (let i = 0; i < COL; i++) {
+      let si = 0; for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) if (i + a >= 0 && i + a < COL && j + b >= 0 && j + b < FIL) si |= hay[(j + b) * COL + i + a]; if (!si) continue;
+      const u0 = i / COL * 2 - 1, u1 = (i + 1) / COL * 2 - 1, q = corta(corta(fila, p => p[2] - u0 * p[4]), p => u1 * p[4] - p[2]); for (let k = 1; k < q.length - 1; k++) for (const e of [q[0], q[k], q[k + 1]]) P.push(Math.round(e[0] * 4096) / 4096, Math.round(e[1] * 4096) / 4096, 0);
+    }
+  }
+  if (!P.length) return; const g = new T.BufferGeometry; g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); o.geometry.dispose(); o.geometry = g;
+}
 function capa(t, w, h, pos, plano, orden, extra = "", decl = "", esce = fondo) {
   const m = new T.ShaderMaterial({transparent: true, depthTest: false, depthWrite: false, uniforms: {...U, map: {value: t}},
     vertexShader: "varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}",
@@ -46,7 +68,7 @@ gl_FragColor=c;
 #include <colorspace_fragment>
 }`});
   m.blending = T.NormalBlending;
-  const o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.position.set(...pos); if (plano) o.rotation.x = -Math.PI / 2; o.renderOrder = orden; o.frustumCulled = false; esce.add(o); return o;
+  const o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.position.set(...pos); if (plano) o.rotation.x = -Math.PI / 2; o.renderOrder = orden; o.frustumCulled = false; esce.add(o); try { recorta(t, o, w, h) } catch (e) { console.warn("capa entera", e) } return o;
 }
 
 /* objetos horneados en Blender: textura con sol + textura con la luz del portal */
@@ -60,7 +82,7 @@ c=mix(c,c*vec3(.35,.62,.66),ag*(1.-smoothstep(.05,.5,w.y)));gl_FragColor=vec4(c,
 
 /* ---------- portal: remolino ---------- */
 const forma = new T.Shape(); { const r = 1.0, y0 = .12, yc = 1.62; forma.moveTo(-r, y0); forma.lineTo(r, y0); forma.lineTo(r, yc); forma.absarc(0, yc, r, 0, Math.PI, false); forma.lineTo(-r, y0) }
-const PU = {uT: U.uT, uO: {value: 0}, uH: {value: 0}};
+const PU = {uN, uT: U.uT, uO: {value: 0}, uH: {value: 0}};
 const energia = new T.Mesh(new T.ShapeGeometry(forma, 40), new T.ShaderMaterial({transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: PU,
   vertexShader: "varying vec2 v;void main(){v=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
   fragmentShader: `uniform float uT,uO,uH;varying vec2 v;${RUIDO}
@@ -76,7 +98,7 @@ void main(){vec2 p=v-vec2(0.,1.45);p.y*=.82;float r=length(p),a=atan(p.y,p.x);
 }`}));
 energia.position.z = .02;
 /* rayos y halo detrás y delante del arco */
-const halo = (w, h, k) => new T.Mesh(new T.PlaneGeometry(w, h), new T.ShaderMaterial({transparent: true, depthWrite: false, depthTest: k > 0, blending: T.AdditiveBlending, uniforms: {uT: U.uT, uE: U.uE},
+const halo = (w, h, k) => new T.Mesh(new T.CircleGeometry(w / 2, 48), new T.ShaderMaterial({transparent: true, depthWrite: false, depthTest: k > 0, blending: T.AdditiveBlending, uniforms: {uN, uT: U.uT, uE: U.uE},
   vertexShader: "varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
   fragmentShader: `uniform float uT,uE;varying vec2 v;${RUIDO}void main(){float r=length(v),a=atan(v.y,v.x);
  float ra=pow(vn(vec2(cos(a),sin(a))*3.2+uT*.3)*vn(vec2(cos(a),sin(a))*5.6-uT*.35+9.),.9)*2.;float d=smoothstep(1.,.1,r);
@@ -153,8 +175,10 @@ function mueveAlan(dt, t) {
 
 const vibra = p => { if (window.drVibra && !window.drVibra.on) return; try { navigator.vibrate && navigator.vibrate(p) } catch (e) {} };
 /* ---------- sonido (sintetizado, sin archivos) ---------- */
-let ac = null; const mudo = () => !(window.drJ && window.drJ.snd()); const audio = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext); ac.resume() } catch (e) {} };
-function ruido(t0, d, f0, f1, v, q = 1) { if (!ac || mudo()) return; const n = ac.sampleRate * d | 0, b = ac.createBuffer(1, n, ac.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + t0; s.buffer = b; f.type = "bandpass"; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + d * .25); g.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(f).connect(g).connect(ac.destination); s.start(t) }
+let ac = null; const mudo = () => !(window.drJ && window.drJ.snd()); const audio = () => { try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext); soplo() } ac.resume() } catch (e) {} };
+/* el soplo se crea una sola vez: antes cada sonido llenaba el suyo (hasta 77 mil números) en medio de la animación */
+let bs = null; const soplo = () => { if (bs) return bs; const n = ac.sampleRate * 2 | 0, b = ac.createBuffer(1, n, ac.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1; return bs = b };
+function ruido(t0, d, f0, f1, v, q = 1) { if (!ac || mudo()) return; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + t0; s.buffer = soplo(); s.loop = true; f.type = "bandpass"; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + d * .25); g.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(f).connect(g).connect(ac.destination); s.start(t, Math.random()); s.stop(t + d) }
 function tono(t0, d, f0, f1, v, tipo = "sine") { if (!ac || mudo()) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + t0; o.type = tipo; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d) }
 
 /* ---------- línea de tiempo de JUGAR ---------- */
@@ -252,7 +276,14 @@ function enciende() {
   if (R) return; const c = document.createElement("canvas"); c.id = "j-c"; c.setAttribute("aria-label", "Alan sobre una roca frente al lago"); marco.insertBefore(c, marco.firstChild);
   R = new T.WebGLRenderer({canvas: c, antialias: true, powerPreference: "high-performance"}); R.autoClear = false;
   pmrem = new T.PMREMGenerator(R); amb = pmrem.fromScene(cupula, .03); esc.environment = amb.texture; esc.environmentIntensity = .85;
-  mide(); ult = 0; avanza(.016); dibuja(); if (!raf) raf = requestAnimationFrame(cuadro);
+  mide(); ult = 0; calienta(); avanza(.016); dibuja(); if (!raf) raf = requestAnimationFrame(cuadro);
+}
+/* el portal, su reflejo, las lajas y el logo recién aparecen al tocar JUGAR: el teléfono preparaba sus dibujos y texturas en plena animación y se trababa.
+   Aquí se dibuja una vez todo junto, antes de mostrar el inicio (el cuadro siguiente lo tapa) */
+function calienta() {
+  if (!R || modo !== "inicio") return; const v = [], t = tj, p = parts.length, ev = esc.visible, vo = VR.on; modo = "va"; tj = 3.9; esc.visible = true;
+  try { pon(0); VR.on = false; for (const o of [fondo, esc, delante]) o.traverse(m => { if (m.isMesh && m.frustumCulled) { v.push(m); m.frustumCulled = false } }); if (!parts.length) { echa(3, 1, i => ({c: AGUA[0], x: 0, y: 1, z: 0, vx: 0, vy: 0, vz: 0, d: 1, s: .1, tipo: i})); mueve(.01) } dibuja() } catch (e) { console.warn("calienta", e) }
+  for (const m of v) m.frustumCulled = true; parts.length = p; modo = "inicio"; tj = t; esc.visible = ev; VR.on = vo; A.pisa = -1; pon(0);
 }
 /* se sueltan el lienzo y la memoria de video; las escenas quedan guardadas para volver sin leer nada de nuevo */
 function apaga() {
@@ -279,7 +310,7 @@ ui.addEventListener("click", e => {
 const LISTOS = {};
 const monta = k => LISTOS[k] || (LISTOS[k] = arma(k).catch(e => { delete LISTOS[k]; throw e }));
 async function arma(k) {
-  const q = await window.drMontar(k, {saludo: true, alan: "drHero_alan"}), raiz = q.scene, g = new T.Group; g.add(raiz); const sillas = []; raiz.traverse(o => { if (o.isMesh) o.frustumCulled = false; if (o.name === "asiento" || o.name === "montura") sillas.push(o) });
+  const q = await window.drMontar(alJuego(k), {saludo: true, alan: "drHero_alan"}), raiz = q.scene, g = new T.Group; g.add(raiz); const sillas = []; raiz.traverse(o => { if (o.isMesh) o.frustumCulled = false; if (o.name === "asiento" || o.name === "montura") sillas.push(o) });
   const mx = new T.AnimationMixer(raiz), ac = n => { const a = mx.clipAction(q.animations.find(c => c.name === n)); a.play(); a.setEffectiveWeight(0); return a }, idle = ac("Idle"), run = ac("Run"); idle.setEffectiveWeight(1); mx.update(0); g.updateMatrixWorld(true);
   const caja = new T.Box3().setFromObject(g, true), gs = q._gs, gd = q._gd;
   return {g, alan: q._alan, gs, gd, run, solo(si) { for (const s of sillas) s.visible = !si }, alto: caja.max.y - caja.min.y, base: caja.min.y, largo: Math.max(caja.max.z - caja.min.z, caja.max.x - caja.min.x), w: 0, mueve(dt) { gs.pre(); gd.pre(); idle.setEffectiveWeight(1 - this.w); run.setEffectiveWeight(this.w); mx.update(dt); gd.calla = this.w > .5; gd.post(dt); gs.post(dt) }};

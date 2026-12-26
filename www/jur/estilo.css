@@ -529,7 +529,7 @@
 #jur .lin img{width:calc(var(--u)*11);height:calc(var(--u)*11);object-fit:contain;flex:none}
 #jur .lin p{margin:0;font-size:calc(var(--u)*4.1);line-height:1.12}
 #jur .bien{height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center}
-#jur .bien .bal{height:calc(var(--u)*36)}
+#jur .bien .bal{height:calc(var(--u)*49);width:auto;object-fit:contain}
 #jur .bien .lista{width:100%;box-sizing:border-box}
 #jur .gst{display:flex;justify-content:space-between}
 #jur .gst div{width:32%;display:grid;justify-items:center;text-align:center}
