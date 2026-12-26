@@ -3,6 +3,11 @@ name: Compilar app Android
 # App nativa de Dino Run: el juego (www/) va dentro del APK y se abre en un WebView propio a
 # pantalla completa. Cada compilación publica también sitio.zip + version.json para que el botón
 # "Actualización" de la app baje el juego nuevo sin reinstalar.
+#
+# Funciona con este repo privado o público. La app no inicia sesión en GitHub, así que con el repo
+# privado no puede leer sus Releases: por eso cada versión se copia al repo PÚBLICO
+# fdoahch-glitch/Dinorun-actualizaciones, que solo guarda el juego listo (sin código).
+# Necesita el secreto ACTUALIZACIONES_TOKEN (ver README).
 
 on:
   push:
@@ -41,13 +46,12 @@ jobs:
           path: ~/.android/debug.keystore
           key: dinorun-debug-keystore-v1
 
-      - name: Crear la clave si no existe
-        run: |
-          mkdir -p ~/.android
-          if [ ! -f ~/.android/debug.keystore ]; then
-            keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android \
-              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          fi
+      # GitHub borra la caché si pasan 7 días sin compilar. Sin la misma clave Android no deja instalar encima,
+      # por eso hay una copia en una Release en BORRADOR (solo la ve quien puede escribir en el repo).
+      - name: Recuperar o respaldar la clave de firma
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/clave.sh "${{ github.repository }}" ~/.android/debug.keystore
 
       - name: Meter el juego dentro de la app y armar el paquete de actualización
         run: |
@@ -67,18 +71,24 @@ jobs:
           ./gradlew assembleRelease --no-daemon --stacktrace
           cp app/build/outputs/apk/release/app-release.apk ../DinoRun.apk
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: DinoRun-apk
-          path: DinoRun.apk
-
-      - name: Publicar en Releases (APK + actualización del juego)
+      # Ya no se guarda además como "artifact": en un repo privado gastan una cuota de 500 MB que se llena
+      # con 6 compilaciones y haría fallar esta. Las Releases no tienen ese límite.
+      - name: Publicar en Releases de este repo
         env:
           GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/publicar.sh "${{ github.repository }}" "$VER"
+
+      - name: Publicar en el repo público de actualizaciones
+        env:
+          GH_TOKEN: ${{ secrets.ACTUALIZACIONES_TOKEN }}
+          PRIVADO: ${{ github.event.repository.private }}
         run: |
-          TAG="build-$VER"
-          gh release create "$TAG" DinoRun.apk sitio.zip version.json \
-            --repo "${{ github.repository }}" \
-            --title "Dino Run · versión $VER" \
-            --notes "App Android nativa de Dino Run (pantalla completa, sin Chrome). Instala DinoRun.apk una vez; después usa el botón ⟳ Actualización dentro del juego." \
-            --latest
+          if [ -z "$GH_TOKEN" ]; then
+            if [ "$PRIVADO" = "true" ]; then
+              echo "::warning::Falta el secreto ACTUALIZACIONES_TOKEN y este repo es privado: el botón Actualización del juego NO verá la versión $VER."
+            else
+              echo "::notice::Sin ACTUALIZACIONES_TOKEN: la versión $VER queda solo en este repo (sirve mientras sea público)."
+            fi
+            exit 0
+          fi
+          bash .github/scripts/publicar.sh fdoahch-glitch/Dinorun-actualizaciones "$VER"
