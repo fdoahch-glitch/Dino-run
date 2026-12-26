@@ -55,3 +55,5 @@ body.drJurOn #drnRivalHud{--u:min(1vw,.46dvh);position:fixed!important;left:calc
 #jur #j-p-premio .pap,#jur #j-p-duelo .pap{font-size:calc(var(--u)*4.5);padding:calc(var(--u)*2.6) calc(var(--u)*4)}
 #jur #j-p-premio .pap b,#jur #j-p-duelo .pap b{font-size:calc(var(--u)*5.2)}
 #jur #j-p-premio .cua:not(.ch),#jur #j-p-duelo .cua:not(.ch){justify-content:space-evenly}
+/* botones viejos de la derrota (Menú y Sonido): asomaban bajo la tabla */
+body.drJurOn #drPieViejo{display:none!important}

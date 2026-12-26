@@ -5,7 +5,7 @@
 import {creaCarrera} from "./carrera.js";
 import {abre, cierra, refresca, premio, ventana, atras, S, esperaRed} from "./pantallas.js";
 import {limpio} from "./iconos.js";
-import {MU, SV, abiertos} from "./datos.js";
+import {MU, SV, abiertos, alJuego, deJuego} from "./datos.js";
 const $d = i => document.getElementById(i);
 export function creaPuente(E3) {
   const jur = $d("jur"), marco = $d("j-marco"), CA = creaCarrera({marco}), J = window.drJur;
@@ -15,8 +15,8 @@ export function creaPuente(E3) {
   for (const n of ["pointerdown", "pointermove", "pointerup", "touchstart", "touchmove", "touchend", "click"]) jur.addEventListener(n, e => e.stopPropagation());   // el juego escucha toda la ventana
 
   /* quién corre: lo elegido en «Correr con» */
-  const quien = () => { const sp = window.drGet ? window.drGet().spI | 0 : 0, q = sp ? MU.find(m => m[4] === sp) : null; if (q) return {k: q[0], solo: true}; const h = window.drMonta ? window.drMonta() : ""; return {k: h, solo: false} };
-  function elige(k, solo) { const m = MU.find(x => x[0] === k); if (k && solo) window.drSetSp(m[4]); else window.drCorrerCon(k || "alan"); return E3.ponMonta(k, !!(k && solo)) }
+  const quien = () => { const sp = window.drGet ? window.drGet().spI | 0 : 0, q = sp ? MU.find(m => m[4] === sp) : null; if (q) return {k: q[0], solo: true}; const h = window.drMonta ? deJuego(window.drMonta()) : ""; return {k: h, solo: false} };
+  function elige(k, solo) { const m = MU.find(x => x[0] === k); if (k && solo) window.drSetSp(m[4]); else window.drCorrerCon(alJuego(k) || "alan"); return E3.ponMonta(k, !!(k && solo)) }
 
   /* ---------- partir ---------- */
   const mundoActual = () => { const s = SV(), n = abiertos(); return Number.isInteger(s.worldSel) && s.worldSel >= 0 && s.worldSel < n ? s.worldSel : n - 1 };
@@ -38,7 +38,7 @@ export function creaPuente(E3) {
   function parte(ir, niv) {
     S.nv = niv; const va = () => { cierra(true); setTimeout(() => E3.jugar(() => lanza(ir, niv)), 420) }, q = quien();
     /* los capítulos de la historia son de Alan: si había un dinosaurio solo, Alan se sube antes de salir */
-    if (ir.t === "historia" && q.solo) { window.drCorrerCon(q.k); E3.ponMonta(q.k, false).then(va, va) } else va();
+    if (ir.t === "historia" && q.solo) { window.drCorrerCon(alJuego(q.k)); E3.ponMonta(q.k, false).then(va, va) } else va();
   }
   /* duelos y salas: el juego ya sabe partir; aquí solo se cruza el portal antes */
   const parteRed = (p, f) => { cierra(true); setTimeout(() => E3.jugar(() => lanza({t: "red", p, f, red: 1})), 420) };

@@ -12,3 +12,10 @@ Inicio con portal y todas las pantallas nuevas, hechas con piezas de Blender. `s
 
 Reglas: no borrar las pantallas antiguas (sus botones y textos se usan por dentro). El logo va solo en el inicio, sobre el portal.
 Al rescatar un dinosaurio se abren juntos correr con él y montarlo (`rescatado()` en `datos.js`).
+
+## Notas del 26-dic (arreglos después de build-175)
+- `escena.js` dibuja una vez el portal, su reflejo, las lajas y el logo al encender (`calienta`), para no preparar nada en plena animación. Si se agrega algo que aparece al tocar JUGAR, debe quedar visible ahí (segundo 3,9 de la secuencia).
+- El ruido sale de una textura (`uN`) y cada capa del paisaje se recorta a lo pintado (`recorta`). No se bajó resolución, texturas ni efectos.
+- `img/mo_alan.webp` es Alan del juego (gesto de saludo, de frente y derecho).
+- `datos.js`: `alJuego`/`deJuego` traducen «ata» y «gonk» a los nombres de montura del juego («atacama» y «gonkoken»).
+- La cámara de la derrota está en `../derrota_inmodule.js`: mide el cartel y la tabla y deja al T-Rex y al corredor centrados entre los dos.
