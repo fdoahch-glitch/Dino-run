@@ -38,6 +38,9 @@ for m in re.finditer(r'<script([^>]*)>',s):
     res.append(s[pos:m.start()]+rep);pos=end+9
 res.append(s[pos:]);s=''.join(res)
 open(out+'/index.html','w',encoding='utf-8').write(s)
+# 3) diseño jurásico: módulos, estilos y dibujos sueltos en jur/
+_j=os.path.join(os.path.dirname(os.path.abspath(__file__)),'jurasico')
+if os.path.isdir(_j):shutil.copytree(_j,out+'/jur',ignore=shutil.ignore_patterns('LEEME.md','marco.html'))
 tot=0
 for r,_,fs in os.walk(out):
     for f in fs:

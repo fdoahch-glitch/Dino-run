@@ -160,7 +160,7 @@ window.drFpsCap=window.drExtOn?window.drExt.fps:60;
  const H=window.drAzarH=(k,n)=>{let h=(2166136261^S)>>>0;k+=":"+n;for(let i=0;i<k.length;i++)h=Math.imul(h^k.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;h=Math.imul(h,3266489909);h^=h>>>16;return(h>>>0)/4294967296};
  window.drAzarIni=s=>{S=s>>>0;N={}};
  window.drAzar=k=>{if(!window.drEnDuelo||!window.drEnDuelo())return Math.random();return H(k,N[k]=(N[k]|0)+1)};
- window.DR_RED_V="df8d60607c";
+ window.DR_RED_V="6107349fec";
 })();
 </script>
 <script id="drVibraJS">/* ===== VIBRACIÓN DEL TELÉFONO (23-dic) — va en el <head>, antes que todo =====
@@ -940,7 +940,8 @@ body .l2s{min-height:0;flex:1}
 body .l2p3{display:flex;gap:8px}body .l2p3 .l2b{flex:1 1 0;min-width:0;padding:8px 2px;font-size:clamp(11px,3.3vw,15px);white-space:nowrap;overflow:hidden}
 </style>
 <style id="drV4CSS">#drEd{display:none!important}#drQRow button{flex:1;padding:11px 6px;border-radius:12px;border:3px solid #7a3d0a;background:linear-gradient(#ffc45a,#f29a22 55%,#d4700c);color:#fff;font:900 16px "Fredoka","Trebuchet MS",sans-serif;text-shadow:0 2px 0 #7a3d0a;box-shadow:0 4px 0 #4a2208,inset 0 2px 0 #fff9}#drQRow button.on{background:linear-gradient(#7ae04a,#35a82a 55%,#1d7a1d);border-color:#0e4a12;text-shadow:0 2px 0 #0e4a12;box-shadow:0 4px 0 #073a0c,inset 0 2px 0 #d8ffa0,0 0 0 3px #ffe814}#drQRow button:active{transform:translateY(3px)}</style>
-</head><body>
+<link rel="stylesheet" href="jur/estilo.css"><link rel="stylesheet" href="jur/juego.css">
+<script>/* diseño jurásico: encendido mientras no falle; falla() devuelve las pantallas anteriores */window.drJur={on:1,falla:function(){var j=window.drJur;if(!j.on)return;j.on=0;j.tapa=j.premio=null;var e=document.getElementById("jur");if(e)e.remove();document.body.classList.remove("drJurOn","drJurMenu");window.drBootUI&&setTimeout(window.drBootUI,1500)}};</script></head><body>
 <!-- ===== 1. CANVAS 3D Y CONTROLES DE EFECTOS ===== -->
 <canvas id="c"></canvas>
 <div id="drBoot" style="position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;box-sizing:border-box;text-align:center;background:radial-gradient(ellipse at 50% 20%,#397c42,#152107 78%);color:#fff4d6;font:800 20px 'Trebuchet MS',system-ui,sans-serif"><div style="font-size:48px">🦖</div><div>Dino Run 2</div><div id="drBootMsg" style="font-size:14px;font-weight:400;opacity:.9;max-width:320px;line-height:1.4">Cargando el juego…</div><div style="width:min(240px,70vw);height:8px;border-radius:6px;background:#ffffff22;overflow:hidden"><div style="height:100%;width:35%;background:#a2de0c;border-radius:6px;animation:drBootAnim 1.3s ease-in-out infinite"></div></div></div>
@@ -991,7 +992,7 @@ body .l2p3{display:flex;gap:8px}body .l2p3 .l2b{flex:1 1 0;min-width:0;padding:8
 </section>
 <div id="dr2Fps" aria-live="off"></div>
 
-<div id="msg"><h1>Dino Run 2</h1><p><span id="wn">Bosque de Aysén · Mundo 1</span><br>Desliza ← → para cambiar de carril, ↑ para saltar y ↓ para agacharte.</p><b>Toca para empezar</b></div>
+<div id="msg"><h1>Dino Run 2</h1><p><span id="wn">Humedal de Hornitos</span><br>Desliza ← → para cambiar de carril, ↑ para saltar y ↓ para agacharte.</p><b>Toca para empezar</b></div>
 <!-- Three.js r186 integrado dentro de este mismo HTML mediante módulos autocontenidos. -->
 <!-- drBasis: eliminado (sin recursos KTX2/meshopt en el juego) -->
 <!-- drKtx2: eliminado (sin recursos KTX2/meshopt en el juego) -->
@@ -1205,6 +1206,28 @@ document.addEventListener("DOMContentLoaded",fit);addEventListener("load",functi
 window.drFitViewport=fit;
 })();
 </script>
+
+<div id="jur" data-modo="menu">
+<main id="j-marco">
+ <div id="j-ui">
+  <div id="j-pie" aria-hidden="true"><svg viewBox="0 0 100 44" preserveAspectRatio="none"><defs><linearGradient id="j-tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b3c1c"/><stop offset=".3" stop-color="#3d2010"/><stop offset="1" stop-color="#1f0f07"/></linearGradient></defs><path d="M0 44V6.8L0.0 6.8L3.6 7.4L7.4 8.6L9.6 5.9L14.2 6.9L16.9 10.2L20.3 9.5L23.7 8.6L26.1 8.6L30.8 8.1L35.0 8.8L37.2 9.1L40.9 7.1L43.0 9.6L46.5 9.0L51.1 8.9L55.9 7.5L60.3 7.8L65.1 9.7L67.4 6.4L70.0 10.0L73.3 8.6L76.2 8.0L79.4 7.3L83.1 8.4L87.8 8.8L92.6 9.6L97.6 8.8L100.0 8.0V44Z" fill="url(#j-tg)"/><path d="M0 6.8L0.0 6.8L3.6 7.4L7.4 8.6L9.6 5.9L14.2 6.9L16.9 10.2L20.3 9.5L23.7 8.6L26.1 8.6L30.8 8.1L35.0 8.8L37.2 9.1L40.9 7.1L43.0 9.6L46.5 9.0L51.1 8.9L55.9 7.5L60.3 7.8L65.1 9.7L67.4 6.4L70.0 10.0L73.3 8.6L76.2 8.0L79.4 7.3L83.1 8.4L87.8 8.8L92.6 9.6L97.6 8.8L100.0 8.0" fill="none" stroke="#b06f38" stroke-width="3" stroke-linejoin="round"/><g fill="none" stroke="#8a4f26" stroke-opacity=".5" stroke-width="1.5"><path d="M6 14l4.3 4.9l6.0 2.7l2.6 1.6"/><path d="M95 13l4.0 3.7l-0.2 1.2l4.2 4.0"/><path d="M3 30l-4.9 4.4l1.1 1.5l-2.5 3.3"/><path d="M35 20l4.5 2.1l3.1 1.1l2.6 2.0"/><path d="M66 19l4.6 4.9l2.1 4.0l-2.3 1.2"/><path d="M97 28l1.2 2.1l-1.0 2.2l1.3 1.5"/></g></svg></div>
+  <img id="j-logo" src="jur/img/logo.webp" alt="Dino Run, inspirado en el libro Huellas: Dinosaurios chilenos de Marité Villablanca">
+  <button id="j-mon" class="p" aria-label="Monedas. Conseguir más"><img src="jur/img/contador.webp" alt=""><b></b></button>
+  <button id="j-aju" class="p" aria-label="Ajustes"><img src="jur/img/ajustes.webp" alt=""></button>
+  <button id="j-his" class="p l" aria-label="Historia"><img src="jur/img/historia.webp" alt=""></button>
+  <button id="j-mun" class="p l" aria-label="Mundos"><img src="jur/img/mundos.webp" alt=""></button>
+  <button id="j-com" class="p l" aria-label="Competir"><img src="jur/img/competir.webp" alt=""></button>
+  <button id="j-ran" class="p l" aria-label="Ranking"><img src="jur/img/ranking.webp" alt=""></button>
+  <button id="j-per" class="p b" aria-label="Perfil"><img src="jur/img/perfil.webp" alt=""></button>
+  <button id="j-mis" class="p b" aria-label="Misiones"><img src="jur/img/misiones.webp" alt=""><i class="glo" style="font-style:normal;display:none"></i></button>
+  <button id="j-tie" class="p b" aria-label="Tienda"><img src="jur/img/tienda.webp" alt=""></button>
+  <button id="j-jug" class="p" aria-label="Jugar"><span><img src="jur/img/jugar.webp" alt=""></span></button>
+  <div id="j-aviso" role="status"></div>
+ </div>
+ <div id="j-luz"></div>
+</main>
+</div>
+<script type="module" src="jur/arranque.js" onerror="window.drJur.falla()"></script>
 </body></html>
 
 
@@ -4024,7 +4047,7 @@ window.drResPinta=(box,conTotales)=>{const r=window.drRunRes;if(!r){if(box.child
 /* ---------- celebraciones ---------- */
 const cel=mk("div");cel.id="drCel";let ahora=null;
 const TAP=e=>{for(const v of["pointerdown","pointerup","pointermove","touchstart","touchend","click","keydown"])e.addEventListener(v,x=>x.stopPropagation())};TAP(cel);
-function celebra(o){ahora=o;const k=K();cel.innerHTML='<div class="ry"></div>';const c=mk("div","cx");
+function celebra(o){ahora=o;if(window.drJur&&window.drJur.on&&window.drJur.premio){window.drJur.premio(o,()=>{ahora=null;if(o.fin)o.fin()});return}const k=K();cel.innerHTML='<div class="ry"></div>';const c=mk("div","cx");
  const im=mk("div","im",o.k==="dino"?'<img alt="" src="'+k.ukU("th"+TH[o.d])+'">':o.k==="mundo"||o.k==="jefe"?'<img alt="" src="'+k.urU("wd"+o.p)+'">':o.k==="ropa"?'<img alt="" style="object-fit:contain;padding:12%;box-sizing:border-box" src="'+((window.DR_ROPA_ICO||{})[o.id]||"")+'">':o.k==="final"?"🏆":"☠️");
  c.append(mk("h2","",o.t),im,mk("h3","",o.s),mk("p","",o.l));const fin=()=>{cel.classList.remove("on");ahora=null;if(o.fin)o.fin()};
  if(o.k==="dino")c.append(k.kB("g","📖 Ver su ficha",()=>{fin();window.drOpenFicha&&window.drOpenFicha(o.d)}));if(o.k==="ropa"&&window.drOpenRop)c.append(k.kB("g","👕 Ponérsela",()=>{fin();window.drRopa.pon(o.id,true);window.drOpenRop(o.id)}));c.append(k.kB("o",o.b||"¡Seguir!",fin));cel.appendChild(c);cel.classList.add("on");
@@ -4752,7 +4775,7 @@ window.drCloseMis=cierra2;
 /* número rojo en el botón Misiones del inicio (interfaz.js lo copia desde aquí) */
 function punto(){const b=[...document.querySelectorAll('#drStage [data-dr="mis"]')][0];if(!b)return;const n=porCobrar(),t=n.h+n.s+n.t;let d=b.querySelector(".drMisDot");if(!t){if(d)d.remove();return}if(!d){d=mk("span","drMisDot");b.appendChild(d)}if(d.textContent!==String(t))d.textContent=t}
 setInterval(()=>{const h=document.body.classList.contains("drHomeOn");if(h&&!root.classList.contains("on"))punto()},3000);setTimeout(punto,2500);
-window.drRegreso={abreCofre,da,pide,st,temporada,evento,nivel,premioN,porCobrar,racha,cobra,pinta,metasE};/* pruebas */
+window.drRegreso={abreCofre,da,pide,st,temporada,evento,nivel,premioN,porCobrar,racha,cobra,pinta,metasE,mision,reto,RACHA,META,SEM_OK,AMB};/* pruebas */
 })();
 
 </script>
@@ -4846,3 +4869,5 @@ const t=setInterval(()=>{const g=$("drTmG");if(!g)return;clearInterval(t);$("drT
 })();
 
 </script>
+
+<!-- jurasico 1429650718 -->

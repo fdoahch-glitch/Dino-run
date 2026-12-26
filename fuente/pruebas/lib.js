@@ -1,5 +1,5 @@
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
-exports.servir=(dir,port)=>new Promise(r=>{const s=http.createServer((q,a)=>{const f=path.join(dir,decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html'));fs.readFile(f,(e,b)=>{if(e){a.writeHead(404);return a.end()}a.writeHead(200,{'content-type':f.endsWith('.js')?'text/javascript':f.endsWith('.html')?'text/html':'application/octet-stream'});a.end(b)})}).listen(port,()=>r(s))});
+exports.servir=(dir,port)=>new Promise(r=>{const s=http.createServer((q,a)=>{const f=path.join(dir,decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html'));fs.readFile(f,(e,b)=>{if(e){a.writeHead(404);return a.end()}a.writeHead(200,{'content-type':f.endsWith('.js')?'text/javascript':f.endsWith('.html')?'text/html':f.endsWith('.css')?'text/css':'application/octet-stream'});a.end(b)})}).listen(port,()=>r(s))});
 exports.INIT=()=>{
  const T=window.__T={oculta:false,raf:0,gl:0,frames:0,ints:new Map,intRun:0,noDraw:true,q:[]};
  const D=Document.prototype;Object.defineProperty(D,'hidden',{configurable:true,get(){return T.oculta}});Object.defineProperty(D,'visibilityState',{configurable:true,get(){return T.oculta?'hidden':'visible'}});
