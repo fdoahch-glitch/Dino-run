@@ -19,6 +19,8 @@
 #jur .em{display:inline-block;width:1.25em;height:1.25em;object-fit:contain;vertical-align:-.28em}
 /* lo que no se ve no se anima ni ocupa capas durante la carrera (60 FPS) */
 #jur #j-tut:not(.si){visibility:hidden}#jur #j-via3:not(.si) *,#jur #j-tut:not(.si) *,#jur .ma:not(.si) *,#jur .pan:not(.si) *,#jur[data-modo=juego] #j-ui *{animation:none!important;will-change:auto!important}
+/* bienvenida de la historia con dos botones («Ver el cuento»): los botones no se aplastan, se achica Alan */
+#jur .bien .ax{flex:none}#jur .bien:has(.ax+.ax) .bal{height:calc(var(--u)*38)}
 /* piezas nuevas */
 #jur .lg2 .tx small{line-height:1;font-size:calc(var(--u)*2.9)}
 #jur #j-avi.lar span{font-size:calc(var(--u)*3.9)}#jur #j-avi.lar small{font-size:calc(var(--u)*3.2);margin-top:calc(var(--u)*.4)}

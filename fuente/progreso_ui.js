@@ -123,8 +123,9 @@ function celebra(o){ahora=o;if(window.drJur&&window.drJur.on&&window.drJur.premi
  if(o.k==="dino")c.append(k.kB("g","📖 Ver su ficha",()=>{fin();window.drOpenFicha&&window.drOpenFicha(o.d)}));if(o.k==="ropa"&&window.drOpenRop)c.append(k.kB("g","👕 Ponérsela",()=>{fin();window.drRopa.pon(o.id,true);window.drOpenRop(o.id)}));c.append(k.kB("o",o.b||"¡Seguir!",fin));cel.appendChild(c);cel.classList.add("on");
  try{navigator.vibrate&&navigator.vibrate([40,40,40,40,120])}catch(e){}}
 /* pantalla de victoria al vencer al jefe máximo (la llama entrada_inmodule.js al terminar la derrota); la carrera sigue congelada hasta tocar el botón */
-window.drVictoria=function(o,sigue){if(!K()){sigue();return}const r=window.drBossPremio||{},p=o.mundo;
- celebra({k:"jefe",p,t:"¡VICTORIA!",s:"Venciste al "+o.nombre,l:"<b>"+o.libre+"</b><br>+"+fmt(r.c)+" monedas · +"+fmt(r.g)+(r.g===1?" huevo dorado":" huevos dorados")+(r.nf?"<br>+"+fmt(r.nf)+(r.nf===1?" fósil":" fósiles"):"")+(r.first&&window.drCapitulo?"<br>Nuevo poder: "+window.drCapitulo(p).poder:""),b:"🏃 Seguir corriendo",fin:sigue})};
+window.drVictoria=function(o,sigue){if(!K()){sigue();return}const r=window.drBossPremio||{},p=o.mundo,premio=()=>celebra({k:"jefe",p,t:"¡VICTORIA!",s:"Venciste al "+o.nombre,l:"<b>"+o.libre+"</b><br>+"+fmt(r.c)+" monedas · +"+fmt(r.g)+(r.g===1?" huevo dorado":" huevos dorados")+(r.nf?"<br>+"+fmt(r.nf)+(r.nf===1?" fósil":" fósiles"):"")+(r.first&&window.drCapitulo?"<br>Nuevo poder: "+window.drCapitulo(p).poder:""),b:"🏃 Seguir corriendo",fin:sigue});
+ /* 27-dic: la primera vez, antes del premio se ve a Alan con el dinosaurio que quedó libre (jurasico/cuento.js) */
+ if(!(window.drCuento&&window.drCuento.libera(p,premio)))premio()};
 const abierta=i=>{const e=$(i);return!!e&&e.classList.contains("on")};
 
 /* ---------- El viaje de Alan ---------- */

@@ -3,7 +3,7 @@
    2) Lo recogido en una carrera a medias se anota cada 3 s y al pausar o salir. Si el teléfono se apaga o Android cierra la app,
       al volver a abrir se suma una sola vez. endRun (que ya lo suma) borra la nota. */
 (()=>{
- const quiere=()=>SND.on&&!document.hidden&&!(state==="play"&&paused&&!window.drReviveTimer);
+ const quiere=()=>SND.on&&!document.hidden&&!window.drCuentoOn&&!(state==="play"&&paused&&!window.drReviveTimer);
  window.drSonU=()=>{if(!ac)return;if(quiere()){if(ac.state!=="running")ac.resume()}else if(ac.state==="running")ac.suspend()};
  window.drSonOK=quiere;setInterval(window.drSonU,250);
 

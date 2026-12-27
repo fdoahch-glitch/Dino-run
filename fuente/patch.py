@@ -557,7 +557,7 @@ rep2('sc.traverse(o=>{saved.push([o,o.visible,o.frustumCulled,o.isInstancedMesh?
 #  dos mundos pueden compartir casilla: la precarga se repite al cambiar de mundo, no solo de casilla
 rep2('WIN+"|"+drWarmSig()','WIN+"|"+window.drPos+"|"+drWarmSig()',2)
 #  salir de la app durante el 3-2-1 dejaba la cuenta corriendo y la partida seguía sola: ahora vuelve a la pausa
-rep2('document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="play")doPause()});','const drPausaYa=window.drPausaYa=()=>{if(cdT){clearInterval(cdT);cdT=0;pz.classList.remove("cd")}if(state==="play")doPause()};document.addEventListener("visibilitychange",()=>{if(document.hidden)drPausaYa()});')
+rep2('document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="play")doPause()});','const drPausaYa=window.drPausaYa=()=>{if(window.drCuentoOn)return;if(cdT){clearInterval(cdT);cdT=0;pz.classList.remove("cd")}if(state==="play")doPause()};document.addEventListener("visibilitychange",()=>{if(document.hidden)drPausaYa()});')
 #  si el teléfono quita la memoria gráfica (app en segundo plano) se rehacen los reflejos y la partida vuelve en pausa, no corriendo
 rep2('sc.environment=pm2.fromScene(new window.DRADD.RoomEnvironment(),.04).texture;pm2.dispose()}}catch(e){}','sc.environment=pm2.fromScene(new window.DRADD.RoomEnvironment(),.04).texture;pm2.dispose()}}catch(e){}\nwindow.drLuzNueva=()=>{if(!(window.DRADD&&window.DRADD.RoomEnvironment))return;const pm=new T.PMREMGenerator(R),v=sc.environment;sc.environment=pm.fromScene(new window.DRADD.RoomEnvironment(),.04).texture;pm.dispose();try{v&&v.dispose()}catch(e){}};')
 rep2('if(dr2WasPlayingBeforeContextLoss){paused=false;state="play";msg.hidden=true}','try{window.drLuzNueva&&window.drLuzNueva()}catch(e){console.warn("reflejos",e)}if(dr2WasPlayingBeforeContextLoss){state="play";msg.hidden=true;if(pz.hidden){paused=false;doPause()}else paused=true}')
@@ -747,7 +747,7 @@ rep2('else if(state==="over"){g.rotation.z+=','else if(state==="over"&&window.dr
 # 79 (26-dic) DISEÑO JURÁSICO (jurasico/, aprobado por el dueño): inicio con portal y todas las pantallas nuevas. El juego sigue igual por dentro; las pantallas
 #    antiguas quedan ocultas y sus botones los usa el diseño nuevo (jurasico/puente.js). split.py copia la carpeta a www/jur/.
 rep2('window.drNetX={DRN,','window.drJ={dif:l=>applyDifficulty(l),rk:t=>drRkList(t),snd:()=>SND.on,mudo:()=>toggleSnd(),hud:()=>({p:score(),v:lives,h:eggsN,c:coinsN,g:runGold,m:Math.floor(dist)}),eligiendo:()=>!drDifficultyPanel.hidden&&drDifficultyPanel.style.display!=="none"};window.drNetX={DRN,')
-rep2('window.drPerfCovered=function(playing){if(playing||window.drMide)return false;','window.drPerfCovered=function(playing){if(playing||window.drMide)return false;if(window.drJur&&window.drJur.tapa&&window.drJur.tapa())return true;')
+rep2('window.drPerfCovered=function(playing){if(playing||window.drMide)return false;','window.drPerfCovered=function(playing){if(window.drCuentoOn)return true;if(playing||window.drMide)return false;if(window.drJur&&window.drJur.tapa&&window.drJur.tapa())return true;')
 #    los botones viejos «Menú» y «Sonido» de la derrota asomaban bajo la tabla nueva (26-dic): con nombre, para ocultarlos en jurasico/juego.css
 rep2('mb.addEventListener("click",openMenu);ws.appendChild(mb);','mb.addEventListener("click",openMenu);ws.appendChild(mb);ws.id="drPieViejo";')
 #    textos antiguos: los mundos se llaman por su lugar en el juego (salas y listas usaban los nombres de antes del 20-dic)

@@ -8,6 +8,7 @@ Inicio con portal y todas las pantallas nuevas, hechas con piezas de Blender. `s
 - `puente.js`: mira en qué está el juego (carga, carrera, pausa, derrota, récord, premio, duelo) y abre la pantalla que toca. También el botón Atrás.
 - `carrera.js`: marcador y carteles durante la carrera (copian lo que el juego escribe en sus carteles antiguos, que quedan ocultos).
 - `pantallas.js`, `pantallas2.js`, `pantallas3.js`: las pantallas. `datos.js` lee la partida; nada se guarda aquí. `iconos.js` cambia emojis por dibujos.
+- `cuento.js` y `cuento/`: la historia animada (apertura, un dinosaurio liberado por mundo y final), con música y sin narración. Dice cuándo sale cada parte y cómo agregar la voz: basta reemplazar los .mp4 con el mismo nombre.
 - `estilo.css` viene del prototipo; `juego.css` une el diseño con el juego (capas, toques y pantallas antiguas ocultas).
 
 Reglas: no borrar las pantallas antiguas (sus botones y textos se usan por dentro). El logo va solo en el inicio, sobre el portal.

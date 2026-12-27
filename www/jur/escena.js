@@ -295,7 +295,7 @@ function avanza(dt) {
   if (modo === "va") { tj += dt; sucesos(); if (modo !== "va") return }
   pon(dt); mueveAlan(dt, T0); mueve(dt);
 }
-function cuadro(t) { raf = requestAnimationFrame(cuadro); const dt = Math.min(.05, (t - ult) / 1000 || .016); ult = t; if (window.__jurPara) return; if (modo !== "fuera") avanza(dt); dibuja() }
+function cuadro(t) { raf = requestAnimationFrame(cuadro); const dt = Math.min(.05, (t - ult) / 1000 || .016); ult = t; if (window.__jurPara || window.drCuentoOn) return; if (modo !== "fuera") avanza(dt); dibuja() }
 
 /* ---------- botones ---------- */
 const PANT = {mon: "tienda", mun: "mundos", per: "perfil", mis: "misiones", tie: "tienda", his: "historia", com: "competir", ran: "ranking", aju: "ajustes"};
