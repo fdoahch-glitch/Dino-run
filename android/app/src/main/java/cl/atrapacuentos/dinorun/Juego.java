@@ -117,7 +117,7 @@ public class Juego extends Activity {
                 .build();
 
         web = new WebView(this);
-        web.setBackgroundColor(0xFF000000);
+        web.setBackgroundColor(0xFF25601F);   // verde de la pantalla del logo (#drBoot)
         // Sin capa de hardware propia: evita copiar la pantalla completa en una capa extra cada cuadro.
         if (Build.VERSION.SDK_INT >= 26) web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
         WebSettings s = web.getSettings();

@@ -101,19 +101,13 @@ juego los hubiera apagado entretanto (por ejemplo al cambiar de mundo). Cómo se
 
 ## Paso 7. Tarjeta en Mundos y armado
 
-- `interfaz.js`: tarjeta morada "Atacama 2.0" (clase `wM3`) debajo de la de Aysén 2.0. Las tarjetas
-  clásicas apagan los dos modos 2.0; la de Aysén apaga Atacama y la de Atacama apaga Aysén.
+- La lista de mundos está en `fuente/jurasico/datos.js` (`MU`).
 - `patch.py` paso 46: avisa a `drM3Step` desde `scenery()` y embebe el kit y el módulo.
 
 ## Paso 8. Armar el juego y probar jugando
 
 ```
-mkdir -p /tmp/dr/src /tmp/dr/glb
-cp Elgrandinorun_pista_HD.html /tmp/dr/src/          # original (archivos del proyecto)
-cp modelos-optimizados/Alan_Principal_liviano.glb /tmp/dr/glb/f_alan_principal.glb
-cp modelos-optimizados/Pterodactilo_liviano.glb /tmp/dr/glb/f_ptero.glb
-rm -rf /tmp/dr/build && cp -r fuente /tmp/dr/build
-cd /tmp/dr && python3 build/patch.py /tmp/dr/out.html
+bash fuente/armar.sh /tmp/dr/www      # sin carpeta, lo deja en www/
 LS='{"drM2":"0","drM3":"1"}' WORLD=1 N=6 DT=2500 OUT=/tmp/a node fuente/mundo3/pruebas/jugar.js
 ```
 

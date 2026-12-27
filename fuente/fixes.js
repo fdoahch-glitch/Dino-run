@@ -1,49 +1,16 @@
-/* ===== CORRECCIONES PC (diciembre 2026) =====
-   1. Fósiles con nombre en la pista (icono flotante), aviso al recogerlos, resumen al final y aviso en el inicio.
-   2. Bitácora y Piezas especiales: tocar una ficha la amplía; tocar fuera la devuelve a su lugar.
-   3. Piezas especiales: ya no abren la Tienda; también se ganan con puntaje en una carrera.
-   4. Aviso visible de "Modo prueba".
-   5. PC: HUD a todo el ancho, menús sin bandas negras (se ve el mundo 3D detrás), contador de monedas.
-   6. Pterodáctilo que lanza los meteoritos de lava. */
+/* ===== CORRECCIONES Y AYUDANTES DEL JUEGO =====
+   1. Fósiles con nombre en la pista (icono flotante), aviso al recogerlos y registro para la Bitácora.
+   2. Piezas especiales por puntaje. 3. Pterodáctilo que lanza los meteoritos y jefe del Mundo 1.
+   4. Datos «¿Sabías que…?», guardar archivos, actualización y botón Atrás de Android.
+   Las pantallas están en jurasico/: aquí no se dibuja ninguna. */
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
 const SV=()=>window.drSV||null;
-const save=()=>{try{window.drSave&&window.drSave()}catch(e){}};
 const FOS=window.DR_FOSILES||[];
-const FX=[10.2,27.0,43.9,60.5,77.2],FY=[62.9,74.5];
 const PIE=[["z1","Cristal Cristalino",1500],["z2","Gema Ancestral",2500],["z3","Esquirla de Meteorito",3500],["z4","Diente de T-Rex",5000],["z5","Huevo Ámbar",6500],["z6","Garra de Raptor Pulida",8000],["z7","Cristal de Poder Geológico",10000],["z8","Fósil de Hoja Ancestral",12500],["z9","Hueso de Dinosaurio Tallado",15000],["z10","Núcleo de Araucaria Fósil",20000]];
 const PIE_F={z1:3,z2:5,z3:8,z4:10,z5:12,z6:15,z7:20,z8:25,z9:30,z10:40};
-const fmt=n=>Number(n).toLocaleString("es-CL");
 try{if(!localStorage.getItem("drAlanV1")){localStorage.setItem("dr2sp","0");localStorage.setItem("drAlanV1","1")}}catch(e){}
-const isPC=()=>false;/* solo móvil: se quitaron los ajustes de PC */
-
-/* ---------- estilos ---------- */
-const css=`
-#drFzT{position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 96px);z-index:2147483600;transform:translate(-14px,0) scale(.62);transform-origin:0 0;opacity:0;pointer-events:none;transition:.28s;display:flex;align-items:center;gap:12px;padding:10px 20px 10px 10px;border-radius:18px;background:linear-gradient(#fff8e1,#f1dfb0);border:4px solid #7a4a1e;box-shadow:0 6px 18px #0008;font:900 20px 'Trebuchet MS',system-ui,sans-serif;color:#54230d}
-#drFzT.on{opacity:.82;transform:translate(0,0) scale(.62)}#drFzT img{width:64px;height:64px;border-radius:12px;background:#e9d29a;box-shadow:inset 0 0 0 2px #b98a3e}#drFzT small{display:block;font-size:13px;color:#2f7a2a;letter-spacing:.5px;text-transform:uppercase}
-.drRunFz{position:absolute;left:5%;right:5%;top:1.6%;z-index:6;padding:1.6cqw 2.4cqw;border-radius:3cqw;background:linear-gradient(#fff8e1f2,#f1dfb0f2);border:.8cqw solid #7a4a1e;box-shadow:0 1cqw 2.5cqw #0007;font:900 3.6cqw/1.2 'Trebuchet MS',system-ui,sans-serif;color:#54230d;pointer-events:none}
-.drRunFz h4{margin:0 0 1cqw;font-size:3.9cqw;color:#2f7a2a}.drRunFz .ch{display:inline-flex;align-items:center;gap:1cqw;margin:.6cqw 1.2cqw .6cqw 0;padding:.6cqw 1.6cqw .6cqw .6cqw;border-radius:5cqw;background:#fff;border:.4cqw solid #c9a46a}.drRunFz .ch img{width:6.5cqw;height:6.5cqw;border-radius:1.4cqw}.drRunFz .ch.nw{border-color:#4f9a14;box-shadow:0 0 0 .4cqw #9be03a88}.drRunFz .pz{margin-top:1cqw;color:#1d4f7a}
-#drFzInv{position:fixed;z-index:2147483300;display:none;width:min(360px,80vw);padding:14px 16px;border-radius:18px;background:linear-gradient(#fff8e1,#f1dfb0);border:4px solid #7a4a1e;box-shadow:0 8px 24px #0009;font:800 15px/1.3 'Trebuchet MS',system-ui,sans-serif;color:#54230d;text-align:center}
-#drFzInv.on{display:block;animation:drFzIn .4s ease-out}@keyframes drFzIn{from{transform:translateY(16px);opacity:0}}
-#drFzInv h3{margin:0 0 6px;font-size:19px;color:#2f7a2a}#drFzInv .ic{display:flex;justify-content:center;gap:6px;margin:8px 0;flex-wrap:wrap}#drFzInv .ic img{width:52px;height:52px;border-radius:10px;background:#e9d29a;box-shadow:inset 0 0 0 2px #b98a3e}
-#drFzInv button{margin-top:6px;border:0;border-radius:14px;padding:10px 16px;font:900 16px 'Trebuchet MS',system-ui;color:#fff;background:linear-gradient(#9be03a,#4f9a14);box-shadow:0 4px 0 #2f5e0a;cursor:pointer}#drFzInv button.x{background:linear-gradient(#a07a50,#6b4a2a);box-shadow:0 4px 0 #3a2410;margin-left:6px}
-.drZBd{position:absolute;inset:0;z-index:20;background:rgba(10,20,6,0);transition:background .3s;cursor:pointer}.drZBd.on{background:rgba(10,20,6,.5)}
-.drZ{position:absolute;z-index:21;border-radius:8%;background-repeat:no-repeat;transition:transform .32s cubic-bezier(.2,.9,.3,1.2),box-shadow .32s;transform-origin:50% 50%;pointer-events:none}.drZ.on{box-shadow:0 0 0 .6cqw #ffd84b,0 2cqw 6cqw #000a}.drZ.lk{filter:grayscale(.85) brightness(.55)}
-.drZC{position:absolute;z-index:22;left:8%;right:8%;padding:2.2cqw 3cqw;border-radius:3cqw;background:linear-gradient(#fff8e1,#f1dfb0);border:.8cqw solid #7a4a1e;box-shadow:0 1.5cqw 4cqw #0009;font:800 3.6cqw/1.3 'Trebuchet MS',system-ui,sans-serif;color:#54230d;text-align:center;opacity:0;transition:opacity .25s .12s;pointer-events:none}.drZC.on{opacity:1}.drZC b{display:block;font-size:5cqw;color:#2f7a2a;margin-bottom:1cqw}.drZC i{display:block;margin-top:1.2cqw;font-style:normal;color:#1d4f7a}
-.drNewB{position:absolute;z-index:5;transform:translate(-50%,-50%) rotate(-12deg);padding:.4cqw 1.4cqw;border-radius:2cqw;background:#e8352b;color:#fff;font:900 2.6cqw 'Trebuchet MS',sans-serif;box-shadow:0 .5cqw 1cqw #0007;pointer-events:none;animation:drNb 1s ease-in-out infinite}@keyframes drNb{50%{transform:translate(-50%,-50%) rotate(-12deg) scale(1.15)}}
-#drTestBadge{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:2147483150;padding:5px 12px;border-radius:12px;background:#7a1d6bdd;border:2px solid #ffd1f4;color:#fff;font:800 13px system-ui,sans-serif;box-shadow:0 3px 10px #0006;pointer-events:none;white-space:nowrap}
-#drFzInv{left:50%;bottom:14%;transform:translateX(-50%)}
-`;
-const st=document.createElement("style");st.id="drFixesPC";st.textContent=css;document.head.appendChild(st);
-
-/* ---------- iconos de fósiles recortados de la bitácora pintada ---------- */
-let ICON=[];function bitImg(){const i=document.querySelector("#aBitacora .aStage>img");return i&&i.complete&&i.naturalWidth?i:null}
-function icons(){if(ICON.length)return ICON;const im=bitImg();if(!im)return ICON;const W=im.naturalWidth,H=im.naturalHeight;
- ICON=FOS.map((f,i)=>{const c=document.createElement("canvas");c.width=c.height=128;const g=c.getContext("2d");
-  const x=FX[i%5]/100*W,y=FY[(i/5)|0]/100*H,w=.149*W,h=.105*H*.74;
-  g.drawImage(im,x+w*.06,y+h*.06,w*.88,h*.94,4,4,120,120);return c});return ICON}
-const iconURL=i=>{const c=icons()[i];return c?c.toDataURL("image/png"):""};
 
 /* ---------- elección de fósil (los no descubiertos salen más) ---------- */
 function found(){const s=SV();if(!s)return [];if(!Array.isArray(s.fosFound)||s.fosFound.length!==FOS.length)s.fosFound=FOS.map((_,i)=>(s.fosFound&&s.fosFound[i])|0);return s.fosFound}
@@ -57,88 +24,21 @@ setInterval(()=>{const s=SV();if(!s)return;const F=found(),hi=FOS.findIndex(f=>f
  const own=Array.isArray(s.shopOwn)?s.shopOwn:[],IT=window.drShopIT||[];const mi=IT.filter(i=>i[1]==="pie"&&own.indexOf(i[0])>=0&&/Crist|Crisal|Gema|Esquirla|Ámbar|Núcleo|Meteor/i.test(i[2])).length;
  if(s.tracks!==tr||s.minerals!==mi){s.tracks=tr;s.minerals=mi;try{window.drSave&&window.drSave()}catch(e){}}},3000);
 
-/* ---------- carrera: inicio, fósil recogido, final ---------- */
-let run={fz:[],nw:[],pz:[]},shown=false;
-window.drOnStart=function(){run={fz:[],nw:[],pz:[]};shown=false;document.querySelectorAll(".drRunFz").forEach(e=>e.remove())};
+/* ---------- carrera: fósil recogido y piezas por puntaje ---------- */
 window.drOnFossil=function(o){const s=SV();if(!s)return;const i=(o&&o.fzT!=null)?o.fzT:pick();const F=found();const first=!F[i];F[i]=(F[i]|0)+1;
- run.fz.push(i);if(first){run.nw.push(i);s.fosNew=Array.isArray(s.fosNew)?s.fosNew:[];if(s.fosNew.indexOf(i)<0)s.fosNew.push(i)}
- const f=FOS[i];let t=$("drFzT");if(!t){t=document.createElement("div");t.id="drFzT";document.body.appendChild(t)}
- t.innerHTML=(iconURL(i)?'<img alt="" src="'+iconURL(i)+'">':"")+'<div><small>'+(first?"¡Nuevo fósil para tu bitácora!":"Fósil encontrado")+'</small>'+f.n+'</div>';
- t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2200)};
+ if(first){s.fosNew=Array.isArray(s.fosNew)?s.fosNew:[];if(s.fosNew.indexOf(i)<0)s.fosNew.push(i)}
+ if(window.drToast)window.drToast("🦴 "+(first?"¡Fósil nuevo! ":"")+FOS[i].n,first?2.2:1.4)};
 window.drOnEnd=function(score){const s=SV();if(!s)return;s.shopOwn=s.shopOwn||[];
- for(const p of PIE)if(score>=p[2]&&s.shopOwn.indexOf(p[0])<0){s.shopOwn.push(p[0]);run.pz.push(p[1])}
- if(run.pz.length&&window.drShopChanged)try{window.drShopChanged()}catch(e){}};
+ for(const p of PIE)if(score>=p[2]&&s.shopOwn.indexOf(p[0])<0)s.shopOwn.push(p[0])};
 
-function runPanel(){if(!run.fz.length&&!run.pz.length)return null;const cnt={};run.fz.forEach(i=>cnt[i]=(cnt[i]|0)+1);
- let h="<h4>🦴 Hallazgos de esta carrera</h4>";
- if(run.fz.length)h+=Object.keys(cnt).map(i=>'<span class="ch'+(run.nw.indexOf(+i)>=0?" nw":"")+'">'+(iconURL(+i)?'<img alt="" src="'+iconURL(+i)+'">':"")+FOS[i].n+(cnt[i]>1?" ×"+cnt[i]:"")+(run.nw.indexOf(+i)>=0?" · ¡nuevo!":"")+"</span>").join("");
- else h+="<span>No encontraste fósiles esta vez.</span>";
- if(run.pz.length)h+='<div class="pz">💎 Pieza especial ganada por puntaje: '+run.pz.join(", ")+"</div>";
- const d=document.createElement("div");d.className="drRunFz";d.innerHTML=h;return d}
-setInterval(()=>{for(const id of["aRecord","aDefeat"]){const sc=$(id);if(!sc)continue;const stg=sc.querySelector(".aStage");if(!stg)continue;
- const on=sc.classList.contains("on");const ex=stg.querySelector(".drRunFz");/* el panel de hallazgos tapaba la ilustración y repetía los fósiles del resultado: ya no se muestra */if(ex)ex.remove()}},300);
-
-/* ---------- inicio: invitación a ver la bitácora ---------- */
-let inv=null;function invite(){const s=SV(),h=$("drHome");const homeOn=h&&getComputedStyle(h).display!=="none"&&!document.querySelector(".aScr.on");
- const nw=s&&Array.isArray(s.fosNew)?s.fosNew:[];
- if(!inv){inv=document.createElement("div");inv.id="drFzInv";document.body.appendChild(inv);
-  inv.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button");if(!b)return;/* al tocar cualquiera de los dos botones el aviso queda visto y no vuelve (se guarda) */try{localStorage.setItem("drFzSeen",inv.dataset.k||"")}catch(_){}inv.classList.remove("on");if(b.dataset.a==="go")openBitacora()});
-  for(const ev of["pointerdown","pointerup","touchstart","touchend"])inv.addEventListener(ev,e=>e.stopPropagation())}
- let seen="";try{seen=localStorage.getItem("drFzSeen")||""}catch(_){}const want=homeOn&&nw.length>0&&nw.join(",")!==seen;
- if(want){const k=nw.join(",");if(inv.dataset.k!==k){inv.dataset.k=k;inv.innerHTML='<h3>¡Hallazgos nuevos!</h3><div>Encontraste '+(nw.length===1?"un fósil nuevo":nw.length+" fósiles nuevos")+'. Míralos en tu Bitácora del Paleontólogo.</div><div class="ic">'+nw.map(i=>iconURL(i)?'<img alt="'+FOS[i].n+'" title="'+FOS[i].n+'" src="'+iconURL(i)+'">':"").join("")+'</div><div><b>'+nw.map(i=>FOS[i].n).join(", ")+'</b></div><button data-a="go">📖 Ver mi bitácora</button><button class="x" data-a="x">Luego</button>'}inv.classList.add("on")}
- else inv.classList.remove("on")}
-setInterval(()=>{if(!(window.drRunning&&window.drRunning()))invite()},500);
-function openBitacora(){inv.classList.remove("on");const p=document.querySelector('#drStage .dr-perfil,[data-p="perfil"],[data-a="perfil"]');if(p)p.click();
- setTimeout(()=>{const b=document.querySelector('#aPerfil [data-h="bita"]');if(b)b.click()},250)}
-
-/* ---------- bitácora: marcas "¡nuevo!" y limpiar al salir ---------- */
-setInterval(()=>{const sc=$("aBitacora"),s=SV();if(!sc||!s)return;const stg=sc.querySelector(".aStage");if(!stg)return;const on=sc.classList.contains("on");const nw=Array.isArray(s.fosNew)?s.fosNew:[];
- stg.querySelectorAll(".drNewB").forEach(e=>{if(!on||nw.indexOf(+e.dataset.i)<0)e.remove()});
- if(on){sc.dataset.seen="1";nw.forEach(i=>{if(!stg.querySelector('.drNewB[data-i="'+i+'"]')){const b=document.createElement("span");b.className="drNewB";b.dataset.i=i;b.textContent="¡NUEVO!";b.style.left=(FX[i%5]+12.5)+"%";b.style.top=(FY[(i/5)|0]+1)+"%";stg.appendChild(b)}})}
- else if(sc.dataset.seen==="1"){sc.dataset.seen="";if(nw.length){s.fosNew=[];save()}}},400);
-
-/* ---------- ampliar ficha (bitácora y piezas) ---------- */
-let Z=null;
-function zclose(){if(!Z)return;const z=Z;Z=null;z.el.style.transform="";z.el.classList.remove("on");z.bd.classList.remove("on");z.cap.classList.remove("on");setTimeout(()=>{z.el.remove();z.bd.remove();z.cap.remove()},330)}
-function zopen(stg,src,L,T,W,H,html,locked){zclose();const img=stg.querySelector(":scope>img");if(!img)return;
- const bd=document.createElement("div");bd.className="drZBd";const el=document.createElement("div");el.className="drZ"+(locked?" lk":"");
- el.style.cssText="left:"+L+"%;top:"+T+"%;width:"+W+"%;height:"+H+"%;background-image:url("+img.src+");background-size:"+(10000/W)+"% "+(10000/H)+"%;background-position:"+(L/(100-W)*100)+"% "+(T/(100-H)*100)+"%";
- const cap=document.createElement("div");cap.className="drZC";cap.innerHTML=html;
- stg.appendChild(bd);stg.appendChild(el);stg.appendChild(cap);bd.addEventListener("click",e=>{e.stopPropagation();zclose()});
- const sw=stg.clientWidth,sh=stg.clientHeight,tw=W/100*sw,th=H/100*sh,s=Math.min(2.7,(.46*sw)/tw,(.34*sh)/th);
- const cx=sw*.5,cy=sh*.36,ox=(L/100*sw+tw/2),oy=(T/100*sh+th/2);
- cap.style.top=((cy+th*s/2)/sh*100+2)+"%";
- requestAnimationFrame(()=>{bd.classList.add("on");el.classList.add("on");cap.classList.add("on");el.style.transform="translate("+(cx-ox)+"px,"+(cy-oy)+"px) scale("+s+")"});
- Z={el,bd,cap}}
-addEventListener("keydown",e=>{if(Z&&e.key==="Escape"){e.stopImmediatePropagation();zclose()}},true);
-function hookStage(id,sel,fn){const sc=$(id),stg=sc&&sc.querySelector(".aStage");if(!stg||stg.dataset.zh)return;stg.dataset.zh="1";
- stg.addEventListener("click",e=>{const t=e.target.closest(sel);if(!t||!stg.contains(t))return;e.stopPropagation();e.preventDefault();fn(stg,t)},true)}
-function pctOf(el){return[parseFloat(el.style.left),parseFloat(el.style.top),parseFloat(el.style.width),parseFloat(el.style.height)]}
-setInterval(()=>{
- hookStage("aBitacora",".drQ[data-qf]",(stg,t)=>{const i=+t.dataset.qf,f=FOS[i],has=window.drFosHas(i),n=found()[i]|0;const r=pctOf(t);
-  zopen(stg,null,r[0],r[1],r[2],r[3],"<b>"+f.n+"</b>"+(has?f.t+(n?"<i>Lo has encontrado "+n+(n===1?" vez":" veces")+" en la pista.</i>":"<i>Desbloqueado por el modo prueba.</i>"):"Aún no lo encuentras.<i>Búscalo en la pista: los fósiles brillan sobre el camino.</i>"),!has)});
- hookStage("aPiezas",".drT",(stg,t)=>{const id=t.dataset.id,p=PIE.find(x=>x[0]===id);if(!p)return;const s=SV(),own=s&&s.shopOwn&&s.shopOwn.indexOf(id)>=0;const r=pctOf(t);
-  zopen(stg,null,r[0],r[1],r[2],r[3],"<b>"+p[1]+"</b>"+(own?"¡Ya es parte de tu colección!":"Cómo conseguirla:")+"<i>🛒 En la Tienda por "+PIE_F[id]+" 🦴 fósiles<br>🏆 o haciendo "+fmt(p[2])+" puntos en una carrera</i>",!own)});
-},500);
-
-/* ---------- Perfil: volver a correr con Alan ---------- */
-setInterval(()=>{const pf=$("aPerfil");let b=$("drAlanBtn");const on=pf&&pf.classList.contains("on");
- if(!b){b=document.createElement("button");b.id="drAlanBtn";b.type="button";b.textContent="🧒 Correr con Alan";b.style.cssText="position:fixed;z-index:2147483642;left:50%;bottom:12px;transform:translateX(-50%);border:3px solid #2f5e0a;border-radius:16px;padding:10px 18px;font:900 17px 'Trebuchet MS',system-ui;color:#fff;background:linear-gradient(#9be03a,#4f9a14);box-shadow:0 4px 0 #2f5e0a,0 6px 14px #0007;cursor:pointer;display:none";
-  b.addEventListener("click",e=>{e.stopPropagation();if(window.drSetSp){window.drSetSp(0);b.textContent="✓ Corres con Alan"}else{const c=document.querySelector('#pn .ct[data-d="0"]');if(c){c.click();b.textContent="✓ Corres con Alan"}}});for(const ev of["pointerdown","pointerup","touchstart","touchend"])b.addEventListener(ev,e=>e.stopPropagation());document.body.appendChild(b)}
- const G=window.drGet&&window.drGet();if(on&&G)b.textContent=G.spI===0?"✓ Corres con Alan":"🧒 Correr con Alan";b.style.display=on&&!document.querySelector("#aBitacora.on,#aColeccion.on,#aPiezas.on,#aMascotas.on,#aAccesorios.on")?"block":"none"},400);
-
-/* ---------- aviso de modo prueba ---------- */
-setInterval(()=>{let b=$("drTestBadge");if(!window.DR_MODO_PRUEBA){if(b)b.remove();return}
- if(!b){b=document.createElement("div");b.id="drTestBadge";b.textContent="🧪 MODO PRUEBA · todo desbloqueado para hacer pruebas";document.body.appendChild(b)}
- const hud=$("hud");const playing=hud&&hud.style.visibility==="visible"&&!($("drHome")&&getComputedStyle($("drHome")).display!=="none");b.style.display=playing?"none":""},500);
-
-/* ---------- iconos flotantes sobre los fósiles de la pista + pterodáctilo ---------- */
-let TEX=[],ptero=null,pteroP=null;
-function tex(T,i){if(TEX[i])return TEX[i];const c=icons()[i];if(!c)return null;const cv=document.createElement("canvas");cv.width=cv.height=160;const g=cv.getContext("2d");
+/* ---------- icono del fósil sobre la pista ---------- */
+const TEX=[],IMG=FOS.map((f,i)=>{const m=new Image;m.decoding="async";m.src="jur/img/fo_"+i+".webp";return m});
+function tex(T,i){if(TEX[i])return TEX[i];const c=IMG[i];if(!c||!c.complete||!c.naturalWidth)return null;const cv=document.createElement("canvas");cv.width=cv.height=160;const g=cv.getContext("2d");
  const gr=g.createRadialGradient(80,80,30,80,80,80);gr.addColorStop(0,"rgba(255,246,200,.95)");gr.addColorStop(.7,"rgba(255,216,75,.55)");gr.addColorStop(1,"rgba(255,216,75,0)");g.fillStyle=gr;g.fillRect(0,0,160,160);
  g.save();g.beginPath();g.arc(80,80,54,0,Math.PI*2);g.clip();g.drawImage(c,22,22,116,116);g.restore();g.lineWidth=6;g.strokeStyle="#7a4a1e";g.beginPath();g.arc(80,80,54,0,Math.PI*2);g.stroke();
  const t=new T.CanvasTexture(cv);if(T.SRGBColorSpace)t.colorSpace=T.SRGBColorSpace;return TEX[i]=t}
-/* varios pterodáctilos: uno por cada meteorito que cae */
+
+/* ---------- pterodáctilo ---------- */
 const PTS=[];window.drPteros=PTS;
 function loadPtero(T,np){const el=$("drChi_ptero"),GL=window.GLTFLoaderLocal;if(!el||!GL)return Promise.reject("sin ptero");
  return new Promise((res,rej)=>{try{const bin=loadPtero.buf||(loadPtero.buf=Uint8Array.from(atob(el.textContent.trim()),c=>c.charCodeAt(0)).buffer);new GL().parse(bin,"",res,rej)}catch(e){rej(e)}}).then(gl=>{
@@ -152,82 +52,26 @@ function loadPtero(T,np){const el=$("drChi_ptero"),GL=window.GLTFLoaderLocal;if(
 /* mundo 1: el que viene de frente por la pista (en vez del T-Rex) es un pterodáctilo a nivel de suelo (patch paso 22) */
 window.drPteroModel=()=>{const G=window.drGet&&window.drGet();return G?loadPtero(G.T,true):Promise.reject("sin juego")};
 window.drPteroFlap=(P,t)=>{const G=window.drGet&&window.drGet();if(G)flap(G.T,P,t)};
-let ambT=4,ptBusy=0,swT=9;function getPtero(T){const f=PTS.find(P=>!P.on&&!P.res);if(f)return Promise.resolve(f);if(PTS.length+ptBusy>=5)return Promise.reject("max");ptBusy++;return loadPtero(T).finally(()=>ptBusy--)}
+let ptBusy=0;function getPtero(T){const f=PTS.find(P=>!P.on&&!P.res);if(f)return Promise.resolve(f);if(PTS.length+ptBusy>=5)return Promise.reject("max");ptBusy++;return loadPtero(T).finally(()=>ptBusy--)}
 window.drGetPtero=getPtero;
 const _q=[0,0,0,0];
 function flap(T,P,tm){const ax=new T.Vector3(0,0,1),dq=new T.Quaternion(),pi=new T.Quaternion();
  for(const w of P.wings){const a=Math.sin(tm*9)*.75*w.side;dq.setFromAxisAngle(ax,a);pi.copy(w.pq).invert();w.b.quaternion.copy(pi).multiply(dq).multiply(w.pq).multiply(w.q0)}}
-window.drOnMeteor=function(o){if(window.drPteroBoss&&window.drPteroBoss.on||window.drArbolBoss&&window.drArbolBoss.act||window.drGolemBoss&&window.drGolemBoss.act)return;const G=window.drGet&&window.drGet();if(!G)return;getPtero(G.T).then(P=>{if(!P.g.parent)G.sc.add(P.g);P.o=o;P.t=0;P.on=true;P.amb=false;P.swoop=false;P.g.scale.setScalar(1);P.g.visible=true;P.rel=false;P.g.rotation.set(0,0,0);if(P.rock)P.rock.visible=false}).catch(()=>{})};
+window.drOnMeteor=function(o){if(window.drPteroBoss&&window.drPteroBoss.on||window.drArbolBoss&&window.drArbolBoss.act||window.drGolemBoss&&window.drGolemBoss.act)return;const G=window.drGet&&window.drGet();if(!G)return;getPtero(G.T).then(P=>{if(!P.g.parent)G.sc.add(P.g);P.o=o;P.t=0;P.on=true;P.g.scale.setScalar(1);P.g.visible=true;P.rel=false;P.g.rotation.set(0,0,0)}).catch(()=>{})};
 let lastT=performance.now();
 function frame(){requestAnimationFrame(frame);const now=performance.now(),dt=Math.min(.1,(now-lastT)/1000);lastT=now;const G=window.drGet&&window.drGet();if(!G)return;const T=G.T;
  {const tt=document.getElementById("drTT");if(tt){const v=G.paused?"hidden":"";if(tt.style.visibility!==v)tt.style.visibility=v}}
  const pool=G.pools&&G.pools.fossil;if(pool)for(const o of pool){if(o.on&&o.fzT==null){o.fzT=pick();const tx=tex(T,o.fzT);if(tx){if(!o._spr){o._spr=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false}));o.m.add(o._spr)}o._spr.material.map=tx;o._spr.material.needsUpdate=true;const k=1/Math.max(.05,o.m.scale.x);o._spr.scale.set(2.4*k,2.4*k,1);o._spr.position.set(0,1.9*k,0);o._spr.visible=true}}
   else if(!o.on&&o.fzT!=null){o.fzT=null;if(o._spr)o._spr.visible=false}
   if(o.on&&o._spr&&o._spr.visible)o._spr.material.rotation=Math.sin(now/600+o.z)*.12}
- if(false&&G.state==="play"&&!G.paused&&!(window.drPteroBoss&&(window.drPteroBoss.on))){swT-=dt;if(swT<=0&&G.WIN>=0){swT=14+Math.random()*10;getPtero(T).then(P=>{if(!P.g.parent)G.sc.add(P.g);const ln=Math.floor(Math.random()*3);P.o=null;P.t=0;P.on=true;P.rel=true;P.amb=false;P.swoop=true;P.punch=false;P.g.visible=true;P.g.scale.setScalar(1.6);if(P.rock)P.rock.visible=false;P.g.rotation.set(-.35,Math.PI,0);P.g.position.set([2.4,0,-2.4][ln],8,75)}).catch(()=>{})}}
- if(false&&G.state==="play"&&!G.paused){ambT-=dt;if(ambT<=0){ambT=5+Math.random()*5;getPtero(T).then(P=>{if(!P.g.parent)G.sc.add(P.g);const sd=Math.random()<.5?-1:1;P.o=null;P.t=0;P.on=true;P.rel=true;P.amb=true;P.swoop=false;P.g.scale.setScalar(1);P.sd=sd;P.vx=0;P.g.visible=true;P.g.rotation.set(0,0,sd*.12);P.g.position.set(sd*(6.8+Math.random()*1.2),5.2+Math.random()*1.6,70+Math.random()*15);
-   if(!P.rock){P.rock=new T.Mesh(new T.DodecahedronGeometry(.42,0),new T.MeshLambertMaterial({color:0x7a5a3a,emissive:0x2a1608}))}P.rock.visible=true;P.rock.position.set(0,-.9,0);P.g.add(P.rock);P.drop=null;P.dropZ=18+Math.random()*22}).catch(()=>{})}}
- for(const P of PTS){if(!P.on)continue;if(!G.paused)P.t+=dt;const o=P.o;flap(T,P,P.t);const sp=(G.speed||10);
+ for(const P of PTS){if(!P.on)continue;if(!G.paused)P.t+=dt;const o=P.o;flap(T,P,P.t);
   if(P.boss){try{window.drPteroBoss.step(dt,G)}catch(e){}continue}
-  if(P.swoop){const A=window.drBossAPI;if(!G.paused){if(P.punch){P.t2+=dt;P.g.position.x+=P.vx*dt;P.g.position.y+=P.vy*dt;P.vy-=6*dt;P.g.position.z+=4*dt;P.g.rotation.z+=dt*14;P.g.rotation.x+=dt*7;if(P.t2>1.6||P.g.position.y<-2){P.on=false;P.swoop=false;P.g.visible=false;P.g.rotation.set(0,0,0)}}
-   else{P.g.position.z-=((G.speed||10)*.55+10)*dt;P.g.position.y=Math.max(1.5,P.g.position.y-dt*(5.2-P.g.position.z*.03));P.g.rotation.set(-.35,Math.PI,0);
-    if(A&&Math.abs(P.g.position.z)<2.2&&Math.abs(P.g.position.x-A.px())<1.7){P.punch=true;P.t2=0;P.vx=(P.g.position.x>=A.px()?1:-1)*16;P.vy=9;try{window.drToast&&window.drToast("¡Golpeaste al pterodáctilo!",1.4)}catch(e){}}
-    else if(P.g.position.z<-8){P.on=false;P.swoop=false;P.g.visible=false}}}
-   continue}
-  if(P.amb){ /* vuela por el costado de la pista hacia el jugador y suelta una roca al borde (no cae en los carriles) */
-   if(!G.paused){P.g.position.z-=(sp*.45+6)*dt;P.g.position.y+=Math.sin(P.t*2.2)*.6*dt}
-   if(!P.drop&&P.g.position.z<P.dropZ&&P.rock){P.drop=P.rock;P.g.remove(P.rock);G.sc.add(P.rock);P.rock.position.set(P.g.position.x-P.sd*1.2,P.g.position.y-.9,P.g.position.z);P.rock.userData.vy=0;P.rock.userData.vx=-P.sd*1.3;P.rock=null}
-   const r=P.drop;if(r&&!G.paused){const u=r.userData;if(r.position.y>.42){u.vy-=18*dt;r.position.y=Math.max(.42,r.position.y+u.vy*dt);r.position.x+=u.vx*dt;r.rotation.x+=dt*6;r.rotation.z+=dt*4;if(r.position.y<=.42){u.vy=0;u.vx=0}}r.position.z-=sp*dt;if(r.position.z<-14){r.visible=false;G.sc.remove(r);P.rock=r;P.drop=null;r.position.set(0,-.9,0);r.rotation.set(0,0,0)}}
-   if(P.g.position.z<-12&&!P.drop){P.on=false;P.amb=false;P.g.visible=false}continue}
   if(o&&o.on&&!P.rel){const u=o.m.userData,y=u&&u.orb?u.orb.position.y:o.alt||0;P.g.position.set(o.m.position.x,o.m.position.y+y+1.6,o.m.position.z+.3);P.g.rotation.set(-.25,0,0);if(y<8.5)P.rel=true;P.vx=(Math.random()<.5?-1:1)*6}
   else{P.rel=true;if(!G.paused){P.g.position.x+=P.vx*dt;P.g.position.y+=3*dt;P.g.position.z+=3*dt;P.g.rotation.x*=.95}}
   if(P.t>8||P.g.position.y>40||Math.abs(P.g.position.x)>45){P.on=false;P.g.visible=false}}}
 requestAnimationFrame(frame);
-
-/* ---------- MÓVIL (vertical): botones flotantes, monedas y aviso ---------- */
-(function(){const st=document.createElement("style");st.textContent=`
-#drTestBadge{font-size:11px;padding:3px 9px;top:calc(env(safe-area-inset-top,0px) + 4px)}
-/* 25-dic: engranaje oscuro antiguo oculto en todas las pantallas. Sigue en el DOM porque el engranaje café del inicio (interfaz.js) abre la configuración con su click */
-#dr2Gear{display:none!important}
- body:not(.drHomeOn) #drLockBox{display:none!important}`;document.head.appendChild(st)})();
-function mobFix(){const stg=$("drStage");const pc=isPC();
- const t=$("drTestBtn"),b=$("drTestBadge");
- if(b)b.textContent=pc?"🧪 MODO PRUEBA · todo desbloqueado para hacer pruebas":"🧪 MODO PRUEBA";
- if(!stg)return;const r=stg.getBoundingClientRect();const home=document.body.classList.contains("drHomeOn")&&!document.querySelector(".aScr.on");
- [[t,1]].forEach(([e,i])=>{if(!e)return;
-  if(pc||!home||!r.height){e.style.removeProperty("top");e.style.removeProperty("left");e.style.removeProperty("right");e.style.removeProperty("width");e.style.removeProperty("height");return}
-  const s=Math.max(36,Math.min(44,r.width*.1));
-  e.style.setProperty("left",(r.left+8)+"px","important");e.style.setProperty("right","auto","important");
-  e.style.setProperty("top",(r.top+r.height*.30+i*(s+8))+"px","important");
-  e.style.setProperty("width",s+"px","important");e.style.setProperty("height",s+"px","important")});
-}
-setInterval(mobFix,400);addEventListener("resize",mobFix);
-
-
 })();
-/* ---------- Competir local / Red / Online: fondo bien difuminado y sin botones encima ---------- */
-(function(){const st=document.createElement("style");st.textContent=`
-body #drL2Lobby .l2bg img{filter:blur(18px) brightness(.5) saturate(1.1)!important;transform:scale(1.2)!important}
-body.drL2On #drLockBox,body.drL2On #drTestBadge,body.drL2On #drTestBtn,body.drL2On #drMejBtn,body.drL2On #drEdBtn{display:none!important}`;document.head.appendChild(st);
- setInterval(()=>{const on=["drL2Lobby","drL2Menu","drL2Res"].some(id=>{const e=document.getElementById(id);return e&&getComputedStyle(e).display!=="none"});document.body.classList.toggle("drL2On",on)},300)})();
-
-/* ---------- Pantallas antiguas (estilo verde con letra Georgia): nunca se muestran ----------
-   Siguen existiendo por dentro (sus botones los usan las pantallas pintadas), pero quedan invisibles,
-   y si alguna vez la pantalla pintada no se activó a tiempo, se activa aquí. */
-(function(){const $=id=>document.getElementById(id);const st=document.createElement("style");st.textContent=`
-#drDefeat,#drRecord,#pn[data-k=perfil]{visibility:hidden!important;pointer-events:none!important}
-#drDefeat *,#drRecord *,#pn[data-k=perfil] *{visibility:hidden!important}`;document.head.appendChild(st);
- const vis=e=>e&&getComputedStyle(e).display!=="none"&&!e.hidden;
- let oK=null,oT=0;setInterval(()=>{const dd=$("drDefeat"),rc=$("drRecord"),pn=$("pn");
-  const rOn=rc&&!rc.hidden&&rc.dataset.mode==="new";
-  let want=null;if(rOn)want="aRecord";else if(vis(dd))want="aDefeat";else if(vis(pn)&&pn.dataset.k==="perfil")want="aPerfil";
-  if(!want||document.querySelector(".aScr.on")){oK=null;return}
-  const now=performance.now();if(oK!==want){oK=want;oT=now;return}
-  if(now-oT>450){const s=$(want);if(s)s.classList.add("on");oK=null}},150)})();
-/* Mi Perfil: Alan saluda con la mano (webp animado sobre su mano; se mueve junto con el medallón) */
-(function(){const t=setInterval(()=>{const ki=document.querySelector("#aPerfil .drLv.kid>i");if(!ki||!window.DR_HAND)return;if(ki.querySelector(".drHand")){clearInterval(t);return}
-const im=new Image();im.className="drHand";im.alt="";im.src=window.DR_HAND;im.style.cssText="position:absolute;pointer-events:none;z-index:3;left:"+(318/941*100)+"%;top:"+(322/1672*100)+"%;width:"+(92/941*100)+"%;height:"+(124/1672*100)+"%";ki.appendChild(im)},700)})();
-/* Datos "¿Sabías que…?" al empezar la carrera (pantalla de carga) */
+/* Datos «¿Sabías que…?» (fin de carrera) */
 (function(){const D=window.DR_DATOS=[
 "¿Sabías que el Chilesaurus lo descubrió Diego Suárez, un niño de 7 años, en Aysén?",
 "¿Sabías que el Chilesaurus era pariente de los carnívoros, pero comía plantas?",
@@ -241,23 +85,7 @@ const im=new Image();im.className="drHand";im.alt="";im.src=window.DR_HAND;im.st
 "¿Sabías que un fósil se forma cuando un hueso queda bajo tierra y se vuelve roca durante millones de años?",
 "¿Sabías que Chile tiene dinosaurios desde el desierto de Atacama hasta la Patagonia?",
 "¿Sabías que los paleontólogos son los científicos que estudian los fósiles?"];
-let i=Math.floor(Math.random()*D.length);window.drDato=()=>D[(i++)%D.length];
-setInterval(()=>{const d=document.querySelector(".drLoadDescription");if(!d||!d.getClientRects().length)return;const n=Date.now();if(!d._t||n-d._t>4500){d._t=n;d.textContent=window.drDato();d.style.cssText+=";font:800 15px/1.4 'Trebuchet MS',sans-serif;color:#ffe9a8;background:#2a1608cc;border:2px solid #d9a441;border-radius:14px;padding:10px 14px"}},500)})();
-/* Pantallas pintadas a pantalla completa: las franjas de arriba y abajo continúan el color del borde de la propia imagen (sin deformarla ni repetir textos) */
-(function(){const css=document.createElement("style");css.textContent=".aFill{position:absolute;pointer-events:none;background-repeat:no-repeat;background-position:center top;z-index:2;filter:blur(9px) brightness(.9) saturate(1);transform:scale(1.06)}.aScr .aStage,#drHome #drStage{position:relative;z-index:3}";document.head.appendChild(css);
-const ROWS=26;
-function fill(host,st){const im=st.querySelector("img");if(!im||!im.src)return;
- /* ocupar más pantalla sin deformar casi nada: estira hasta +9 % a lo alto y +3 % a lo ancho (sobra menos barra) */
- {const oh=st.offsetHeight,ow=st.offsetWidth;if(oh>50&&ow>50){const ky=Math.max(1,Math.min(innerHeight/oh,1.09)),kx=1+(ky-1)*.2,t=ky>1.004?'scale('+kx.toFixed(4)+','+ky.toFixed(4)+')':'';if(st.style.transform!==t){st.style.transform=t;st.style.transformOrigin='50% 50%'}}}
- const r=st.getBoundingClientRect(),H=innerHeight;if(r.width<10||r.height<10)return;
- let t=host.querySelector(":scope>.aFill.t"),b=host.querySelector(":scope>.aFill.b");if(!t){t=document.createElement("div");t.className="aFill t";b=document.createElement("div");b.className="aFill b";host.insertBefore(b,host.firstChild);host.insertBefore(t,host.firstChild)}
- const bg='url("'+im.src+'")',th=Math.max(0,r.top),bh=Math.max(0,H-r.bottom);
- const fk=[Math.round(r.left),Math.round(r.width),Math.round(r.height),Math.round(th),Math.round(bh),im.src.length,im.src.slice(-24)].join("|");if(host._fk===fk&&host.querySelector(":scope>.aFill.t"))return;host._fk=fk;
- if(t.dataset.s!==im.src){t.dataset.s=im.src}
- t.style.cssText="left:"+r.left+"px;width:"+r.width+"px;top:0;height:"+(th+2)+"px;background-image:"+bg+";background-size:"+r.width+"px "+(r.height*(th+2)/ROWS)+"px;background-position:center -"+(.02*r.height*(th+2)/ROWS)+"px;display:"+(th<1?"none":"block");
- b.style.cssText="left:"+r.left+"px;width:"+r.width+"px;top:"+(r.bottom-2)+"px;height:"+(bh+2)+"px;background-image:"+bg+";background-size:"+r.width+"px "+(r.height*(bh+2)/ROWS)+"px;background-position:center -"+(.98*r.height*(bh+2)/ROWS-(bh+2))+"px;display:"+(bh<1?"none":"block")}
-setInterval(()=>{if(window.drRunning&&window.drRunning())return;for(const sc of document.querySelectorAll(".aScr.on")){const st=sc.querySelector(".aStage");if(st)fill(sc,st)}
- const h=document.getElementById("drHome");if(h&&getComputedStyle(h).display!=="none"){const st=document.getElementById("drStage");if(st)fill(h,st)}},350)})();
+let i=Math.floor(Math.random()*D.length);window.drDato=()=>D[(i++)%D.length]})();
 
 /* ---------- JEFE DEL MUNDO 1: el pterodáctilo ----------
    Llega volando a ras de pista, delante de ti, y lanza meteoritos. En la pista salen HUESOS (los 3 carriles): al recogerlos se los lanzas solos.
@@ -272,7 +100,7 @@ function mkBar(){if(bar)return;bar=document.createElement("div");bar.id="drBossB
 const setBar=()=>{if(fill)fill.style.width=Math.max(0,hp/max*100)+"%"};
 function boneMesh(T){const g=new T.Group,m=new T.MeshLambertMaterial({color:0xfff2d0,emissive:0x665533});for(const s of[-1,1]){for(const z of[-.13,.13]){const b=new T.Mesh(new T.SphereGeometry(.24,10,8),m);b.position.set(s*.55,0,z);g.add(b)}}g.add(new T.Mesh(new T.CylinderGeometry(.11,.11,1.1,8).rotateZ(Math.PI/2),m));return g}
 B.start=function(){if(B.on||pend)return;const G=window.drGet&&window.drGet();if(!G)return;cfg=CFG[dif()]||CFG.easy;hp=max=cfg.hp;t=0;gT=6;atkT=2.5;boneT=1;hit=0;state="in";stT=0;pend=true;mkBar();
- window.drGetPtero(G.T).then(p=>{pend=false;P=p;if(!p.g.parent)G.sc.add(p.g);p.o=null;p.t=0;p.on=true;p.boss=true;p.amb=false;p.swoop=false;p.rel=true;p.g.visible=true;p.g.scale.setScalar(BS);p.g.rotation.set(.08,0,0);p.g.position.set(0,1.5,95);if(p.rock)p.rock.visible=false;B.on=true;bar.style.display="block";setBar();
+ window.drGetPtero(G.T).then(p=>{pend=false;P=p;if(!p.g.parent)G.sc.add(p.g);p.o=null;p.t=0;p.on=true;p.boss=true;p.rel=true;p.g.visible=true;p.g.scale.setScalar(BS);p.g.rotation.set(.08,0,0);p.g.position.set(0,1.5,95);B.on=true;bar.style.display="block";setBar();
   setTimeout(()=>{if(B.on)try{(window.drToast||(()=>{}))("⚠️ ¡Recoge 🦴 y el 🟡 hueso dorado para derrotarlo!",3)}catch(e){}},2400)}).catch(()=>{pend=false})};
 B.stop=function(){B.on=false;pend=false;try{const G0=window.drGet();for(const o of(G0.pools.bone||[]).concat(G0.pools.gbone||[])){o.on=false;o.m.visible=false}}catch(e){}if(P){P.on=false;P.boss=false;P.g.visible=false;P.g.scale.setScalar(1);P.g.rotation.set(0,0,0)}for(const s of shots){if(s.m.parent)s.m.parent.remove(s.m)}shots=[];if(bar)bar.style.display="none"};
 window.drBoneGot=function(strong){if(!B.on||state!=="fight")return;const G=window.drGet(),A=window.drBossAPI;if(!G||!A||!P)return;const m=boneMesh(G.T);m.position.set(A.px(),1.4,0);G.sc.add(m);if(strong)m.scale.setScalar(1.8);shots.push({m,t:0,x0:A.px(),y0:1.4,z0:0,d:strong?3:1})};
@@ -306,21 +134,6 @@ B.step=function(dt,G){const A=window.drBossAPI;if(!A)return;
 window.drGuardarArchivo=function(nombre,texto,mime){mime=mime||"text/plain";
  try{if(window.DinoAndroid&&DinoAndroid.guardarArchivo){DinoAndroid.guardarArchivo(nombre,texto,mime);return}}catch(e){}
  const bl=new Blob([texto],{type:mime}),u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=nombre;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},4000)};
-/* ===== engranaje con Avanzado, nitidez nativa y analizador de FPS ===== */
-(function(){const css=document.createElement("style");css.textContent=
- "#dr2Settings:not(.drAdv)>div:not(.dr2Head):not(#drQGroup):not(#drSenGroup):not(#drTmG),#dr2Settings:not(.drAdv)>.dr2Group:not(#drQGroup):not(#drSenGroup):not(#drTmG),#dr2Settings:not(.drAdv)>.dr2Actions,#dr2Settings:not(.drAdv)>p.dr2Note{display:none!important}"+
- "#drAdvRow button{flex:1;padding:9px 10px;border:2px solid #d5b56b;border-radius:10px;background:#31583a;color:#fffbe6;font-weight:800;font-size:14px}#dr2Settings.drAdv #drAdvBtn{background:#6a4a12}"+
- "#dr2Settings label.dr2Row:has(#dr2Dynamic),#dr2Settings label.dr2Row:has(#dr2MinResolution),#dr2Settings label.dr2Row:has(#dr2FPSLimit),#dr2Settings label.dr2Row:has(#dr2MobileUnlock),#dr2Settings label.dr2Row:has(#dr2Resolution){display:none!important}";
- document.head.appendChild(css);
- const t=setInterval(()=>{const S=document.getElementById("dr2Settings"),B=document.getElementById("drAdvBtn");if(!S||!B)return;clearInterval(t);
-  B.addEventListener("click",()=>{S.classList.toggle("drAdv");B.textContent=S.classList.contains("drAdv")?"🔧 Ocultar avanzado":"🔧 Avanzado"});
-  /* 21-dic: nitidez nativa y Analizar pasaron al nivel Extremo (extremo.js); Bajo/Medio/Alto quedan fijos en 1,5× */
-
-},300)})();
-/* ===== v37: en la pausa se ocultan HUD, botones y contadores ===== */
-(function(){let on=false,hid=[];setInterval(()=>{const pz=document.getElementById("pz");const want=!!pz&&!pz.hidden&&!pz.classList.contains("cd");if(want===on)return;on=want;
- if(on){hid=[];for(const e of document.body.children){if(e===pz||e.id==="dr2Settings")continue;const cs=getComputedStyle(e);if(cs.position==="fixed"&&cs.visibility!=="hidden"&&(+cs.zIndex||0)>=15){e.style.setProperty("visibility","hidden","important");hid.push(e)}}const f=document.getElementById("dr2Fps");if(f&&!hid.includes(f)){f.style.setProperty("visibility","hidden","important");hid.push(f)}}
- else{for(const e of hid)e.style.removeProperty("visibility");hid=[]}},100)})();
 /* ===== v37: troncos, tocones y rocas de la pista +10 % de brillo ===== */
 (function(){const done=new WeakSet;let n=0;const t=setInterval(()=>{const G=window.drGet&&window.drGet();if(!G)return;
  const br=m=>{for(const M of[].concat(m||[])){if(!M||done.has(M)||!M.color)continue;done.add(M);M.color.multiplyScalar(1.1)}};
@@ -328,16 +141,14 @@ window.drGuardarArchivo=function(nombre,texto,mime){mime=mime||"text/plain";
   G.sc.traverse(o=>{if(o.isMesh&&/tronco|tocon|roca|rock|log|stump/i.test((o.userData&&o.userData.drNm)||o.name||""))br(o.material)})}catch(e){}
  if(++n>40)clearInterval(t)},1500)})();
 /* ===== v37: botón Actualización (solo en la app Android) ===== */
-(function(){if(!window.DinoAndroid)return;const css=document.createElement("style");css.textContent="#drUpdBtn{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:40;border:1px solid #ffd84b99;border-radius:12px;background:#173d10d9;color:#fff3c8;font:800 10px 'Trebuchet MS',sans-serif;padding:4px 8px;display:none}body.drHomeOn #drUpdBtn{display:block}";document.head.appendChild(css);
- const b=document.createElement("button");b.id="drUpdBtn";b.type="button";b.textContent="⟳ Actualización";document.body.appendChild(b);
- let ocupado=false;const go=()=>{if(ocupado)return;ocupado=window.drUpdOcupado=true;b.textContent="⟳ Buscando…";try{DinoAndroid.buscarActualizacion()}catch(e){ocupado=window.drUpdOcupado=false}};
- b.addEventListener("click",e=>{e.stopPropagation();go()});["pointerdown","pointerup"].forEach(t=>b.addEventListener(t,e=>e.stopPropagation()));
+(function(){if(!window.DinoAndroid)return;
+ let ocupado=false;const pon=t=>{const x=document.getElementById("drUpdBtn2");if(x)x.textContent=t},go=()=>{if(ocupado)return;ocupado=window.drUpdOcupado=true;pon("⟳ Buscando…");try{DinoAndroid.buscarActualizacion()}catch(e){ocupado=window.drUpdOcupado=false}};
  const b2=setInterval(()=>{const x=document.getElementById("drUpdBtn2");if(!x)return;clearInterval(b2);x.hidden=false;x.addEventListener("click",go)},400);
- window.drUpdEstado=function(o){const set=t=>{b.textContent=t;const x=document.getElementById("drUpdBtn2");if(x)x.textContent=t};
+ window.drUpdEstado=function(o){const set=pon;
   if(o.estado==="descargando")set("⟳ Descargando "+(o.pct|0)+"%");else if(o.estado==="instalando")set("⟳ Instalando…");
   else{ocupado=window.drUpdOcupado=false;const m=o.estado==="al-dia"?"Ya tienes la última versión ("+o.version+")":o.estado==="listo"?"¡Actualizado! Reiniciando…":"No se pudo actualizar: "+(o.msg||"sin conexión");set("⟳ Actualización");try{window.drToast&&window.drToast(m,3)}catch(_){}}};
- try{b.title="Versión "+DinoAndroid.version()}catch(e){}})();
+})();
 /* ===== v37: botón Atrás de Android ===== */
-window.drAtras=function(){try{if(window.drTamAtras&&window.drTamAtras())return true;const S=document.getElementById("dr2Settings");if(S&&!S.hidden){const c=document.getElementById("dr2Close");if(c)c.click();return true}
+window.drAtras=function(){try{if(window.drTamAtras&&window.drTamAtras())return true;
  if(window.drRunning&&window.drRunning()){const pb=document.getElementById("pb");if(pb){pb.click();return true}}
  const pz=document.getElementById("pz");if(pz&&!pz.hidden)return true}catch(e){}return false};

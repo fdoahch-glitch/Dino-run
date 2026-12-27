@@ -6,7 +6,7 @@ export const SV = () => window.drSV, ls = (k, v) => { try { if (v === undefined)
 export const MON = {c: ["coins", "i_moneda", "monedas", "moneda"], g: ["gold", "i_oro", "huevos dorados", "huevo dorado"], f: ["fos", "i_fosil", "fósiles", "fósil"]};
 export const saldo = k => { const s = SV(); return k === "c" ? s.coins | 0 : k === "g" ? s.gold | 0 : Math.max(0, (s.fos | 0) - (s.fosSp | 0)) };
 export const paga = (k, n) => { const s = SV(); if (saldo(k) < n) return false; if (k === "c") s.coins -= n; else if (k === "g") s.gold -= n; else s.fosSp = (s.fosSp | 0) + n; return true };
-export const guarda = () => { window.drSave(); try { window.drShopChanged && window.drShopChanged() } catch (e) {} };
+export const guarda = () => { window.drSave(); };
 export const abiertos = () => Math.max(1, Math.min(5, SV().story | 0)), rescatado = i => window.drDinoLibre(MU[i][4]), cap = () => window.drCap();
 export const nombre = () => ls("drPlayerName") || "Alan";
 export const DIF = {easy: "Fácil", medium: "Medio", hard: "Difícil", extreme: "Extremo"};

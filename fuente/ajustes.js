@@ -4,4 +4,4 @@ setInterval(()=>{const SV=window.drSV;if(!SV||!window.DR_CFG)return;const P=wind
  try{if(window.drFosHas){let ok=true;for(let i=0;i<10;i++)if(!window.drFosHas(i)){ok=false;break}if(ok)dar("bitacora","¡Bitácora completa!")}}catch(e){}
  try{const own=SV.shopOwn||[];let ok=true;for(let i=1;i<=10;i++)if(!own.includes("z"+i)){ok=false;break}if(ok)dar("piezas","¡Colección de piezas completa!")}catch(e){}
  try{if(window.drFichaCount&&window.drFichaCount()>=15)dar("fichas","¡Todas las fichas desbloqueadas!")}catch(e){}
- if(msg.length){try{window.drSave&&window.drSave()}catch(e){}const t=document.getElementById("aToast");if(t){t.textContent=msg.join(" · ");t.classList.add("on");setTimeout(()=>t.classList.remove("on"),4500)}}},2000);
+ if(msg.length){try{window.drSave&&window.drSave()}catch(e){}if(window.drAviso)window.drAviso(msg)}},2000);

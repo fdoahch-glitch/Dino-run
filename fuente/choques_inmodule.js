@@ -15,12 +15,10 @@
  const seVe=o=>{if(!o.visible)return false;const h=(o.isMesh||o.isSprite)&&o.material?1:0;return !!h||o.children.some(seVe)};
  const D=window.drChoques={ultimo:"",ignorados:0};
 
- /* cartel del golpe. 24-dic (pedido del dueño): cinta chica arriba a la izquierda, pegada bajo el marcador, sobre el cielo;
-    antes era un cartel grande a media pantalla que tapaba la pista. Usa el lugar de la meta (#drMeta), que se esconde mientras dura. */
- const css=document.createElement("style");css.textContent="#drPorque{position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + var(--hudH,29vw) + 8px);z-index:57;width:max-content;max-width:min(calc(100vw - 102px),420px);box-sizing:border-box;padding:4px 12px 4px 8px;border-radius:13px;box-shadow:0 0 0 2px #e8b04a,0 3px 8px #0006;background:#4a1d0ae0;color:#fff3d0;font:700 13px/1.2 DRBaloo,'Trebuchet MS',sans-serif;text-align:left;text-shadow:0 1px 1px #1d0a02;display:flex;align-items:center;gap:7px;pointer-events:none;opacity:0;transition:opacity .2s}#drPorque.on{opacity:1}#drPorque em{font-style:normal;font-size:19px;line-height:1}#drPorque b{color:#ffd84b}#drPorque small{display:block;font-size:13px}body.drJefe #drPorque{margin-top:38px}body.drPqOn #drMeta{opacity:0!important}body.drPqOn #drPod{margin-top:54px}body.drPqOn.drJefe #drPod{margin-top:92px}";document.head.appendChild(css);
+ /* cartel del golpe: #drPorque no se ve, carrera.js (diseño jurásico) lo copia en su aviso */
  const el=document.createElement("div");el.id="drPorque";document.body.appendChild(el);let tm=0;
  function cartel(q,t){const[a,b]=q.split("|");D.ultimo=a;el.innerHTML="<em>💥</em><div>Chocaste con <b></b>"+(b?"<small>Para la próxima: "+b+"</small>":"")+"</div>";el.querySelector("b").textContent=a;ve(true);clearTimeout(tm);tm=setTimeout(()=>ve(false),t)}
- const ve=v=>{el.classList.toggle("on",v);document.body.classList.toggle("drPqOn",v)};
+ const ve=v=>el.classList.toggle("on",v);
 
  const _h=hurt;hurt=function(o,q){if(o&&o.m&&!seVe(o.m)){o.gol=1;D.ignorados++;return}
   const L=lives,s0=state;_h(o);if(!solo()||(lives>=L&&state===s0))return;

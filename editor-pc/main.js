@@ -100,7 +100,7 @@ function menu() {
     ] },
     { label: 'Ayuda', submenu: [
       { label: 'Cómo se usa', click: () => dialog.showMessageBox(win, { type: 'info', title: 'Editor Dino Run', message: 'Cómo se usa',
-        detail: '1. El editor se abre solo al cargar el juego (botón ✏️ para volver a abrirlo).\n2. Elige una pestaña: Pantallas, Mundos, Tienda, Dinos y mascotas o Economía. Cada elemento muestra su imagen.\n3. Arrastra archivos (imágenes o .glb) desde Windows y suéltalos sobre el elemento que quieres cambiar.\n4. En Pantallas puedes mover y agrandar botones y textos, cambiar el fondo, la imagen de cada botón y sus textos. Usa Vista → Tamaño celular para editar la versión del celular.\n5. Toca "⬆ Guardar y subir a GitHub". GitHub compila el APK nuevo en unos minutos y en el celular tocas ⟳ Actualización.' }) }
+        detail: '1. El editor se abre solo al cargar el juego (botón ✏️ para volver a abrirlo).\n2. Elige una pestaña: Mundos, Tienda, Dinos y mascotas o Economía. Cada elemento muestra su imagen.\n3. Arrastra archivos (imágenes o .glb) desde Windows y suéltalos sobre el elemento que quieres cambiar.\n4. En Pantallas puedes mover y agrandar botones y textos, cambiar el fondo, la imagen de cada botón y sus textos. Usa Vista → Tamaño celular para editar la versión del celular.\n5. Toca "⬆ Guardar y subir a GitHub". GitHub compila el APK nuevo en unos minutos y en el celular tocas ⟳ Actualización.' }) }
     ] }
   ]);
   Menu.setApplicationMenu(m);

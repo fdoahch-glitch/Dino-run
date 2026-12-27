@@ -10,7 +10,7 @@
   const css = document.createElement("style"); css.textContent =
     "#drCuento{position:fixed;inset:0;z-index:2147483500;background:#070b1c;opacity:0;transition:opacity .45s;touch-action:none;user-select:none;-webkit-user-select:none}#drCuento.si{opacity:1}" +
     "#drCuento video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}#drCuento video.si{opacity:1}@media (min-aspect-ratio:9/16){#drCuento video{object-fit:contain}}" +
-    "#drCuento button{position:absolute;right:14px;top:calc(env(safe-area-inset-top,0px) + 16px);min-width:104px;min-height:48px;padding:0 18px;border:0;border-radius:24px;background:#1a1208b8;box-shadow:0 0 0 2px #d9a441;color:#fff8e0;font:400 18px Lilita,DRLilita,'Trebuchet MS',sans-serif}";
+    "#drCuento button{position:absolute;right:14px;top:calc(env(safe-area-inset-top,0px) + 16px);min-width:104px;min-height:48px;padding:0 18px;border:0;border-radius:24px;background:#1a1208b8;box-shadow:0 0 0 2px #d9a441;color:#fff8e0;font:400 18px Lilita,Lilita,'Trebuchet MS',sans-serif}";
   document.head.appendChild(css);
   const base = new URL("cuento/", import.meta.url).href, espera = ms => new Promise(f => setTimeout(f, ms));
   let salta = null;

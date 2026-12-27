@@ -1,5 +1,5 @@
 """Objetos de los eventos con fecha (modelo 3D para la pista + ícono), hechos en Blender. Los cofres y las cosas de explorador: kit_explorador.py
-   python kit_regreso.py regreso_kit.glb carpeta_iconos [solo]      → después: python empaca.py carpeta_iconos ../iconos.js
+   python kit_regreso.py regreso_kit.glb carpeta_iconos [solo]
    Frente del modelo = +Y; arriba = +Z. """
 import bpy, math, os, random, sys
 from mathutils import Vector, Matrix

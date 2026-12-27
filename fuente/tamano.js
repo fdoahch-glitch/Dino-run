@@ -33,16 +33,16 @@ window.drExportarAjustes=exportar;
 
 /* ---------- pantallas ---------- */
 const css=document.createElement("style");css.textContent=`
-#drTmP,#drTmA{position:fixed;z-index:2147483200;font-family:DRBaloo,system-ui,sans-serif;color:#3a1c06}
+#drTmP,#drTmA{position:fixed;z-index:2147483200;font-family:Lilita,system-ui,sans-serif;color:#3a1c06}
 #drTmP{inset:0;display:none;flex-direction:column;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px calc(env(safe-area-inset-bottom,0px) + 8px);pointer-events:none}#drTmP.on{display:flex}#drTmP .drTmC{width:100%}#drTmA{z-index:2147483210!important}
 .drTmC{pointer-events:auto;max-width:460px;margin:0 auto;box-sizing:border-box;background:#f6e6bd;border:3px solid #7a4a1e;border-radius:18px;padding:10px;box-shadow:0 6px 18px #0008;display:flex;flex-direction:column;gap:8px}
-.drTmC h3{margin:0;font:400 19px/1.1 DRLilita,sans-serif;color:#9a3f06}
-.drTmC button{border:0;border-radius:12px;min-height:44px;padding:6px 10px;font:400 15px/1.1 DRLilita,sans-serif;color:#fff;background:#4f8f1c;box-shadow:0 3px 0 #2f5e0a;cursor:pointer}
+.drTmC h3{margin:0;font:400 19px/1.1 Lilita,sans-serif;color:#9a3f06}
+.drTmC button{border:0;border-radius:12px;min-height:44px;padding:6px 10px;font:400 15px/1.1 Lilita,sans-serif;color:#fff;background:#4f8f1c;box-shadow:0 3px 0 #2f5e0a;cursor:pointer}
 .drTmC button.m{background:#8a5a2e;box-shadow:0 3px 0 #54331a}.drTmC button.n{background:#e6cf96;color:#5a2a06;box-shadow:0 3px 0 #b8965a}.drTmC button.n.on{background:#4f8f1c;color:#fff;box-shadow:0 3px 0 #2f5e0a}
 .drTmR{display:flex;gap:7px;align-items:center}.drTmR>button{flex:1}.drTmR>button.f{flex:0 0 52px;font-size:22px}
 .drTmL{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 6px;-webkit-overflow-scrolling:touch;touch-action:pan-x}
 .drTmL button{flex:0 0 78px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;font-size:12px}.drTmL img{height:44px;max-width:70px;object-fit:contain}
-.drTmV{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:700;line-height:1.1}.drTmV b{font:400 24px/1 DRLilita,sans-serif;color:#9a3f06}
+.drTmV{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:700;line-height:1.1}.drTmV b{font:400 24px/1 Lilita,sans-serif;color:#9a3f06}
 .drTmC input[type=range]{flex:1;min-width:0;height:44px;accent-color:#4f8f1c;margin:0}
 #drTmA{inset:0;display:none;align-items:center;justify-content:center;background:#0b1a10c0;padding:16px}#drTmA.on{display:flex}#drTmA .drTmC{width:100%}#drTmA p{margin:0;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
 #drTmA textarea{width:100%;box-sizing:border-box;height:110px;font:12px monospace;border:2px solid #c9a46a;border-radius:10px;background:#fffaf0;color:#3a1c06}
@@ -60,7 +60,8 @@ const P=div("drTmP",'<div class="drTmC"><div class="drTmR"><button class="n" dat
  '<div class="drTmR"><button data-a="g">💾 Guardar</button><button data-a="e">⬇ Exportar ajustes</button></div></div>');
 const Q=s=>P.querySelector(s),R=Q("input"),L=Q(".drTmL");let q="c",k="alan",antes=null;
 const nombre=x=>{if(x==="alan")return"Alan a pie";const m=M()[x];if(m)return"Alan y el "+m.n;const n=Object.values(M()).find(m=>"d"+m.sp===x);return(n?n.n:x)+" solo"};
-const foto=x=>{if(x[0]==="d"&&x.length===2){const i=[4,3,2,1,5].indexOf(+x[1]);return(window.DR_TH7||[])[i]||""}return(window.DR_MONTA_IMG||{})[x]||""};
+/* retratos del diseño: mo_ = Alan montado, d_ = dinosaurio solo */
+const ARTE=["","ata","arackar","stego","chile","gonk"],foto=x=>"jur/img/"+(x==="alan"?"mo_alan":/^d\d$/.test(x)?"d_"+ARTE[+x[1]]:"mo_"+ARTE[M()[x].sp])+".webp";
 function pinta(){for(const b of P.querySelectorAll("[data-q]"))b.classList.toggle("on",b.dataset.q===q);for(const b of L.children){b.classList.toggle("on",b.dataset.k===k);b.style.display=q==="i"&&!(b.dataset.k==="alan"||M()[b.dataset.k])?"none":""}
  const v=val(q,k);R.value=v;Q(".drTmV span").textContent=nombre(k);Q(".drTmV b").textContent=v+" %";
  const c=Q('[data-a="cam"]');c.style.display=q==="c"?"":"none";c.textContent="Cámara: "+(localStorage.getItem("dr2cam")==="0"?"clásica":"alta")}
@@ -68,7 +69,7 @@ const pon=v=>{U[q][k]=Math.max(MIN,Math.min(MAX,Math.round(v)));guarda();pinta()
 function corredor(x){k=x;if(x[0]==="d"&&x.length===2)window.drSetSp(+x[1]);else window.drCorrerCon(x);pinta()}
 function modo(x){q=x;const h=$("drHome");if(q==="i"){window.drMedir(false);h.style.display="flex";if(k!=="alan"&&!M()[k])k="alan"}else{h.style.display="none";window.drMedir(true)}corredor(k);const b=[...L.children].find(b=>b.dataset.k===k);if(b)L.scrollLeft=b.offsetLeft-L.offsetLeft-90}
 function abre(){const G=window.drGet&&window.drGet();if(!G)return;if(G.state==="play"||G.state==="catch"||!document.body.classList.contains("drHomeOn"))return aviso("Vuelve al inicio","Los tamaños se ajustan desde la pantalla de inicio, sin una carrera en curso.","");
- const s=$("dr2Close");if(s)s.click();antes={sp:G.spI,h:localStorage.getItem("drHomeHero")||"alan"};k=G.spI?"d"+G.spI:window.drMonta()||"alan";
+ antes={sp:G.spI,h:localStorage.getItem("drHomeHero")||"alan"};k=G.spI?"d"+G.spI:window.drMonta()||"alan";
  if(!L.children.length)for(const x of claves()){const b=document.createElement("button"),f=foto(x);b.className="n";b.dataset.k=x;b.innerHTML=(f?'<img alt="" src="'+f+'">':"")+"<span></span>";b.lastChild.textContent=x==="alan"?"Alan":M()[x]?M()[x].n:nombre(x);b.onclick=()=>corredor(x);L.appendChild(b)}
  P.classList.add("on");modo("c")}
 /* al salir vuelve el corredor que estaba elegido: aquí solo se miden tamaños */
@@ -80,6 +81,4 @@ R.oninput=()=>pon(+R.value);
 P.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.q)modo(b.dataset.q);else if(b.dataset.s)pon(val(q,k)+ +b.dataset.s);
  else if(b.dataset.a==="o")pon(100);else if(b.dataset.a==="t"){const v=val(q,k);for(const x of claves())U[q][x]=v;guarda();b.textContent="✓ Listo";setTimeout(()=>b.textContent="Igual a todos",1200)}
  else if(b.dataset.a==="cam"){const c=$("cb2");if(c)c.click();pinta()}else if(b.dataset.a==="g"){guarda();cierra();aviso("Tamaños guardados","Ya se ven así en tu teléfono. Cuando todo te guste, toca Exportar ajustes en Configuración.","")}else if(b.dataset.a==="e")exportar()});
-/* Configuración: primer grupo, siempre a la vista */
-const t=setInterval(()=>{const g=$("drTmG");if(!g)return;clearInterval(t);$("drTmB").onclick=abre;$("drTmE").onclick=exportar},300);
 })();

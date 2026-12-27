@@ -27,25 +27,12 @@
   pideTxt:p=>{const q=pide(p);return num(q.m)+" m, "+q.h+" huevos, "+q.s+" saltos y "+q.e+" esquives"},
   estado:()=>({m:v("m"),...c,falta:falta(),lista:M.lista()}),pon:o=>Object.assign(c,o)};
  window.drMetaEsq=()=>{if(state!=="play")return;if(pend())c.e++;window.drM100&&window.drM100("e")};
- /* ---------- marcador: ocupa el lugar de la barra del jefe, que aparece cuando este se esconde ---------- */
- const css=document.createElement("style");css.textContent=
-  "#drMJ{position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + var(--hudH,29vw) + 6px);z-index:17;width:min(calc(100vw - 104px),380px);box-sizing:border-box;padding:4px 7px 6px;border-radius:13px;background:linear-gradient(#5c2f10ee,#36190aee);box-shadow:0 0 0 2px #d9a441,0 3px 6px #0007;color:#ffe9a8;pointer-events:none;display:none}body.drMjOn #drMJ{display:block}"+
-  "#drMJ>b{display:block;font:400 14px/1.2 DRLilita,'Trebuchet MS',sans-serif;color:#ffd84b;white-space:nowrap}#drMJ>div{display:flex;gap:6px;margin-top:2px}"+
-  "#drMJ span{flex:1 1 0;min-width:0;display:block;text-align:center;font:800 15px/1.25 DRBaloo,'Trebuchet MS',sans-serif;color:#fff;white-space:nowrap}#drMJ span.m{flex-grow:1.35}#drMJ em{font-style:normal;font-size:13px;margin-right:2px}#drMJ i{display:block;height:5px;border-radius:3px;background:#1d0a02;overflow:hidden}#drMJ u{display:block;height:100%;width:100%;transform-origin:0 0;transform:scaleX(0);background:linear-gradient(90deg,#ffd84b,#ff9a3a)}"+
-  "#drMJ span.ok{color:#a6f07a}#drMJ span.ok u{background:#6fd13c}#drMJ span.sube{animation:drMjS .3s ease-out}@keyframes drMjS{40%{transform:scale(1.22)}}"+
-  /* a los 7 s se guarda el título y queda solo la fila de números: tapa menos */"#drMJ>b{overflow:hidden;max-height:18px;transition:max-height .3s,opacity .3s}body.drMjC #drMJ>b{max-height:0;opacity:0}#drMJ>div{margin-top:0}"+
-  "#drPod,#drMeta,#drPorque{transition:margin-top .3s,opacity .2s}body.drMjOn #drPod,body.drMjOn #drMeta,body.drMjOn #drPorque{margin-top:54px}body.drMjOn.drMjC:not(.drMetaOn):not(.drPqOn) #drPod{margin-top:36px}body.drMjOn.drMetaOn #drPod,body.drMjOn.drPqOn #drPod{margin-top:112px}body.drMjOn.drMetaOn #drTT{margin-top:54px}";
- document.head.appendChild(css);
- const el=document.createElement("div");el.id="drMJ";el.innerHTML="<b>⚔️ Te falta para el guardián</b><div>"+K.map(([k,i])=>'<span class="'+k+'"><em>'+i+"</em><q></q><i><u></u></i></span>").join("")+"</div>";document.body.appendChild(el);
- const st=document.createElement("style");st.textContent="#drMJ q{quotes:none}#drMJ q::before,#drMJ q::after{content:none}";document.head.appendChild(st);
- const celda={},puesto={};for(const[k]of K){const s=el.querySelector("."+k);celda[k]={s,t:s.querySelector("q"),b:s.querySelector("u")}}
+ /* ---------- marcador: lo dibuja carrera.js (diseño jurásico) mientras body tenga drMjOn ---------- */
  const tuto=()=>document.body.classList.contains("drTutOn");
- let tit=0;function pinta(){const on=state==="play"&&!tuto()&&pend()&&!document.body.classList.contains("drHomeOn");document.body.classList.toggle("drMjOn",on);if(!on){tit=0;document.body.classList.remove("drMjC");return}{const h=performance.now();if(!tit)tit=h;document.body.classList.toggle("drMjC",h-tit>7000)}const q=pide(),f=falta();
-  for(const[k]of K){const x=celda[k],n=k==="m"?Math.ceil(f.m/10)*10:f[k],t=f[k]?num(n)+(k==="m"?" m":""):"✓";if(puesto[k]!==t){if(k!=="m"&&puesto[k]!=null){x.s.classList.remove("sube");void x.s.offsetWidth;x.s.classList.add("sube")}puesto[k]=t;x.t.textContent=t;x.s.classList.toggle("ok",!f[k])}
-   x.b.style.transform="scaleX("+(q[k]?Math.min(1,v(k)/q[k]):1).toFixed(3)+")"}}
+ const pinta=()=>document.body.classList.toggle("drMjOn",state==="play"&&!tuto()&&pend()&&!document.body.classList.contains("drHomeOn"));
  setInterval(()=>{try{pinta()}catch(e){}},120);
  /* ---------- conteo, en cada cuadro ---------- */
- const cero=()=>{c.h=c.s=c.e=0;hv=eggsN;vL=lives;zF=-99;avis=0;for(const[k]of K){ya[k]=false;delete puesto[k]}};
+ const cero=()=>{c.h=c.s=c.e=0;hv=eggsN;vL=lives;zF=-99;avis=0;for(const[k]of K)ya[k]=false};
  const _ft=window.drFrameTick;window.drFrameTick=function(dt){try{if(state==="play"&&!paused){
    if(tuto()||!window.drCarreraSolo()){hv=eggsN;vL=lives}
    else{/* se cuenta siempre: para el guardián solo mientras falta (c) y para el 100 % del mundo toda la carrera (drM100) */

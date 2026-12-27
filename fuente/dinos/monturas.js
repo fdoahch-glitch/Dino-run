@@ -13,6 +13,8 @@ const M=window.DR_MONTAS={
  gonkoken:{k:"gonkoken",sp:5,n:"Gonkoken",esc:2.5,h:430,ry:.42,dx:-58}};
 /* dino elegido para montar ("" = Alan va a pie) */
 window.drMonta=()=>{let h="";try{h=localStorage.getItem("drHomeHero")||""}catch(e){}return M[h]?h:""};
+/* corredor elegido en «Correr con»: "alan" o la clave de una montura */
+window.drCorrerCon=h=>{try{localStorage.setItem("drHomeHero",h)}catch(e){}if(window.drSetSp)window.drSetSp(0)};
 const lee=id=>new Promise((ok,mal)=>{const e=document.getElementById(id),GL=window.GLTFLoaderLocal||window.DR_GLTFLoader;if(!e||!GL)return mal(new Error("falta "+id));
  const x=e.textContent.trim();new GL().parse((window.drB64?window.drB64(x):Uint8Array.from(atob(x),c=>c.charCodeAt(0))).buffer,"",ok,mal)});
 let kit=null;

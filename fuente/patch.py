@@ -1,5 +1,6 @@
 import base64,sys,re
-src='/tmp/dr/src/Elgrandinorun_pista_HD.html'
+# Arma el juego en un solo HTML. Uso: bash fuente/armar.sh (deja www/ listo). /tmp/dr/build es la carpeta fuente/.
+src='/tmp/dr/build/original/Elgrandinorun_pista_HD.html'
 s=open(src,encoding='utf-8').read()
 def rep(old,new,count=1):
     global s
@@ -25,26 +26,9 @@ rep('const SP=[{n:"Cl\\xE1sico",f:"Dino cl\\xE1sico",b:()=>buildDino(),pk:{}}','
 rep('if(o)o.alt=30}','if(o){o.alt=30;try{window.drOnMeteor&&window.drOnMeteor(o)}catch(e){}}}')
 # 7 fossil collect hook
 rep('const _co=collect;collect=function(o){const k=o.k||"egg",p=pet(),m=x2>0?2:1;_co(o);','const _co=collect;collect=function(o){const k=o.k||"egg",p=pet(),m=x2>0?2:1;_co(o);if(k==="fossil"&&window.drOnFossil)try{window.drOnFossil(o)}catch(e){console.warn(e)}')
-# 8 start hook
-rep('start=function(){_st();ended=false;runGold=runFos=runCh=0}','start=function(){_st();ended=false;runGold=runFos=runCh=0;try{window.drOnStart&&window.drOnStart()}catch(e){}}')
 # 9 end hook
 rep('function endRun(){if(ended)return;ended=true;const s=score(),tm=[];','function endRun(){if(ended)return;ended=true;const s=score(),tm=[];try{window.drOnEnd&&window.drOnEnd(s)}catch(e){console.warn(e)}')
-# 10 bitacora: fossil discovered when found on the track
-rep('ok2=isB?ok(dd):n>=req,lbl=isB?needTxt(dd):"🦴 "+req','ok2=isB?ok(dd):(window.drFosHas?window.drFosHas(+q.dataset.qf):n>=req),lbl=isB?needTxt(dd):"Búscalo"')
-# 11 shop palette (home colors: sky, leaves, wood, gold, cream)
-shopcss=(':root{--amber:#7cc242;--sand:#fff6dc;--sandb:#8fc35a}'
- 'body{background:linear-gradient(#5ec0f2,#a8e0f7 20%,#7cc64f 52%,#2f7a2a)!important}'
- 'header{background:linear-gradient(#3f8a2a,#245f1a)!important;border-bottom-color:#173d10!important}'
- '.tab{background:linear-gradient(#fffbf0,#f4eed6)!important;border-color:#8fc35a!important;box-shadow:0 0 0 3px #2f6a1e,0 8px 14px #0004,inset 0 0 18px #c8e0a855!important}'
- 'nav button,#x{background:linear-gradient(#8a5a2e,#5f3b1b)!important}'
- '.pill{background:#173d10!important;border-color:#ffd84b!important}'
- '#info{background:linear-gradient(#4f9a2a,#2f6a1e)!important}'
- '.img{box-shadow:0 3px 8px #0003!important}.it.sel .img{outline-color:#5ec0f2!important;box-shadow:0 0 12px 3px #5ec0f2aa!important}')
-rep('<\\/style><\\/head>',shopcss+'<\\/style><\\/head>')
-# 12 typos in piece names (code text only)
-for a,b in [('Exquirla','Esquirla'),('P\\u00fallida','Pulida'),('Púllida','Pulida'),('Crisal ','Cristal ')]:
-    s=s.replace(a,b)
-# 13b (quitado: era solo para PC)
+# 13b el corredor inicial es Alan
 rep('if(spI===0||spI===6||!SP[spI]||!SP[spI].b)spI=1;','if(spI===6||!SP[spI]||!SP[spI].b)spI=0;')
 # 14 visibilidad robusta (al inicio del <head>) + selector directo de dino
 rep('<head><meta charset="utf-8">','<head><meta charset="utf-8">\n<script id="drVisFix">'+open('/tmp/dr/build/prelude.js').read()+'</script>\n<script id="drVibraJS">'+open('/tmp/dr/build/vibra.js').read()+'</script>\n<script id="drMedidor">'+open('/tmp/dr/build/medidor.js').read()+'</script>')
@@ -67,79 +51,43 @@ rep('if(p==="m13")eggsN=Math.round(eggsN*1.2)','if(p==="m13"){}')
 rep('if(p==="m15")eggsN=Math.round(eggsN*1.1)','if(p==="m15"){}')
 rep('const DR_REVIVE_COST=100','let DR_REVIVE_COST=100')
 rep('SV.coins=wallet-DR_REVIVE_COST;','SV.coins=wallet-DR_REVIVE_COST;window.drReviveUsed&&window.drReviveUsed();')
-rep('drRunTok++;if(window.drResetFx)window.drResetFx();','drRunTok++;window.drReviveReset&&window.drReviveReset();window.drStartPerks&&window.drStartPerks();if(window.drResetFx)window.drResetFx();')
+rep('drRunTok++;','drRunTok++;window.drReviveReset&&window.drReviveReset();window.drStartPerks&&window.drStartPerks();if(window.drResetFx)window.drResetFx();')
 rep('- Avisos de fósiles nuevos de la bitácora al terminar una carrera. */\n(()=>{','- Avisos de fósiles nuevos de la bitácora al terminar una carrera. */\n'+open('/tmp/dr/build/eco_inmodule.js').read()+open('/tmp/dr/build/mejoras_inmodule.js').read()+'\n(()=>{')
 rep('let drCfg=(()=>{try{localStorage.removeItem(drEdKey);localStorage.removeItem(drEdPK)}catch(_){}return{g:{},w:{}}})();','let drCfg=(()=>{try{const v=JSON.parse(localStorage.getItem(drEdKey)||"null");if(v&&v.w&&v.g)return v}catch(_){}return{g:{},w:{}}})();window.drWorldEdCfg=()=>drCfg;')
-_shopcode=_json.dumps(open('/tmp/dr/build/shop_iframe.js',encoding='utf-8').read())[1:-1].replace('</','<\\/')
-rep('\\naddEventListener(\\"resize\\",layout);','\\n'+_shopcode+'\\naddEventListener(\\"resize\\",layout);')
-rep('"Pieza de colección"]];\nvar PETMAP=','"Pieza de colección"]];\n'+open('/tmp/dr/build/shop_outer.js').read()+'var PETMAP=')
+rep('"Pieza de colección"]];\n','"Pieza de colección"]];\n'+open('/tmp/dr/build/shop_outer.js').read())
 # 13 GLBs + fixes script at the end
+#    los modelos se pegan recién al final (pega_glb): así los cientos de reemplazos no recorren 100 MB cada vez
+_GLB={}
 def glb(id,path):
-    return '\n<script type="application/octet-stream" id="'+id+'">'+base64.b64encode(open(path,'rb').read()).decode()+'</script>'
-s+=glb('drChi_alan','/tmp/dr/glb/f_alan_principal.glb')
-# 13-dic: Alan sobre el Chilesaurio y sobre el Velocirraptor (elegibles en el inicio)
+    _GLB[id]=path
+    return '\n<script type="application/octet-stream" id="'+id+'">@@GLB:'+id+'@@</script>'
+def pega_glb(s):
+    ps=re.split(r'@@GLB:(\w+)@@',s);assert sorted(ps[1::2])==sorted(_GLB),set(_GLB)^set(ps[1::2])
+    for i in range(1,len(ps),2):ps[i]=base64.b64encode(open(_GLB[ps[i]],'rb').read()).decode()
+    return ''.join(ps)
+s+=glb('drChi_alan','/tmp/dr/build/original/Alan_Principal_liviano.glb')
 s+=glb('drHero_alan','/tmp/dr/build/heroes/alan.glb')
-s+=glb('drHero_raptor','/tmp/dr/build/heroes/raptor.glb')
 # 13b (8-dic) los 5 dinosaurios chilenos nuevos (esqueleto y animaciones propias: fuente/dinos)
 for _k,_f in (('tripo','chile'),('stego','stego'),('meshy','arackar'),('atacamatitan','ata'),('gonkoken','gonk')):
-    _a=s.index('<script type="application/octet-stream" id="drChi_'+_k+'">');_b=s.index('</script>',_a)
-    s=s[:_a]+'<script type="application/octet-stream" id="drChi_'+_k+'">'+base64.b64encode(open('/tmp/dr/build/dinos/n_'+_f+'.glb','rb').read()).decode()+s[_b:]
+    _t='<script type="application/octet-stream" id="drChi_'+_k+'"></script>';assert s.count(_t)==1,_k
+    s=s.replace(_t,glb('drChi_'+_k,'/tmp/dr/build/dinos/n_'+_f+'.glb').strip())
 s=s.replace('*(k==="atacamatitan"?-1:1);/* su hueso "Head" quedó en la cola al riggear */',';')
-rep('flip:d==="atacamatitan"','flip:false')
 
 # 13c (8-dic) mientras se lee el GLB no se muestra otro dino (antes: figura vieja; Chilesaurus y Gonkoken fallaban porque glbDino quedó tapado por el de Alan)
 rep('const SP=[{n:"Alan"','const drPH=()=>({g:new T.Group,legs:[new T.Object3D,new T.Object3D],tail:new T.Group});const SP=[{n:"Alan"')
 for _o in ('chiDino("atacamatitan",()=>buildDino())','chiDino("meshy",()=>sauro({skin:13214026,belly:15785896,stripe:6965788,s:.56,nk:1.3,w:.86}))','chiDino("stego",()=>steg2({skin:7031610,belly:12098170,plate:3811874,blade:14075034,s:.9}))','chiDino("tripo",()=>chiGLB())','chiDino("gonkoken",()=>gonGLB())'):
     rep(_o,_o.split(',')[0]+',drPH)')
 
-# 13d (8-dic) imágenes con los dinos nuevos: Mi Perfil (Mis Dinosaurios), Bitácora, carrusel de fichas y respaldo 2,5D
-import re as _re2,json as _js2
-def _wb(f):return 'data:image/webp;base64,'+base64.b64encode(open('/tmp/dr/build/dinos/arte/'+f,'rb').read()).decode()
-from PIL import Image as _Im
-_i=s.index('id="drArtScreensJS"');_j=s.index('</script>',_i);_blk=s[_i:_j]
-for _k,_f in (('p','perfil.webp'),('b','bitacora.webp')):
-    _blk,_n=_re2.subn(r'([{,])'+_k+r':"data:image/webp;base64,[^"]+"',lambda m:m.group(1)+_k+':"'+_wb(_f)+'"',_blk);assert _n==1,_k
-s=s[:_i]+_blk+s[_j:]
-_i=s.index('window.DR_TH7=[');_j=s.index('];',_i)
-s=s[:_i]+'window.DR_TH7='+_js2.dumps([_wb('th7_%d.webp'%k) for k in range(5)])[:-1]+s[_j:]
-_i=s.index('id="drFichasJS"');_j=s.index('</script>',_i);_blk=s[_i:_j]
-_D={'chilesaurus':'chile','stegouros':'stego','arackar':'arackar','atacamatitan':'ata','gonkoken':'gonk'}
-_a=_blk.index('"dino": {');_b=_blk.index('}',_a)
-_blk=_blk[:_a]+'"dino": '+_js2.dumps({k:_wb('dino_%s.webp'%v) for k,v in _D.items()})[:-1]+_blk[_b:]
-_a=_blk.index('"size": {');_b=_blk.index('}',_a)
-_blk=_blk[:_a]+'"size": '+_js2.dumps({k:list(_Im.open('/tmp/dr/build/dinos/arte/dino_%s.webp'%v).size) for k,v in _D.items()})[:-1]+_blk[_b:]
-_a=_blk.index('"thumb": [');_b=_blk.index(']',_a)
-_blk=_blk[:_a]+'"thumb": '+_js2.dumps([_wb('thumb_%d.webp'%k) for k in range(5)])[:-1]+_blk[_b:]
-for _d in ('4:{img:"chilesaurus"','3:{img:"stegouros"','2:{img:"arackar"','1:{img:"atacamatitan"','5:{img:"gonkoken"'):
-    _a=_blk.index(_d);_b=_blk.index('}',_a);_e=_blk[_a:_b]
-    _e=_re2.sub(r'ax:[^,]+,ay:[^,]+,head:\[[^\]]*\],tail:\[[^\]]*\],ha:[^,]+,ta:[^,}]+','ax:.5,ay:.985,head:[0,0,0,1],tail:[1,0,1,1],ha:0,ta:0',_e)
-    _blk=_blk[:_a]+_e+_blk[_b:]
-s=s[:_i]+_blk+s[_j:]
-rep('arackar:{face:-1,w:1.0},atacamatitan:{face:-1,w:1.0}','arackar:{face:-1,w:.6,dy:4},atacamatitan:{face:-1,w:.86}')
 # agacharse: ahora lo hace la animación (antes se aplastaba el modelo)
 rep('({1:.34,2:.36,3:.22,4:.3,5:.15,6:.36}[spI]||0)','({1:.05,2:.04,3:.04,4:.05,5:.04,6:.36}[spI]||0)')
-s+=glb('drChi_ptero','/tmp/dr/glb/f_ptero.glb')
+s+=glb('drChi_ptero','/tmp/dr/build/original/Pterodactilo_liviano.glb')
 # 17 mejoras del informe: ranking por dificultad, jefe por mundo, errores de escritura
 rep('SV.rank.push({s,w:WIN,d:SP[spI].n});SV.rank.sort((a,b)=>b.s-a.s);SV.rank=SV.rank.slice(0,10);','SV.rank.push({s,w:WIN,d:SP[spI].n,df:window.drDifNow(),t:Date.now()});SV.rank=window.drRankTrim(SV.rank);')
 rep('return(SV.rank||[]).map(r=>({n:me,s:r.s,w:r.w,d:r.d}))','const F=window.drRkDif||window.drDifNow();return(SV.rank||[]).filter(r=>F==="todas"||(r.df||"easy")===F).map(r=>({n:me,s:r.s,w:r.w,d:r.d,df:r.df||"easy"}))')
-rep('nm=\'<div class="rkNm">\'+drRkEsc(r.n)+"</div>"','nm=\'<div class="rkNm">\'+drRkEsc(r.n)+(r.df?"<small>"+({easy:"Fácil",medium:"Medio",hard:"Difícil",extreme:"Extremo"}[r.df]||r.df)+(window.drTituloNow&&window.drTituloNow()?" · "+drRkEsc(window.drTituloNow()):"")+"</small>":"")+"</div>"')
-rep(':"Actualizado "+hh(d.getHours())+":"+hh(d.getMinutes())+":"+hh(d.getSeconds());',':"Actualizado "+hh(d.getHours())+":"+hh(d.getMinutes())+":"+hh(d.getSeconds());if(tab==="solo"&&window.drRkChips)window.drRkChips(body);')
-rep('function drRkDraw(){','window.drRkDraw=()=>drRkDraw();function drRkDraw(){')
 rep('const l=(SV.rank||[]).map(r=>({s:r.s,w:r.w,d:r.d}))','const l=(SV.rank||[]).filter(r=>(r.df||"easy")===window.drDifNow()).map(r=>({s:r.s,w:r.w,d:r.d}))')
 rep('pT+=dt;if(chSt===0){chT-=dt;','pT+=dt;window.drFrameTick&&window.drFrameTick(dt);if(chSt===0){chT-=dt;')
 rep('coinsN+=25;runCh++;toast("El depredador se pierde. +25 monedas")','coinsN+=25;runCh++;(window.drBossEsc&&window.drBossEsc())||toast("El depredador se pierde. +25 monedas")')
 s=s.replace('Exquirla','Esquirla').replace('Crisal de Poder','Cristal de Poder').replace('Púllida','Pulida').replace('P\\u00fallida','Pulida').replace('P\\xFAllida','Pulida')
-# 18 pantallas pintadas: que se sincronicen aunque el visor diga que la página está oculta (visor de Claude en Android)
-_n=s.count('setInterval(()=>{if(document.hidden)return;')+s.count('setInterval(function(){if(document.hidden)return;')+s.count('setInterval(()=>{if(!document.hidden)sync()},250)')
-s=s.replace('setInterval(()=>{if(document.hidden)return;','setInterval(()=>{').replace('setInterval(function(){if(document.hidden)return;','setInterval(function(){').replace('setInterval(()=>{if(!document.hidden)sync()},250)','setInterval(()=>{sync()},250)')
-print('intervalos sin document.hidden:',_n)
-# 19 tienda: se quitan las mascotas Oviraptor, Carnotaurio y Plesiosaurio (pedido del usuario: modelos de baja calidad)
-_n19=0
-for _id in ('m13','m14','m15'):
-    _pat=re.compile(r'\\n\[\\"'+_id+r'\\",\\"pet\\",[^\]]*\],')
-    _n19+=len(_pat.findall(s)); s=_pat.sub('',s)
-assert _n19>=3,_n19
-print('mascotas quitadas:',_n19)
 # 20 voladores: solo queda el pterodáctilo GLB nuevo (fixes.js). Se apaga el pterodáctilo antiguo del mundo 1 (modelo viejo y figura simple con alas).
 rep('if(WIN===0&&(dist>40||drT.force)&&ptA<=0){ptT-=dt;','if(false&&WIN===0&&(dist>40||drT.force)&&ptA<=0){ptT-=dt;')
 # 21 sin pájaros en el cielo (7 figuras oscuras del mundo 1) y sin dinos caminando a los costados de la pista
@@ -150,9 +98,6 @@ s=s.replace('if(o){o.alt=30;try{window.drOnMeteor','if(o){o.alt=17;try{window.dr
 # 22 el dino que viene de frente a atacar es el mismo T-Rex que persigue
 rep('else if(o.k==="raptor"){o.z-=14*dt;o.m.position.z=o.z;const u=o.m.userData,s=Math.sin(clock*14);u.legs[0].rotation.x=s;u.legs[1].rotation.x=-s;',
  'else if(o.k==="raptor"){o.z-=14*dt;o.m.position.z=o.z;const u=o.m.userData,s=Math.sin(clock*14);u.legs[0].rotation.x=s;u.legs[1].rotation.x=-s;if(u.rx===undefined){u.rx=null;try{u.rx=rexGLB()}catch(e){try{u.rx=rex()}catch(_){}}if(u.rx){u.rx.g.rotation.y=Math.PI;u.rx.g.scale.setScalar(1.15);o.m.add(u.rx.g);o.m.children[0].visible=false}}if(u.rx){u.rx.g.visible=true;try{u.rx.anim(clock*11,.55+.45*Math.sin(clock*4))}catch(e){}}if(WIN===0&&u.pt===undefined&&window.drPteroModel){u.pt=null;window.drPteroModel().then(p=>{u.pt=p;p.g.scale.setScalar(.6);p.g.position.set(0,1.3,0);p.g.rotation.set(.08,0,0);o.m.add(p.g)}).catch(()=>{u.pt=undefined})}{const pt1=WIN===0;if(u.pt){u.pt.g.visible=pt1;if(pt1){u.pt.g.position.y=1.3+Math.sin(clock*5)*.18;try{window.drPteroFlap(u.pt,clock)}catch(e){}}}if(u.rx&&pt1)u.rx.g.visible=false}')
-# 24 (quitado: la portada vuelve a la imagen original)
-# 25 inicio de carrera: en vez de "Inspirado en el libro…" muestra datos "¿Sabías que…?" de dinosaurios chilenos (fixes.js DR_DATOS)
-rep("desc.className='drLoadDescription';desc.textContent='Inspirado en el libro Huellas: Dinosaurios chilenos de Marité Villablanca';","desc.className='drLoadDescription';desc.textContent=(window.drDato?window.drDato():'');")
 # 26 escena del T-Rex: aparece DELANTE del jugador mirando a la cámara, abre la boca, el jugador se achica y se lo traga. También al perder la última vida.
 rep("""  const S=(rexM.g.scale&&rexM.g.scale.x)||1,tx=d0.x,tz=d0.z-2.1*S;""","""  const S=(rexM.g.scale&&rexM.g.scale.x)||1,tx=d0.x,tz=d0.z-2.1*S,mz=tz+1.3*S,my=1.4*S;""")
 rep("""  g.rotation.set(0,0,0);
@@ -184,12 +129,8 @@ rep('if(!o)return;o.on=true;o.m.scale.setScalar((window.drK||1));','if(!o)return
 rep('if(!o)return null;o.on=true;o.m.scale.setScalar((window.drK||1));','if(!o)return null;o.on=true;o.m.scale.setScalar((window.drK||1)*(k==="fossil"?1.9:k==="x2"?1.7:1));')
 # 28 rendimiento móvil: la resolución dinámica puede bajar hasta 65 % cuando el celular no da abasto (antes 80 %)
 rep('DR2_DEFAULTS={resolution:1,minResolution:.8,','DR2_DEFAULTS={resolution:1,minResolution:.65,')
-# 29 bucle en "Nueva ficha de dinosaurio": el botón Desbloquear usaba una variable inexistente (f) y lanzaba un error antes de soltar la pantalla ("quiet" quedaba activo)
-rep("if(f>=15)clickIn(pn,","if(unl()>=15)clickIn(pn,")
 # 30 informe: para abrir el mundo siguiente hay que escapar del jefe de ese mundo (además del puntaje)
 rep('if(s>=WG[WIN]&&WIN===SV.story-1&&SV.story<5){','if(s>=WG[WIN]&&WIN===SV.story-1&&SV.story<5&&(SV.jefes&&SV.jefes[WIN]>0)){')
-rep('para abrir este mundo",2.6)','para abrir este mundo y escapa de su jefe",2.6)')
-rep('<small>Meta: ${WG[i]} puntos</small>','<small>Meta: ${WG[i]} puntos y escapar del jefe</small>')
 # 31 jefe del mundo 1 = pterodáctilo: huesos recogibles en la pista, API para fixes.js, sin T-Rex de frente en el mundo 1
 rep('window.drGet=()=>({T,sc,pools,state,paused,speed,spI,clock,WIN});','window.drGet=()=>({T,sc,pools,state,paused,speed,spI,clock,WIN});\nwindow.drToast=(m,d)=>toast(m,d);window.drBossAPI={put2:(...a)=>{const o=put2(...a);if(o&&(a[0]==="bone"||a[0]==="gbone")&&o.m)o.m.scale.multiplyScalar(window.drPickK||1.8);return o},hurt:o=>hurt(o),px:()=>px,lane:()=>lane,dist:()=>dist,speed:()=>speed,py:()=>py,duck:()=>duckT>0};')
 rep('mkp("relic",3,','mkp("bone",8,()=>{const g=G();for(const s of[-1,1]){ball(.3,boneM,s*.62,0,.16,g);ball(.3,boneM,s*.62,0,-.16,g)}g.add(new T.Mesh(new T.CylinderGeometry(.14,.14,1.25,8).rotateZ(Math.PI/2),boneM));const h=new T.Mesh(new T.TorusGeometry(.85,.07,6,20).rotateX(Math.PI/2),new T.MeshBasicMaterial({color:0xffe45c,transparent:true,opacity:.7}));h.position.y=-.1;g.add(h);return g},0,0);mkp("gbone",3,()=>{const g=G(),gm=new T.MeshBasicMaterial({color:0xffc400});for(const s2 of[-1,1]){ball(.42,gm,s2*.85,0,.2,g);ball(.42,gm,s2*.85,0,-.2,g)}g.add(new T.Mesh(new T.CylinderGeometry(.2,.2,1.7,8).rotateZ(Math.PI/2),gm));const h=new T.Mesh(new T.TorusGeometry(1.1,.1,6,24).rotateX(Math.PI/2),new T.MeshBasicMaterial({color:0xff5a1a,transparent:true,opacity:.85}));h.position.y=-.1;g.add(h);return g},0,0);mkp("relic",3,')
@@ -200,7 +141,6 @@ rep('o.m.scale.setScalar((window.drK||1)*(k==="fossil"?1.9:k==="x2"?1.7:1));o.z=
 rep('o.m.position.y=o.y+Math.sin(clock*3+o.z)*.07}else if(o.k==="raptor")','o.m.position.y=o.y+Math.sin(clock*3+o.z)*((o.k==="bone"||o.k==="gbone")?.32:.07)}else if(o.k==="raptor")')
 rep('const specialPickup=o.k==="fossil"||o.k==="gegg",','const specialPickup=o.k==="fossil"||o.k==="gegg"||o.k==="bone"||o.k==="gbone",')
 # 33 el aviso central (toast) se oculta mientras el juego está en pausa (fixes.js)
-# 34 botón 📊 Analizar juego (analizador.js, al final de drFixesPCJS): registra rendimiento y descarga un informe .txt
 rep('document.body.appendChild(tt);function toast(t,d){','tt.id="drTT";document.body.appendChild(tt);function toast(t,d){')
 # 35 sin bajones de FPS (informe del usuario 7-dic): resolución dinámica apagada (render 100 % siempre, se reinician ajustes guardados)
 #    y precarga/precompilación del T-Rex y pterodáctilos antes de jugar (quitaba ~0,4 s al primer pterodáctilo)
@@ -208,7 +148,6 @@ rep('dynamic:true,fps:0','dynamic:false,fps:0')
 rep('localStorage.getItem("dr2GfxVer")!=="3"){localStorage.removeItem("dr2GraphicsSettings");localStorage.setItem("dr2GfxVer","3")','localStorage.getItem("dr2GfxVer")!=="4"){localStorage.removeItem("dr2GraphicsSettings");localStorage.setItem("dr2GfxVer","4")')
 rep('window.drGet=()=>({T,sc,pools,state,paused,speed,spI,clock,WIN});','window.drGet=()=>({T,sc,pools,state,paused,speed,spI,clock,WIN});\nwindow.drR=R;window.drPreRaptor=()=>{try{for(const o of pools.raptor||[]){const u=o.m.userData;if(u.rx===undefined){u.rx=null;try{u.rx=rexGLB()}catch(e){try{u.rx=rex()}catch(_){}}if(u.rx){u.rx.g.rotation.y=Math.PI;u.rx.g.scale.setScalar(1.15);o.m.add(u.rx.g);o.m.children[0].visible=false}}}}catch(e){console.warn("preRaptor",e)}};\nwindow.drPrewarm=()=>{try{sc.traverse(o=>{if(o.material){for(const m of[].concat(o.material))for(const k of["map","normalMap","emissiveMap","roughnessMap","metalnessMap","aoMap","alphaMap"])if(m[k])try{R.initTexture(m[k])}catch(e){}}})}catch(e){}try{prewarm12()}catch(e){}try{const hid=[],fc=[];sc.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true}if(o.isMesh&&o.frustumCulled){fc.push(o);o.frustumCulled=false}});const rt=new T.WebGLRenderTarget(8,8),prev=R.getRenderTarget();R.setRenderTarget(rt);R.render(sc,cam);R.setRenderTarget(prev);rt.dispose();for(const o of hid)o.visible=false;for(const o of fc)o.frustumCulled=true}catch(e){console.warn("prewarm2",e)}};')
 # 36 congelones del informe 3 (7-dic 11:51): salida de pausa, cambio de tamaño, cambio de mundo, revisiones de menú en carrera
-rep('#pz.cd #pStage{opacity:0;pointer-events:none}','#pz.cd #pStage{opacity:0;pointer-events:none} #pz#pz#pz.cd{background:transparent!important}')
 rep('function size(){const w=innerWidth,h=innerHeight;','function size(){const w=innerWidth,_ply=(()=>{try{const s=window.drGameState&&window.drGameState();return!!s&&s.state==="play"}catch(e){return false}})();if(size._w!==w||!_ply){size._w=w;size._mh=0}const h=Math.max(innerHeight,size._mh||0);size._mh=h;try{R.domElement.style.height=h>innerHeight?h+"px":""}catch(e){}')
 rep('R.setPixelRatio(dr2DisplayPR);R.setSize(w,h,false);','{const _k=w+"x"+h+"@"+dr2DisplayPR;if(size._k!==_k){size._k=_k;R.setPixelRatio(dr2DisplayPR);R.setSize(w,h,false)}}')
 rep('const _swC=setWorld;setWorld=function(i){_swC(i);','const _swC=setWorld;setWorld=function(i){_swC(i);setTimeout(()=>{try{window.drPrewarm&&window.drPrewarm()}catch(e){}},150);')
@@ -232,7 +171,7 @@ rep('window.drPace=()=>{const H=hz12();','window.drPace=()=>{return 0;const H=hz
 rep('fx:true,postOk:false},dxCfg,{postOk:false});','fx:true,postOk:false},dxCfg,{post:true,postOk:false});')
 rep('<div class="dr2Group"><h3>Calidad visual</h3>','<div class="dr2Group" id="drQGroup"><h3>Calidad visual</h3>')
 rep('<span class="dr2Sub" id="drQSub">Alto: sombras y máxima nitidez. Medio: equilibrado. Bajo: más fluido en celulares lentos.</span>',
- '<span class="dr2Sub" id="drQSub">Siempre 60 FPS y resolución base 1,5×. Alto: sombras y suavizado ×4. Medio: suavizado ×2. Bajo: más liviano.</span><div id="drAdvRow" style="display:flex;gap:8px;margin-top:10px"><button type="button" id="drAdvBtn">🔧 Avanzado</button><button type="button" id="drUpdBtn2" hidden>⟳ Actualización</button></div>')
+ '<span class="dr2Sub" id="drQSub">Siempre 60 FPS y resolución base 1,5×. Alto: sombras y suavizado ×4. Medio: suavizado ×2. Bajo: más liviano.</span><button type="button" id="drUpdBtn2" hidden>⟳ Actualización</button>')
 # 38 (7-dic tarde) CAUSA de 30 FPS en Medio/Bajo: el bucle tenía un segundo limitador ("Límite de renderizado 60") sin tolerancia:
 #    con pantalla de 60 Hz cada cuadro llega a ~16,6 ms < 16,67 ms → se saltaba uno de cada dos (30 FPS) justo cuando la GPU
 #    va holgada (Medio/Bajo). En Alto los cuadros llegaban un poco tarde y pasaban. El tope de 60 lo hace solo medidor.js.
@@ -273,50 +212,18 @@ rep(';window.DinoRunCompetition={',';window.drNetX={DRN,msg:(m)=>drNetMessage(m,
  'launch:(w,seed)=>{const p=drDifficultyLaunch;drDifficultyLaunch=true;try{launchRace(w,seed)}finally{drDifficultyLaunch=p}},'
  'dinos:()=>SP.map((x,i)=>({i,n:x.n,ok:!!(x&&x.b)&&!(SV.eggs<DU[i])})),worlds:()=>WD.map((w,i)=>({i,n:w.n,ok:i<(SV.story||1)})),'
  'spI:()=>spI,setSp:i=>{if(i!==spI)setSp(i,true)},setDiff:l=>drSetDifficultyParameters(l),diff:()=>drDifficulty,toast:(t,d)=>toast(t,d),dialog:(t,b,i)=>drDialog(t,b,i),die:()=>die()};window.DinoRunCompetition={')
-# 43 (7-dic noche) se quitan las pantallas de código QR (venían de una app antigua): sus imágenes salen del juego y
-#    Crear sala / Unirse a sala abren solo las pantallas LAN de lan.js
-def _sin_img(marca):
-    global s
-    i=s.index(marca)+len(marca);assert s.count(marca)==1,marca
-    assert s.startswith('data:image/webp;base64,',i),marca
-    e=s.index('"',i);s=s[:i]+s[e:]
-_sin_img('drHostEl.querySelector("#drHostArt").src="')
-_sin_img('gMk("drGuestScan","')
-_sin_img('gMk("drGuestCode","')
 def _edjs():
     e=open('/tmp/dr/build/editor.js').read()
     # la interfaz del editor va siempre, pero solo se activa con window.DR_EDITOR (archivo del editor o programa de Windows)
     return ('window.DR_EDITOR=1;\n' if EDITOR else '')+e
 if EDITOR:
     rep('<title>','<title>Editor · ',1) if s.count('<title>')==1 else None
-s+='\n<script id="drFixesPCJS">\nwindow.DR_HAND="data:image/webp;base64,'+base64.b64encode(open('/tmp/dr/build/hand_anim.webp','rb').read()).decode()+'";\n'+open('/tmp/dr/build/fixes.js').read()+open('/tmp/dr/build/extremo.js').read()+open('/tmp/dr/build/ajustes.js').read()+(open('/tmp/dr/build/ajustes_editor.js').read() if EDITOR else '')+open('/tmp/dr/build/mejoras.js').read()+open('/tmp/dr/build/analizador.js').read()+open('/tmp/dr/build/lan.js').read()+open('/tmp/dr/build/vida.js').read()+_edjs()+'\n</script>\n'
-# 43e (19-dic) arranque directo al inicio 3D: la pantalla de carga (#drBoot) ya no se quita cuando el juego arma el menú
-#    antiguo, sino cuando interfaz.js dibujó el inicio 3D completo (drBootUI) o falló WebGL; respaldo: 20 s.
-rep("window.drBootDone=function(){var b=document.getElementById('drBoot');if(b)b.remove();clearTimeout(window.__drBootWd)};",
- "window.drBootEnd=function(){var b=document.getElementById('drBoot');clearTimeout(window.__drBF);if(b&&!b.__end){b.__end=1;b.style.transition='opacity .3s';b.style.opacity='0';setTimeout(function(){b.remove()},320)}};"
- "window.drBootDone=function(){window.__drBG=1;clearTimeout(window.__drBootWd);if(window.__drBUI)window.drBootEnd();else window.__drBF=setTimeout(window.drBootEnd,20000)};"
- "window.drBootUI=function(){window.__drBUI=1;if(window.__drBG)window.drBootEnd()};")
-rep("function fail(t){failed=true;","function fail(t){if(window.__drBG)return;failed=true;")
-rep('<style>@keyframes drBootAnim{','<style>#drBoot{z-index:2147483600!important}@keyframes drBootAnim{')
-# 43 (8-dic) interfaz de menús a pantalla completa (interfaz.js). Desde 19-dic solo queda "3D en vivo" (sin selector en ⚙)
-import os as _os,json as _jj,mimetypes as _mt
-_UR={}
-for _f in sorted(_os.listdir('/tmp/dr/build/ui_ref')):
-    _k,_e=_os.path.splitext(_f);_UR[_k]='data:'+('image/webp' if _e=='.webp' else 'image/png')+';base64,'+base64.b64encode(open('/tmp/dr/build/ui_ref/'+_f,'rb').read()).decode()
-# 43d (12-dic) kit 3D de Blender para las pantallas (ui_kit/: marcos de troncos, letreros, botones fósil, fondo nítido, íconos, fuentes)
-_UK={}
-_MM={'.webp':'image/webp','.png':'image/png','.woff2':'font/woff2'}
-for _f in sorted(_os.listdir('/tmp/dr/build/ui_kit')):
-    _k,_e=_os.path.splitext(_f);_UK[_k]='data:'+_MM.get(_e,'application/octet-stream')+';base64,'+base64.b64encode(open('/tmp/dr/build/ui_kit/'+_f,'rb').read()).decode()
-s+='\n<script id="drUIKit">window.DR_UIKIT='+_jj.dumps(_UK)+';</script>\n'
-# 43b (9-dic) piezas del inicio de referencia (ui_ref/): paisaje limpio, Alan, letrero y botones recortados
-s+='\n<script id="drUIRef">window.DR_UIREF='+_jj.dumps(_UR)+';</script>\n'
-# 43c (12-dic) inicio 3D en vivo = imagen de referencia en capas (ui_ref/bg3,lay,masks2; herramientas en inicio3d/) + agua, cascadas, humo y nubes en vivo + Alan GLB (diorama.js)
+s+='\n<script id="drFixesPCJS">\n'+open('/tmp/dr/build/fixes.js').read()+open('/tmp/dr/build/extremo.js').read()+open('/tmp/dr/build/ajustes.js').read()+(open('/tmp/dr/build/ajustes_editor.js').read() if EDITOR else '')+open('/tmp/dr/build/mejoras.js').read()+open('/tmp/dr/build/lan.js').read()+open('/tmp/dr/build/vida.js').read()+_edjs()+'\n</script>\n'
+
 # 44 (14-dic) Multijugador online: al tocar Volver no debe aparecer Game Over
-rep('function backHome(){hideHub();','function backHome(){window.__drnBackT=Date.now();hideHub();try{const d=document.getElementById("aDefeat");if(d)d.classList.remove("on");const dd=document.getElementById("drDefeat");if(dd)dd.hidden=true}catch(_){}')
+rep('function backHome(){hideHub();','function backHome(){window.__drnBackT=Date.now();hideHub();try{const dd=document.getElementById("drDefeat");if(dd)dd.hidden=true}catch(_){}')
 rep('showDefeatMenu=function(){drShowDefeatOriginal();','showDefeatMenu=function(){if(Date.now()-(window.__drnBackT||0)<4000)return;drShowDefeatOriginal();')
-# 68 (24-dic) "Volver" desde Multijugador online abría un menú COMPETIR antiguo ("Elige dónde quieres jugar"), repetido del de verdad. Se elimina:
-#    ahora vuelve a la pantalla Competir de donde se entró.
+# 68 (24-dic) "Volver" desde Multijugador online vuelve a la pantalla Competir de donde se entró.
 _a=s.index(' <div id="drnHome">');_b=s.index(' <div id="drnLocalPane"',_a);assert _b-_a<700,_b-_a;s=s[:_a]+s[_b:]
 _a=s.index('$c("drnLocal").onclick=');_b=s.index('function buildLocalInputs()',_a);assert _b-_a<600,_b-_a;s=s[:_a]+s[_b:]
 rep('const paneIds=["drnHome",','const paneIds=[')
@@ -325,11 +232,7 @@ rep('if(activePane&&activePane!=="drnHome"){if(activePane==="drnLanPane")drnLanR
 rep('open:()=>showHub("drnHome")','open:()=>showComp()')
 assert 'drnHome' not in s
 #    y al volver de una carrera de dos se cierra también "¡Nuevo Récord!" (de la carrera de uno), que tapaba el inicio.
-rep('if(dd)dd.hidden=true}catch(_){}if(drHostEl)','if(dd)dd.hidden=true;const rc=document.getElementById("drRecord");if(rc)rc.hidden=true;const ar=document.getElementById("aRecord");if(ar)ar.classList.remove("on")}catch(_){}if(drHostEl)')
-s+='\n<script id="drDioramaJS">\n'+open('/tmp/dr/build/diorama.js').read()+'\n</script>\n'
-# fósiles de la bitácora hechos en Blender (fosiles/craneo.py y serie.py), en el orden de DR_FOSILES
-s+='\n<script id="drFosilesImg">window.DR_FOSILES_IMG='+_json.dumps({k:'data:image/webp;base64,'+base64.b64encode(open('/tmp/dr/build/fosiles/'+f,'rb').read()).decode() for k,f in enumerate(n+'.webp' for n in 'craneo ammonite hueso huella diente vertebra huevo garra coprolito restos'.split())})+'</script>\n'
-s+='\n<script id="drInterfazJS">\n'+open('/tmp/dr/build/interfaz.js').read()+'\n</script>\n'
+rep('if(dd)dd.hidden=true}catch(_){}result.','if(dd)dd.hidden=true;const rc=document.getElementById("drRecord");if(rc)rc.hidden=true}catch(_){}result.')
 s+='\n<script id="drFichasNatJS">\n'+open('/tmp/dr/build/fichas.js').read()+'\n</script>\n'
 # 45 (13-dic) MUNDO DE PRUEBA "Aysén 2.0": todo el escenario modelado en Blender (mundo2/blender/kit_aysen2.py → aysen2_kit.glb).
 #    Mundo aparte, elegible en Mundos; los 5 mundos actuales no cambian. scenery(ds) avisa a mundo2.js cuánto avanzar.
@@ -444,13 +347,8 @@ rep2('window.drWG=WG;window.drWN=WD.map(w=>w.n);','window.drWG=WG;window.drWNs=W
 rep2('setWorld(0);const CAMS=','drGo(0);const CAMS=')
 rep2('setWorld(Math.max(0,Math.min(WD.length-1,Number(world)||0)));','drGo(Number(world)||0);')
 rep2('b.addEventListener("click",()=>setWorld(i));ws.appendChild(b)','b.addEventListener("click",()=>drGo(i));ws.appendChild(b)')
-rep2('try{setWorld(i);pn.style.display="none"','try{drGo(i);pn.style.display="none"')
-rep2('e.stopImmediatePropagation();setWorld(i);window.drWorldPaint','e.stopImmediatePropagation();drGo(i);window.drWorldPaint')
-rep2('const i=Number(b.dataset.world);setWorld(i);drLevelScreen','const i=Number(b.dataset.world);drGo(i);drLevelScreen')
 rep2('>=SV.story)return false;setWorld(w);closeMenu()','>=SV.story)return false;drGo(w);closeMenu()')
 # nombres por posición
-rep2('" puntos en "+WD[i-1].n+"','" puntos en "+window.drWN[i-1]+"')
-rep2('Mundo elegido: "+WD[i].n+"','Mundo elegido: "+window.drWN[i]+"')
 rep2('${WD[r.w]?WD[r.w].n:""}','${window.drWN[r.w]||""}')
 rep2('wn=WD[WIN].n,','wn=window.drWN[window.drPos|0],')
 rep2('"\\xA1Mundo desbloqueado: "+WD[WIN+1].n+"!"','"\\xA1Mundo desbloqueado: "+window.drWN[window.drPos+1]+"!"')
@@ -458,7 +356,6 @@ rep2('"\\xA1Mundo desbloqueado: "+WD[WIN+1].n+"!"','"\\xA1Mundo desbloqueado: "+
 rep2('if(s>=WG[WIN]&&WIN===SV.story-1&&SV.story<5&&(SV.jefes&&SV.jefes[WIN]>0)){','if(s>=WG[window.drPos]&&window.drPos===SV.story-1&&SV.story<5&&(SV.jefes&&SV.jefes[window.drPos]>0)){')
 rep2('SV.rank.push({s,w:WIN,','SV.rank.push({s,w:window.drPos,')
 rep2('worlds:()=>WD.map((w,i)=>({i,n:w.n,ok:i<(SV.story||1)})),','worlds:()=>window.drWN.map((n,i)=>({i,n,ok:i<(SV.story||1)})),')
-rep2('" pts en Mundo "+i+"','" pts en "+(WN[i-1]||"el mundo anterior")+"')
 # 55 (20-dic) atacantes por mundo: el T-Rex que venía de frente (pool "raptor") ya no sale NUNCA (el usuario lo pidió quitar);
 #    meteoritos + pterodáctilo que tira cosas del cielo SOLO en Atacama (casilla WIN 1). Cada mundo conserva solo sus propios
 #    atacantes: los 3 guardianes pequeños de su jefe (coloso/ptero/arbolito/golem de agua/golem de roca).
@@ -503,7 +400,7 @@ rep2('cur+=(Math.max(15,speed*.85)+rnd(0,6))*drDifficultySpacing','cur+=(Math.ma
 #   (dinos/monturas_kit.glb, taller en dinos/montura3d). Corredores "M_<dino>". Se elige en Perfil > Correr con Alan (localStorage drHomeHero)
 #   y reemplaza a Alan en la carrera y en el inicio. Ya no existe n_chile_alan.glb (Alan repetido dentro del dino).
 s+=glb('drMonturas','/tmp/dr/build/dinos/monturas_kit.glb')
-s+='\n<script id="drMonturasJS">\n'+open('/tmp/dr/build/dinos/agacha.js',encoding='utf-8').read()+open('/tmp/dr/build/dinos/monturas.js',encoding='utf-8').read()+'\nwindow.DR_MONTA_IMG={'+','.join('%s:"data:image/webp;base64,%s"'%(_k,base64.b64encode(open('/tmp/dr/build/dinos/montas/'+_k+'.webp','rb').read()).decode()) for _k in ('alan','chile','atacama','arackar','stego','gonkoken'))+'};\n</script>\n'
+s+='\n<script id="drMonturasJS">\n'+open('/tmp/dr/build/dinos/agacha.js',encoding='utf-8').read()+open('/tmp/dr/build/dinos/monturas.js',encoding='utf-8').read()+'\n</script>\n'
 rep('const el=document.getElementById("drChi_"+k),GL=window.GLTFLoaderLocal;if(!el||!GL)return null;','if(k.slice(0,2)==="M_"){const e={owner:null,p:window.drMontar(k.slice(2)).then(g=>{if(window.drViste)window.drViste(g._alan);return g})};L.push(e);return e}\n const el=document.getElementById("drChi_"+k),GL=window.GLTFLoaderLocal;if(!el||!GL)return null;')
 rep('const s=(CHI_H[k]||2)/R.h;','const s=gl._esc||(CHI_H[k]||2)/R.h;')
 rep('[1,2,3,4,5].includes(spI)','([1,2,3,4,5].includes(spI)||/^M_/.test(dino.chi))')
@@ -523,22 +420,12 @@ rep2(' window.drMundos={reg,fRegla,refresca};\n})();',' window.drMundos={reg,fRe
 rep2('function put(kind,lane2,z,y){if(kind==="vine"&&WIN!==0&&WIN!==3)kind="log";','function put(kind,lane2,z,y){')
 #  el mundo siguiente ya no depende del puntaje (lo abre progreso_inmodule.js al terminar la carrera)
 rep2('if(s>=WG[window.drPos]&&window.drPos===SV.story-1','if(false&&window.drPos===SV.story-1')
-#  causa del "dinosaurio desbloqueado" falso: al abrir el juego se guardaba 0 fichas y la primera derrota celebraba las que ya estaban abiertas.
-rep2("const unl=()=>{try{return window.drFichaCount?window.drFichaCount():0}catch(_){return 0}};","const unl=()=>{try{return window.drFichaCount?window.drFichaCount():-1}catch(_){return -1}};")
-rep2("seen=r===null?unl():+r;localStorage.setItem('drArtSeen',seen)}catch(_){}","seen=r===null?-1:+r}catch(_){}")
-rep2("try{const u=unl();if(u>seen){pending=true;seen=u;","try{const u=unl();if(u<0){}else if(u>seen){seen=u;")
 #  el juego SIGUE abriendo en modo prueba, con todo desbloqueado (pedido del usuario, 22-dic). La progresión se activa con el botón
 #  "Jugar con progreso real" de Configuración (progreso_ui.js); cada modo tiene su propio guardado.
 #  tiempo lento y cámara lenta al vencer a un jefe
 rep2('function step(dt){clock+=dt;','function step(dt){dt*=window.drTS||1;clock+=dt;')
 #  textos: qué falta de verdad
 rep2('toast("Necesitas "+DU[i]+" huevos (tienes "+SV.eggs+")")','toast(window.drDinoReq?window.drDinoReq(i):"Dinosaurio bloqueado",3)')
-rep2('toast("Llega a "+WG[Math.max(0,i-1)]+" puntos en el mundo anterior")','toast(window.drMundoTxt?window.drMundoTxt(i):"Mundo bloqueado",3)')
-rep2('toast("\\u{1F512} Haz "+WG[i-1]+" puntos en "+window.drWN[i-1]+" para abrir este mundo y escapa de su jefe",2.6)','toast("\\u{1F512} "+(window.drMundoTxt?window.drMundoTxt(i):"Mundo bloqueado"),3)')
-rep2('"\\u{1F512} "+DU[i]+" huevos"','"\\u{1F512} "+Math.round((window.drDinoPct?window.drDinoPct(i):0)*100)+" %"')
-rep2('<small>Meta: ${WG[i]} puntos y escapar del jefe</small>','<small>${i<SV.story?"Abierto":window.drMundoTxt?window.drMundoTxt(i):""}</small>')
-rep2('"<i>🔒</i><b>Meta: "+(WG[i-1]||0).toLocaleString("es-CL")+" pts en "+(WN[i-1]||"el mundo anterior")+"</b>"','"<i>🔒</i><b>"+(window.drMundoTxt?window.drMundoTxt(i):"Bloqueado")+"</b>"')
-rep2('function needTxt(fi){return fos()<REQ[fi]?"🦴 "+REQ[fi]:"⏱ "+wait(fi)+" min"}','function needTxt(fi){return Math.round((window.drDinoPct?window.drDinoPct(fi):0)*100)+" %"}')
 #  dificultad: ayudas y ritmo por nivel (cfg.js, economia.niveles)
 rep2('function spawnRow(z){const r=Math.random(),f=Math.floor(Math.random()*3),a=(f+1)%3,b=(f+2)%3;if(r<.12)drSpawnLine(','function spawnRow(z){const r=window.drFilaR?window.drFilaR(Math.random()):Math.random(),f=Math.floor(Math.random()*3),a=(f+1)%3,b=(f+2)%3;if(r<.12)drSpawnLine(')
 rep2('r<.55+window.DR_CFG.economia.reliquia&&lives<3','r<.55+(window.drAyudaP?window.drAyudaP("reliquia"):0)&&lives<3')
@@ -574,18 +461,10 @@ rep2('tD.setHex(W.day);tN.setHex(W.night)','tD.setHex(W===WD[4]&&window.drPos===
 # 63 (23-dic) INFORME APROBADO: cada golpe quita UN corazón. Antes, con el T-Rex detrás (6 s tras el primer golpe), otro golpe terminaba la carrera
 #    aunque quedaran corazones. Ahora el T-Rex atrapa a Alan con el último corazón; en Extremo sigue atrapando al segundo golpe.
 rep2('if(drT.trex&&rexT>0&&chSt!==2){lives=0;','if(drT.trex&&rexT>0&&chSt!==2&&(lives<=1||drDifficulty==="extreme")){lives=0;')
-# 67 (23-dic) CARRERA RÁPIDA Y MODO HISTORIA SIN ADELANTOS. "Jugar Solo" pasa a "Carrera rápida": siempre se elige entre los mundos ya abiertos
-#    (el botón Mundos abre la misma lista) y nunca abre mundos nuevos. window.drHist = la carrera es del Modo Historia (progreso_inmodule.js).
-rep2('else if(a==="solo"){drHome.style.display="none";if(window.drPlaySaved&&window.drPlaySaved())return;window.drWorldPickOn=false;drLevelScreen.style.display="flex"}','else if(a==="solo"){window.drOpenWorlds()}')
-rep2('window.drOpenWorlds=function(){window.drWorldPickOn=true;','window.drOpenWorlds=function(){window.drWorldPickOn=false;window.drHist=false;window.drDiario=null;')
-rep2('"Jugar Solo","Jugar Solo"','"Carrera r\\xE1pida","Carrera r\\xE1pida"')
-rep2('\\u25B6 Jugar Solo</button>','\\u25B6 Carrera r\\xE1pida</button>')
-rep2('! Toca Jugar Solo para correr"','! Toca Carrera r\\xE1pida para correr"')
 # 64 (23-dic) obstáculos, fósiles y piezas de los peligros hechos en Blender (obstaculos/blender); los usa mundos_inmodule.js
 s+=glb('drObstKit','/tmp/dr/build/obstaculos/obstaculos_kit_luz.glb')  # igual a obstaculos_kit.glb con luz horneada (comun/blender/hornea_luz.py)
 # 65 (23-dic) poderes hechos en Blender (poderes/blender): modelo 3D en la pista e ícono del marcador
 s+=glb('drPodKit','/tmp/dr/build/poderes/poderes_kit.glb')
-s+='\n<script id="drIcos">\n'+open('/tmp/dr/build/poderes/iconos.js').read()+'</script>\n'
 # 66 (23-dic) las 12 mascotas de la tienda hechas en Blender (mascotas/blender): modelos con huesos (la tienda conserva sus dibujos)
 s,_n=re.subn(r'window\.DR_PETGLB=\{[^}]*\};',lambda m:open('/tmp/dr/build/mascotas/modelos.js').read().split('*/\n',1)[1].strip(),s); assert _n==1,_n
 _a=s.index('const PETGLB={'); _b=s.index('};',_a)+2
@@ -688,35 +567,25 @@ rep2(' <div class="dr2Group" id="drQGroup">',' <div class="dr2Group" id="drSenGr
 s+='\n<script id="drVibraUI">(function(){const c=document.getElementById("drVibraOn"),V=window.drVibra;if(!c||!V)return;c.checked=V.on;c.addEventListener("change",()=>{V.pon(c.checked);if(c.checked)try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}})})();</script>\n'
 # 75 (23-dic) RAZONES PARA VOLVER (regreso/): misiones de hoy, racha que se gana corriendo, retos de la semana, cofres, temporadas y eventos.
 #    explorador.js: objetos especiales, cofres que se abren en 3D y libreta de campo (temporada 1).
-#    Reemplaza la pantalla antigua de Misiones; la parte de la carrera va al final del módulo, después de los poderes.
-_i=s.index('/* ===== MISIONES DIARIAS + RACHA (mismo dise'); _j=s.index('/* ===== VIDA EN LAS PANTALLAS: Mi Perfil',_i); s=s[:_i]+s[_j:]
 _a=open('/tmp/dr/build/mundos_inmodule.js').read()
 rep2(_a,_a+open('/tmp/dr/build/regreso/regreso_inmodule.js').read())
 s+=glb('drRegKit','/tmp/dr/build/regreso/regreso_kit.glb')
-s+='\n<script id="drRegIco">\n'+open('/tmp/dr/build/regreso/iconos.js').read()+'</script>\n'
 s+=glb('drExpKit','/tmp/dr/build/regreso/explorador_kit.glb')
 s+='\n<script id="drExploradorJS">\n'+open('/tmp/dr/build/regreso/explorador.js').read()+'\n</script>\n'
 s+='\n<script id="drRegresoJS">\n'+open('/tmp/dr/build/regreso/regreso.js').read()+'\n</script>\n'
-# 76 (23-dic) ROPA DE ALAN (ropa/): prendas de Blender que Alan se pone de verdad, y el Ropero donde se prueban y se compran.
-#    Reemplaza los accesorios antiguos, que solo se pintaban sobre el dibujo del menú.
-_i=s.index('var ORD=["a4","a5","a3","a2","a1"];'); _i=s.rindex('(function(){',0,_i); _j=s.index('/* ===== MUNDOS: candado, meta y',_i); s=s[:_i]+s[_j:]
+# 76 (23-dic) ROPA DE ALAN (ropa/): prendas de Blender que Alan se pone de verdad, con su catálogo.
 rep2('a1 a2 a3 a4 a5 z1 z2','a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 z1 z2')
 s+=glb('drRopaKit','/tmp/dr/build/ropa/ropa_kit.glb')
 #    ropa.js va antes del módulo del juego: así Alan ya aparece vestido
-_i=s.index('<script type="module"'); s=s[:_i]+'<script id="drRopaIco">\n'+open('/tmp/dr/build/ropa/iconos.js').read()+'</script>\n<script id="drRopaJS">\n'+open('/tmp/dr/build/ropa/probador.js',encoding='utf-8').read()+open('/tmp/dr/build/ropa/ropa.js').read()+'\n</script>\n'+s[_i:]
+_i=s.index('<script type="module"'); s=s[:_i]+'<script id="drRopaJS">\n'+open('/tmp/dr/build/ropa/probador.js',encoding='utf-8').read()+open('/tmp/dr/build/ropa/ropa.js').read()+'\n</script>\n'+s[_i:]
 #    Adiós a los "Aspectos" (colores del dinosaurio): se quitan de la ficha, de la tienda antigua y de la pintura de los modelos.
-_n=len(s); s=_re2.sub(r'const SKN=\[\["Original"\],.*?\]\];','const SKN=[["Original"]];',s,count=1); assert len(s)<_n
-_i=s.index('<h4>Skins</h4>'); _j=s.index('<h4>Mascota</h4>',_i); s=s[:_i]+s[_j:]
-_i=s.index('SKN.forEach((k,i)=>{if(i&&!SV.skO.includes(i))r.push('); _j=s.index('PETS.forEach(',_i); s=s[:_i]+s[_j:]
-rep2('else if(d.k!==void 0){const i=+d.k;if(SV.skO.includes(i)){SV.sk=i;setSp(spI,true)}else toast("Comp\\xE1rala en la Tienda")}','')
+_n=len(s); s=_re.sub(r'const SKN=\[\["Original"\],.*?\]\];','const SKN=[["Original"]];',s,count=1); assert len(s)<_n
 rep2('S={tint(c){for(const mt of R.mats){mt.color.setHex(16777215);if(c)mt.color.lerp(new T.Color(c[1]),.35)}}','S={tint(){}')
 # 74 (24-dic) TAMAÑOS Y "EXPORTAR AJUSTES" (tamano.js y tamano_inmodule.js, pedido del usuario): cada corredor tiene su tamaño en la carrera y en el
 #    inicio, se mide sobre la pista de verdad y se exporta un archivo solo con lo visual. Reemplaza al control único "Tamaño del dinosaurio".
 #    ajustes_visuales.json = el archivo que él exportó: es el punto de partida del juego (para aplicarlo, copiarlo ahí tal cual y volver a armar).
 _v=_json.load(open('/tmp/dr/build/ajustes_visuales.json',encoding='utf-8'));assert not _v or _v.get('tipo')=='dinorun-ajustes-visuales',_v.get('tipo')
 rep2('<script id="drCfgJS">','<script id="drCfgJS">window.DR_VIS_DEF='+_json.dumps(_v,ensure_ascii=False).replace('</','<\\/')+';\n')
-s,_n=re.subn(r'<div class="dr2Group"><h3>🦖 Tamaño del dinosaurio</h3>.*?Tamaño original</button></div></div>','',s,flags=re.S);assert _n==1,_n
-rep2(' <div class="dr2Group" id="drSenGroup">',' <div class="dr2Group" id="drTmG"><h3>Tamaños y aspecto</h3><button type="button" id="drTmB">📏 Ajustar tamaños</button><button type="button" id="drTmE">⬇ Exportar ajustes</button><span class="dr2Sub">El archivo lleva solo lo visual: tamaños, cámara, luz y calidad. Tu avance no se incluye.</span></div>\n <div class="dr2Group" id="drSenGroup">')
 rep2('*(window.drUS||1);const cone','*(window.drTam?window.drTam(dino,spI):1);const cone')
 rep2('*(window.drUS||1)),laneT','*(window.drTam?window.drTam(d,sk):1)),laneT')
 rep2('t=inMenu?CM:CAMS[camI]','men=inMenu&&!window.drMide,t=men?CM:CAMS[camI]')
@@ -744,28 +613,24 @@ _i=s.index('<script type="module"'); s=s[:_i]+'<script id="drGestosJS">\n'+open(
 rep2('const s=gl._esc||(CHI_H[k]||2)/R.h;','if(gl._gs){if(!gl._gsm){gl._gsm=1;window.drGestos.envuelve(R.mix,gl._gs)}gl._gs.corta();g.userData.gs=gl._gs}const s=gl._esc||(CHI_H[k]||2)/R.h;')
 rep2('const sdm=showDefeatMenu;','const sdm=window.drReac.derrota(showDefeatMenu);')
 rep2('else if(state==="over"){g.rotation.z+=','else if(state==="over"&&window.drReac&&window.drReac.cae(g,dt,w))g.position.set(px,0,0);else if(state==="over"){g.rotation.z+=')
-# 79 (26-dic) DISEÑO JURÁSICO (jurasico/, aprobado por el dueño): inicio con portal y todas las pantallas nuevas. El juego sigue igual por dentro; las pantallas
-#    antiguas quedan ocultas y sus botones los usa el diseño nuevo (jurasico/puente.js). split.py copia la carpeta a www/jur/.
+# 79 (26-dic) DISEÑO JURÁSICO (jurasico/, aprobado por el dueño): inicio con portal y todas las pantallas nuevas. 
+#    jurasico/puente.js une el diseño con el juego. split.py copia la carpeta a www/jur/.
 rep2('window.drNetX={DRN,','window.drJ={dif:l=>applyDifficulty(l),rk:t=>drRkList(t),snd:()=>SND.on,mudo:()=>toggleSnd(),hud:()=>({p:score(),v:lives,h:eggsN,c:coinsN,g:runGold,m:Math.floor(dist)}),eligiendo:()=>!drDifficultyPanel.hidden&&drDifficultyPanel.style.display!=="none"};window.drNetX={DRN,')
 rep2('window.drPerfCovered=function(playing){if(playing||window.drMide)return false;','window.drPerfCovered=function(playing){if(window.drCuentoOn)return true;if(playing||window.drMide)return false;if(window.drJur&&window.drJur.tapa&&window.drJur.tapa())return true;')
-#    los botones viejos «Menú» y «Sonido» de la derrota asomaban bajo la tabla nueva (26-dic): con nombre, para ocultarlos en jurasico/juego.css
-rep2('mb.addEventListener("click",openMenu);ws.appendChild(mb);','mb.addEventListener("click",openMenu);ws.appendChild(mb);ws.id="drPieViejo";')
 #    textos antiguos: los mundos se llaman por su lugar en el juego (salas y listas usaban los nombres de antes del 20-dic)
 rep2('const drWorldOpts=()=>WD.map((w,i)=>`<option value="${i}">${escN(w.n||"Mundo "+(i+1))}</option>`)','const drWorldOpts=()=>window.drWN.map((n,i)=>`<option value="${i}">${escN(n)}</option>`)')
 rep2('(WD[CFG.world]?WD[CFG.world].n:"Mundo")','(window.drWN[CFG.world]||"Mundo")')
 rep2('if(!CFG.worldSet&&typeof WIN==="number")CFG.world=WIN;','if(!CFG.worldSet)CFG.world=window.drPos|0;CFG.world=Math.min(CFG.world,Math.max(0,(SV.story||1)-1));')
 rep2('CFG.world=(CFG.world+1)%WD.length;','CFG.world=(CFG.world+1)%Math.max(1,Math.min(5,SV.story||1));')
-rep2('const n=(WD[w]&&WD[w].n)||"\\u2014"','const n=window.drWN[w]||"\\u2014"')
 for _a,_b in (('"Bosque de Ays\\xE9n \\xB7 Mundo 1"','"Bosque de Ays\\xE9n"'),('"Desierto de Atacama \\xB7 Mundo 2"','"Quebrada del Tolar"'),('"Valle del Toqui \\xB7 Mundo 3"','"Valle del Toqui"'),('"Humedal de Hornitos \\xB7 Mundo 4"','"Humedal de Hornitos"'),('"Llanura de Magallanes \\xB7 Mundo 5"','"Loma Koken"')):rep2('{n:'+_a,'{n:'+_b)
 rep2('<span id="wn">Bosque de Aysén · Mundo 1</span>','<span id="wn">Humedal de Hornitos</span>')
-s,_n=re.subn(r'const drLevelNames=\[[^\]]*\];','const drLevelNames=window.drWN||["Humedal de Hornitos","Quebrada del Tolar","Valle del Toqui","Loma Koken","Cerro Guido"];',s);assert _n==1,_n
 rep2('"Compilando shaders\\u2026"','"Preparando la pista\\u2026"')
 s,_n=re.subn(r'<p>Conexi\\xF3n directa P2P mediante WebRTC\..*?</p>',lambda m:'<p>Los dos celulares quedan conectados directamente. T\\xFA mandas un c\\xF3digo y tu amigo te responde con otro.</p>',s);assert _n==1,_n
 s,_n=re.subn(r'La conexi\\xF3n de juego es directa por WebRTC DataChannel y se configura sin servidores STUN/TURN\. En algunos navegadores la red local puede bloquear conexiones entre dispositivos; ambos','Los dos celulares',s);assert _n==1,_n
 rep2('Comparte el c\\xF3digo D3 y espera la respuesta D4.','Comparte el c\\xF3digo y espera la respuesta.')
 rep2('Respuesta D4 lista. Env\\xEDala al anfitri\\xF3n','Respuesta lista. Env\\xEDala a tu amigo')
 _jd='/tmp/dr/build/jurasico/'
-rep2('</head>','<link rel="stylesheet" href="jur/estilo.css"><link rel="stylesheet" href="jur/juego.css">\n<script>/* diseño jurásico: encendido mientras no falle; falla() devuelve las pantallas anteriores */window.drJur={on:1,falla:function(){var j=window.drJur;if(!j.on)return;j.on=0;j.tapa=j.premio=null;var e=document.getElementById("jur");if(e)e.remove();document.body.classList.remove("drJurOn","drJurMenu");window.drBootUI&&setTimeout(window.drBootUI,1500)}};</script></head>')
+rep2('</head>','<link rel="stylesheet" href="jur/estilo.css"><link rel="stylesheet" href="jur/juego.css">\n<script>window.drJur={falla:function(t){window.drBootFalla(t||"No se pudo cargar el juego")}};</script></head>')
 assert 'jur/juego.css' in s
 _i=s.rindex('</body>') if '</body>' in s else len(s)
 s=s[:_i]+'\n'+open(_jd+'marco.html',encoding='utf-8').read()+'<script type="module" src="jur/arranque.js" onerror="window.drJur.falla()"></script>\n'+s[_i:]
@@ -774,6 +639,7 @@ _h=hashlib.sha1()
 for _r,_d,_f in sorted(os.walk(_jd)):
     for _x in sorted(_f):_h.update(_x.encode());_h.update(open(os.path.join(_r,_x),'rb').read())
 s+='\n<!-- jurasico '+_h.hexdigest()[:10]+' -->\n'
+s=pega_glb(s)
 # HUELLA DEL JUEGO (paso 71 e): siempre lo ÚLTIMO, así cambia con cualquier cambio del código y no deja correr juntas dos versiones distintas
 import hashlib
 rep2('@@HUELLA@@',hashlib.sha1(s.encode()).hexdigest()[:10])

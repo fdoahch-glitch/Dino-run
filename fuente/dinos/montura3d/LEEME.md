@@ -11,5 +11,5 @@ solo material) y sienta a Alan con los pies en los estribos y las manos en las r
 Dinos: `chile stego arackar ata gonk`. 
 
 Para pasarlo al juego: `python3 exportar.py` escribe `../monturas_kit.glb` (unos 30 s). Los dibujos del menú salen con
-`montar.py <dino> salida ficha` y `ficha_alan.py`; quedan en `../montas/` (320 px, fondo transparente).
+`montar.py <dino> salida ficha` y `ficha_alan.py`; van a `../../jurasico/img/mo_*.webp` (320 px, fondo transparente).
 El juego lo une en `../monturas.js`; ahí están también el tamaño en la carrera y el lugar en el inicio de cada dino.
