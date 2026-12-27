@@ -66,8 +66,8 @@
  const COM=Array.from({length:NC},()=>({on:false,t:0,d:.5,a:new T.Vector3,m:new T.Vector3,b:new T.Vector3,c:new T.Color}));let comI=0;
  /* lugar del contador en la pantalla (-1..1); se mide una vez por carrera */
  let cont={};addEventListener("resize",()=>{cont={}});
- const lugar=k=>{let q=cont[k];if(q)return q;q={x:k==="coin"?.7:.3,y:.82};const e=document.querySelector('#drHud2 .hN[data-k="'+k+'"]'),r=e&&e.getBoundingClientRect();
-  if(r&&r.bottom>0&&r.right>0&&document.body.classList.contains("drHudOn")){q.x=(r.left+r.width/2)/innerWidth*2-1;q.y=1-(r.top+r.height/2)/innerHeight*2;cont[k]=q}return q};
+ const lugar=k=>{let q=cont[k];if(q)return q;q={x:k==="coin"?.7:.3,y:.82};const e=document.getElementById(k==="coin"?"j-hmo":"j-hhu"),r=e&&e.getBoundingClientRect();
+  if(r&&r.width>0){q.x=(r.left+r.width/2)/innerWidth*2-1;q.y=1-(r.top+r.height/2)/innerHeight*2;cont[k]=q}return q};
  const lanza=(o,k,col)=>{const c=COM[comI=(comI+1)%NC],q=lugar(k),D=5,h=Math.tan(cam.fov*Math.PI/360)*D;cam.updateMatrixWorld();
   c.a.set(o.x,(o.y||0)+.35,o.z).applyMatrix4(cam.matrixWorldInverse);if(c.a.z>-1)c.a.z=-1;c.b.set(q.x*h*cam.aspect,q.y*h,-D);
   c.m.lerpVectors(c.a,c.b,.35);c.m.x+=(c.a.x<=c.b.x?-1:1)*(.9+R()*.7);c.m.y-=.5;c.c.set(col);c.t=0;c.d=.46+R()*.08;c.on=true;vivos++};

@@ -1,5 +1,5 @@
 """Temporada 1, El Explorador: tres cofres fosilizados (cuerpo y tapa por separado, para abrirlos en 3D) y 16 objetos de explorador.
-   python kit_explorador.py explorador_kit.glb carpeta_iconos [solo]      → después: python empaca.py carpeta_iconos ../iconos.js
+   python kit_explorador.py explorador_kit.glb carpeta_iconos [solo]
    Frente del modelo = +Y; arriba = +Z. La tapa (nombre_t) gira en el eje X sobre la bisagra (0, BIS, 0)."""
 import bpy, math, os, random, sys
 from mathutils import Vector, Matrix, Euler, noise

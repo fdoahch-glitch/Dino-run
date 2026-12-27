@@ -23,27 +23,15 @@
  const TXT=[["Cambia de carril","Desliza el dedo hacia el lado libre"],["¡Salta!","Desliza hacia arriba"],["¡Agáchate!","Desliza hacia abajo"],["Junta monedas y fruta",""],["¡Viene un atacante!",""],["Ahora tú solo","Después, cada golpe quita un corazón"]];
  let on=false,td=0,filas=[],paso=-1,espera=null,v0=0,vT=11,rampa=0,juntos=0,fin=false,atk=null,golpes=0;
 
- /* ---------- pantalla: cartel, mano que muestra el gesto y botón Omitir ---------- */
- const css=document.createElement("style");css.textContent=
- "body.drTutOn #drTT,body.drTutOn #drMeta{display:none!important}"+
- "#drTut{position:fixed;inset:0;z-index:58;pointer-events:none;display:none;font-family:DRBaloo,'Trebuchet MS',sans-serif;color:#fff8e0;text-align:center}body.drTutOn #drTut.on{display:block}"+
- "#drTut .ca{position:absolute;left:50%;top:21%;transform:translateX(-50%);width:min(84vw,360px);box-sizing:border-box;padding:12px 16px 11px;border-radius:20px;background:linear-gradient(#5b3a1cf2,#36200ef2);box-shadow:0 0 0 3px #d9a441,0 0 0 6px #3a1c08,0 8px 18px #0007}"+
- "#drTut .ca.nu{animation:drTutIn .32s cubic-bezier(.2,1.5,.5,1)}@keyframes drTutIn{from{transform:translateX(-50%) scale(.7);opacity:0}}"+
- "#drTut h3{margin:0;font:400 27px/1.1 DRLilita,'Trebuchet MS',sans-serif;color:#ffe07a;text-shadow:0 2px 0 #2a1204}#drTut p{margin:4px 0 0;font-weight:700;font-size:18px;line-height:1.2}#drTut p:empty{display:none}"+
- "#drTut .pu{display:flex;justify-content:center;gap:7px;margin-top:9px}#drTut .pu i{width:9px;height:9px;border-radius:50%;background:#0006;box-shadow:0 0 0 1.5px #d9a44188}#drTut .pu i.ok{background:#8fe05a}#drTut .pu i.ya{background:#ffd84b;transform:scale(1.35)}"+
- "#drTut .ma{position:absolute;left:50%;top:76%;width:150px;height:150px;margin:-75px 0 0 -75px;opacity:0;transition:opacity .15s}#drTut .ma.on{opacity:1}#drTut .ma svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 4px #000a)}"+
- "#drTut .gi{transform-origin:50px 50px}#drTut .fl{animation:drTutFl 1s ease-in-out infinite}#drTut .de{animation:drTutDe 1s ease-in-out infinite}"+
- "@keyframes drTutDe{0%{transform:translate(0,0);opacity:0}15%{opacity:1}70%{transform:translate(var(--x),var(--y));opacity:1}100%{transform:translate(var(--x),var(--y));opacity:0}}@keyframes drTutFl{0%,100%{opacity:.45}50%{opacity:1}}"+
- "#drTutX{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);pointer-events:auto;min-width:104px;min-height:48px;padding:0 18px;border:0;border-radius:24px;background:#1a1208d9;box-shadow:0 0 0 2px #d9a441;color:#fff8e0;font:800 18px DRBaloo,'Trebuchet MS',sans-serif}";
- document.head.appendChild(css);
+ /* ---------- cartel, mano que muestra el gesto y botón Omitir: #drTut no se ve, carrera.js (diseño jurásico) lo copia ---------- */
  const ui=document.createElement("div");ui.id="drTut";
- ui.innerHTML='<div class="ca" role="status"><h3></h3><p></p><div class="pu">'+"<i></i>".repeat(PASOS)+'</div></div><div class="ma" aria-hidden="true"><svg viewBox="0 0 100 100"><g class="gi"><path class="fl" d="M8 44h52V26l34 24-34 24V56H8z" fill="#ffd84b" stroke="#3a1c08" stroke-width="4" stroke-linejoin="round"/></g><g class="de"><circle cx="50" cy="50" r="15" fill="#fff8" stroke="#fff" stroke-width="3"/><path d="M44 52c0-8 12-8 12 0v18l13 4c6 2 8 6 7 12l-3 16H44l-14-20c-4-6 3-11 8-7l6 5z" fill="#fff3dc" stroke="#3a1c08" stroke-width="4" stroke-linejoin="round"/></g></svg></div><button id="drTutX" type="button">Omitir ›</button>';
+ ui.innerHTML='<div class="ca" role="status"><h3></h3><p></p><div class="pu">'+"<i></i>".repeat(PASOS)+'</div></div><div class="ma" aria-hidden="true"><i class="gi"></i></div><button id="drTutX" type="button">Omitir ›</button>';
  document.body.appendChild(ui);
- const q=s=>ui.querySelector(s),ca=q(".ca"),h3=q("h3"),p_=q("p"),ma=q(".ma"),gi=q(".gi"),de=q(".de"),pu=[...ui.querySelectorAll(".pu i")],bX=q("#drTutX");
+ const q=s=>ui.querySelector(s),h3=q("h3"),p_=q("p"),ma=q(".ma"),gi=q(".gi"),pu=[...ui.querySelectorAll(".pu i")],bX=q("#drTutX");
  for(const e of["pointerdown","pointermove","pointerup"])bX.addEventListener(e,x=>x.stopPropagation());
  bX.addEventListener("click",()=>{if(on&&!paused)termina(true)});
- const cartel=(a,b)=>{h3.textContent=a;p_.textContent=b||"";ca.classList.remove("nu");void ca.offsetWidth;ca.classList.add("nu")};
- let gesto="";const mano=g=>{if(g===gesto)return;gesto=g;ma.classList.toggle("on",!!g);if(!g)return;const d={l:[180,-34,0],r:[0,34,0],u:[-90,0,-34],d:[90,0,34]}[g];gi.style.transform="rotate("+d[0]+"deg)";de.style.setProperty("--x",d[1]+"px");de.style.setProperty("--y",d[2]+"px")};
+ const cartel=(a,b)=>{h3.textContent=a;p_.textContent=b||""};
+ let gesto="";const mano=g=>{if(g===gesto)return;gesto=g;ma.classList.toggle("on",!!g);if(!g)return;const d={l:180,r:0,u:-90,d:90}[g];gi.style.transform="rotate("+d+"deg)"};
  const entra=n=>{if(n===paso)return;paso=n;let b=TXT[n][1];
   if(n===3){const N=window.drNivel();b=(N.maxF|0)>0?(N.fruta||60)+" frutas curan un corazón":"Sirven para comprar en la tienda"}
   if(n===4)b=(window.drPos|0)===1?"Agáchate o cambia de carril":"Sáltalo o cambia de carril";

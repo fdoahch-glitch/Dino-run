@@ -46,5 +46,5 @@
  const NOM={};const nm=id=>{const it=(window.drShopIT||[]).find(x=>x[0]===id);return it?it[2]:id};
  const _sr=spawnRow;spawnRow=function(z){_sr(z);try{const p=+((window.DR_CFG.economia||{}).piezaPista||0);if(p>0&&Math.random()<p){const o=put2("pieza",Math.floor(Math.random()*3),z+6,1.1);if(o){const own=SV.shopOwn||[];const free=[];for(let i=1;i<=10;i++)if(!own.includes("z"+i))free.push("z"+i);o.pid=free.length?free[Math.floor(Math.random()*free.length)]:null}}}catch(e){}};
  const _co=collect;collect=function(o){if(o&&o.k==="pieza"){o.on=false;o.m.visible=false;beep(1200,.25,"triangle");const id=o.pid;SV.shopOwn=SV.shopOwn||[];
-   if(id&&!SV.shopOwn.includes(id)){SV.shopOwn.push(id);toast("💎 ¡Encontraste una pieza especial: "+nm(id)+"!",2.6);try{window.drShopChanged&&window.drShopChanged()}catch(e){}}else{runGold+=2;toast("💎 Pieza repetida: +2 huevos dorados",2)}save();return}return _co(o)};
+   if(id&&!SV.shopOwn.includes(id)){SV.shopOwn.push(id);toast("💎 ¡Encontraste una pieza especial: "+nm(id)+"!",2.6);}else{runGold+=2;toast("💎 Pieza repetida: +2 huevos dorados",2)}save();return}return _co(o)};
 })();

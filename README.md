@@ -16,17 +16,15 @@ Releases y en el juego basta tocar **⟳ Actualización** (pantalla de inicio o 
 y se reinicia con la versión nueva. Solo hay que instalar un APK nuevo si cambia la app
 (`android/`).
 
-## Para IAs (ChatGPT, Codex, Claude): trabajo en curso
-- **Toqui 2.0 (Mundo 3 rehecho en Blender):** antes de hacer cualquier cosa lee
-  `fuente/mundo4/PROMPT_CHATGPT.md` y `fuente/mundo4/PROGRESO.md`. Haz la primera casilla sin
-  marcar, márcala `- [x]` solo si quedó comprobada y agrega tu avance al final de la bitácora.
-- Cómo se hizo un mundo 2.0: `fuente/mundo3/GUIA_PASO_A_PASO.md`.
-- Original del juego para armarlo (`patch.py`): `fuente/original/`.
+## Cómo se arma el juego
+`fuente/original/Elgrandinorun_pista_HD.html` (base) → `fuente/patch.py` → HTML armado → `fuente/split.py` → `www/`.
+Todo junto: `bash fuente/armar.sh`.
+- Pantallas, marcador e inicio: `fuente/jurasico/` (ver su `LEEME.md`).
+- Cómo se hizo un mundo 2.0 en Blender: `fuente/mundo3/GUIA_PASO_A_PASO.md`.
 
 ## Editor visual para Windows (`editor-pc/`)
-Programa `.exe` (Electron) para editar el juego pieza por pieza: pantallas (fondos, botones, textos,
-logo), objetos de la pista y del escenario (GLB), tienda, dinosaurios, mascotas y economía. Se
-arrastran imágenes o `.glb` desde Windows y se sueltan sobre el elemento.
+Programa `.exe` (Electron) para editar el juego pieza por pieza: objetos de la pista y del escenario (GLB), tienda, dinosaurios, mascotas y economía. Se
+arrastran archivos `.glb` desde Windows y se sueltan sobre el elemento.
 
 - Descarga: Releases → **Editor Dino Run para Windows** (`editor-pc-v…`).
 - La primera vez pide un token de GitHub (fine-grained, solo este repo, *Contents: Read and write*).

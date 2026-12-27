@@ -6,7 +6,7 @@
    - drGestos(alan,{monta,riendas}) → {pre,post(dt),pon(nombre,seg),cola(nombre,seg),corta(),en(),calla}  Alan, a pie o montado.
    - drGestosDino(dino,clave) → lo mismo para el cuerpo del dino (inicio): mira, olfatea, cola, sacude, manos o patita, ruge.
    - envuelve(mezclador,...g): pre y post alrededor de cada mix.update.
-   Cuándo se usa cada uno: en el inicio, diorama.js; en la carrera, gestos_inmodule.js.
+   Cuándo se usa cada uno: en el inicio, jurasico/escena.js; en la carrera, gestos_inmodule.js.
    Alan: x a su izquierda, y arriba, z al frente; grados. Pestañear y mover la boca quedan para más adelante (decisión del dueño). */
 (function(){
 const G=Math.PI/180,S=Math.sin,C=Math.cos,ola=(t,f)=>.5-.5*C(t*f*Math.PI*2),suave=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};

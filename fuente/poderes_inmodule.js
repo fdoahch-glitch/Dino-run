@@ -34,8 +34,6 @@
   g.beginPath();g.arc(0,0,72,0,7);r=g.createRadialGradient(-18,-26,6,0,0,76);r.addColorStop(0,c[0]);r.addColorStop(1,c[1]);g.fillStyle=r;g.fill();g.lineWidth=4;g.strokeStyle="#3a1c04";g.stroke();
   g.save();g.lineCap="round";g.scale(.98,.98);DIB[k](g);g.restore();
   g.beginPath();g.ellipse(-20,-40,38,18,-.5,0,7);g.fillStyle="#ffffff2e";g.fill()});
- const URL_={},ICOS=window.DR_ICOS||{},ARCH={shield:"shield",magnet:"magnet",x2:"x2",dj:"dj",palas:"palas",pfuego:"pfuego",ptorm:"ptorm",plento:"plento",proca:"proca"};
- window.drIcoPoder=k=>ICOS[ARCH[k]]||URL_[k]||(URL_[k]=DIB[k]?medalla(k,false).toDataURL("image/png"):"");
  const haloT=tex(128,(g,n)=>{const r=g.createRadialGradient(64,64,8,64,64,62);r.addColorStop(0,"#fffc");r.addColorStop(.45,"#fff7");r.addColorStop(.72,"#fff2");r.addColorStop(1,"#fff0");g.fillStyle=r;g.fillRect(0,0,n,n)});
  /* rayo de luz para verlos de lejos */
  const luzT=tex(64,(g,n)=>{const a=g.createLinearGradient(0,0,0,n);a.addColorStop(0,"#fff0");a.addColorStop(1,"#ffff");g.fillStyle=a;g.fillRect(0,0,n,n);g.globalCompositeOperation="destination-in";const b=g.createLinearGradient(0,0,n,0);b.addColorStop(0,"#fff0");b.addColorStop(.5,"#ffff");b.addColorStop(1,"#fff0");g.fillStyle=b;g.fillRect(0,0,n,n)});

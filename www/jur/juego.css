@@ -1,4 +1,4 @@
-/* Unión del diseño con el juego: capas, qué recibe toques y qué pantallas antiguas quedan ocultas. (estilo.css viene del prototipo aprobado) */
+/* Unión del diseño con el juego: capas, qué recibe toques y qué se ve en cada momento. (estilo.css viene del prototipo aprobado) */
 #jur{position:fixed;inset:0;z-index:2147483300;display:grid;place-items:center;overflow:hidden;font-family:Lilita,"Trebuchet MS",sans-serif;font-weight:400;line-height:normal;letter-spacing:normal;user-select:none;-webkit-user-select:none;touch-action:manipulation;background:linear-gradient(#3d9ef0,#c9ecff 40%,#2fc0c9 60%,#69b52e)}
 #jur #j-marco{z-index:0}
 #jur img{max-width:none}
@@ -23,6 +23,9 @@
 #jur .ax .dl{display:grid;text-align:center;line-height:1}#jur .ax .dl small{font-size:calc(var(--u)*3.7);line-height:1.15}#jur .lis>.ax{flex:none}#jur .lis>.ax+.cap{margin-top:calc(var(--u)*2)}
 /* bienvenida de la historia con dos botones («Continuar historia» y «Ver historia»): los botones no se aplastan, se achica Alan */
 #jur .bien .ax{flex:none}#jur .bien:has(.ax+.ax) .bal{height:calc(var(--u)*38)}
+/* aviso de fósiles nuevos */
+#jur .hal{display:flex;justify-content:center;gap:calc(var(--u)*3)}#jur .hal img{width:calc(var(--u)*20);height:calc(var(--u)*20);object-fit:contain;filter:drop-shadow(0 2px 2px #0006)}
+#jur .dat.lgo{font-size:calc(var(--u)*3.3);line-height:1.05}
 /* piezas nuevas */
 #jur .lg2 .tx small{line-height:1;font-size:calc(var(--u)*2.9)}
 #jur #j-avi.lar span{font-size:calc(var(--u)*3.9)}#jur #j-avi.lar small{font-size:calc(var(--u)*3.2);margin-top:calc(var(--u)*.4)}
@@ -36,19 +39,20 @@
 #jur .pnv .bo{width:32%}
 #jur #j-nomb{display:block;width:86%;margin:calc(var(--u)*3) auto;height:calc(var(--u)*13);border:0;border-radius:calc(var(--u)*3);background:#fff;box-shadow:inset 0 0 0 calc(var(--u)*.8) #c98a45;color:#5a2c12;text-align:center;font-size:max(16px,calc(var(--u)*6));user-select:text;-webkit-user-select:text}
 #jur button.f{background-size:100% 100%;background-repeat:no-repeat}
-/* pantallas antiguas: siguen por dentro (sus botones los usa el diseño nuevo), pero no se ven ni se tocan.
-   #drCuento es el video de la historia: sin esa excepción se oía, pero no se veía ni se podía cerrar */
-body.drJurOn.drJurMenu>*:not(#jur):not(#drCuento):not(#drAviso):not(#drBoot):not(script):not(style){visibility:hidden!important}
-body.drJurOn :is(#aDefeat,#aRecord,#drDefeat,#drRecord,#pz,.uiSkin,#drHud2,#hud,#drMJ,#drPod,#drTT,#drMeta,#drPorque,#drMiniB,#drFaseBan,#drTut,#drDueloIni,#cb2,#drLoading,#drDifficultyPanel,#drCel,#drCompResult,#drL2Res,#drNotice){opacity:0!important;pointer-events:none!important}
-body.drJurOn #drTut *{pointer-events:none!important}
-body.drJurOn #drEntr{opacity:0!important}
-body.drJurOn #drAviso{z-index:2147483600!important}
-body.drJurOn #drAviso .drAv{font:400 17px/1.2 Lilita,"Trebuchet MS",sans-serif!important;background:#fff1cf!important;color:#5a2c12!important;border:3px solid #c98a45!important;border-radius:16px!important;box-shadow:0 4px 0 #a86a2c,0 8px 14px #0005!important;text-shadow:none!important}
-body.drJurOn #drAviso .drAv b{font-weight:400;color:#3f8a10}
-body.drJurOn :is(#drPops,#drL2Hud,#drnRivalHud){font-family:Lilita,"Trebuchet MS",sans-serif!important;font-weight:400!important}
+/* lo único de fuera de #jur que se ve en los menús: el video de la historia, los avisos y la pantalla de carga.
+   Toda capa nueva a pantalla completa debe ir en esta lista */
+body.drJurMenu>:not(#jur,#drCuento,#drAviso,#drBoot,script,style){visibility:hidden!important}
+/* paneles internos del juego (pausa, derrota, récord, dificultad, salas, textos del tutorial…): puente.js y carrera.js leen sus datos y usan sus botones; no se dibujan ni se tocan */
+body>:not(#c,#jur,#drCuento,#drAviso,#drBoot,#red,#drGolpeFx,#drCorRoto,#drPops,#drEntr,#drL2Hud,#drL2Div,#drnRivalHud,#drTmP,#drTmA,#dr2Fps,#drReviveCountdown,#drPadRing,#drPadHint,#drPadToast,#drEdBtn,#drEdx,#drEdBanner,#drPubBox,#drAjBox,#drWarm,canvas,script,style){position:fixed!important;inset:0!important;opacity:0!important;pointer-events:none!important}
+#drTut *{pointer-events:none!important}
+#drEntr{opacity:0!important}
+#drAviso{z-index:2147483600!important}
+#drAviso .drAv{font:400 17px/1.2 Lilita,"Trebuchet MS",sans-serif!important;background:#fff1cf!important;color:#5a2c12!important;border:3px solid #c98a45!important;border-radius:16px!important;box-shadow:0 4px 0 #a86a2c,0 8px 14px #0005!important;text-shadow:none!important}
+#drAviso .drAv b{font-weight:400;color:#3f8a10}
+:is(#drPops,#drL2Hud,#drnRivalHud){font-family:Lilita,"Trebuchet MS",sans-serif!important;font-weight:400!important}
 /* marcador de los duelos: las tablas de madera del diseño, con los mismos datos de siempre */
-body.drJurOn #drL2Hud .c,body.drJurOn #drnRivalHud{font:400 clamp(12px,3.5vw,17px)/1 Lilita,"Trebuchet MS",sans-serif!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:url(img/hp.webp) 0 0/100% 100% no-repeat!important;padding:11px 16px 12px!important;color:#fff6dc!important;text-shadow:0 2px 0 #4a2412,0 0 3px #4a2412}
-body.drJurOn #drnRivalHud{--u:min(1vw,.46dvh);position:fixed!important;left:calc(50vw - var(--u)*21.6)!important;right:auto!important;transform:none!important;top:calc(max(env(safe-area-inset-top),var(--u)*1.6) + var(--u)*13.6)!important;width:calc(var(--u)*55)!important;max-width:none!important;height:calc(var(--u)*13.4)!important;box-sizing:border-box;margin:0!important;padding:0 calc(var(--u)*4)!important;font-size:calc(var(--u)*3.9)!important;line-height:calc(var(--u)*13)!important;text-align:center!important;white-space:nowrap;overflow:hidden;background-image:url(img/cinta.webp)!important}
+#drL2Hud .c,#drnRivalHud{font:400 clamp(12px,3.5vw,17px)/1 Lilita,"Trebuchet MS",sans-serif!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:url(img/hp.webp) 0 0/100% 100% no-repeat!important;padding:11px 16px 12px!important;color:#fff6dc!important;text-shadow:0 2px 0 #4a2412,0 0 3px #4a2412}
+#drnRivalHud{--u:min(1vw,.46dvh);position:fixed!important;left:calc(50vw - var(--u)*21.6)!important;right:auto!important;transform:none!important;top:calc(max(env(safe-area-inset-top),var(--u)*1.6) + var(--u)*13.6)!important;width:calc(var(--u)*55)!important;max-width:none!important;height:calc(var(--u)*13.4)!important;box-sizing:border-box;margin:0!important;padding:0 calc(var(--u)*4)!important;font-size:calc(var(--u)*3.9)!important;line-height:calc(var(--u)*13)!important;text-align:center!important;white-space:nowrap;overflow:hidden;background-image:url(img/cinta.webp)!important}
 /* premios y resultado de los duelos: la misma tabla que el fin de carrera */
 #jur #j-p-premio .vol,#jur #j-p-duelo .vol{display:none}
 #jur #j-p-premio .tit,#jur #j-p-duelo .tit{left:calc(var(--u)*11);width:calc(var(--u)*78)}
@@ -60,5 +64,3 @@ body.drJurOn #drnRivalHud{--u:min(1vw,.46dvh);position:fixed!important;left:calc
 #jur #j-p-premio .pap,#jur #j-p-duelo .pap{font-size:calc(var(--u)*4.5);padding:calc(var(--u)*2.6) calc(var(--u)*4)}
 #jur #j-p-premio .pap b,#jur #j-p-duelo .pap b{font-size:calc(var(--u)*5.2)}
 #jur #j-p-premio .cua:not(.ch),#jur #j-p-duelo .cua:not(.ch){justify-content:space-evenly}
-/* botones viejos de la derrota (Menú y Sonido): asomaban bajo la tabla */
-body.drJurOn #drPieViejo{display:none!important}
