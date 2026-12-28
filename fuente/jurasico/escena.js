@@ -249,7 +249,7 @@ function pon(dt) {
   cielo.material.uniforms.uY.value = cam.rotation.x * 2;
 }
 function sucesos() {
-  una("ruge", .42, () => { ruido(0, 1.6, 70, 130, .9, .8); tono(0, 1.5, 42, 58, .5, "sawtooth"); vibra([60, 40, 80, 40, 120]); gesto("susto", .55, "ruge") });
+  una("ruge", .42, () => { if (!graba("rugido")) { ruido(0, 1.6, 70, 130, .9, .8); tono(0, 1.5, 42, 58, .5, "sawtooth") } vibra([60, 40, 80, 40, 120]); gesto("susto", .55, "ruge") });
   if (tj > E.sube[0] && tj < E.sube[1]) { echa(3, 1, () => { const a = az(0, 6.28), r = az(1.5, 2.2); return {x: Math.cos(a) * r, y: .05, z: PZ + Math.sin(a) * r * .6, vx: Math.cos(a) * az(.3, 1.6), vy: az(2, 5.2), vz: Math.sin(a) * 1.2, d: az(.6, 1.1), s: az(.05, .13), r: .95} }); echa(2, 0, () => ({x: az(-2, 2), y: .1, z: PZ + az(.6, 1.3), vx: az(-.5, .5), vy: az(.2, .9), vz: az(.1, .6), d: az(.7, 1.2), s: az(.5, 1.0), r: .5, f: 1, c: AGUA[2]})) }
   for (let i = 0; i < 9; i++) una("l" + i, 1.08 + i * .1, () => { const ag = LZ(i) < -5.9; echa(ag ? 14 : 9, ag ? 1 : 0, () => ({x: az(-.6, .6), y: .08, z: LZ(i) + az(-.4, .5), vx: az(-.8, .8), vy: az(.5, ag ? 2.6 : 1.3), vz: az(-.3, .6), d: az(.4, .9), s: ag ? az(.04, .08) : az(.2, .42), r: .8, f: ag ? 0 : 1.6})); tono(0, .12, 150 + i * 28, 90, .22, "triangle") });
   una("abre", 1.88, () => { sac = .05; ruido(0, .9, 300, 3000, .35); [523, 659, 784, 1047].forEach((f, i) => tono(i * .07, .5, f, f, .13)); echa(70, 2, () => { const a = az(0, 6.28), v = az(1.5, 5.5); return {x: 0, y: 1.6, z: PZ + .5, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: az(0, 3), d: az(.6, 1.4), s: az(.10, .26), f: 1.3} }) });
@@ -322,6 +322,8 @@ function pantalla(k) {
   if (modo === "inicio") { if (k === "ropero" && pant !== "ropero") { A.gs.corta(); zona = null; VR.gi = 0 } if (pant === "ropero" && k !== "ropero") { A.m.position.y = 0; A.paso = -1; A.gs.corta() } }
   pant = k; ui.classList.toggle("fuera", !!k || modo !== "inicio"); ui.classList.toggle("pantalla", !!k); esc.visible = !k || k === "perfil" || k === "ropero" || k === "cofre" || k === "ficha"; if (k === "perfil") A.gs.pon("saluda", 1);
 }
+/* grabaciones de sonidos/ que carga el juego (sonidos/sonidos_inmodule.js); si todavía no están, el sonido generado */
+const graba = (k, v = 1) => !!(ac && window.drSon && window.drSon.toca(k, {v}, ac));
 const sonido = k => { if (k === "toque") toque(); else [784, 988, 1319].forEach((f, i) => tono(i * .07, .35, f, f, .13)) };
 const ES3 = {jugar, volver, apaga, enciende, sonido, tono, ruido, vibra, toque, ponMonta, get modo() { return modo }, luz: (v, s = 0) => { luz.style.transition = s ? `opacity ${s}s` : "none"; luz.style.opacity = v }, resume: () => { if (ac) try { ac.resume() } catch (e) {} }};
 const PU2 = creaPuente(ES3);

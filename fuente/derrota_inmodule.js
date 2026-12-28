@@ -16,6 +16,8 @@
    solo=true;r.position.x+=(d.x+1.1-r.position.x)*k;r.position.z+=(d.z+1.9-r.position.z)*k;r.rotation.set(0,Math.PI*k,0);x=d.x+.5*k;h=3.8}
   /* un dinosaurio solo (sin Alan) cae de lado y es largo: se mira desde más lejos */
   if(!atr&&!dino.g.getObjectByName("R_Upperarm")){x=d.x-.5*k;z-=1.2;h=4.9}
+  /* nuevo récord: Alan y su dinosaurio bailan juntos detrás de la tabla (baile/baile_inmodule.js) */
+  const par=window.drBaila?window.drBaila.par():0;if(par){x=d.x+par;z=d.z-1.2;h=4.7}
   const esp=Math.max(.12,aba-arr),al=Math.min(.31,esp*.8),pie=aba-Math.min(.012,esp*.05),tan=Math.tan(cam.fov*Math.PI/360),dis=h/(2*al*tan),ojo=h*.86;
   /* cámara derecha, a la altura de la cabeza; el horizonte queda en «pie - alto de los ojos» y la imagen se corre hasta ahí */
   p1.set(x,ojo,z-dis);cam.position.lerp(p1,k);q0.copy(cam.quaternion);cam.quaternion.slerpQuaternions(q0,q1,k);

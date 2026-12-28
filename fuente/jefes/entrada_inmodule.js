@@ -49,7 +49,9 @@
   else if(fase==="cae"){shake=0;piezas(dt);if(!rug&&t>=.55){rug=true;clase("on cine nombre")}
    if(t>1&&!el.classList.contains("salta"))el.classList.add("salta");
    if(t>=TD){fase="victoria";t=0;clase("on libre cine");const sigue=()=>{if(!E.on||fase!=="victoria")return;fase="vuelve";t=0;clase("on")};
-    if(window.drVictoria)try{window.drVictoria(o,sigue)}catch(e){console.warn("victoria",e);sigue()}else sigue()}}
+    const vic=()=>{if(!E.on||fase!=="victoria")return;if(window.drVictoria)try{window.drVictoria(o,sigue)}catch(e){console.warn("victoria",e);sigue()}else sigue()};
+    /* primero bailan Alan y su dinosaurio (baile/baile_inmodule.js); después, el premio */
+    if(window.drBaila)window.drBaila.show("jefe",vic);else vic()}}
   else if(fase==="victoria")piezas(dt);
   else if(fase==="vuelve"){if(o.cae)piezas(dt);if(t>=TC)cierra()}}
  /* ---------- derrota: piezas de cada mundo ----------
@@ -81,7 +83,7 @@
   IM.instanceMatrix.needsUpdate=true}
  let tp=0;
  E.derrota=op=>{E.stop();o=op;o.cae=true;o.px=op.g.position.x;o.pz=op.g.position.z;fin=null;E.on=true;fase="cae";t=0;tp=0;rug=false;y0=0;window.drEnt=true;shake=0;inv=Math.max(inv,3);
-  try{window.drVanguardia&&window.drVanguardia.stop()}catch(e){}despeja(o.pz+12);try{lista(op.mundo);suelta()}catch(e){console.warn("piezas",e)}
+  try{window.drVanguardia&&window.drVanguardia.stop()}catch(e){}despeja(o.pz+12);try{lista(op.mundo);suelta()}catch(e){console.warn("piezas",e)}window.drBaila&&window.drBaila.prepara();
   el.style.setProperty("--c",o.color||"#7a2a08");el.style.setProperty("--n",10);el.querySelector(".nm b").textContent="¡Derrotado!";el.querySelector("small").textContent=o.nombre;
   {const b=document.getElementById("drFaseBan");if(b)b.classList.remove("on")}/* si no, el cartel de fase vuelve a salir tras la victoria */
   clase("on cine");last=performance.now();if(!raf)raf=requestAnimationFrame(tick)};

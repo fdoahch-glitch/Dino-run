@@ -8,7 +8,8 @@
    aplasta: los de patas cortas y panza baja no tienen más hueco para bajar; además se achatan un poco, como un resorte (el jinete no se deforma) */
 const D={tripo:{baja:.5,cuello:.45,cabeza:-.3,paso:.5},meshy:{baja:.5,cuello:.35,cabeza:-.3,paso:.5},atacamatitan:{baja:.45,cuello:.5,cabeza:-.4,paso:.5},
  stego:{baja:.55,cuello:.45,cabeza:-.2,paso:.5,aplasta:.78},gonkoken:{baja:.55,cuello:.5,cabeza:-.25,paso:.5,aplasta:.84}};
-window.drAgacha=function(gl,clave){const c=D[clave],T=window.THREE;if(!c||!T)return;try{
+window.drAgacha=function(gl,clave){{const h=gl.scene.getObjectByName("Hips");if(h&&!gl.scene.userData.cadera)gl.scene.userData.cadera=h.position.toArray()}/* altura en reposo: la usa baile/baile.js */
+ const c=D[clave],T=window.THREE;if(!c||!T)return;try{
  const run=gl.animations.find(a=>a.name==="Run"),duck=gl.animations.find(a=>a.name==="Duck");if(!run||!duck||duck._dr)return;
  let piel=null;const B={};gl.scene.traverse(o=>{if(o.isSkinnedMesh&&!piel)piel=o;if(o.isBone)B[o.name]=o});if(!piel||!B.Hips||!B.L_Hind3)return;
  const lee=a=>{const m={};for(const t of a.tracks)m[t.name]=t.createInterpolant();return m},R=lee(run),K=lee(duck),nom=Object.keys(B),guarda=nom.map(n=>[B[n],B[n].position.clone(),B[n].quaternion.clone()]);
