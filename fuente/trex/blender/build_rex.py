@@ -14,7 +14,7 @@ Animaciones (24 fps, 1 s = una vuelta completa de zancada):
 
 Uso:  python build_rex.py <salida.glb> [--solo-escena]   (con bpy instalado: pip install bpy==5.0.1)
 """
-import sys, os, re, json, base64, math
+import sys, os, re, json, base64, math, subprocess
 import numpy as np
 import bpy, bmesh
 from mathutils import Vector, Quaternion, Matrix
@@ -514,4 +514,6 @@ if __name__ == '__main__':
     arm, acc = construir()
     bpy.ops.wm.save_as_mainfile(filepath=salida.replace('.glb', '.blend'))
     exportar(salida)
+    # las normales no sobreviven a la exportación (quedaban todas hacia arriba y el T-Rex se veía blanco): se reponen aquí
+    subprocess.run([sys.executable, os.path.join(AQUI, 'normales.py'), salida], check=True)
     print('GLB listo', salida, round(os.path.getsize(salida) / 1e6, 2), 'MB')
