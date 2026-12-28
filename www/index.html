@@ -138,14 +138,16 @@ window.drB64=function(s){var b=atob(s),n=b.length,u=new Uint8Array(n);for(var i=
 /* resolución interna BASE de Bajo/Medio/Alto: fija en 1,5 (regla del dueño, 21-dic). Solo el nivel Extremo puede subirla (drExt.pr) */
 window.drPR1=1.5;
 
-/* Nivel EXTREMO (opcional, para teléfonos potentes): FPS 60/90/120, resolución 1,5-2,0, suavizado ×4/×8, sombras y nitidez nativa.
-   Se guarda en localStorage "drExt". Bajo/Medio/Alto ignoran todo esto (60 FPS, 1,5×). */
-window.drExt=(function(){var d={fps:60,pr:1.75,ms:4,sh:0,nat:0};try{var j=JSON.parse(localStorage.getItem("drExt")||"{}");
- if(j.fps===90||j.fps===120)d.fps=j.fps;if(j.pr===1.5||j.pr===1.75||j.pr===2)d.pr=j.pr;if(j.ms===4||j.ms===8)d.ms=j.ms;d.sh=j.sh?1:0;d.nat=j.nat?1:0}catch(e){}return d})();
+/* Nivel EXTREMO (opcional, para teléfonos potentes): resolución 1,5-2,0, suavizado ×4/×8, sombras y nitidez nativa.
+   Se guarda en localStorage "drExt". Bajo/Medio/Alto ignoran todo esto (1,5×). */
+window.drExt=(function(){var d={pr:1.75,ms:4,sh:0,nat:0};try{var j=JSON.parse(localStorage.getItem("drExt")||"{}");
+ if(j.pr===1.5||j.pr===1.75||j.pr===2)d.pr=j.pr;if(j.ms===4||j.ms===8)d.ms=j.ms;d.sh=j.sh?1:0;d.nat=j.nat?1:0}catch(e){}return d})();
 window.drExtSave=function(){try{localStorage.setItem("drExt",JSON.stringify(window.drExt))}catch(e){}};
 window.drExtOn=(function(){try{return localStorage.getItem("drQual")==="extremo"}catch(e){return false}})();
-/* tope de cuadros por segundo que usa medidor.js: 60 salvo en Extremo */
-window.drFpsCap=window.drExtOn?window.drExt.fps:60;
+/* FPS (28-dic): 60 fijos en todos los niveles. «Desbloquear FPS» (Ajustes > Avanzado, apagado de fábrica, localStorage "drFpsLibre")
+   quita el tope: el juego dibuja a los Hz reales de cada pantalla (90, 120, 144…). medidor.js lee drFpsCap; ver extremo.js. */
+window.drFpsLibre=(function(){try{return localStorage.getItem("drFpsLibre")==="1"}catch(e){return false}})();
+window.drFpsCap=window.drFpsLibre?Infinity:60;
 
 /* Azar de los duelos (23-dic): cada tirada del juego tiene su propia serie, sacada de la semilla de la carrera. En un duelo los dos teléfonos
    reciben los mismos números aunque dibujen a distinto ritmo; fuera de un duelo es el azar de siempre. DR_RED_V: huella del juego (la pone patch.py). */
@@ -153,7 +155,7 @@ window.drFpsCap=window.drExtOn?window.drExt.fps:60;
  const H=window.drAzarH=(k,n)=>{let h=(2166136261^S)>>>0;k+=":"+n;for(let i=0;i<k.length;i++)h=Math.imul(h^k.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;h=Math.imul(h,3266489909);h^=h>>>16;return(h>>>0)/4294967296};
  window.drAzarIni=s=>{S=s>>>0;N={}};
  window.drAzar=k=>{if(!window.drEnDuelo||!window.drEnDuelo())return Math.random();return H(k,N[k]=(N[k]|0)+1)};
- window.DR_RED_V="dde7a1c87d";
+ window.DR_RED_V="2383fe0f28";
 })();
 </script>
 <script id="drVibraJS">/* ===== VIBRACIÓN DEL TELÉFONO (23-dic) — va en el <head>, antes que todo =====
@@ -196,7 +198,7 @@ const nm=new WeakMap;
 function nombre(f,pre){if(!f)return pre+"?";let n=nm.get(f);if(n)return n;n=f.name;if(!n){try{n=String(f).slice(0,70).replace(/\s+/g," ")}catch(e){n="anónima"}}n=pre+n;nm.set(f,n);return n}
 /* ---- bucles de animación ---- */
 const rAF0=window.requestAnimationFrame.bind(window);
-/* tope fijo de 60 FPS (Bajo/Medio/Alto); el nivel Extremo puede subirlo a 90/120 (window.drFpsCap). En pantallas de más Hz se saltan cuadros de forma pareja (la app Android además pide 60 Hz salvo en Extremo) */
+/* tope fijo de 60 FPS: en pantallas de más Hz se saltan cuadros de forma pareja (la app Android además pide 60 Hz). Con «Desbloquear FPS» window.drFpsCap es Infinity: el tope queda en 0 ms y no se salta ninguno */
 let CAP=1000/60,capT=-1,capTs=-1,capOk=true;
 let capLast=-1;/* pantalla igual o más lenta que el tope (intervalo ≥75 % del tope): nunca se salta un cuadro */
 function capDecide(ts){CAP=1000/(window.drFpsCap||60);if(ts===capTs)return capOk;capTs=ts;const dt=capLast<0?99:ts-capLast;capLast=ts;if(dt>=CAP*.75||capT<0||ts-capT>CAP*2){capT=ts;capOk=true;return true}if(ts>=capT+CAP-Math.min(4,CAP*.25)){capT+=CAP;capOk=true}else capOk=false;return capOk}
@@ -1107,17 +1109,28 @@ window.drAtras=function(){try{if(window.drTamAtras&&window.drTamAtras())return t
  if(window.drRunning&&window.drRunning()){const pb=document.getElementById("pb");if(pb){pb.click();return true}}
  const pz=document.getElementById("pz");if(pz&&!pz.hidden)return true}catch(e){}return false};
 /* ===== NIVEL EXTREMO (21-dic) =====
-   Bajo/Medio/Alto: siempre 60 FPS y resolución interna 1,5× (solo cambian MSAA y detalles). Calidad nunca baja de eso.
+   Bajo/Medio/Alto: resolución interna 1,5× (solo cambian MSAA y detalles). Calidad nunca baja de eso.
    Extremo: opcional (no es el nivel por defecto), para teléfonos potentes. Opciones guardadas en localStorage "drExt":
-     fps 60/90/120 (la app Android pide ese modo de pantalla), resolución 1,5/1,75/2,0×, suavizado MSAA ×4/×8,
+     resolución 1,5/1,75/2,0×, suavizado MSAA ×4/×8,
      sombras reales (experimental) y nitidez nativa (lienzo a la resolución real, tope 2×).
    Se elige en Ajustes (jurasico/pantallas2.js). ===== */
+/* ===== DESBLOQUEAR FPS (28-dic) =====
+   Interruptor de Ajustes > Avanzado, igual para todos los niveles de calidad. Apagado: 60 FPS y pantalla a 60 Hz.
+   Encendido: sin tope, y la app pide la frecuencia más alta de ESA pantalla. Las apps instaladas antes de esta opción no tienen
+   pedirHzMax: solo aceptan 90 o 120, así que se les pide la mayor de las dos que la pantalla tenga. ===== */
+(function(){
+ const D=window.DinoAndroid,hz=()=>{try{return D&&D.hzSoportados?String(D.hzSoportados()).split(",").map(Number).filter(x=>x>0):[]}catch(e){return[]}};
+ const tope=()=>D.pedirHzMax?Math.max(0,...hz()):Math.max(60,...hz().filter(x=>x===90||x===120));
+ /* Hz que se alcanzan en esta pantalla; en un navegador, los medidos (0 = aún no se sabe) */
+ window.drHzMax=()=>D&&D.pedirHz?tope():window.drHz?window.drHz.raw:0;
+ const pide=()=>{try{if(!D||!D.pedirHz)return;if(window.drFpsLibre&&D.pedirHzMax)D.pedirHzMax();else D.pedirHz(window.drFpsLibre?tope():60)}catch(e){}};
+ window.drFpsLibrePon=on=>{window.drFpsLibre=!!on;window.drFpsCap=on?Infinity:60;try{localStorage.setItem("drFpsLibre",on?"1":"0")}catch(e){}pide()};
+ pide();
+})();
 (function(){
  const E=window.drExt;
- const esApp=()=>{try{return !!(window.DinoAndroid&&DinoAndroid.pedirHz)}catch(e){return false}};
  const natCargado=(window.drExtOn&&E.nat)?1:0;/* el lienzo nativo se decide al cargar: si cambia, se reinicia */
- window.drExtAplicar=function(l){const on=l==="extremo";window.drExtOn=on;if(((on&&E.nat)?1:0)!==natCargado){try{location.reload()}catch(e){}return}window.drFpsCap=on?E.fps:60;
-  try{if(esApp())DinoAndroid.pedirHz(on?E.fps:60)}catch(e){}};
+ window.drExtAplicar=function(l){const on=l==="extremo";window.drExtOn=on;if(((on&&E.nat)?1:0)!==natCargado){try{location.reload()}catch(e){}return}};
  const t=setInterval(()=>{if(!window.drQualName)return;clearInterval(t);if(window.drQualName==="extremo")window.drExtAplicar("extremo")},400);
 })();
 /* ---------- PREMIOS POR COMPLETAR COLECCIONES ---------- */
@@ -4544,4 +4557,4 @@ const iv=setInterval(()=>{const R=window.drR;if(!R||!window.drGet)return;clearIn
 
 </script>
 
-<!-- jurasico 813a30f221 -->
+<!-- jurasico e87bf14ad5 -->

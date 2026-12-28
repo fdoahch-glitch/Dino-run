@@ -20,6 +20,7 @@ bajar la calidad en celular y eso aquí está prohibido.
 
 ## Leyes del proyecto (ganan sobre cualquier guía)
 - **60 FPS fijos** en el celular. El tope lo pone `fuente/medidor.js`.
+  Única excepción: «Desbloquear FPS» (Ajustes > Avanzado), apagado de fábrica, que sigue los Hz de cada pantalla.
 - **Prohibido bajar la calidad visual** para ganar rendimiento. Nada de resolución dinámica;
   la resolución interna nunca baja de 1,5×. Si una guía recomienda bajar `pixelRatio`,
   sombras o texturas, no lo apliques: busca otra optimización.

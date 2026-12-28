@@ -1,7 +1,7 @@
 # Dino Run · app Android
 
 App nativa de Android: el juego va dentro del APK y se muestra en un WebView propio a pantalla
-completa (sin Chrome ni barras), con tope fijo de 60 FPS y la pantalla pedida a 60 Hz.
+completa (sin Chrome ni barras), con tope fijo de 60 FPS y la pantalla pedida a 60 Hz («Desbloquear FPS», en Ajustes > Avanzado, usa los Hz de cada pantalla).
 
 - `www/` – el juego (salida de `fuente/split.py` sobre `Dinorun_PC_y_celular.html`).
 - `fuente/` – código con el que se arma el juego (`patch.py` + scripts) y `ajustes_visuales.json` (archivo de "Exportar ajustes": tamaños, cámara, luz y calidad con que parte el juego; para aplicarlo, reemplázalo y vuelve a armar).

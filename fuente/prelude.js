@@ -24,14 +24,16 @@ window.drB64=function(s){var b=atob(s),n=b.length,u=new Uint8Array(n);for(var i=
 /* resolución interna BASE de Bajo/Medio/Alto: fija en 1,5 (regla del dueño, 21-dic). Solo el nivel Extremo puede subirla (drExt.pr) */
 window.drPR1=1.5;
 
-/* Nivel EXTREMO (opcional, para teléfonos potentes): FPS 60/90/120, resolución 1,5-2,0, suavizado ×4/×8, sombras y nitidez nativa.
-   Se guarda en localStorage "drExt". Bajo/Medio/Alto ignoran todo esto (60 FPS, 1,5×). */
-window.drExt=(function(){var d={fps:60,pr:1.75,ms:4,sh:0,nat:0};try{var j=JSON.parse(localStorage.getItem("drExt")||"{}");
- if(j.fps===90||j.fps===120)d.fps=j.fps;if(j.pr===1.5||j.pr===1.75||j.pr===2)d.pr=j.pr;if(j.ms===4||j.ms===8)d.ms=j.ms;d.sh=j.sh?1:0;d.nat=j.nat?1:0}catch(e){}return d})();
+/* Nivel EXTREMO (opcional, para teléfonos potentes): resolución 1,5-2,0, suavizado ×4/×8, sombras y nitidez nativa.
+   Se guarda en localStorage "drExt". Bajo/Medio/Alto ignoran todo esto (1,5×). */
+window.drExt=(function(){var d={pr:1.75,ms:4,sh:0,nat:0};try{var j=JSON.parse(localStorage.getItem("drExt")||"{}");
+ if(j.pr===1.5||j.pr===1.75||j.pr===2)d.pr=j.pr;if(j.ms===4||j.ms===8)d.ms=j.ms;d.sh=j.sh?1:0;d.nat=j.nat?1:0}catch(e){}return d})();
 window.drExtSave=function(){try{localStorage.setItem("drExt",JSON.stringify(window.drExt))}catch(e){}};
 window.drExtOn=(function(){try{return localStorage.getItem("drQual")==="extremo"}catch(e){return false}})();
-/* tope de cuadros por segundo que usa medidor.js: 60 salvo en Extremo */
-window.drFpsCap=window.drExtOn?window.drExt.fps:60;
+/* FPS (28-dic): 60 fijos en todos los niveles. «Desbloquear FPS» (Ajustes > Avanzado, apagado de fábrica, localStorage "drFpsLibre")
+   quita el tope: el juego dibuja a los Hz reales de cada pantalla (90, 120, 144…). medidor.js lee drFpsCap; ver extremo.js. */
+window.drFpsLibre=(function(){try{return localStorage.getItem("drFpsLibre")==="1"}catch(e){return false}})();
+window.drFpsCap=window.drFpsLibre?Infinity:60;
 
 /* Azar de los duelos (23-dic): cada tirada del juego tiene su propia serie, sacada de la semilla de la carrera. En un duelo los dos teléfonos
    reciben los mismos números aunque dibujen a distinto ritmo; fuera de un duelo es el azar de siempre. DR_RED_V: huella del juego (la pone patch.py). */

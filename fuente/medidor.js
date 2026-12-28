@@ -18,7 +18,7 @@ const nm=new WeakMap;
 function nombre(f,pre){if(!f)return pre+"?";let n=nm.get(f);if(n)return n;n=f.name;if(!n){try{n=String(f).slice(0,70).replace(/\s+/g," ")}catch(e){n="anónima"}}n=pre+n;nm.set(f,n);return n}
 /* ---- bucles de animación ---- */
 const rAF0=window.requestAnimationFrame.bind(window);
-/* tope fijo de 60 FPS (Bajo/Medio/Alto); el nivel Extremo puede subirlo a 90/120 (window.drFpsCap). En pantallas de más Hz se saltan cuadros de forma pareja (la app Android además pide 60 Hz salvo en Extremo) */
+/* tope fijo de 60 FPS: en pantallas de más Hz se saltan cuadros de forma pareja (la app Android además pide 60 Hz). Con «Desbloquear FPS» window.drFpsCap es Infinity: el tope queda en 0 ms y no se salta ninguno */
 let CAP=1000/60,capT=-1,capTs=-1,capOk=true;
 let capLast=-1;/* pantalla igual o más lenta que el tope (intervalo ≥75 % del tope): nunca se salta un cuadro */
 function capDecide(ts){CAP=1000/(window.drFpsCap||60);if(ts===capTs)return capOk;capTs=ts;const dt=capLast<0?99:ts-capLast;capLast=ts;if(dt>=CAP*.75||capT<0||ts-capT>CAP*2){capT=ts;capOk=true;return true}if(ts>=capT+CAP-Math.min(4,CAP*.25)){capT+=CAP;capOk=true}else capOk=false;return capOk}
