@@ -142,8 +142,8 @@ function step(dt,ds,G,A){t+=dt;stT+=dt;const g=gi.g;
 }
 function win(G){state="dead";stT=0;roar=0;for(const r of minis){r.on=false;r.g.visible=false}for(const k of rocks){k.on=false;k.m.visible=false;if(k.w){k.w.on=false;k.w.m.visible=false}}limpiaItems();
  setBar("🦖 Tiranosaurio Rex · <span style='color:#fff'>¡Vencido!</span>",0);
- try{window.drBossEsc&&window.drBossEsc()}catch(e){}try{window.drFinalWin&&window.drFinalWin()}catch(e){}
- setTimeout(()=>toast("🏆 ¡VENCISTE AL TIRANOSAURIO REX! Eres el campeón de Dino Run. +1000 monedas y +5 🌟",4.5),2600)}
+ try{window.drBossEsc&&window.drBossEsc()}catch(e){}const PR=Object.assign({monedas:150,oro:1},((window.DR_CFG||{}).economia||{}).jefePremio);let primera=true;try{primera=!window.drFinalWin||window.drFinalWin()!==false}catch(e){}
+ setTimeout(()=>toast("🏆 ¡VENCISTE AL TIRANOSAURIO REX! "+(primera?"Eres el campeón de Dino Run. +1000 monedas y +5 huevos dorados":"Sigues siendo el campeón de Dino Run. +"+PR.monedas+" monedas y +"+PR.oro+(PR.oro===1?" huevo dorado":" huevos dorados")),4.5),2600)}
 /* ---------- pruebas ---------- */
 F.prueba=()=>{F.stop();F.start()};
 F.estado=()=>({on:F.on,state,hp,max,enojo,crias:minis.filter(r=>r.on).map(r=>[r.l,Math.round(r.z)]),rocas:rocks.filter(k=>k.on).length,tiros:shots.length,listo:F.listo()});

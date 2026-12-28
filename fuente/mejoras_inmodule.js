@@ -31,9 +31,10 @@
   const c=first?(J.primeraMonedas||400):(J.monedas||150),g=first?(J.primeraOro||3):(J.oro||1);coinsN+=c;runGold+=g;SV.jefes[POS()]=(SV.jefes[POS()]|0)+1;try{window.drHistGana&&window.drHistGana(POS())}catch(e){console.warn(e)}
   const jf=E().jefeFosiles||[3,1],nf=+jf[first?0:1]||0;window.drBossPremio={c,g,nf,first};try{window.drFosDa&&window.drFosDa(nf);save()}catch(e){console.warn(e)}
   try{toast("🏆 ¡Venciste a "+JEFES[POS()]+"! +"+c+" monedas, +"+g+" 🌟"+(nf?" y +"+nf+" 🦴":""),2.6)}catch(e){}beep(1400,.25);return true};
- /* pelea final contra el T-Rex: solo en Modo Historia, con los 5 guardianes vencidos y mientras no se haya ganado (SV.rexFinal) */
- window.drFinalListo=()=>!!window.drHist&&window.drCarreraSolo()&&!SV.rexFinal&&window.drCap()===5;
- window.drFinalWin=()=>{SV.rexFinal=1;coinsN+=1000;runGold+=5;save()};
+ /* pelea final contra el T-Rex: solo en Modo Historia, con los 5 guardianes vencidos y mientras no se haya ganado (SV.rexFinal), o al repetirla desde la tarjeta «Final» (drFinalOtra) */
+ window.drFinalListo=()=>!!window.drHist&&window.drCarreraSolo()&&(!SV.rexFinal||!!window.drFinalOtra)&&window.drCap()===5;
+ /* el premio grande es solo de la primera vez; al repetir da lo mismo que cualquier guardián repetido. Devuelve si fue la primera */
+ window.drFinalWin=()=>{const primera=!SV.rexFinal;SV.rexFinal=1;const J=E().jefePremio||{};coinsN+=primera?1000:J.monedas||150;runGold+=primera?5:J.oro||1;save();return primera};
  window.drBossEscBase=window.drBossEsc; /* el premio del jefe sin envolturas (lo usa el Árbol Guardián) */
  /* --- partículas por mundo (el Mundo 1 ya tiene polen) --- */
  const PN=160,pp=new Float32Array(PN*3),pv=new Float32Array(PN);

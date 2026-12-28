@@ -400,6 +400,9 @@
 #jur #j-jba u+u{left:66.6%}
 #jur #j-hud.jefe .h4,#jur #j-hud.jefe #j-hme,#jur #j-hud.jefe #j-hca{opacity:0}
 #jur #j-hud.jefe~#j-avi{top:calc(max(env(safe-area-inset-top),var(--u)*1.6) + var(--u)*36)}
+/* pelea final: barra y avisos bajo Alan, para no tapar la cabeza del T-Rex (el hueco de abajo deja ver el contador de FPS) */
+#jur #j-jba.baja{top:auto;bottom:calc(max(env(safe-area-inset-bottom),var(--u)*1.6) + var(--u)*9)}
+#jur #j-hud~#j-avi.baja{top:auto;bottom:calc(max(env(safe-area-inset-bottom),var(--u)*1.6) + var(--u)*31)}
 #jur #j-hud.jefe #j-hpo{top:calc(var(--u)*56)}
 #jur #j-via3{inset:0;overflow:hidden;visibility:hidden;opacity:0;transition:opacity .45s,visibility 0s .45s;z-index:6;background:radial-gradient(circle at 50% 40%,#fff6cc,#ffd35c 34%,#ff9a2e 72%,#e8641c)}
 #jur #j-via3.si{visibility:visible;opacity:1;transition:opacity 0s}
