@@ -76,7 +76,7 @@ function build(){const MT=mats();M5.mats=MT;root=new T.Group;root.name="drM5";ro
  for(const k in byK){const im=IM(K[k],MT.mtn,byK[k].length,true);byK[k].forEach(([x,z,s],i)=>{O0.position.set(x,-3,z);O0.scale.setScalar(s);O0.rotation.set(0,ru(-.3,.3),0);O0.updateMatrix();im.setMatrixAt(i,O0.matrix)})}
  if(K.volcan){const v=IM(K.volcan,MT.mtn,1,true);O0.position.set(20,-4,285);O0.scale.setScalar(.9);O0.rotation.set(0,0,0);O0.updateMatrix();v.setMatrixAt(0,O0.matrix)}
  if(K.vega){const v=IM(K.vega,MT.vega,1,true);O0.position.set(0,0,290);O0.scale.set(1,1,1);O0.rotation.set(0,0,0);O0.updateMatrix();v.setMatrixAt(0,O0.matrix)}
- if(M5.det){M5.det.suelo=groundAt;M5.det.build(T,root)}
+ if(M5.det){M5.det.suelo=groundAt;M5.det.build(T,root)}if(M5.viv)M5.viv.build(T,root);
  M5.gD={near:M5.DE};window.drVista.prepara([M5.gD,...groups]);M5.ready=true}
 function zlAt(z){const p=tiles[0]?tiles[0].z:0;let zl=((z-p)%TL+TL)%TL;if(zl>TL/2)zl-=TL;return zl}
 function spawn(r,o,z){let x=0;
@@ -104,7 +104,7 @@ function skinCoins(g,on){const geo=K&&K.moneda_dino?(window.drBoostGeo?window.dr
 let lastT=0;
 window.drM5Step=function(ds){if(!M5.on||!M5.ready)return;const now=performance.now(),dt=lastT?Math.min(.05,(now-lastT)/1000):.016;lastT=now;
  for(const t of tiles){t.z-=ds;if(t.z<ZMIN)t.z+=LOOP}
- for(const gr of groups)for(const o of gr.it){o.z-=ds;if(o.lago){const y=-zlAt(o.z);o.x+=(rcx(y)-o.x)*Math.min(1,ds*.05)}if(o.z<ZMIN+4)spawn(gr.r,o,o.z+LOOP)}if(M5.det)M5.det.step(G(),ds,dt)};/* se colocan al dibujar (hook), con la cámara de ese cuadro */
+ for(const gr of groups)for(const o of gr.it){o.z-=ds;if(o.lago){const y=-zlAt(o.z);o.x+=(rcx(y)-o.x)*Math.min(1,ds*.05)}if(o.z<ZMIN+4)spawn(gr.r,o,o.z+LOOP)}if(M5.det)M5.det.step(G(),ds,dt);if(M5.viv)M5.viv.step(ds)};/* se colocan al dibujar (hook), con la cámara de ese cuadro */
 /* qué se esconde del mundo 4 clásico mientras corres en Hornitos 2.0: suelo, pista, árboles, rocas, cerros, rayos de luz; el cielo y el sol quedan */
 function isClassic(o){if(o===root||o.userData.m2||o.userData.m3||o.userData.m4||o.userData.m5||o.name==="drM2")return false;
  if(o.isInstancedMesh)return true;
@@ -140,7 +140,7 @@ function restore(){for(let i=0;i<OFF.length;i++)OFF[i].visible=true;OFF.length=0
 /* bruma más lejana solo mientras se dibuja Hornitos 2.0 (como Aysén 2.0): el fondo no se lava a blanco; se devuelve igual después */
 let FG=null,FN=0,FF=0;
 let hooked=false;function hook(){const R=window.drR;if(!R||hooked)return;hooked=true;const r0=R.render;
- R.render=function(s,c){try{const g=G();if(g&&s===g.sc){M5.cam=c;if(SM&&M5.on&&c&&c.fov){const sz=R.getDrawingBufferSize?R.getDrawingBufferSize(new T.Vector2()):null;if(sz){SM.material.uniforms.uScale.value=sz.y/(2*Math.tan(c.fov*Math.PI/360));SM.material.uniforms.uTime.value=performance.now()/1000}}if(M5.want&&g.WIN===M5.WIN&&!M5.ready)load().catch(e=>console.warn("M5",e));if(M5.ready){enforce(g);if(M5.on){window.drVista.prep(c);place();if(M5.det)M5.det.dibuja(g,R,c)}};if(M5.on&&g.sc.fog){FG=g.sc.fog;FN=FG.near;FF=FG.far;FG.near=FN*2.4;FG.far=FF*2.6}}}catch(e){console.warn("M5",e)}try{return r0.call(this,s,c)}finally{if(OFF.length)restore();if(FG){FG.near=FN;FG.far=FF;FG=null}}}}
+ R.render=function(s,c){try{const g=G();if(g&&s===g.sc){M5.cam=c;if(SM&&M5.on&&c&&c.fov){const sz=R.getDrawingBufferSize?R.getDrawingBufferSize(new T.Vector2()):null;if(sz){SM.material.uniforms.uScale.value=sz.y/(2*Math.tan(c.fov*Math.PI/360));SM.material.uniforms.uTime.value=performance.now()/1000}}if(M5.want&&g.WIN===M5.WIN&&!M5.ready)load().catch(e=>console.warn("M5",e));if(M5.ready){enforce(g);if(M5.on){window.drVista.prep(c);place();if(M5.det)M5.det.dibuja(g,R,c);if(M5.viv)M5.viv.dibuja(g,R,c)}};if(M5.viv)M5.viv.color(M5.on);if(M5.on&&g.sc.fog){FG=g.sc.fog;FN=FG.near;FF=FG.far;FG.near=FN*2.4;FG.far=FF*2.6}}}catch(e){console.warn("M5",e)}try{return r0.call(this,s,c)}finally{if(OFF.length)restore();if(FG){FG.near=FN;FG.far=FF;FG=null}}}}
 const iv=setInterval(()=>{if(window.drR&&G()){clearInterval(iv);hook();if(M5.want)load().catch(e=>console.warn("M5",e))}},300);
 M5.load=load;M5.sync=()=>{const g=G();if(g&&M5.ready){enforce(g);restore()}};M5.count=()=>{let tri=0,calls=0;if(root)root.traverse(o=>{if(o.isMesh&&o.visible){const n=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;if(o.isInstancedMesh){if(o.count){tri+=n*o.count;calls++}}else{tri+=n;calls++}}});return{tri:Math.round(tri),calls}};
 })();

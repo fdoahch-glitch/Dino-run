@@ -252,7 +252,7 @@ s+='\n<script id="drMundo4JS">\n'+open('/tmp/dr/build/mundo4/toqui2.js').read()+
 # 50 (19-dic) MUNDO "Hornitos 2.0": el Mundo 4 (Humedal de Hornitos) con todo el escenario hecho en Blender (mundo5/blender/kit_hornitos2.py → hornitos2_kit.glb).
 #    Aparte de los mundos clásicos y de los otros 2.0 (que no cambian), con tarjeta propia en Mundos. scenery(ds) avisa a hornitos2.js cuánto avanzar.
 rep('try{window.drM4Step&&window.drM4Step(ds)}catch(e){}','try{window.drM4Step&&window.drM4Step(ds)}catch(e){}try{window.drM5Step&&window.drM5Step(ds)}catch(e){}')
-s+=glb('drMundo5Kit','/tmp/dr/build/mundo5/hornitos2_kit_luz.glb')  # hornitos2_kit.glb (Blender) → mundo5/paleta.py (colores) → comun/blender/hornea_luz.py (luz y sombras horneadas; también los otros mundos: cada *_kit.glb → *_kit_luz.glb)
+s+=glb('drMundo5Kit','/tmp/dr/build/mundo5/hornitos2_kit_viva.glb')  # el _luz con relieve en sus texturas (mundo5/blender/relieve.py) · hornitos2_kit.glb (Blender) → mundo5/paleta.py (colores) → comun/blender/hornea_luz.py (luz y sombras horneadas; también los otros mundos: cada *_kit.glb → *_kit_luz.glb)
 s+='\n<script id="drMundo5JS">\n'+open('/tmp/dr/build/mundo5/hornitos2.js').read()+'\n</script>\n'
 # 50b (23-dic) CIELOS: degradado, nubes, atardecer, estrellas y tormenta propios de cada mundo (cielo/cielo.js; textura de cielo/nubes.py)
 rep('sc.background.copy(cb);drFogObj.color.copy(cb);','sc.background.copy(cb);drFogObj.color.copy(cb);try{window.drCielo&&window.drCielo.paso(sc.background,drFogObj.color,nk,wxK,flash,sunM,moonM,drLin)}catch(e){console.warn("cielo",e)}')
@@ -637,6 +637,12 @@ rep2('</head>','<link rel="stylesheet" href="jur/estilo.css"><link rel="styleshe
 assert 'jur/juego.css' in s
 _i=s.rindex('</body>') if '</body>' in s else len(s)
 s=s[:_i]+'\n'+open(_jd+'marco.html',encoding='utf-8').read()+'<script type="module" src="jur/arranque.js" onerror="window.drJur.falla()"></script>\n'+s[_i:]
+# 81 (28-dic) VIVEZA DE HORNITOS (mundo5/viveza.js), muestra aprobada: relieve en cerros y suelo (horneado: mundo5/blender/relieve.py), partículas suaves y color. El color va en el último paso
+#    de imagen, que ya existía (una cuenta por píxel, sin otra pasada): contraste en S, sombras algo frías y más viveza en lo apagado. Lo azul (cielo) y lo claro sin color (nubes, bruma del horizonte) quedan igual.
+rep2('uniform vec3 uTint;','uniform vec3 uTint;uniform float uViv;')
+rep2('fragColor=vec4(drV,1.0);','if(uViv>0.0){drV=clamp(drV,0.0,1.0);float vl=dot(drV,vec3(.3,.59,.11));vec3 vk=mix(drV,drV*drV*(3.0-2.0*drV),.5)*mix(vec3(.93,1.01,1.17),vec3(1.08,1.05,1.02),smoothstep(.15,.7,vl));float vs=max(vk.r,max(vk.g,vk.b))-min(vk.r,min(vk.g,vk.b));vk=mix(vec3(dot(vk,vec3(.3,.59,.11))),vk,1.26-.26*vs);drV=mix(drV,clamp(vk,0.0,1.0),uViv*(1.0-smoothstep(.02,.14,drV.b-drV.r))*(1.0-smoothstep(.66,.78,vl)*(1.0-smoothstep(.10,.24,max(drV.r,max(drV.g,drV.b))-min(drV.r,min(drV.g,drV.b))))));}fragColor=vec4(drV,1.0);')
+rep2('M.uniforms.uPost={value:0};','M.uniforms.uPost={value:0};M.uniforms.uViv=window.drVivU||(window.drVivU={value:0});')
+s+='\n<script id="drViveza">\n'+open('/tmp/dr/build/mundo5/viveza.js',encoding='utf-8').read()+'\n</script>\n'
 import os,hashlib
 _h=hashlib.sha1()
 for _r,_d,_f in sorted(os.walk(_jd)):

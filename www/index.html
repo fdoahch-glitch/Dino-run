@@ -153,7 +153,7 @@ window.drFpsCap=window.drExtOn?window.drExt.fps:60;
  const H=window.drAzarH=(k,n)=>{let h=(2166136261^S)>>>0;k+=":"+n;for(let i=0;i<k.length;i++)h=Math.imul(h^k.charCodeAt(i),16777619);h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;h=Math.imul(h,3266489909);h^=h>>>16;return(h>>>0)/4294967296};
  window.drAzarIni=s=>{S=s>>>0;N={}};
  window.drAzar=k=>{if(!window.drEnDuelo||!window.drEnDuelo())return Math.random();return H(k,N[k]=(N[k]|0)+1)};
- window.DR_RED_V="d8ac71dff9";
+ window.DR_RED_V="a91d0fd820";
 })();
 </script>
 <script id="drVibraJS">/* ===== VIBRACIÓN DEL TELÉFONO (23-dic) — va en el <head>, antes que todo =====
@@ -2200,7 +2200,7 @@ function build(){const MT=mats();M5.mats=MT;root=new T.Group;root.name="drM5";ro
  for(const k in byK){const im=IM(K[k],MT.mtn,byK[k].length,true);byK[k].forEach(([x,z,s],i)=>{O0.position.set(x,-3,z);O0.scale.setScalar(s);O0.rotation.set(0,ru(-.3,.3),0);O0.updateMatrix();im.setMatrixAt(i,O0.matrix)})}
  if(K.volcan){const v=IM(K.volcan,MT.mtn,1,true);O0.position.set(20,-4,285);O0.scale.setScalar(.9);O0.rotation.set(0,0,0);O0.updateMatrix();v.setMatrixAt(0,O0.matrix)}
  if(K.vega){const v=IM(K.vega,MT.vega,1,true);O0.position.set(0,0,290);O0.scale.set(1,1,1);O0.rotation.set(0,0,0);O0.updateMatrix();v.setMatrixAt(0,O0.matrix)}
- if(M5.det){M5.det.suelo=groundAt;M5.det.build(T,root)}
+ if(M5.det){M5.det.suelo=groundAt;M5.det.build(T,root)}if(M5.viv)M5.viv.build(T,root);
  M5.gD={near:M5.DE};window.drVista.prepara([M5.gD,...groups]);M5.ready=true}
 function zlAt(z){const p=tiles[0]?tiles[0].z:0;let zl=((z-p)%TL+TL)%TL;if(zl>TL/2)zl-=TL;return zl}
 function spawn(r,o,z){let x=0;
@@ -2228,7 +2228,7 @@ function skinCoins(g,on){const geo=K&&K.moneda_dino?(window.drBoostGeo?window.dr
 let lastT=0;
 window.drM5Step=function(ds){if(!M5.on||!M5.ready)return;const now=performance.now(),dt=lastT?Math.min(.05,(now-lastT)/1000):.016;lastT=now;
  for(const t of tiles){t.z-=ds;if(t.z<ZMIN)t.z+=LOOP}
- for(const gr of groups)for(const o of gr.it){o.z-=ds;if(o.lago){const y=-zlAt(o.z);o.x+=(rcx(y)-o.x)*Math.min(1,ds*.05)}if(o.z<ZMIN+4)spawn(gr.r,o,o.z+LOOP)}if(M5.det)M5.det.step(G(),ds,dt)};/* se colocan al dibujar (hook), con la cámara de ese cuadro */
+ for(const gr of groups)for(const o of gr.it){o.z-=ds;if(o.lago){const y=-zlAt(o.z);o.x+=(rcx(y)-o.x)*Math.min(1,ds*.05)}if(o.z<ZMIN+4)spawn(gr.r,o,o.z+LOOP)}if(M5.det)M5.det.step(G(),ds,dt);if(M5.viv)M5.viv.step(ds)};/* se colocan al dibujar (hook), con la cámara de ese cuadro */
 /* qué se esconde del mundo 4 clásico mientras corres en Hornitos 2.0: suelo, pista, árboles, rocas, cerros, rayos de luz; el cielo y el sol quedan */
 function isClassic(o){if(o===root||o.userData.m2||o.userData.m3||o.userData.m4||o.userData.m5||o.name==="drM2")return false;
  if(o.isInstancedMesh)return true;
@@ -2264,7 +2264,7 @@ function restore(){for(let i=0;i<OFF.length;i++)OFF[i].visible=true;OFF.length=0
 /* bruma más lejana solo mientras se dibuja Hornitos 2.0 (como Aysén 2.0): el fondo no se lava a blanco; se devuelve igual después */
 let FG=null,FN=0,FF=0;
 let hooked=false;function hook(){const R=window.drR;if(!R||hooked)return;hooked=true;const r0=R.render;
- R.render=function(s,c){try{const g=G();if(g&&s===g.sc){M5.cam=c;if(SM&&M5.on&&c&&c.fov){const sz=R.getDrawingBufferSize?R.getDrawingBufferSize(new T.Vector2()):null;if(sz){SM.material.uniforms.uScale.value=sz.y/(2*Math.tan(c.fov*Math.PI/360));SM.material.uniforms.uTime.value=performance.now()/1000}}if(M5.want&&g.WIN===M5.WIN&&!M5.ready)load().catch(e=>console.warn("M5",e));if(M5.ready){enforce(g);if(M5.on){window.drVista.prep(c);place();if(M5.det)M5.det.dibuja(g,R,c)}};if(M5.on&&g.sc.fog){FG=g.sc.fog;FN=FG.near;FF=FG.far;FG.near=FN*2.4;FG.far=FF*2.6}}}catch(e){console.warn("M5",e)}try{return r0.call(this,s,c)}finally{if(OFF.length)restore();if(FG){FG.near=FN;FG.far=FF;FG=null}}}}
+ R.render=function(s,c){try{const g=G();if(g&&s===g.sc){M5.cam=c;if(SM&&M5.on&&c&&c.fov){const sz=R.getDrawingBufferSize?R.getDrawingBufferSize(new T.Vector2()):null;if(sz){SM.material.uniforms.uScale.value=sz.y/(2*Math.tan(c.fov*Math.PI/360));SM.material.uniforms.uTime.value=performance.now()/1000}}if(M5.want&&g.WIN===M5.WIN&&!M5.ready)load().catch(e=>console.warn("M5",e));if(M5.ready){enforce(g);if(M5.on){window.drVista.prep(c);place();if(M5.det)M5.det.dibuja(g,R,c);if(M5.viv)M5.viv.dibuja(g,R,c)}};if(M5.viv)M5.viv.color(M5.on);if(M5.on&&g.sc.fog){FG=g.sc.fog;FN=FG.near;FF=FG.far;FG.near=FN*2.4;FG.far=FF*2.6}}}catch(e){console.warn("M5",e)}try{return r0.call(this,s,c)}finally{if(OFF.length)restore();if(FG){FG.near=FN;FG.far=FF;FG=null}}}}
 const iv=setInterval(()=>{if(window.drR&&G()){clearInterval(iv);hook();if(M5.want)load().catch(e=>console.warn("M5",e))}},300);
 M5.load=load;M5.sync=()=>{const g=G();if(g&&M5.ready){enforce(g);restore()}};M5.count=()=>{let tri=0,calls=0;if(root)root.traverse(o=>{if(o.isMesh&&o.visible){const n=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;if(o.isInstancedMesh){if(o.count){tri+=n*o.count;calls++}}else{tri+=n;calls++}}});return{tri:Math.round(tri),calls}};
 })();
@@ -4496,6 +4496,32 @@ R.oninput=()=>pon(+R.value);
 P.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.q)modo(b.dataset.q);else if(b.dataset.s)pon(val(q,k)+ +b.dataset.s);
  else if(b.dataset.a==="o")pon(100);else if(b.dataset.a==="t"){const v=val(q,k);for(const x of claves())U[q][x]=v;guarda();b.textContent="✓ Listo";setTimeout(()=>b.textContent="Igual a todos",1200)}
  else if(b.dataset.a==="cam"){const c=$("cb2");if(c)c.click();pinta()}else if(b.dataset.a==="g"){guarda();cierra();aviso("Tamaños guardados","Ya se ven así en tu teléfono. Cuando todo te guste, toca Exportar ajustes en Configuración.","")}else if(b.dataset.a==="e")exportar()});
+})();
+
+</script>
+
+<script id="drViveza">
+/* ===== VIVEZA DE HORNITOS (28-dic): color, relieve de cerros y suelo, y partículas suaves =====
+   Muestra aprobada por el dueño: antes-y-despues-hornitos.jpg.
+   - color: lo aplica el último paso de imagen que el juego ya hacía (patch.py, paso 81: uViv). Aquí solo se enciende en Hornitos. El cielo no cambia.
+   - relieve: viene horneado en las texturas de camino, pasto y roca (mundo5/blender/relieve.py). Aquí no hay nada que calcular.
+   - partículas: polvo dorado, pavesas y pétalos de añañuca; 1 dibujo, todo el movimiento en el shader. Los pétalos y pavesas solo vuelan fuera
+     de los tres carriles, para no confundirse con premios ni obstáculos. Se apagan con el mismo ajuste automático de comun/detalle.js (drM5.det.nivel). */
+(()=>{const M=window.drM5;if(!M)return;const V=M.viv={},UC=window.drVivU||(window.drVivU={value:0}),LARGO=46,N=120;let FX=null,av=0,V2=null;
+let s=11;const rn=()=>(s=(s*16807)%2147483647)/2147483647;/* azar propio: no mueve la serie del juego ni la del duelo */
+V.build=(T,root)=>{
+ const P=new Float32Array(N*3),Q=new Float32Array(N*4);
+ for(let i=0;i<N;i++){const k=i<70?0:i<92?1:2,x=k?(rn()<.5?-1:1)*(4.2+rn()*7):(rn()-.5)*20;/* k: 0 polvo, 1 pavesa, 2 pétalo */
+  P.set([x,.4+rn()*(k===1?3.4:4.6),rn()*LARGO],i*3);Q.set([k,rn(),k===0?.09+rn()*.08:k===1?.10+rn()*.07:.17+rn()*.09,.6+rn()*.4],i*4)}
+ const g=new T.BufferGeometry;g.setAttribute("position",new T.BufferAttribute(P,3));g.setAttribute("aQ",new T.BufferAttribute(Q,4));
+ FX=new T.Points(g,new T.ShaderMaterial({transparent:true,depthWrite:false,fog:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,uniforms:{uE:{value:600},uT:{value:0},uD:{value:0},uL:{value:1}},
+  vertexShader:"attribute vec4 aQ;uniform float uE,uT,uD;varying vec4 vQ;varying float vF;void main(){vec3 transformed=position;float z=mod(position.z-uD,"+LARGO+".);transformed.z=z-3.;transformed.x+=sin(uT*.8+aQ.y*40.)*.4;transformed.y+=sin(uT*.6+aQ.y*23.)*.25;\n#include <project_vertex>\ngl_PointSize=clamp(aQ.z*uE/max(1.,-mvPosition.z),1.,40.);vQ=aQ;vF=smoothstep("+LARGO+".,"+(LARGO-8)+".,z);}",
+  fragmentShader:"uniform float uL,uT;varying vec4 vQ;varying float vF;void main(){vec2 p=gl_PointCoord*2.-1.;float d=length(p);vec4 c;if(vQ.x<.5){float a=max(0.,1.-d);a*=a*vQ.w;c=vec4(vec3(.62,.53,.32)*a*uL,a*.12);}else if(vQ.x<1.5){float k=max(0.,1.-d),a=(k*k*.6+smoothstep(.34,.2,d))*vQ.w*.8;c=vec4(vec3(1.,.40+.35*smoothstep(.3,.0,d),.07)*a,a*.55);}else{float t=vQ.y*6.283+uT*1.4*(vQ.w-.3),s=sin(t),o=cos(t);p=mat2(o,-s,s,o)*p;p.y*=1.9+sin(t*3.)*.7;float a=smoothstep(1.,.86,length(p)+.25*p.x)*.85;c=vec4(mix(vec3(.95,.24,.06),vec3(1.,.62,.16),vQ.w*(.5+.5*p.x))*a*uL,a);}gl_FragColor=c*vF;}"}));
+ FX.frustumCulled=false;FX.renderOrder=6;FX.userData.m5=1;root.add(FX)};
+V.step=ds=>{av=(av+ds)%LARGO};
+V.dibuja=(g,R,c)=>{const u=FX.material.uniforms,b=g.sc.background;FX.visible=!M.det||M.det.nivel>1;u.uD.value=av;u.uT.value=performance.now()/1000%6283;u.uE.value=R.getDrawingBufferSize(V2||(V2=new g.T.Vector2())).y/(2*Math.tan(c.fov*Math.PI/360));
+ u.uL.value=b&&b.isColor?Math.max(.22,Math.min(1,(b.r+b.g+b.b)/2)):1};
+V.color=on=>{UC.value=on?1:0};
 })();
 
 </script>
