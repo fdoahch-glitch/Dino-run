@@ -180,13 +180,16 @@ public class Juego extends Activity {
         catch (Exception e) { return "?"; }
     }
 
-    /** Hz que pide el juego: 60 siempre, salvo el nivel Extremo (90/120 si la pantalla los tiene). */
+    /** Hz que pide el juego: 60 siempre, salvo con «Desbloquear FPS» (hzMax), que usa la frecuencia más alta de la pantalla. */
     int hzObjetivo = 60;
+    boolean hzMax = false;
 
     void pedir60Hz() {
         try {
             Display d = getWindowManager().getDefaultDisplay();
             Display.Mode act = d.getMode(), mejor = null;
+            // se busca cada vez: un plegable puede cambiar de pantalla y no todas tienen los mismos Hz
+            if (hzMax) for (String h : hzSoportados().split(",")) hzObjetivo = Math.max(hzObjetivo, Integer.parseInt(h));
             for (Display.Mode m : d.getSupportedModes()) {
                 if (m.getPhysicalWidth() != act.getPhysicalWidth() || m.getPhysicalHeight() != act.getPhysicalHeight()) continue;
                 // el modo más cercano al pedido; si hay empate de distancia gana el de más Hz
@@ -425,8 +428,10 @@ public class Juego extends Activity {
     }
 
     class Puente {
-        /** Nivel Extremo: pide 60, 90 o 120 Hz a la pantalla (se vuelve a 60 al salir de Extremo). */
-        @JavascriptInterface public void pedirHz(int hz) { hzObjetivo = (hz == 90 || hz == 120) ? hz : 60; ui.post(() -> pedir60Hz()); }
+        /** Pide 60, 90 o 120 Hz a la pantalla y apaga «Desbloquear FPS». */
+        @JavascriptInterface public void pedirHz(int hz) { ui.post(() -> { hzMax = false; hzObjetivo = (hz == 90 || hz == 120) ? hz : 60; pedir60Hz(); }); }
+        /** «Desbloquear FPS»: la frecuencia más alta que tenga la pantalla (90, 120, 144…). */
+        @JavascriptInterface public void pedirHzMax() { ui.post(() -> { hzMax = true; pedir60Hz(); }); }
         /** Pantalla siempre encendida solo mientras se corre o hay sala de red; en menús y en pausa se apaga según el teléfono. */
         @JavascriptInterface public void mantenerPantalla(boolean si) {
             ui.post(() -> {
