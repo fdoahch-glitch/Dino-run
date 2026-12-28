@@ -614,7 +614,7 @@ rep2('const s=gl._esc||(CHI_H[k]||2)/R.h;','if(gl._gs){if(!gl._gsm){gl._gsm=1;wi
 rep2('const sdm=showDefeatMenu;','const sdm=window.drReac.derrota(showDefeatMenu);')
 rep2('else if(state==="over"){g.rotation.z+=','else if(state==="over"&&window.drReac&&window.drReac.cae(g,dt,w))g.position.set(px,0,0);else if(state==="over"){g.rotation.z+=')
 # 80 (28-dic) BAILES DE VICTORIA Y SONIDOS GRABADOS (baile/ y sonidos/, pedido del dueño): al vencer a un guardián o lograr un récord bailan Alan y su
-#    dinosaurio; saltos, golpes, premios, agua y rugidos suenan con grabaciones CC0 (split.py las copia a www/sonidos/). baile.js va antes de gestos.js: toma el reposo de Alan al cargarlo.
+#    dinosaurio; los rugidos de los dinosaurios son grabaciones CC0 (split.py las copia a www/sonidos/). baile.js va antes de gestos.js: toma el reposo de Alan al cargarlo.
 _i=s.index('<script id="drGestosJS">'); s=s[:_i]+'<script id="drBaileJS">\n'+open('/tmp/dr/build/baile/baile.js',encoding='utf-8').read()+'\n</script>\n'+s[_i:]
 # 79 (26-dic) DISEÑO JURÁSICO (jurasico/, aprobado por el dueño): inicio con portal y todas las pantallas nuevas. 
 #    jurasico/puente.js une el diseño con el juego. split.py copia la carpeta a www/jur/.

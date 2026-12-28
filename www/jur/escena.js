@@ -324,7 +324,7 @@ function pantalla(k) {
 }
 /* grabaciones de sonidos/ que carga el juego (sonidos/sonidos_inmodule.js); si todavía no están, el sonido generado */
 const graba = (k, v = 1) => !!(ac && window.drSon && window.drSon.toca(k, {v}, ac));
-const sonido = k => { if (k === "toque") toque(); else if (!graba("premio", .9)) [784, 988, 1319].forEach((f, i) => tono(i * .07, .35, f, f, .13)) };
+const sonido = k => { if (k === "toque") toque(); else [784, 988, 1319].forEach((f, i) => tono(i * .07, .35, f, f, .13)) };
 const ES3 = {jugar, volver, apaga, enciende, sonido, tono, ruido, vibra, toque, ponMonta, get modo() { return modo }, luz: (v, s = 0) => { luz.style.transition = s ? `opacity ${s}s` : "none"; luz.style.opacity = v }, resume: () => { if (ac) try { ac.resume() } catch (e) {} }};
 const PU2 = creaPuente(ES3);
 conecta({CO, ficha: async k => { fmodo = "quieto"; ft = 0; VR.gi = 0; const n = await monta(k); if (pant !== "ficha") return; if (FD && FD !== n && FD !== MO) FD.g.removeFromParent(); FD = n; n.solo(true); n.w = 0; esc.add(n.g); n.gs.calla = n.gd.calla = false }, fmodo: m => { fmodo = m; ft = 0 }, sonido, ropa: async L => { viste(A.m, L); if (MO) viste(MO.alan, L) }, prueba: (l, f) => { zona = l === "nada" ? null : l; const q = {piernas: "piernas", espalda: "espalda"}[l] || l; if (A.pr) A.pr.cambia(q, f); else f() }, mira: l => { zona = l; VR.gi = 0 }, monta: ponMonta, pantalla, PU: PU2});

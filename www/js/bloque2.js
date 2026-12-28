@@ -972,7 +972,6 @@ window.drFichaCount=()=>{let n=0;for(let i=1;i<FD.length;i++)if(window.drFichaOK
  const golpe=(f0,f1,dur,vol,ty)=>{try{const c=A(),n=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f0,n);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),n+dur);g.gain.setValueAtTime(vol,n);g.gain.exponentialRampToValueAtTime(.0001,n+dur);o.connect(g);g.connect(mg);o.start(n);o.stop(n+dur+.02)}catch(e){}};
  const nota=(f,dur,vol,ty,t0)=>{try{const c=A(),n=c.currentTime+(t0||0),o=c.createOscillator(),g=c.createGain();o.type=ty||"triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(vol,n+.012);g.gain.exponentialRampToValueAtTime(.0001,n+dur);o.connect(g);g.connect(mg);o.start(n);o.stop(n+dur+.02)}catch(e){}};
  window.drSfx={aire,golpe,nota};/* los usan los mundos y los jefes */
- const son=(k,v,p,fijo)=>!!(window.drSon&&window.drSon.toca(k,{v,p,fijo}));/* sonido grabado (sonidos/); si aún no carga, el generado */
  const PENTA=[0,2,4,7,9,12,14,16,19,21];/* escala de cinco notas: nunca desafina */
 
  /* ---------- polvo de cada mundo (posición 0 Hornitos · 1 Atacama · 2 Toqui · 3 Loma Koken · 4 Cerro Guido) ---------- */
@@ -1035,25 +1034,25 @@ window.drFichaCount=()=>{let n=0;for(let i=1;i<FD.length;i++)if(window.drFichaOK
 
  /* despegue (salto, doble salto) */
  const _act=act;act=function(a){const py0=py,j0=jumps,l0=lane,d0=duckT;_act(a);if(state!=="play"||!solo())return;
-  if((a==="u"||a==="t")&&(jumps>j0||(py0<=.01&&vy>0))){const doble=jumps===2&&j0===1;salG=0;sq=-.16;sqT=.16;alt.v+=doble?2.2:1.6;son(doble?"salto2":"salto",.8)||aire(doble?700:420,doble?1500:1100,.18,.045,1.6);if(!doble){polvo(px,.2,7,2.4)}else{const F=X();if(F.estalla)F.estalla(px,.9,0,"#ffffff",8,3)}vib(doble?VIB.doble:VIB.salto)}
+  if((a==="u"||a==="t")&&(jumps>j0||(py0<=.01&&vy>0))){const doble=jumps===2&&j0===1;salG=0;sq=-.16;sqT=.16;alt.v+=doble?2.2:1.6;aire(doble?700:420,doble?1500:1100,.18,.045,1.6);if(!doble){polvo(px,.2,7,2.4)}else{const F=X();if(F.estalla)F.estalla(px,.9,0,"#ffffff",8,3)}vib(doble?VIB.doble:VIB.salto)}
   else if(a==="u"||a==="t")salG=hoy()+.15;/* todavía en el aire: el salto se guarda 0,15 s y sale al tocar el suelo */
-  else{salG=0;if(a==="d"&&duckT>d0){son("agacha",.9)||aire(900,300,.2,.05,.9);polvo(px,.1,6,3);alt.v-=2.2;vib(VIB.agacha)}
+  else{salG=0;if(a==="d"&&duckT>d0){aire(900,300,.2,.05,.9);polvo(px,.1,6,3);alt.v-=2.2;vib(VIB.agacha)}
    else if((a==="l"||a==="r")&&lane!==l0){aire(500,900,.1,.025,1.4);polvo(px,.15,4,2.2);incl.v+=a==="l"?.55:-.55;vib(VIB.carril)}}};
 
  /* choque */
  const _hurt=hurt;hurt=function(o,q){const L=lives,sh=shield,iv=inv;_hurt(o,q);if(!solo()||state==="ready")return;
   const ox=o?o.x:px,lado=o?Math.sign(px-o.x)*Math.min(1,Math.abs(px-o.x)):0,oy=o&&o.y0>0?1.9:Math.min(1.3,.5+py);/* punto de contacto: entre Alan y lo que golpeó */
-  if(lives<L){paro=.12;paroF=.05;shake=Math.max(shake,.55);destello();corRoto();if(!(window.drSon&&window.drSon.BUF.choque)){golpe(180,38,.32,.22,"sine");aire(2200,200,.35,.12,.8);golpe(520,90,.2,.06,"sawtooth")}vib(lives<=0?VIB.fin:VIB.golpe);sq=.2;sqT=.2;salG=0;
+  if(lives<L){paro=.12;paroF=.05;shake=Math.max(shake,.55);destello();corRoto();golpe(180,38,.32,.22,"sine");aire(2200,200,.35,.12,.8);golpe(520,90,.2,.06,"sawtooth");vib(lives<=0?VIB.fin:VIB.golpe);sq=.2;sqT=.2;salG=0;
    fondo.v-=9;incl.v+=lado*.9;chispazo((px+ox)/2,oy,.6,2.7);
    const F=X();if(F.estalla){F.estalla((px+ox)/2,oy,.4,"#ff5a3a",18,6);F.estalla(px,.9,.2,"#fff0c0",8,4)}}
-  else if(sh&&!shield&&inv>iv){paro=Math.max(paro,.06);paroF=.05;shake=Math.max(shake,.25);if(!(window.drSon&&window.drSon.BUF.escudo)){golpe(900,300,.2,.1,"triangle");aire(3000,800,.25,.09,2)}vib(VIB.escudo);fondo.v-=4;chispazo((px+ox)/2,oy,.6,2.4);const F=X();if(F.estalla)F.estalla(px,1.1,.3,"#8fd6ff",20,5)}};
+  else if(sh&&!shield&&inv>iv){paro=Math.max(paro,.06);paroF=.05;shake=Math.max(shake,.25);golpe(900,300,.2,.1,"triangle");aire(3000,800,.25,.09,2);vib(VIB.escudo);fondo.v-=4;chispazo((px+ox)/2,oy,.6,2.4);const F=X();if(F.estalla)F.estalla(px,1.1,.3,"#8fd6ff",20,5)}};
 
  /* recoger: tonos que suben en cadena; premios con fanfarria */
  const _col=collect;collect=function(o){const k=(o&&o.k)||"egg";_col(o);if(!solo()||!o)return;
   if(k==="coin"||k==="acoin"){lanza(o,"coin","#ffc21f")}else if(k==="egg"||k==="legg"||k==="gegg")lanza(o,"egg",k==="egg"?"#ffdf9a":"#ffb01f");
-  if(k==="coin"||k==="egg"||k==="acoin"||k==="legg"||k==="food"){const t=hoy();cadena=t-cadT<.9?Math.min(cadena+1,PENTA.length-1):0;cadT=t;const f=(k==="food"?523:k==="egg"||k==="legg"?659:784)*Math.pow(2,PENTA[cadena]/12);son(k==="food"?"fruta":k==="egg"||k==="legg"?"huevo":"moneda",.75,Math.pow(2,PENTA[cadena]/12),true)||nota(f,.14,.05,"triangle");if(cadena>=3)nota(f*2,.1,.025,"sine",.03);const tm=performance.now();if(tm-vibM>110){vibM=tm;vib(VIB.moneda)}
+  if(k==="coin"||k==="egg"||k==="acoin"||k==="legg"||k==="food"){const t=hoy();cadena=t-cadT<.9?Math.min(cadena+1,PENTA.length-1):0;cadT=t;const f=(k==="food"?523:k==="egg"||k==="legg"?659:784)*Math.pow(2,PENTA[cadena]/12);nota(f,.14,.05,"triangle");if(cadena>=3)nota(f*2,.1,.025,"sine",.03);const tm=performance.now();if(tm-vibM>110){vibM=tm;vib(VIB.moneda)}
    const F=X();if(F.estalla&&k!=="acoin"&&k!=="legg")F.estalla(o.x,(o.y||0)+.9,.3,k==="food"?"#ff9ab0":k==="egg"?"#ffe9c0":"#ffd84b",5,2.2)}
-  else if(k==="gegg"||k==="fossil"||k==="relic"||k==="bone"||k==="gbone"){if(!son(k==="fossil"||k==="bone"||k==="gbone"?"fosil":"premio",.9,1,true)){[0,4,7,12].forEach((s,i)=>nota(523*Math.pow(2,s/12),.22,.07,"triangle",i*.07));nota(1046,.5,.04,"sine",.3)}vib(VIB.premio);const F=X();if(F.estalla)F.estalla(o.x,1.1,.3,k==="relic"?"#ff9ab0":"#fff0a0",16,4.5)}};
+  else if(k==="gegg"||k==="fossil"||k==="relic"||k==="bone"||k==="gbone"){[0,4,7,12].forEach((s,i)=>nota(523*Math.pow(2,s/12),.22,.07,"triangle",i*.07));nota(1046,.5,.04,"sine",.3);vib(VIB.premio);const F=X();if(F.estalla)F.estalla(o.x,1.1,.3,k==="relic"?"#ff9ab0":"#fff0a0",16,4.5)}};
 
  /* cada cuadro */
  const _ft=window.drFrameTick;window.drFrameTick=function(dt){_ft&&_ft(dt);if(state!=="play"||paused||!solo())return;try{
@@ -1061,7 +1060,7 @@ window.drFichaCount=()=>{let n=0;for(let i=1;i<FD.length;i++)if(window.drFichaOK
   if(paro>0){paro-=real;window.drTS=Math.min(window.drTS||1,paroF)}
   const air=py>.15;if(air&&py>topAir)topAir=py;
   /* "en el aire" dura hasta tocar el suelo: antes, si un cuadro caía entre 0,03 y 0,15 m, el aterrizaje no se sentía */
-  if(air)wasAir=true;if(wasAir&&py<=.01){wasAir=false;const f=Math.min(1,topAir/2.2);if(topAir>.35){sq=.1+.16*f;sqT=.2;alt.v-=7+7*f;POS()===3&&son("chapoteo",.5+.4*f);if(!son("caida",.45+.45*f)){golpe(130,48,.15,.1+.06*f,"sine");aire(300,120,.16,.05+.03*f,.8)}polvo(px,.1,6+Math.round(8*f),2.6+f*2);vib(20+Math.round(22*f))}topAir=0;if(salG>hoy()){salG=0;act("u")}}
+  if(air)wasAir=true;if(wasAir&&py<=.01){wasAir=false;const f=Math.min(1,topAir/2.2);if(topAir>.35){sq=.1+.16*f;sqT=.2;alt.v-=7+7*f;golpe(130,48,.15,.1+.06*f,"sine");aire(300,120,.16,.05+.03*f,.8);polvo(px,.1,6+Math.round(8*f),2.6+f*2);vib(20+Math.round(22*f))}topAir=0;if(salG>hoy()){salG=0;act("u")}}
   /* imán: lo que viene volando hacia Alan deja una cola dorada */
   if(mag>0){const F=X();if(F.chispa&&R()<real*50){const P=pools[R()<.6?"coin":"egg"],n=P.length,i0=R()*n|0;for(let i=0;i<n;i++){const o=P[(i0+i)%n];if(o.on&&o.z<22&&o.z>1&&Math.abs(o.x-px)>.25){F.chispa(o.x,o.y+.2,o.z+.3,0,.8,2,"#ffc93a",.4);break}}}}
   /* poder a punto de acabar: tic-tac los últimos 2 s */
@@ -1771,30 +1770,25 @@ window.drMedir=on=>{if(state==="play"||state==="catch")return false;clearInterva
   p1.set(x,ojo,z-dis);cam.position.lerp(p1,k);q0.copy(cam.quaternion);cam.quaternion.slerpQuaternions(q0,q1,k);
   const hor=pie-al*ojo/h;cam.setViewOffset(innerWidth,innerHeight,0,(.5-hor)*innerHeight*k,innerWidth,innerHeight)};
 })();
-/* ===== SONIDOS GRABADOS (28-dic, pedido del dueño) — dentro del módulo del juego =====
-   Reemplaza los pitidos por los efectos de sonidos/*.ogg (hechos con sonidos/hacer.py a partir de grabaciones CC0; ver sonidos/LEEME.md).
+/* ===== RUGIDOS DE LOS DINOSAURIOS Y MÚSICA DEL BAILE (28-dic, pedido del dueño) — dentro del módulo del juego =====
+   Grabaciones CC0 mezcladas con sonidos/hacer.py (ver sonidos/LEEME.md). Solo reemplazan los pitidos del T-Rex y del raptor y ponen voz a los dinosaurios que bailan:
+   el dueño quiso que saltos, monedas, golpes y premios sigan sonando como siempre.
    Se bajan de a uno cuando el inicio ya está a la vista. Mientras un sonido no esté listo, o si falta el archivo, suena el pitido de siempre.
-   drSon.toca(nombre,{v: volumen, p: tono (1 = normal), t: segundos de espera, fijo: sin variar el tono}, contexto) → false si no pudo.
-   PITO traduce cada pitido antiguo (beep) a su sonido: así no hubo que tocar el código de choques, jefes ni T-Rex. */
-(()=>{const N="salto salto2 caida moneda huevo fruta choque premio agacha chapoteo escudo roca rompe fosil rugido grunido mordida logro baile d_tripo d_meshy d_atacamatitan d_gonkoken d_stego j_lava j_arbol j_agua j_roca j_ptero".split(" "),BUF={},ULT={},SAL=new WeakMap;
- const solo=()=>{try{return window.drCarreraSolo()}catch(e){return true}};
+   drSon.toca(nombre,{v: volumen, p: tono (1 = normal), fijo: sin variar el tono}, contexto) → false si no pudo. */
+(()=>{const N="rugido grunido d_tripo d_meshy d_atacamatitan d_gonkoken d_stego baile".split(" "),BUF={},ULT={},SAL=new WeakMap;
  /* volumen parejo: si suenan varios a la vez, el compresor evita que se rompa el sonido */
  const salida=(c,d)=>{let s=SAL.get(c);if(!s){s=c.createDynamicsCompressor();s.threshold.value=-10;s.knee.value=8;s.ratio.value=6;s.attack.value=.003;s.release.value=.16;s.connect(d);SAL.set(c,s)}return s};
- const D=window.drSon={N,BUF,n:{},toca(k,o,ctx){o=o||{};const b=BUF[k];if(!b)return false;if(!SND.on)return true;try{const c=ctx||A(),n=performance.now();if(!o.t&&n-(ULT[k]||-99)<45)return true;ULT[k]=n;D.n[k]=(D.n[k]|0)+1;
-   const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=(o.p||1)*(o.fijo?1:.96+Math.random()*.08);g.gain.value=o.v==null?1:o.v;s.connect(g);g.connect(salida(c,ctx?c.destination:mg));s.start(c.currentTime+(o.t||0));return{corta(){try{const q=c.currentTime;g.gain.cancelScheduledValues(q);g.gain.setValueAtTime(g.gain.value,q);g.gain.linearRampToValueAtTime(0,q+.25);s.stop(q+.3)}catch(e){}}}}catch(e){return false}}};
+ const D=window.drSon={N,BUF,n:{},toca(k,o,ctx){o=o||{};const b=BUF[k];if(!b)return false;if(!SND.on)return true;try{const c=ctx||A(),n=performance.now();if(n-(ULT[k]||-99)<45)return true;ULT[k]=n;D.n[k]=(D.n[k]|0)+1;
+   const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=(o.p||1)*(o.fijo?1:.96+Math.random()*.08);g.gain.value=o.v==null?1:o.v;s.connect(g);g.connect(salida(c,ctx?c.destination:mg));s.start();return{corta(){try{const q=c.currentTime;g.gain.cancelScheduledValues(q);g.gain.setValueAtTime(g.gain.value,q);g.gain.linearRampToValueAtTime(0,q+.25);s.stop(q+.3)}catch(e){}}}}catch(e){return false}}};
  const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
  const baja=async()=>{if(!OC)return;const oc=new OC(1,1,44100);for(const k of N){try{const r=await fetch("sonidos/"+k+".ogg");if(!r.ok)continue;BUF[k]=await oc.decodeAudioData(await r.arrayBuffer())}catch(e){console.warn("sonido",k,e)}await new Promise(f=>setTimeout(f,40))}D.listo=true};
  {const t=setInterval(()=>{if(document.getElementById("drBoot"))return;clearInterval(t);baja()},400)}
- /* pitido antiguo → sonido. null: ya suena en sensacion_inmodule.js cuando se corre solo; en duelo suena el de la derecha */
- const S=(k,v,p)=>()=>D.toca(k,{v,p}),C=(k,v,p)=>()=>BUF[k]&&solo()?true:D.toca(k,{v,p});
- const PITO={"80|0.5|sawtooth":S("rugido"),"90|0.5|sawtooth":S("rugido"),"70|0.8|sawtooth":S("rugido"),"90|0.6|sawtooth":S("grunido"),"160|0.4|sawtooth":S("grunido",.8,1.5),"160|0.25|sawtooth":S("grunido",.8,1.3),"120|0.4|sawtooth":S("mordida"),
-  "110|0.35|sawtooth":S("choque"),"400|0.2|square":S("escudo"),"90|0.3|square":S("roca"),"80|0.25|square":S("roca"),"70|0.3|square":S("roca"),"80|0.4|square":S("roca"),"95|0.12|square":S("roca",.55,1.25),"95|0.3|sawtooth":S("rompe"),"300|0.2|square":S("rompe"),
-  "880|0.08|":C("huevo"),"940|0.06|":C("huevo"),"1250|0.05|":C("moneda"),"520|0.1|":C("fruta"),"300|0.2|triangle":C("fosil"),"1000|0.2|":C("premio"),"700|0.25|":C("premio"),"900|0.1|":C("salto2"),
-  "660|0.25|":S("premio",.75,1.12),"1200|0.25|triangle":S("logro"),"1250|0.15|":S("logro",.7),"1320|0.2|":S("logro"),"1400|0.25|":()=>!!BUF.logro};
- for(const f of[523,659,784,1047])PITO[f+"|0.16|triangle"]=()=>!!(window.drBaila&&window.drBaila.on);/* el récord ya trae su música */
- const _b=beep;beep=function(f,d,t){const q=PITO[f+"|"+d+"|"+(t||"")]||(t==="square"&&d===.12&&f>=150&&f<=230?PITO["300|0.2|square"]:null);if(q&&q())return;return _b(f,d,t)};
- /* rugido de cada guardián al entrar (jefes/entrada_inmodule.js) */
- window.drRugido=n=>{const k=/lava/i.test(n)?"j_lava":/pter/i.test(n)?"j_ptero":/rbol/i.test(n)?"j_arbol":/agua/i.test(n)?"j_agua":/roca/i.test(n)?"j_roca":"rugido";return D.toca(k)?true:false};
+ /* pitidos del T-Rex y del raptor (tono|duración|onda) → su rugido o gruñido. El resto de los sonidos del juego no se toca */
+ const PITO={"80|0.5|sawtooth":["rugido"],"90|0.5|sawtooth":["rugido"],"70|0.8|sawtooth":["rugido"],"90|0.6|sawtooth":["grunido"],"160|0.4|sawtooth":["grunido",.8,1.5],"160|0.25|sawtooth":["grunido",.8,1.3]};
+ const ARP=[523,659,784,1047],_b=beep;beep=function(f,d,t){if(t==="triangle"&&d===.16&&ARP.includes(f)&&window.drBaila&&window.drBaila.on)return;/* el récord ya trae la música del baile */
+  const q=PITO[f+"|"+d+"|"+t];if(q&&D.toca(q[0],{v:q[1],p:q[2]}))return;return _b(f,d,t)};
+ /* entrada de un jefe (jefes/entrada_inmodule.js): solo ruge así si es un dinosaurio; los guardianes siguen con su sonido */
+ window.drRugido=n=>/tirano|t-?rex/i.test(n)&&!!D.toca("rugido");
 })();
 /* ===== CELEBRACIÓN: ALAN Y SU DINOSAURIO BAILAN (28-dic, pedido del dueño) — dentro del módulo del juego, al final de los demás =====
    Cuándo: al vencer al guardián de un mundo y al lograr un nuevo récord. Dura 8,5 s y se salta con un toque; después sale la pantalla de siempre

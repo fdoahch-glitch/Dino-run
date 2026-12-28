@@ -19,7 +19,6 @@
  const golpe=(f0,f1,dur,vol,ty)=>{try{const c=A(),n=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type=ty||"sine";o.frequency.setValueAtTime(f0,n);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),n+dur);g.gain.setValueAtTime(vol,n);g.gain.exponentialRampToValueAtTime(.0001,n+dur);o.connect(g);g.connect(mg);o.start(n);o.stop(n+dur+.02)}catch(e){}};
  const nota=(f,dur,vol,ty,t0)=>{try{const c=A(),n=c.currentTime+(t0||0),o=c.createOscillator(),g=c.createGain();o.type=ty||"triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(vol,n+.012);g.gain.exponentialRampToValueAtTime(.0001,n+dur);o.connect(g);g.connect(mg);o.start(n);o.stop(n+dur+.02)}catch(e){}};
  window.drSfx={aire,golpe,nota};/* los usan los mundos y los jefes */
- const son=(k,v,p,fijo)=>!!(window.drSon&&window.drSon.toca(k,{v,p,fijo}));/* sonido grabado (sonidos/); si aún no carga, el generado */
  const PENTA=[0,2,4,7,9,12,14,16,19,21];/* escala de cinco notas: nunca desafina */
 
  /* ---------- polvo de cada mundo (posición 0 Hornitos · 1 Atacama · 2 Toqui · 3 Loma Koken · 4 Cerro Guido) ---------- */
@@ -82,25 +81,25 @@
 
  /* despegue (salto, doble salto) */
  const _act=act;act=function(a){const py0=py,j0=jumps,l0=lane,d0=duckT;_act(a);if(state!=="play"||!solo())return;
-  if((a==="u"||a==="t")&&(jumps>j0||(py0<=.01&&vy>0))){const doble=jumps===2&&j0===1;salG=0;sq=-.16;sqT=.16;alt.v+=doble?2.2:1.6;son(doble?"salto2":"salto",.8)||aire(doble?700:420,doble?1500:1100,.18,.045,1.6);if(!doble){polvo(px,.2,7,2.4)}else{const F=X();if(F.estalla)F.estalla(px,.9,0,"#ffffff",8,3)}vib(doble?VIB.doble:VIB.salto)}
+  if((a==="u"||a==="t")&&(jumps>j0||(py0<=.01&&vy>0))){const doble=jumps===2&&j0===1;salG=0;sq=-.16;sqT=.16;alt.v+=doble?2.2:1.6;aire(doble?700:420,doble?1500:1100,.18,.045,1.6);if(!doble){polvo(px,.2,7,2.4)}else{const F=X();if(F.estalla)F.estalla(px,.9,0,"#ffffff",8,3)}vib(doble?VIB.doble:VIB.salto)}
   else if(a==="u"||a==="t")salG=hoy()+.15;/* todavía en el aire: el salto se guarda 0,15 s y sale al tocar el suelo */
-  else{salG=0;if(a==="d"&&duckT>d0){son("agacha",.9)||aire(900,300,.2,.05,.9);polvo(px,.1,6,3);alt.v-=2.2;vib(VIB.agacha)}
+  else{salG=0;if(a==="d"&&duckT>d0){aire(900,300,.2,.05,.9);polvo(px,.1,6,3);alt.v-=2.2;vib(VIB.agacha)}
    else if((a==="l"||a==="r")&&lane!==l0){aire(500,900,.1,.025,1.4);polvo(px,.15,4,2.2);incl.v+=a==="l"?.55:-.55;vib(VIB.carril)}}};
 
  /* choque */
  const _hurt=hurt;hurt=function(o,q){const L=lives,sh=shield,iv=inv;_hurt(o,q);if(!solo()||state==="ready")return;
   const ox=o?o.x:px,lado=o?Math.sign(px-o.x)*Math.min(1,Math.abs(px-o.x)):0,oy=o&&o.y0>0?1.9:Math.min(1.3,.5+py);/* punto de contacto: entre Alan y lo que golpeó */
-  if(lives<L){paro=.12;paroF=.05;shake=Math.max(shake,.55);destello();corRoto();if(!(window.drSon&&window.drSon.BUF.choque)){golpe(180,38,.32,.22,"sine");aire(2200,200,.35,.12,.8);golpe(520,90,.2,.06,"sawtooth")}vib(lives<=0?VIB.fin:VIB.golpe);sq=.2;sqT=.2;salG=0;
+  if(lives<L){paro=.12;paroF=.05;shake=Math.max(shake,.55);destello();corRoto();golpe(180,38,.32,.22,"sine");aire(2200,200,.35,.12,.8);golpe(520,90,.2,.06,"sawtooth");vib(lives<=0?VIB.fin:VIB.golpe);sq=.2;sqT=.2;salG=0;
    fondo.v-=9;incl.v+=lado*.9;chispazo((px+ox)/2,oy,.6,2.7);
    const F=X();if(F.estalla){F.estalla((px+ox)/2,oy,.4,"#ff5a3a",18,6);F.estalla(px,.9,.2,"#fff0c0",8,4)}}
-  else if(sh&&!shield&&inv>iv){paro=Math.max(paro,.06);paroF=.05;shake=Math.max(shake,.25);if(!(window.drSon&&window.drSon.BUF.escudo)){golpe(900,300,.2,.1,"triangle");aire(3000,800,.25,.09,2)}vib(VIB.escudo);fondo.v-=4;chispazo((px+ox)/2,oy,.6,2.4);const F=X();if(F.estalla)F.estalla(px,1.1,.3,"#8fd6ff",20,5)}};
+  else if(sh&&!shield&&inv>iv){paro=Math.max(paro,.06);paroF=.05;shake=Math.max(shake,.25);golpe(900,300,.2,.1,"triangle");aire(3000,800,.25,.09,2);vib(VIB.escudo);fondo.v-=4;chispazo((px+ox)/2,oy,.6,2.4);const F=X();if(F.estalla)F.estalla(px,1.1,.3,"#8fd6ff",20,5)}};
 
  /* recoger: tonos que suben en cadena; premios con fanfarria */
  const _col=collect;collect=function(o){const k=(o&&o.k)||"egg";_col(o);if(!solo()||!o)return;
   if(k==="coin"||k==="acoin"){lanza(o,"coin","#ffc21f")}else if(k==="egg"||k==="legg"||k==="gegg")lanza(o,"egg",k==="egg"?"#ffdf9a":"#ffb01f");
-  if(k==="coin"||k==="egg"||k==="acoin"||k==="legg"||k==="food"){const t=hoy();cadena=t-cadT<.9?Math.min(cadena+1,PENTA.length-1):0;cadT=t;const f=(k==="food"?523:k==="egg"||k==="legg"?659:784)*Math.pow(2,PENTA[cadena]/12);son(k==="food"?"fruta":k==="egg"||k==="legg"?"huevo":"moneda",.75,Math.pow(2,PENTA[cadena]/12),true)||nota(f,.14,.05,"triangle");if(cadena>=3)nota(f*2,.1,.025,"sine",.03);const tm=performance.now();if(tm-vibM>110){vibM=tm;vib(VIB.moneda)}
+  if(k==="coin"||k==="egg"||k==="acoin"||k==="legg"||k==="food"){const t=hoy();cadena=t-cadT<.9?Math.min(cadena+1,PENTA.length-1):0;cadT=t;const f=(k==="food"?523:k==="egg"||k==="legg"?659:784)*Math.pow(2,PENTA[cadena]/12);nota(f,.14,.05,"triangle");if(cadena>=3)nota(f*2,.1,.025,"sine",.03);const tm=performance.now();if(tm-vibM>110){vibM=tm;vib(VIB.moneda)}
    const F=X();if(F.estalla&&k!=="acoin"&&k!=="legg")F.estalla(o.x,(o.y||0)+.9,.3,k==="food"?"#ff9ab0":k==="egg"?"#ffe9c0":"#ffd84b",5,2.2)}
-  else if(k==="gegg"||k==="fossil"||k==="relic"||k==="bone"||k==="gbone"){if(!son(k==="fossil"||k==="bone"||k==="gbone"?"fosil":"premio",.9,1,true)){[0,4,7,12].forEach((s,i)=>nota(523*Math.pow(2,s/12),.22,.07,"triangle",i*.07));nota(1046,.5,.04,"sine",.3)}vib(VIB.premio);const F=X();if(F.estalla)F.estalla(o.x,1.1,.3,k==="relic"?"#ff9ab0":"#fff0a0",16,4.5)}};
+  else if(k==="gegg"||k==="fossil"||k==="relic"||k==="bone"||k==="gbone"){[0,4,7,12].forEach((s,i)=>nota(523*Math.pow(2,s/12),.22,.07,"triangle",i*.07));nota(1046,.5,.04,"sine",.3);vib(VIB.premio);const F=X();if(F.estalla)F.estalla(o.x,1.1,.3,k==="relic"?"#ff9ab0":"#fff0a0",16,4.5)}};
 
  /* cada cuadro */
  const _ft=window.drFrameTick;window.drFrameTick=function(dt){_ft&&_ft(dt);if(state!=="play"||paused||!solo())return;try{
@@ -108,7 +107,7 @@
   if(paro>0){paro-=real;window.drTS=Math.min(window.drTS||1,paroF)}
   const air=py>.15;if(air&&py>topAir)topAir=py;
   /* "en el aire" dura hasta tocar el suelo: antes, si un cuadro caía entre 0,03 y 0,15 m, el aterrizaje no se sentía */
-  if(air)wasAir=true;if(wasAir&&py<=.01){wasAir=false;const f=Math.min(1,topAir/2.2);if(topAir>.35){sq=.1+.16*f;sqT=.2;alt.v-=7+7*f;POS()===3&&son("chapoteo",.5+.4*f);if(!son("caida",.45+.45*f)){golpe(130,48,.15,.1+.06*f,"sine");aire(300,120,.16,.05+.03*f,.8)}polvo(px,.1,6+Math.round(8*f),2.6+f*2);vib(20+Math.round(22*f))}topAir=0;if(salG>hoy()){salG=0;act("u")}}
+  if(air)wasAir=true;if(wasAir&&py<=.01){wasAir=false;const f=Math.min(1,topAir/2.2);if(topAir>.35){sq=.1+.16*f;sqT=.2;alt.v-=7+7*f;golpe(130,48,.15,.1+.06*f,"sine");aire(300,120,.16,.05+.03*f,.8);polvo(px,.1,6+Math.round(8*f),2.6+f*2);vib(20+Math.round(22*f))}topAir=0;if(salG>hoy()){salG=0;act("u")}}
   /* imán: lo que viene volando hacia Alan deja una cola dorada */
   if(mag>0){const F=X();if(F.chispa&&R()<real*50){const P=pools[R()<.6?"coin":"egg"],n=P.length,i0=R()*n|0;for(let i=0;i<n;i++){const o=P[(i0+i)%n];if(o.on&&o.z<22&&o.z>1&&Math.abs(o.x-px)>.25){F.chispa(o.x,o.y+.2,o.z+.3,0,.8,2,"#ffc93a",.4);break}}}}
   /* poder a punto de acabar: tic-tac los últimos 2 s */

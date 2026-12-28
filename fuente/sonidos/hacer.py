@@ -1,4 +1,4 @@
-"""Efectos de sonido de Dino Run (28-dic). Mezcla grabaciones CC0 de OpenGameArt con notas hechas aquí y deja un .ogg por efecto.
+"""Efectos de sonido de Dino Run (28-dic). Mezcla grabaciones CC0 de OpenGameArt con notas hechas aquí y deja un .ogg por cada efecto de USA.
    Uso: python3 hacer.py CARPETA   (CARPETA = donde se descomprimieron los packs de LEEME.md). Necesita numpy y ffmpeg."""
 import sys,os,subprocess,glob
 import numpy as np
@@ -94,7 +94,11 @@ for b in(14,14.25,14.5,14.625,14.75,14.875):pon(Ta,.3+.1*(b-14),b)
 for n,v in(('C4',.4),('G4',.4),('C5',.5),('E5',.45),('G5',.4)):pon(cuerno(N[n],.95),v,15)
 pon(Bo,1.3,15);pon(marimba(N['C6'],.9),.5,15);pon(campana(1568,1.2),.28,15);pon(filtro(lee('gong_01',1.1),150,4500),.22,15)
 S['baile']=(tope(sala(suma(*P),.45,.16),1.25),-2.5)
+# El dueño (28-dic) eligió quedarse solo con los rugidos de los dinosaurios y la música del baile; el resto del juego suena como siempre.
+# Las demás recetas quedan aquí por si las pide: basta agregar el nombre a USA y a sonidos_inmodule.js.
+USA='rugido grunido d_tripo d_meshy d_atacamatitan d_gonkoken d_stego baile'.split()
 for k,(x,db) in S.items():
+    if k not in USA:continue
     x=sube_a(filtro(x,30),db);p='/tmp/_son.f32';x.astype(np.float32).tofile(p);q='4' if k in('baile','rugido') else '3'
     subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i',p,'-c:a','libvorbis','-q:a',q,'-ar','44100','-map_metadata','-1','-fflags','+bitexact','-flags:a','+bitexact',f'{OUT}/{k}.ogg'],check=True)
     print(f"{k:15s} {len(x)/SR:5.2f} s  {os.path.getsize(OUT+'/'+k+'.ogg')/1024:5.0f} KB  media {20*np.log10(np.sqrt((x**2).mean())):6.1f} dB")
