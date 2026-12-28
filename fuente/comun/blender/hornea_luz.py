@@ -6,7 +6,7 @@ Los tramos que se repiten cada 24 m (paredes, gradas, acantilado) se calculan co
 Lee    el kit de cada mundo (tabla MUNDOS)      →  el mismo nombre terminado en _luz.glb
        obstaculos/obstaculos_kit.glb            →  obstaculos/obstaculos_kit_luz.glb   (siempre los de los 5 mundos)
 Uso: python3 fuente/comun/blender/hornea_luz.py [hornitos atacama toqui lomakoken cerroguido obstaculos]     sin nombres = todo
-     (necesita el módulo bpy 5.x, numpy, scipy y pillow). Si se regenera un kit hay que volver a correrlo.
+     (necesita el módulo bpy 5.x, numpy, scipy y pillow). Si se regenera un kit hay que volver a correrlo y después relieve.py.
 """
 import io, json, os, struct, sys
 import bpy  # noqa: F401  (mathutils viene con Blender)
