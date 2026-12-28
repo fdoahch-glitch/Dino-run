@@ -643,6 +643,10 @@ rep2('uniform vec3 uTint;','uniform vec3 uTint;uniform float uViv;')
 rep2('fragColor=vec4(drV,1.0);','if(uViv>0.0){drV=clamp(drV,0.0,1.0);float vl=dot(drV,vec3(.3,.59,.11));vec3 vk=mix(drV,drV*drV*(3.0-2.0*drV),.5)*mix(vec3(.93,1.01,1.17),vec3(1.08,1.05,1.02),smoothstep(.15,.7,vl));float vs=max(vk.r,max(vk.g,vk.b))-min(vk.r,min(vk.g,vk.b));vk=mix(vec3(dot(vk,vec3(.3,.59,.11))),vk,1.26-.26*vs);drV=mix(drV,clamp(vk,0.0,1.0),uViv*(1.0-smoothstep(.02,.14,drV.b-drV.r))*(1.0-smoothstep(.66,.78,vl)*(1.0-smoothstep(.10,.24,max(drV.r,max(drV.g,drV.b))-min(drV.r,min(drV.g,drV.b))))));}fragColor=vec4(drV,1.0);')
 rep2('M.uniforms.uPost={value:0};','M.uniforms.uPost={value:0};M.uniforms.uViv=window.drVivU||(window.drVivU={value:0});')
 s+='\n<script id="drViveza">\n'+open('/tmp/dr/build/comun/viveza.js',encoding='utf-8').read()+'\n</script>\n'
+# 82 (28-dic) CONTADOR DE FPS apagado de fábrica: se enciende en Ajustes > Avanzado y se recuerda en localStorage.drVerFPS (lo guardado antes en dr2GraphicsSettings no cuenta: venía encendido sin que nadie lo pidiera)
+rep2('mobileUnlock:true,showFPS:true','mobileUnlock:true,showFPS:false')
+rep2('dr2Cfg={...dr2Cfg,...saved};','dr2Cfg={...dr2Cfg,...saved};try{dr2Cfg.showFPS=localStorage.getItem("drVerFPS")==="1"}catch(_e){}')
+rep2('dr2Cfg.showFPS=$("dr2ShowFPS").checked;','dr2Cfg.showFPS=$("dr2ShowFPS").checked;if(changedId==="dr2ShowFPS")try{localStorage.setItem("drVerFPS",dr2Cfg.showFPS?"1":"0")}catch(_e){}')
 import os,hashlib
 _h=hashlib.sha1()
 for _r,_d,_f in sorted(os.walk(_jd)):

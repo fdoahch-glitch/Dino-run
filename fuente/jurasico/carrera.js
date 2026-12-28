@@ -37,14 +37,15 @@ export function creaCarrera({marco, abre}) {
   }
   /* ---------- barra del guardián: sirve para cualquiera de los jefes ---------- */
   const BAR = ["drCLBar", "drGABar", "drABar", "drGBar", "drJFBar", "drTFBar", "drVgBar", "drBossBar"], bi = N.jb.querySelector("i"); let bt = "", bw = -1;
+  const trex = () => { const e = $d("drTFBar"); return !!e && e.style.display === "block" };   // pelea final: la cabeza del T-Rex llega hasta arriba, así que la barra y los avisos van abajo
   function jefe() {
-    let q = null; for (const k of BAR) { const e = $d(k); if (e && e.style.display === "block") { q = e; break } } const cine = N.je.classList.contains("cine"); cl(N.jb, "si", q && !cine); cl(hud, "jefe", q || D.body.classList.contains("drEntCine")); if (!q) return;
+    let q = null; for (const k of BAR) { const e = $d(k); if (e && e.style.display === "block") { q = e; break } } const cine = N.je.classList.contains("cine"); cl(N.jb, "si", q && !cine); cl(hud, "jefe", q || D.body.classList.contains("drEntCine")); if (!q) return; cl(N.jb, "baja", trex());
     const t = limpio((q.firstElementChild.querySelector(".t") || q.firstElementChild).textContent).split("·").map(x => x.trim()).filter(x => x && !/jefe final/i.test(x))[0] || "Guardián"; if (t !== bt) { bt = t; pon(N.jb.querySelector("b"), t) }
     const f = q.querySelector(".bf"), w = f ? /%/.test(f.style.width) ? parseFloat(f.style.width) : (m => m ? m[1] * 100 : 100)((f.style.transform || "").match(/scaleX\(([\d.]+)/)) : 100; if (w !== bw) { bw = w; bi.style.transform = `translateX(${Math.max(0, Math.min(100, w)) - 100}%)` }
   }
   /* ---------- avisos: un solo cartel para todos los mensajes ---------- */
   let ta = 0;
-  function aviso(ic, a, b, s = 2.6) { if (N.tu.classList.contains("si") || /^\W*Venciste a/.test(a)) return; N.av.innerHTML = `${I(ic)}<span class="t"></span>`; const e = N.av.lastChild; e.textContent = a; cl(N.av, "lar", a.length + (b || "").length > (b ? 44 : 62)); if (b) { const m = D.createElement("small"); m.textContent = b; e.append(m) } cl(N.av, "si", false); void N.av.offsetWidth; cl(N.av, "si", true); clearTimeout(ta); ta = setTimeout(() => cl(N.av, "si", false), s * 1000) }
+  function aviso(ic, a, b, s = 2.6) { if (N.tu.classList.contains("si") || /^\W*Venciste a/.test(a)) return; N.av.innerHTML = `${I(ic)}<span class="t"></span>`; const e = N.av.lastChild; e.textContent = a; cl(N.av, "baja", trex()); cl(N.av, "lar", a.length + (b || "").length > (b ? 44 : 62)); if (b) { const m = D.createElement("small"); m.textContent = b; e.append(m) } cl(N.av, "si", false); void N.av.offsetWidth; cl(N.av, "si", true); clearTimeout(ta); ta = setTimeout(() => cl(N.av, "si", false), s * 1000) }
   const mensaje = (t, s) => { if (!on || !t.trim()) return; const x = limpio(t), i = x.search(/[.:!] /); i > 5 && i < 44 && x.length > 30 ? aviso(icoDe(t), x.slice(0, i + 1).replace(/\.$/, ""), x.slice(i + 2), s) : aviso(icoDe(t), x, "", s) };
   const mira = (id, f, x) => { const e = $d(id); if (e) new MutationObserver(() => { try { f(e) } catch (er) { console.warn("marcador", er) } }).observe(e, x || {childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["class", "style"]}); return e };
   mira("drTT", e => mensaje(e.textContent, 2.8), {childList: true});

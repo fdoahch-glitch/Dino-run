@@ -28,7 +28,7 @@ export function creaPuente(E3) {
     setTimeout(() => {
       try {
         if (ir.f) ok = ir.f() !== false;
-        else if (ir.t === "historia") { if (ir.nueva && window.drTuto) window.drTuto.repetir(); ok = window.drCapituloIr(p); if (ok) dif() }
+        else if (ir.t === "historia") { if (ir.nueva && window.drTuto) window.drTuto.repetir(); ok = window.drCapituloIr(p, null, ir.fin); if (ok) dif() }
         else if (ir.t === "diario") { ok = window.drDiarioIr(); if (ok) dif() }
         else { window.drHist = false; window.drDiario = null; SV().worldSel = p; window.drSave(); ok = window.drPlaySaved(); if (ok) dif() }
       } catch (e) { console.error("partida", e); ok = false }
