@@ -20,6 +20,7 @@ y se reinicia con la versión nueva. Solo hay que instalar un APK nuevo si cambi
 `fuente/original/Elgrandinorun_pista_HD.html` (base) → `fuente/patch.py` → HTML armado → `fuente/split.py` → `www/`.
 Todo junto: `bash fuente/armar.sh`.
 - Pantallas, marcador e inicio: `fuente/jurasico/` (ver su `LEEME.md`).
+- Bailes de victoria: `fuente/baile/`. Efectos de sonido: `fuente/sonidos/` (cada uno con su `LEEME.md`).
 - Cómo se hizo un mundo 2.0 en Blender: `fuente/mundo3/GUIA_PASO_A_PASO.md`.
 
 ## Editor visual para Windows (`editor-pc/`)

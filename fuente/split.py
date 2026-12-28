@@ -41,6 +41,10 @@ open(out+'/index.html','w',encoding='utf-8').write(s)
 # 3) diseño jurásico: módulos, estilos y dibujos sueltos en jur/
 _j=os.path.join(os.path.dirname(os.path.abspath(__file__)),'jurasico')
 if os.path.isdir(_j):shutil.copytree(_j,out+'/jur',ignore=shutil.ignore_patterns('LEEME.md','marco.html'))
+# 4) efectos de sonido sueltos en sonidos/
+import glob
+os.makedirs(out+'/sonidos',exist_ok=True)
+for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)),'sonidos','*.ogg'))):shutil.copy(f,out+'/sonidos/')
 tot=0
 for r,_,fs in os.walk(out):
     for f in fs:

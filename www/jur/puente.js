@@ -88,7 +88,7 @@ export function creaPuente(E3) {
 
   /* botón Atrás de Android */
   const antes = window.drAtras;
-  window.drAtras = () => { try { if (fuera) return antes ? antes() : false; if (saliendo || CA.viajando || E3.modo === "va") return true; if (atras()) return true; if (modo === "menu") return false } catch (e) { console.warn(e) } return antes ? antes() : false };
+  window.drAtras = () => { try { if (window.drBaila && window.drBaila.salta()) return true; if (fuera) return antes ? antes() : false; if (saliendo || CA.viajando || E3.modo === "va") return true; if (atras()) return true; if (modo === "menu") return false } catch (e) { console.warn(e) } return antes ? antes() : false };
 
   pone("menu");
   return {MU, CA, corre, parte, parteRed, quien, elige, mundoActual, aCasa, get modo() { return modo }, suelta: k => { if (auto === k || !k) auto = "" },

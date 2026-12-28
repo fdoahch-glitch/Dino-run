@@ -76,6 +76,7 @@ window.drGestos=function(m,op){const T=window.THREE;if(!T||!m)return null;op=op|
    else{let mv=false;for(let i=0;i<3;i++){x.v[i]+=((s?s[i]:0)-x.v[i])*k;if(Math.abs(x.v[i])>.03)mv=true;else if(!s)x.v[i]=0}
     if(mv){q.setFromEuler(e.set(x.v[0]*G,x.v[1]*G,x.v[2]*G));x.b.quaternion.premultiply(x.p).premultiply(q).premultiply(x.pi)}}}
   op.riendas&&op.riendas(w.L,w.R)};
+ g.rie=op.riendas;g.baile=window.drBaile&&window.drBaile.alan(m,op);/* baile de victoria (baile/baile.js): necesita el mismo reposo */
  return g};
 
 /* ---------- el cuerpo del dino (inicio). Sus huesos parten derechos, así que se gira directo en x izquierda, y arriba, z al frente ----------

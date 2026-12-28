@@ -64,3 +64,11 @@ body>:not(#c,#jur,#drCuento,#drAviso,#drBoot,#red,#drGolpeFx,#drCorRoto,#drPops,
 #jur #j-p-premio .pap,#jur #j-p-duelo .pap{font-size:calc(var(--u)*4.5);padding:calc(var(--u)*2.6) calc(var(--u)*4)}
 #jur #j-p-premio .pap b,#jur #j-p-duelo .pap b{font-size:calc(var(--u)*5.2)}
 #jur #j-p-premio .cua:not(.ch),#jur #j-p-duelo .cua:not(.ch){justify-content:space-evenly}
+/* baile de victoria (baile/baile_inmodule.js): solo el cartel; se esconde el marcador */
+#jur #j-bai{position:absolute;inset:0;z-index:40;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility 0s .3s}
+#jur #j-bai.si{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .3s}
+#jur #j-bai img{position:absolute;left:50%;top:max(env(safe-area-inset-top),4cqh);width:88%;transform:translateX(-50%) scale(.3);transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+#jur #j-bai.si img{transform:translateX(-50%) scale(1)}
+#jur #j-bai .t{position:absolute;left:0;right:0;bottom:max(env(safe-area-inset-bottom),5cqh);text-align:center;color:#fff1cf;font-size:calc(var(--u)*6);text-shadow:0 2px 0 #5a2c12,0 0 8px #3a1a08}
+body.drBailando #jur #j-hud,body.drBailando #jur #j-jef,body.drBailando #jur #j-aviso2{opacity:0!important;visibility:hidden!important}
+body.drBailando #red{opacity:0!important}

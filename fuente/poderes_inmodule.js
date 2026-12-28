@@ -200,7 +200,7 @@
  const _fs=window.drFxStep;window.drFxStep=function(dt,g,w,air){_fs&&_fs(dt,g,w,air);if(vuelo>0)g.rotation.x+=(.42-g.rotation.x)*Math.min(1,dt*12)};
  const _fc=window.drFxCam;window.drFxCam=function(dt){_fc&&_fc(dt);try{const on=vuelo>0&&state==="play";alaK+=((on?1:0)-alaK)*Math.min(1,dt*5);if(alaK<.01)alaK=0;cam.position.y+=alaK*1.9;
   alas.visible=alaK>.03;if(alas.visible){const K=(window.drK||1),b=dino.g;alas.position.set(b.position.x,b.position.y+1.72*K,b.position.z-.3);alas.rotation.set(.12,0,b.rotation.z);alas.scale.setScalar(Math.max(.05,alaK)*K*1.15);const f=Math.sin(clock*8.5);for(const a of AL){a.a.rotation.z=.18+f*.42;a.b.rotation.z=.1+Math.sin(clock*8.5-.8)*.5}}
-  const q=state==="play"?(fuego>0?[0xff6a1a,.62,4.6]:roca>0?[0xffb060,.34,4]:lento>0?[0x5fd8ff,.36,4.4]:x2>0?[0xffd84b,.26,4]:null):null;aura.visible=!!q;if(q){auraM.color.setHex(q[0]);auraM.opacity=q[1]*(.85+.15*Math.sin(clock*9));aura.scale.setScalar(q[2]);aura.position.set(px,py+1,-.35)}
+  const q=state==="play"?(fuego>0?[0xff6a1a,.62,4.6]:roca>0?[0xffb060,.34,4]:lento>0?[0x5fd8ff,.36,4.4]:x2>0?[0xffd84b,.26,4]:null):null;aura.visible=!!q&&!(window.drBaila&&window.drBaila.on);if(q){auraM.color.setHex(q[0]);auraM.opacity=q[1]*(.85+.15*Math.sin(clock*9));aura.scale.setScalar(q[2]);aura.position.set(px,py+1,-.35)}
   if(ondaK>0){ondaK-=dt*1.7;onda.visible=ondaK>0;const e=1-ondaK;onda.scale.setScalar(1+e*13);onda.material.opacity=ondaK}
   chispas(dt,state==="play"&&!paused?speed*dt:0);meceP()}catch(e){}};
 

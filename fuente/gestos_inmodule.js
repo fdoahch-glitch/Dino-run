@@ -18,7 +18,11 @@
  /* al perder por un golpe: Alan se queda en la pista, se da vuelta y se toma la cabeza 1,5 s antes de la pantalla de derrota (antes el corredor caía de lado y ni se veía) */
  const atrapa=()=>!!(window.drRexCatch&&window.drRexCatch.anim);let espera=0,giro=false;
  R.derrota=_s=>function(){const g=gs();let solo=true;try{solo=window.drCarreraSolo()}catch(e){}
-  if(state!=="over"||!g||atrapa()||!solo||espera)return _s.apply(this,arguments);
+  if(espera)return;
+  /* nuevo récord: se levanta y baila (baile/baile_inmodule.js); la tabla sale al terminar */
+  if(state==="over"&&solo&&window.drBaila&&window.drBaila.esRecord()){const atr=atrapa();msg.hidden=true;lockT=performance.now()+15e3;window.drBaila.prepara();if(!atr&&g){pon("golpe",1.2,9);giro=true}
+   espera=setTimeout(()=>{if(state!=="over"){espera=0;return}window.drBaila.show("record",()=>{espera=0;if(state==="over")_s()})},atr?60:850);return}
+  if(state!=="over"||!g||atrapa()||!solo)return _s.apply(this,arguments);
   pon("pierde",30,9);giro=true;msg.hidden=true;lockT=performance.now()+2600;espera=setTimeout(()=>{if(state==="over")_s();espera=0},1500)};
  /* derrota(): envuelve la ÚLTIMA versión de showDefeatMenu, al final del módulo (patch.py, paso 78) */
  /* lo llama step() mientras dura la derrota; false: sigue la caída de siempre (dinos sin Alan) */
